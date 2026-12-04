@@ -41,7 +41,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   ok(tell.up<tell.rest-10&&tell.snap>tell.rest+10,'the rival raises his wand while charging and snaps it down at the cast '+JSON.stringify(tell));
   await p.waitForTimeout(100);const mw=await E(()=>__qw.myWand());
   ok(mw.hudTop>300&&mw.ty<mw.hudTop-60&&mw.tx>206&&mw.tx<412&&mw.by>mw.hudTop,'your own wand shows above the spell buttons, on the right');
-  await shape('up');ok(await E(()=>__qw.S.cast>0),'your wand flicks when you cast');await p.waitForFunction(()=>__qw.S.e.hp<14,null,{timeout:3000});
+  await shape('up');ok(await E(()=>__qw.S.cast>0),'your wand flicks when you cast');await p.waitForFunction(()=>__qw.S.e.hp<__qw.S.e.def.hp,null,{timeout:3000});
   ok(true,'flick up casts Spark and it hits');
   await shape('v');await p.waitForFunction(()=>__qw.S.e.st==='frozen',null,{timeout:3000});
   ok(true,'V casts Frost and freezes him');
@@ -62,7 +62,9 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   await E(()=>{__qw.S.p.hp=20;__qw.S.p.max=24});
   await win();await scr('choice');
   ok(await p.locator('#chCards .opt').count()===3&&await p.locator('#chCards [data-kind=spell]').count()===2,'winning offers 3 rewards: 2 spells and a heart');
+  ok((await p.textContent('#chP')).includes('You pick up 1 spring water, 1 moth wing')&&await E(()=>__qw.META.mats.moth===1&&__qw.META.mats.water===4),'Pip drops a moth wing and spring water');
   await p.click('#chCards [data-kind=heart]');await scr('map');
+  ok((await p.textContent('#matList')).includes('1 moth wing'),'the map lists your ingredients');
   ok(await E(()=>__qw.RUN.maxHp===28&&__qw.RUN.hp===28&&__qw.RUN.row===1),'the heart adds 4 max health and the map moves on');
 
   await p.click('.node.open[data-t=spell]');await scr('choice');
@@ -77,20 +79,57 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   ok(await E(l=>__qw.RUN.book[3]===l&&__qw.RUN.row===2,learn),'the new spell replaces the chosen one');
   ok(await E(l=>__qw.META.known.join()==='spark,parry,'+l,learn),'and it is known for good');
 
-  await E(()=>__qw.open('potion'));await scr('choice');await p.click('#chCards .opt');await scr('lab');
+  await E(()=>__qw.open('potion'));await scr('choice');
+  ok(await p.locator('#chCards .opt').count()===5&&await p.locator('#chCards .opt:disabled').count()===3,'potions class lists 5 potions; 3 are missing an ingredient');
+  ok((await p.locator('#chCards .opt i').nth(1).textContent()).includes('moth wing + spring water')&&(await p.locator('#chCards .opt i').nth(2).textContent())==='Taught in Year 2','each potion names its ingredients, and later potions wait for their year');
+  await p.click('#chCards .opt');await scr('lab');
   const c={x:mb.x+mb.width/2,y:mb.y+mb.height/2};let ang=0;
   await p.mouse.move(c.x+80,c.y);await p.mouse.down();
   for(let i=0;i<2000&&await E(()=>__qw.screen==='lab');i++){ang+=(await E(()=>__qw.LAB?__qw.LAB.dir:1))*0.5;await p.mouse.move(c.x+Math.cos(ang)*80,c.y+Math.sin(ang)*80)}
   await p.mouse.up();await scr('msg');
-  ok(await E(()=>__qw.RUN.potions.length===2),'stirring brews a potion: '+(await p.textContent('#msgT')));
-  await p.click('#msgBtn');await scr('choice');await p.click('#chSkip');await scr('map');
+  ok(await E(()=>__qw.RUN.potions.length===2&&__qw.META.mats.sunleaf===1&&__qw.META.mats.water===3),'stirring brews a healing potion and uses sunleaf and water: '+(await p.textContent('#msgT')));
+  await p.click('#msgBtn');await scr('choice');
+  // pour: hold, let go on the line, 3 times
+  await E(()=>{__qw.RUN.potions=[]});await p.locator('#chCards .opt').nth(1).click();await scr('lab');
+  ok(await E(()=>__qw.LAB.mode==='pour'),'a sleep draught is poured, not stirred');
+  for(let i=0;i<3;i++){await p.waitForFunction(i=>__qw.LAB&&__qw.LAB.n===i&&__qw.LAB.wait<=0,i,{polling:'raf'});await p.mouse.move(c.x,c.y);await p.mouse.down();
+    await p.waitForFunction(()=>__qw.LAB.level>=__qw.LAB.target-0.03,null,{polling:'raf'});await p.mouse.up()}
+  await scr('msg');
+  ok(await E(()=>__qw.RUN.potions.length===1&&__qw.RUN.potions[0].k==='sleep'&&__qw.RUN.potions[0].q>=1&&!__qw.META.mats.moth),'pouring to the line 3 times makes a good sleep draught and uses the moth wing: '+(await p.textContent('#msgT')));
+  await p.click('#msgBtn');await scr('map');
+  // heat: hold below the band, let go above it
+  await E(()=>{__qw.META.mats={water:5,cinder:1,sparkroot:1,ironbark:1};__qw.RUN.potions=[];__qw.RUN.year=4;__qw.open('potion')});await scr('choice');
+  await p.locator('#chCards .opt').nth(2).click();await scr('lab');ok(await E(()=>__qw.LAB.mode==='heat'),'a fire flask is heated');
+  await p.mouse.move(c.x,c.y);let held=false;
+  for(let i=0;i<4000&&await E(()=>__qw.screen==='lab');i++){const want=await E(()=>__qw.LAB&&__qw.LAB.heat<__qw.LAB.zone);if(want&&!held){await p.mouse.down();held=true}else if(!want&&held){await p.mouse.up();held=false}}
+  if(held)await p.mouse.up();await scr('msg');
+  ok(await E(()=>__qw.RUN.potions[0].k==='fire'&&__qw.RUN.potions[0].q>=1),'keeping the needle in the band makes a good fire flask: '+(await p.textContent('#msgT')));
+  await p.click('#msgBtn');await scr('choice');
+  // shake: swipe left and right
+  await p.locator('#chCards .opt').nth(3).click();await scr('lab');ok(await E(()=>__qw.LAB.mode==='shake'),'a quick tonic is shaken');
+  await p.mouse.move(c.x,c.y);await p.mouse.down();
+  for(let i=0;i<4000&&await E(()=>__qw.screen==='lab');i++)await p.mouse.move(c.x+(i%2?-70:70),c.y);
+  await p.mouse.up();await scr('msg');
+  ok(await E(()=>__qw.RUN.potions[1].k==='quick'&&__qw.RUN.potions[1].q===2),'fast swipes make a perfect quick tonic: '+(await p.textContent('#msgT')));
+  await p.click('#msgBtn');await scr('map');
+  // crush: tap when the pestle is over the mark
+  await E(()=>__qw.open('potion'));await scr('choice');
+  ok(await p.locator('#chCards .opt:disabled').count()===4,'used ingredients are gone: only the ironbark tonic can still be made');
+  await p.locator('#chCards .opt').nth(4).click();await scr('lab');ok(await E(()=>__qw.LAB.mode==='crush'),'an ironbark tonic is crushed');await p.mouse.move(c.x,c.y);
+  for(let i=0;i<5;i++){await p.waitForFunction(i=>__qw.LAB&&__qw.LAB.n===i&&__qw.LAB.wait<=0&&Math.abs(0.5-0.5*Math.cos(__qw.LAB.ph)-__qw.LAB.mark)<0.04,i,{polling:'raf'});await p.mouse.down();await p.mouse.up()}
+  await scr('msg');
+  ok(await E(()=>__qw.RUN.potions[2].k==='bark'&&__qw.RUN.potions[2].q>=1),'tapping on the mark makes a good ironbark tonic: '+(await p.textContent('#msgT')));
+  await p.click('#msgBtn');await scr('choice');
+  ok((await p.textContent('#chT'))==='Nothing to brew with'&&await p.locator('#chCards .opt:disabled').count()===5,'with no ingredients left there is nothing to brew');
+  await p.click('#chSkip');await scr('map');
+  await E(()=>{__qw.RUN.year=1;__qw.RUN.potions=[{k:'heal',q:1},{k:'heal',q:1}]});
 
   await E(()=>__qw.ambush('imp'));
   ok((await p.textContent('.amb'))==='Ambush: Cinder Imp blocks the way','an ambush shows on the map');
   await p.click('.node.open');await scr('intro');
   ok((await p.textContent('#inName'))==='Cinder Imp'&&(await p.textContent('#inGo'))==='Fight','tapping a node starts the ambush first');
   await p.click('#inGo');await fight();await win();await scr('msg');
-  ok((await p.textContent('#msgK'))==='Ambush beaten'&&await E(()=>__qw.RUN.potions.length===3),'beating it leaves a potion');
+  ok((await p.textContent('#msgK'))==='Ambush beaten'&&(await p.textContent('#msgP')).includes('You pick up 1 spring water, 1 cinder salt')&&await E(()=>__qw.META.mats.cinder===1),'beating it leaves its ingredient');
   await p.click('#msgBtn');await p.waitForFunction(()=>__qw.screen!=='msg');
   ok(await E(()=>!!__qw.RUN.ambDone[__qw.RUN.row]),'then the run carries on to the node that was picked');
 
@@ -107,7 +146,22 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   await E(()=>{__qw.S.p.max=28;__qw.S.p.hp=10;__qw.S.shots=[];__qw.S.e.st='idle';__qw.S.e.t=9});
   await p.keyboard.press('1');ok(await p.isVisible('#drink'),'key 1 picks the first potion');
   await p.keyboard.down(' ');await p.waitForTimeout(950);await p.keyboard.up(' ');
-  ok(await E(()=>__qw.RUN.potions.length===2),'holding Space uses it');
+  ok(await E(()=>__qw.RUN.potions.length===1),'holding Space uses it');
+  const use=async()=>{await p.keyboard.press('1');await p.keyboard.down(' ');await p.waitForTimeout(950);await p.keyboard.up(' ')};
+  await E(()=>{const S=__qw.S;__qw.RUN.potions=[{k:'fire',q:1},{k:'quick',q:1},{k:'bark',q:1}];S.e.st='idle';S.e.t=30;S.e.hp=S.e.def.hp});
+  await use();ok(await E(()=>__qw.S.e.hp===__qw.S.e.def.hp-6),'a fire flask does 6 damage');
+  await use();ok(await E(()=>__qw.S.p.quick>5&&__qw.RUN.potions.length===1),'a quick tonic speeds up your spells');
+  await E(()=>{__qw.S.cds.gust=4});await p.waitForTimeout(600);ok(await E(()=>__qw.S.cds.gust<3.1),'cooldowns run twice as fast with it');
+  await use();await E(()=>{const S=__qw.S;S.p.hp=20;S.shots.push({own:'foe',k:'fire',t:0,travel:0.05,dmg:6,col:'#ff8a3d',core:'#fff',dx:0,big:1,curse:0,heavy:false})});
+  await p.waitForFunction(()=>__qw.S.p.hp<20,null,{timeout:3000});ok(await E(()=>__qw.S.p.bark>0&&__qw.S.p.hp===17),'an ironbark tonic halves a hit');
+  // Spark stops a spell once; the next one is braced
+  await E(()=>{const S=__qw.S;__qw.RUN.book=['spark','parry'];S.cds.spark=0;S.e.st='wind';S.e.spell='fire';S.e.windMax=S.e.t=20;S.shots=[]});
+  await shape('up');await p.waitForFunction(()=>__qw.S.e.st==='stagger'&&__qw.S.e.brace,null,{timeout:3000});ok(true,'Spark stops a spell being charged, and the rival braces');
+  await E(()=>{const S=__qw.S;S.cds.spark=0;S.e.st='wind';S.e.spell='fire';S.e.windMax=S.e.t=20});
+  await shape('up');await p.waitForFunction(()=>__qw.S.floats.some(f=>f.text==='Braced!'),null,{timeout:3000});
+  ok(await E(()=>__qw.S.e.st==='wind'),'a second Spark in a row does not stop the next spell');
+  await E(()=>{const S=__qw.S;S.e.t=0.01;S.p.bark=0});await p.waitForFunction(()=>__qw.S.e.st!=='wind',null,{timeout:3000});ok(await E(()=>!__qw.S.e.brace),'once that spell is cast the brace is gone');
+  await E(()=>{const S=__qw.S;S.shots=[];S.pend=[];S.e.st='idle';S.e.t=9});
   await p.keyboard.press('Escape');ok(await E(()=>__qw.screen==='pause'&&__qw.S.paused),'Escape pauses');
   await p.click('#resumeBtn');ok(await E(()=>__qw.screen==='duel'&&!__qw.S.paused),'Resume goes back to the duel');
 
