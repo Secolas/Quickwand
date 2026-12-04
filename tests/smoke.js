@@ -1,63 +1,123 @@
-// Smoke test: plays the duel in headless Chromium. Run: node tests/smoke.js
+// Smoke test: plays a run in headless Chromium. Run: node tests/smoke.js
 const {chromium}=require('playwright');
 const path=require('path');
+const URL='file://'+path.join(__dirname,'..','index.html');
 let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
 (async()=>{
   const b=await chromium.launch();
-  const p=await b.newPage({viewport:{width:412,height:800}});
   const errs=[],reqs=[];
-  p.on('pageerror',e=>errs.push(e.message));
-  p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
-  p.on('request',r=>{const u=r.url();if(!u.startsWith('file:')&&!u.includes('fonts.g'))reqs.push(u)});
-  await p.goto('file://'+path.join(__dirname,'..','index.html'));
-  const S=f=>p.evaluate(f);
-  async function stroke(pts,steps=4){await p.mouse.move(pts[0][0],pts[0][1]);await p.mouse.down();for(const q of pts.slice(1))await p.mouse.move(q[0],q[1],{steps});await p.mouse.up()}
-  const circle=()=>{const c=[];for(let i=0;i<=14;i++){const a=i/14*6.4;c.push([206+Math.cos(a)*70,520+Math.sin(a)*70])}return c};
+  const watch=p=>{p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
+    p.on('request',r=>{const u=r.url();if(!u.startsWith('file:')&&!u.includes('fonts.g'))reqs.push(u)})};
+  const ctx=await b.newContext({viewport:{width:412,height:800}});
+  const p=await ctx.newPage();watch(p);await p.goto(URL);
+  const E=(f,a)=>p.evaluate(f,a);
+  const scr=name=>p.waitForFunction(n=>__qw.screen===n,name,{timeout:8000});
+  async function stroke(pts,steps=3){await p.mouse.move(pts[0][0],pts[0][1]);await p.mouse.down();for(const q of pts.slice(1))await p.mouse.move(q[0],q[1],{steps});await p.mouse.up()}
+  const shape=async(id,box={x:106,y:420,s:200},steps=3)=>{const pts=await p.evaluate(i=>__qw.shapePts(i),id);await stroke(pts.map(q=>[box.x+q[0]*box.s,box.y+q[1]*box.s]),steps)};
+  const fight=()=>p.waitForFunction(()=>__qw.screen==='duel'&&__qw.S.phase==='fight',null,{timeout:8000});
+  const win=async()=>{await E(()=>{const S=__qw.S;S.e.hp=1;S.e.st='idle';S.e.t=9;S.shots=[];S.pend=[];for(const k in S.cds)S.cds[k]=0;S.p.sleep=0});
+    const id=await E(()=>__qw.RUN.book.find(k=>__qw.SPELLS[k].dmg>0));await shape(await E(i=>__qw.SPELLS[i].shape,id))};
 
-  ok(await p.isVisible('#title'),'title shows first');
-  await p.click('#startBtn');
-  await p.waitForFunction(()=>__duel.S.phase==='fight',null,{timeout:6000});
-  ok(true,'3-2-1 then the fight starts');
-  await S(()=>{__duel.S.p.hp=999});
+  ok(await p.isVisible('#title')&&!(await p.isVisible('#contBtn')),'title shows, with no Continue on a fresh start');
+  await p.click('#newBtn');await scr('map');
+  ok(await p.locator('.node.open').count()===1&&await p.locator('.node').count()===12,'the map has 8 steps and one open node');
+  const amb=await E(()=>Object.keys(__qw.RUN.amb).length);
+  ok(amb===1||amb===2,'1 or 2 steps of the run have an ambush');
 
-  await stroke([[206,560],[206,460],[206,360]]);
-  ok(await S(()=>__duel.S.cds.spark>0),'flick up casts Spark and starts its cooldown');
-  await p.waitForFunction(()=>__duel.S.e.hp<30,null,{timeout:3000});
-  ok(true,'Spark hits Prof. Vell');
-
-  await stroke([[120,420],[200,560],[280,420]]);
-  await p.waitForFunction(()=>__duel.S.e.st==='frozen',null,{timeout:3000});
+  await p.click('.node.open');await scr('intro');
+  ok((await p.textContent('#inName'))==='Pip Marlow','the first duel is Pip');
+  await p.click('#inGo');await fight();
+  ok(await p.locator('#slots .slot').count()===4,'the duel shows the 4 spells of the spellbook');
+  await E(()=>{__qw.S.p.hp=__qw.S.p.max=999});
+  await shape('up');await p.waitForFunction(()=>__qw.S.e.hp<14,null,{timeout:3000});
+  ok(true,'flick up casts Spark and it hits');
+  await shape('v');await p.waitForFunction(()=>__qw.S.e.st==='frozen',null,{timeout:3000});
   ok(true,'V casts Frost and freezes him');
-
-  await stroke([[80,420],[150,540],[220,420],[290,540]]);
-  ok(await S(()=>__duel.S.cds.storm>0),'zigzag casts Storm');
-
-  // perfect parry: wait for a fireball about to land, then circle
+  await shape('zig');ok(await E(()=>__qw.S.cds.storm>0),'zigzag casts Storm');
+  await shape('spiral');ok(await E(()=>__qw.S.floats.some(f=>f.text==='Not in your spellbook')),'a shape that is not in the spellbook does nothing');
   let perfect=false;
-  for(let tries=0;tries<12&&!perfect;tries++){
-    await p.waitForFunction(()=>__duel.S.shots.some(s=>s.own==='foe'&&s.k!=='curse'&&s.travel-s.t<0.3)&&__duel.S.cds.parry===0,null,{timeout:20000,polling:'raf'});
-    await stroke(circle(),1);
-    await p.waitForTimeout(700);
-    perfect=await S(()=>__duel.S.stats.perfect>0);
+  for(let i=0;i<12&&!perfect;i++){
+    await p.waitForFunction(()=>__qw.S.shots.some(s=>s.own==='foe'&&s.travel-s.t<0.3)&&__qw.S.cds.parry===0,null,{timeout:25000,polling:'raf'});
+    await shape('circle',{x:136,y:450,s:140},1);await p.waitForTimeout(700);
+    perfect=await E(()=>__qw.RUN.stats.perfect>0);
   }
-  ok(perfect,'a late circle is a perfect parry that sends the spell back');
+  ok(perfect,'a late circle is a perfect parry');
+  await E(()=>{__qw.S.p.hp=20;__qw.S.p.max=24});
+  await win();await scr('choice');
+  ok(await p.locator('#chCards .opt').count()===3&&await p.locator('#chCards [data-kind=spell]').count()===2,'winning offers 3 rewards: 2 spells and a heart');
+  await p.click('#chCards [data-kind=heart]');await scr('map');
+  ok(await E(()=>__qw.RUN.maxHp===28&&__qw.RUN.hp===28&&__qw.RUN.row===1),'the heart adds 4 max health and the map moves on');
 
-  await S(()=>{__duel.S.p.hp=10});
-  await p.click('#potBtn');
-  ok(await p.isVisible('#drink'),'potion opens the drink bar');
-  const bx=await (await p.$('#holdBtn')).boundingBox();
-  await p.mouse.move(bx.x+20,bx.y+20);await p.mouse.down();await p.waitForTimeout(950);await p.mouse.up();
-  const d=await S(()=>({hp:__duel.S.p.hp,pots:__duel.S.pots}));
-  ok(d.pots===1&&d.hp>10,'holding drinks one potion and heals');
+  await p.click('.node.open[data-t=spell]');await scr('choice');
+  ok(await p.locator('#chCards [data-kind=spell]').count()===3,'spell class offers 3 spells');
+  await p.click('#chCards .opt');await scr('lab');
+  const learn=await E(()=>__qw.LAB.spell);
+  const mb=await p.locator('#mini').boundingBox(),box={x:mb.x+mb.width*0.16,y:mb.y+mb.width*0.16,s:mb.width*0.68};
+  for(let i=0;i<3;i++){await shape(await E(i=>__qw.SPELLS[i].shape,learn),box);await p.waitForTimeout(150)}
+  await scr('choice');
+  ok((await p.textContent('#chT')).includes('Swap one for'),'tracing it 3 times learns it; a full spellbook asks which to swap');
+  await p.locator('#chCards .opt').nth(3).click();await scr('map');
+  ok(await E(l=>__qw.RUN.book[3]===l&&__qw.RUN.row===2,learn),'the new spell replaces the chosen one');
 
-  await S(()=>{__duel.S.e.hp=1;__duel.S.e.st='idle';__duel.S.e.t=5;__duel.S.cds.spark=0});
-  await stroke([[206,560],[206,460],[206,360]]);
-  await p.waitForFunction(()=>__duel.S.phase==='end',null,{timeout:3000});
-  await p.waitForSelector('#end:not([hidden])',{timeout:3000});
-  ok((await p.textContent('#endT'))==='You win','winning shows the end screen');
+  await E(()=>__qw.open('potion'));await scr('choice');await p.click('#chCards .opt');await scr('lab');
+  const c={x:mb.x+mb.width/2,y:mb.y+mb.height/2};let ang=0;
+  await p.mouse.move(c.x+80,c.y);await p.mouse.down();
+  for(let i=0;i<2000&&await E(()=>__qw.screen==='lab');i++){ang+=(await E(()=>__qw.LAB?__qw.LAB.dir:1))*0.5;await p.mouse.move(c.x+Math.cos(ang)*80,c.y+Math.sin(ang)*80)}
+  await p.mouse.up();await scr('msg');
+  ok(await E(()=>__qw.RUN.potions.length===2),'stirring brews a potion: '+(await p.textContent('#msgT')));
+  await p.click('#msgBtn');await scr('choice');await p.click('#chSkip');await scr('map');
+
+  await E(()=>__qw.ambush('imp'));
+  ok((await p.textContent('.amb'))==='Ambush: Cinder Imp blocks the way','an ambush shows on the map');
+  await p.click('.node.open');await scr('intro');
+  ok((await p.textContent('#inName'))==='Cinder Imp'&&(await p.textContent('#inGo'))==='Fight','tapping a node starts the ambush first');
+  await p.click('#inGo');await fight();await win();await scr('msg');
+  ok((await p.textContent('#msgK'))==='Ambush beaten'&&await E(()=>__qw.RUN.potions.length===3),'beating it leaves a potion');
+  await p.click('#msgBtn');await p.waitForFunction(()=>__qw.screen!=='msg');
+  ok(await E(()=>!!__qw.RUN.ambDone[__qw.RUN.row]),'then the run carries on to the node that was picked');
+
+  await E(()=>{__qw.RUN.book=['gust','mirror','ember','hex'];__qw.open('duel','vell')});await scr('intro');await p.click('#inGo');await fight();
+  await E(()=>{__qw.S.p.hp=__qw.S.p.max=999});
+  await shape('caret');await p.waitForFunction(()=>__qw.S.e.burn>0,null,{timeout:3000});ok(true,'a peak casts Ember and sets him on fire');
+  await shape('spiral',{x:106,y:420,s:200},1);await p.waitForFunction(()=>__qw.S.e.slow>0,null,{timeout:3000});ok(true,'a spiral casts Hex and slows him');
+  await shape('tri');ok(await E(()=>__qw.S.p.wardUntil>__qw.S.clock),'a triangle raises the Mirror');
+  await p.waitForFunction(()=>__qw.S.cds.gust===0&&__qw.S.shots.some(s=>s.own==='foe')&&__qw.S.clock>__qw.S.p.wardUntil,null,{timeout:30000,polling:'raf'});
+  await shape('side',{x:106,y:420,s:200},1);
+  ok(await E(()=>__qw.S.cds.gust>0&&!__qw.S.shots.some(s=>s.own==='foe'&&s.t>0.3)),'a sideways swipe casts Gust and blows the spell away');
+
+  await E(()=>{__qw.S.p.max=28;__qw.S.p.hp=10;__qw.S.shots=[];__qw.S.e.st='idle';__qw.S.e.t=9});
+  await p.keyboard.press('1');ok(await p.isVisible('#drink'),'key 1 picks the first potion');
+  await p.keyboard.down(' ');await p.waitForTimeout(950);await p.keyboard.up(' ');
+  ok(await E(()=>__qw.RUN.potions.length===2),'holding Space uses it');
+  await p.keyboard.press('Escape');ok(await E(()=>__qw.screen==='pause'&&__qw.S.paused),'Escape pauses');
+  await p.click('#resumeBtn');ok(await E(()=>__qw.screen==='duel'&&!__qw.S.paused),'Resume goes back to the duel');
+
+  await E(()=>{__qw.S.p.hp=1;__qw.S.e.t=0});await scr('end').catch(()=>{});
+  await p.waitForFunction(()=>__qw.screen==='end',null,{timeout:40000});
+  ok((await p.textContent('#endT'))==='You lost the duel','losing a duel ends the run');
+
+  await p.click('#againBtn');await scr('map');await p.reload();
+  ok(await p.isVisible('#contBtn'),'a run in progress offers Continue after a reload');
+  await p.click('#contBtn');await scr('map');ok(await E(()=>__qw.RUN.row===0),'Continue opens the saved map');
+  await p.screenshot({path:path.join(__dirname,'shot-phone-map.png')});
+
+  // desktop
+  const d=await (await b.newContext({viewport:{width:1440,height:900}})).newPage();watch(d);await d.goto(URL);
+  await d.click('#newBtn');
+  const mapR=await d.locator('#mapBox').boundingBox(),side=await d.locator('.side').boundingBox();
+  ok(side.x>=mapR.x+mapR.width&&await d.isVisible('.bk .d'),'desktop: the spellbook sits beside the map, with descriptions');
+  await d.screenshot({path:path.join(__dirname,'shot-desktop-map.png')});
+  await d.click('.node.open');await d.click('#inGo');
+  await d.waitForFunction(()=>__qw.S.phase==='fight',null,{timeout:8000});
+  const hudW=(await d.locator('.bot .in').boundingBox()).width;
+  ok(hudW<=720,'desktop: the duel bars are at most 720 px wide ('+hudW+')');
+  await d.mouse.move(720,620);await d.mouse.down();await d.mouse.move(720,420,{steps:5});await d.mouse.up();
+  ok(await d.evaluate(()=>__qw.S.cds.spark>0),'desktop: the mouse draws spells');
+  await d.waitForFunction(()=>__qw.S.shots.some(s=>s.own==='foe'&&s.t>0.6),null,{timeout:20000});
+  await d.screenshot({path:path.join(__dirname,'shot-desktop-duel.png')});
 
   ok(errs.length===0,'no page errors '+JSON.stringify(errs));
   ok(reqs.length===0,'no outside requests except fonts '+JSON.stringify(reqs));
   await b.close();
   console.log(fails?fails+' failed':'all passed');process.exit(fails?1:0);
-})();
+})().catch(e=>{console.error(e);process.exit(1)});
