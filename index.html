@@ -143,7 +143,7 @@ p{margin:0;color:var(--soft)}
     <footer class="bot"><div class="in">
       <div class="slots" id="slots"></div>
       <div class="row2">
-        <div class="me"><div class="row"><span class="small">You</span><span class="small" id="pTxt"></span></div><div class="bar acc"><i id="pHp"></i></div></div>
+        <div class="me"><div class="row"><span class="small" id="pName">You</span><span class="small" id="pTxt"></span></div><div class="bar acc"><i id="pHp"></i></div></div>
         <div class="pots" id="pots"></div>
       </div>
     </div></footer>
@@ -176,6 +176,7 @@ p{margin:0;color:var(--soft)}
         <li>Parry just before a spell lands to send it back.</li>
         <li>Spark your rival while they are charging to stop the spell.</li>
         <li>A curse goes through a parry. Stop it before it flies, or blow it away.</li>
+        <li>Creatures do not cast spells. They throw, bite and spit, and Parry blocks those too.</li>
         <li>Your health carries over from duel to duel. Rest in the dorm or brew potions.</li>
         <li>A spell you learn is yours for good. Each year your spellbook holds one more: 2, then 3, then 4.</li>
       </ul>
@@ -351,14 +352,14 @@ const FOES={
   hail:{wind:0.8,travel:1.0,dmg:2,col:'#8fd8ff',core:'#eaf8ff',label:'HAIL',volley:[-0.18,0,0.18],gap:0.3,tip:'Hail: three fast shots.'},
   curse:{wind:1.05,travel:1.6,dmg:1,col:'#b07cff',core:'#e6d6ff',label:'SLEEP CURSE',volley:[0],gap:0,curse:2.2,glyph:'z',tip:'Sleep curse: goes through Parry. Stop it with Spark while it charges.'},
   meteor:{wind:1.7,travel:1.5,dmg:8,col:'#ff5a3d',core:'#ffd0a0',label:'METEOR',volley:[0],gap:0,big:1.5,heavy:1,tip:'Meteor: Parry only blocks half. Stop it, or parry at the last moment.'},
-  rock:{wind:1.0,travel:1.4,dmg:4,col:'#c9a06a',core:'#f4e6c8',label:'BOULDER',volley:[0],gap:0,tip:'Boulder: parry it.'},
-  club:{wind:1.8,travel:1.3,dmg:8,col:'#c9a06a',core:'#f4e6c8',label:'CLUB SMASH',volley:[0],gap:0,big:1.5,heavy:1,tip:'Club smash: slow and heavy. Parry only blocks half. Spark it while the club goes up.'},
-  venom:{wind:0.65,travel:1.0,dmg:2,col:'#8fe07a',core:'#e8ffd8',label:'VENOM',volley:[-0.14,0.14],gap:0.38,tip:'Venom: two quick shots.'},
-  gaze:{wind:1.25,travel:1.5,dmg:1,col:'#e0d86a',core:'#fffbd0',label:'STONE GAZE',volley:[0],gap:0,curse:2.6,word:'Turned to stone',zz:'Stone',thru:'The gaze goes through parry!',tip:'Stone gaze: goes through Parry and turns you to stone. Spark it while the eyes glow.'},
-  tail:{wind:1.5,travel:1.3,dmg:8,col:'#4f9a6c',core:'#d8ffe6',label:'TAIL LASH',volley:[0],gap:0,big:1.5,heavy:1,tip:'Tail lash: Parry only blocks half. Stop it, or parry at the last moment.'},
-  lunge:{wind:0.55,travel:0.85,dmg:4,col:'#c4c6d2',core:'#ffffff',label:'LUNGE',volley:[0],gap:0,tip:'Lunge: very fast. Parry as soon as you see it.'},
-  howl:{wind:0.8,travel:1.0,dmg:2,col:'#8fd8ff',core:'#eaf8ff',label:'HOWL',volley:[-0.18,0,0.18],gap:0.3,tip:'Howl: three fast shots.'},
-  bite:{wind:1.3,travel:1.2,dmg:8,col:'#ff5a3d',core:'#ffd0a0',label:'BITE',volley:[0],gap:0,big:1.5,heavy:1,tip:'Bite: Parry only blocks half. Stop it, or parry at the last moment.'},
+  rock:{wind:1.0,travel:1.4,dmg:4,col:'#c9a06a',core:'#f4e6c8',label:'BOULDER',volley:[0],gap:0,look:'rock',tip:'Boulder: parry it.'},
+  club:{wind:1.8,travel:1.3,dmg:8,col:'#c9a06a',core:'#f4e6c8',label:'CLUB SMASH',volley:[0],gap:0,big:1.5,heavy:1,look:'swipe',tip:'Club smash: slow and heavy. Parry only blocks half. Spark it while the club goes up.'},
+  venom:{wind:0.65,travel:1.0,dmg:1,poison:3,look:'drop',col:'#8fe07a',core:'#e8ffd8',label:'VENOM',volley:[-0.14,0.14],gap:0.38,tip:'Venom: two quick shots. A hit poisons you: 1 damage a second for 3 seconds. Mend or a healing potion cures it.'},
+  gaze:{wind:1.25,travel:1.5,dmg:1,col:'#e0d86a',core:'#fffbd0',label:'STONE GAZE',volley:[0],gap:0,curse:2.6,look:'eye',word:'Turned to stone',zz:'Stone',thru:'The gaze goes through parry!',tip:'Stone gaze: goes through Parry and turns you to stone. Spark it while the eyes glow.'},
+  tail:{wind:1.5,travel:1.3,dmg:8,col:'#4f9a6c',core:'#d8ffe6',label:'TAIL LASH',volley:[0],gap:0,big:1.5,heavy:1,look:'swipe',tip:'Tail lash: Parry only blocks half. Stop it, or parry at the last moment.'},
+  lunge:{wind:0.55,travel:0.85,dmg:4,col:'#c4c6d2',core:'#ffffff',label:'LUNGE',volley:[0],gap:0,look:'claw',tip:'Lunge: very fast. Parry as soon as you see it.'},
+  howl:{wind:0.8,travel:1.0,dmg:2,col:'#8fd8ff',core:'#eaf8ff',label:'HOWL',volley:[-0.18,0,0.18],gap:0.3,look:'ring',tip:'Howl: three fast shots.'},
+  bite:{wind:1.3,travel:1.2,dmg:8,col:'#ff5a3d',core:'#ffd0a0',label:'BITE',volley:[0],gap:0,big:1.5,heavy:1,look:'claw',tip:'Bite: Parry only blocks half. Stop it, or parry at the last moment.'},
   guard:{tip:'Shield: it blocks your spells for a moment. Storm breaks it.'}
 };
 const FOE_DEFS={
@@ -707,7 +708,7 @@ const meOrigin=()=>({x:W/2,y:impact().y+60});
 function blankDuel(foe,up){
   const d=Object.assign({},FOE_DEFS[foe]);if(up&&up!==1)d.hp=Math.round(d.hp*up);
   return {phase:'idle',foe,clock:0,count:0,paused:false,
-    p:{hp:RUN?RUN.hp:24,max:RUN?RUN.maxHp:24,shieldAt:-9,wardUntil:-9,sleep:0},
+    p:{hp:RUN?RUN.hp:24,max:RUN?RUN.maxHp:24,shieldAt:-9,wardUntil:-9,sleep:0,poison:0,poisonT:0},
     e:{def:d,hp:d.hp,st:'idle',t:1.2,spell:null,windMax:1,flash:0,guard:0,frozen:0,asleep:false,slow:0,burn:0,burnT:0},
     shots:[],pend:[],parts:[],floats:[],cds:{},stroke:null,trail:null,ghost:null,shake:0,red:0,gust:0,drink:null,recent:[]};
 }
@@ -738,14 +739,14 @@ function castPlayer(id){
   S.cds[id]=sp.cd;
   if(id==='parry'){S.p.shieldAt=S.clock;sfx.parry()}
   else if(id==='mirror'){S.p.wardUntil=S.clock+3;sfx.perfect();float('Mirror up',imp.x,imp.y-70,'#9d8cff',20)}
-  else if(id==='mend'){const n=Math.min(3,S.p.max-S.p.hp);S.p.hp+=n;float('+'+n,W/2,H*0.7,'#9d8cff',28);burst(W/2,H*0.8,'#9d8cff',16,160);sfx.drink()}
+  else if(id==='mend'){const n=Math.min(3,S.p.max-S.p.hp);S.p.hp+=n;float('+'+n,W/2,H*0.7,'#9d8cff',28);if(S.p.poison>0){S.p.poison=0;float('Poison cured',W/2,H*0.64,'#8fe07a',18)}burst(W/2,H*0.8,'#9d8cff',16,160);sfx.drink()}
   else if(id==='gust'){const n=S.shots.filter(s=>s.own==='foe').length+S.pend.length;S.shots=S.shots.filter(s=>s.own!=='foe');S.pend=[];S.gust=0.45;
     float(n?'Blown away!':'Nothing to blow away',imp.x,imp.y-70,n?'#f2f2f5':'#a3a5b4',20);sfx.cast()}
   else{S.shots.push({own:'me',k:id,t:0,travel:sp.travel,dmg:sp.dmg,col:sp.col,core:'#ffffff'});if(id==='spark')S.recent.push(S.clock);sfx.cast()}
   return true;
 }
 function launchFoe(k,dx){const F=FOES[k],e=S.e,d=e.def,p2=e.hp<d.hp/2;
-  S.shots.push({own:'foe',k,t:0,travel:F.travel/(d.speed*(p2?1.1:1)),dmg:Math.max(1,Math.round(F.dmg*d.pow)),col:F.col,core:F.core,dx,big:F.big||1,curse:F.curse||0,heavy:!!F.heavy,glyph:F.glyph,word:F.word,zz:F.zz,thru:F.thru})}
+  S.shots.push({own:'foe',k,t:0,travel:F.travel/(d.speed*(p2?1.1:1)),dmg:Math.max(1,Math.round(F.dmg*d.pow)),col:F.col,core:F.core,dx,big:F.big||1,curse:F.curse||0,heavy:!!F.heavy,glyph:F.glyph,word:F.word,zz:F.zz,thru:F.thru,look:F.look,poison:F.poison||0})}
 function enemyAI(dt){
   const e=S.e,d=e.def;
   if(e.st==='frozen'){e.frozen-=dt;if(e.frozen<=0){e.st='idle';e.t=0.5;e.asleep=false}return}
@@ -776,6 +777,7 @@ function hitMe(s){
   if(since<SHIELD&&s.curse)float(s.thru||'Curses go through parry!',imp.x,imp.y-90,'#b07cff',16);
   p.hp=Math.max(0,p.hp-dmg);S.shake=0.35;S.red=0.45;sfx.hit();buzz(dmg>=4?120:60);
   burst(imp.x,imp.y,s.col,22,260);float('-'+dmg,imp.x,imp.y-50,'#ff8a8a',26);
+  if(s.poison&&p.hp>0){p.poison=s.poison;p.poisonT=1;float('Poisoned',W/2,H*0.6,'#8fe07a',24)}
   if(s.curse){p.sleep=s.curse;p.zz=s.zz||'Zzz';S.stroke=null;float(s.word||'Asleep',W/2,H*0.6,'#b07cff',26)}
   if(S.drink){S.drink=null;$('drink').hidden=true;float('Spilled!',W/2,H*0.66,'#ff8a8a',18)}
   if(p.hp<=0)endDuel(false);
@@ -822,7 +824,7 @@ function openPotion(i){
   if(screen!=='duel'||S.phase!=='fight'||S.paused)return;
   if(S.drink){const same=S.drink.i===i;S.drink=null;$('drink').hidden=true;if(same)return}
   const p=RUN.potions[i];if(!p)return;
-  if(p.k==='heal'&&S.p.hp>=S.p.max){float('Already full',W/2,H*0.66,'#a3a5b4',18);return}
+  if(p.k==='heal'&&S.p.hp>=S.p.max&&!S.p.poison){float('Already full',W/2,H*0.66,'#a3a5b4',18);return}
   const live=tilt.has&&performance.now()-tilt.last<1000,verb=p.k==='heal'?'drink':'throw';
   S.drink={i,p:0,b:tilt.b,g:tilt.g,live};
   $('drinkMsg').textContent=potLine(p)+': '+(live?'tilt the phone to '+verb:matchMedia('(pointer:fine)').matches?'hold Space to '+verb:'hold to '+verb);
@@ -833,7 +835,7 @@ hb.addEventListener('pointerdown',e=>{holding=true;try{hb.setPointerCapture(e.po
 ['pointerup','pointercancel','pointerleave'].forEach(n=>hb.addEventListener(n,()=>holding=false));
 function usePotion(){
   const p=RUN.potions.splice(S.drink.i,1)[0];S.drink=null;$('drink').hidden=true;renderHud();sfx.drink();
-  if(p.k==='heal'){const n=Math.min(POTIONS.heal.amt[p.q],S.p.max-S.p.hp);S.p.hp+=n;float('+'+n,W/2,H*0.7,'#9d8cff',28);burst(W/2,H*0.78,'#9d8cff',20,180)}
+  if(p.k==='heal'){const n=Math.min(POTIONS.heal.amt[p.q],S.p.max-S.p.hp);S.p.hp+=n;if(S.p.poison>0){S.p.poison=0;float('Poison cured',W/2,H*0.64,'#8fe07a',18)}float('+'+n,W/2,H*0.7,'#9d8cff',28);burst(W/2,H*0.78,'#9d8cff',20,180)}
   else{const e=S.e,f=foePos();e.st='frozen';e.frozen=POTIONS.sleep.amt[p.q];e.asleep=true;e.spell=null;float('Asleep',f.x+f.w/2,f.y-10,'#b07cff',22);burst(f.x+f.w/2,f.y+f.h*0.4,'#5f6bd6',22,180)}
 }
 function setPause(on){if(screen!=='duel'&&screen!=='pause')return;if(S.phase==='end')return;S.paused=on;S.stroke=null;holding=false;show(on?'pause':'duel')}
@@ -862,6 +864,7 @@ function update(dt){
   S.clock+=dt;const e=S.e;
   for(const k in S.cds)S.cds[k]=Math.max(0,S.cds[k]-dt);
   S.p.sleep=Math.max(0,S.p.sleep-dt);
+  if(S.p.poison>0){S.p.poisonT-=dt;if(S.p.poisonT<=0){S.p.poison--;S.p.poisonT=1;S.p.hp=Math.max(0,S.p.hp-1);const im=impact();float('-1',im.x+50,im.y-40,'#8fe07a',22);burst(im.x,im.y+40,'#8fe07a',6,90);if(S.p.hp<=0){endDuel(false);return}}}
   const slow=e.slow>0?0.5:1;e.slow=Math.max(0,e.slow-dt);
   enemyAI(dt*slow);
   if(e.burn>0){e.burnT-=dt;const f=foePos();if(Math.random()<dt*24)S.parts.push({x:f.x+f.w*(0.2+Math.random()*0.6),y:f.y+f.h*(0.3+Math.random()*0.6),vx:0,vy:-90,t:0.5,col:'#ff8a3d',s:4});
@@ -908,6 +911,21 @@ function drawFoe(){
   if(e.st==='frozen'){if(e.asleep)label('Z z z','#b07cff',top,22);else{ctx.fillStyle='rgba(127,216,255,.18)';ctx.fillRect(f.x-px,f.y-px,f.w+2*px,f.h+2*px)}}
   if(e.slow>0){ctx.strokeStyle='rgba(176,124,255,.6)';ctx.lineWidth=2;ctx.setLineDash([4,8]);ctx.beginPath();ctx.ellipse(f.x+f.w/2,f.y+f.h,f.w*0.6,px*2,0,0,TAU);ctx.stroke();ctx.setLineDash([])}
 }
+// creature attacks are not spells: a rock, drops of venom, a swipe, claws, a howl, an eye
+function foeShot(s,x,y,r){
+  const L=s.look;ctx.lineCap='round';
+  if(L==='rock'){ctx.save();ctx.translate(x,y);ctx.rotate(s.t*4);ctx.fillStyle='#7d705f';ctx.beginPath();for(let i=0;i<8;i++){const a=i/8*TAU,rr=r*(i%2?1.2:0.95);if(i)ctx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr);else ctx.moveTo(rr,0)}ctx.closePath();ctx.fill();
+    ctx.fillStyle='#a8977f';ctx.fillRect(-r*0.55,-r*0.6,r*0.7,r*0.45);ctx.fillStyle='#5a5044';ctx.fillRect(r*0.05,r*0.15,r*0.5,r*0.35);ctx.restore()}
+  else if(L==='drop'){ctx.globalAlpha=0.35;glow(x,y,r*0.8,s.col,s.col);ctx.globalAlpha=1;ctx.fillStyle=s.col;ctx.beginPath();ctx.moveTo(x,y-r*1.5);ctx.quadraticCurveTo(x+r*1.3,y+r*0.3,x,y+r);ctx.quadraticCurveTo(x-r*1.3,y+r*0.3,x,y-r*1.5);ctx.fill();
+    ctx.fillStyle=s.core;ctx.beginPath();ctx.arc(x-r*0.25,y+r*0.2,r*0.22,0,TAU);ctx.fill()}
+  else if(L==='claw'){ctx.globalAlpha=0.3;glow(x,y,r*0.9,s.col,s.col);ctx.globalAlpha=1;ctx.strokeStyle=s.core;ctx.lineWidth=Math.max(3,r*0.2);
+    for(let i=-1;i<=1;i++){ctx.beginPath();ctx.moveTo(x+i*r*0.65+r*0.45,y-r*1.1);ctx.quadraticCurveTo(x+i*r*0.65+r*0.1,y,x+i*r*0.65-r*0.45,y+r*1.1);ctx.stroke()}}
+  else if(L==='swipe'){ctx.globalAlpha=0.3;glow(x,y,r*0.9,s.col,s.col);ctx.globalAlpha=1;ctx.strokeStyle=s.col;ctx.lineWidth=Math.max(5,r*0.5);ctx.beginPath();ctx.arc(x,y+r*0.9,r*1.5,Math.PI*1.15,Math.PI*1.85);ctx.stroke();
+    ctx.strokeStyle=s.core;ctx.lineWidth=Math.max(2,r*0.14);ctx.beginPath();ctx.arc(x,y+r*0.9,r*1.5,Math.PI*1.2,Math.PI*1.8);ctx.stroke()}
+  else if(L==='ring'){ctx.strokeStyle=s.col;ctx.lineWidth=Math.max(2,r*0.12);for(let i=0;i<3;i++){ctx.globalAlpha=1-i*0.3;ctx.beginPath();ctx.arc(x,y,r*(0.45+i*0.38),0,TAU);ctx.stroke()}ctx.globalAlpha=1}
+  else if(L==='eye'){glow(x,y,r,s.col,s.core);ctx.fillStyle='#12131a';ctx.beginPath();ctx.ellipse(x,y,r*0.2,r*0.7,0,0,TAU);ctx.fill()}
+  else glow(x,y,r,s.col,s.core);
+}
 function drawShots(){
   const tip=tipPos(),imp=impact(),me=meOrigin(),f=foePos(),tgt={x:f.x+f.w/2,y:f.y+f.h*0.45},sx=Math.min(W,720);
   for(const s of S.shots){
@@ -917,7 +935,7 @@ function drawShots(){
       const x=lerp(tip.x,ix,ez),y=lerp(tip.y,imp.y,ez),r=6+R*ez;
       ctx.strokeStyle=s.col;ctx.globalAlpha=0.35+0.5*z;ctx.lineWidth=2;ctx.beginPath();ctx.arc(ix,imp.y,r+12+(1-z)*90,0,TAU);ctx.stroke();ctx.globalAlpha=1;
       for(let i=1;i<=4;i++){const zz=Math.max(0,z-i*0.05),e2=zz*zz*(0.6+0.4*zz);ctx.globalAlpha=0.18;glow(lerp(tip.x,ix,e2),lerp(tip.y,imp.y,e2),(6+R*e2)*0.7,s.col,s.col);ctx.globalAlpha=1}
-      glow(x,y,r,s.col,s.core);
+      foeShot(s,x,y,r);
       if(s.glyph){ctx.font='700 '+Math.round(10+r*0.4)+"px 'Pixelify Sans',sans-serif";ctx.textAlign='center';ctx.fillStyle='#ffffff';ctx.fillText(s.glyph,x,y+r*0.15)}
     } else {
       const x=lerp(me.x,tgt.x,z),y=lerp(me.y,tgt.y,z),r=lerp(26,8,z);
@@ -961,6 +979,7 @@ function draw(){
 function hud(){
   if(screen!=='duel')return;const e=S.e;
   $('eHp').style.width=(e.hp/e.def.hp*100)+'%';$('eTxt').textContent=e.hp+' / '+e.def.hp;
+  $('pName').textContent=S.p.poison>0?'You · poisoned':'You';
   $('pHp').style.width=(S.p.hp/S.p.max*100)+'%';$('pTxt').textContent=S.p.hp+' / '+S.p.max;
   const fx=[];if(e.burn>0)fx.push('Burning');if(e.slow>0)fx.push('Slowed');if(e.st==='frozen')fx.push(e.asleep?'Asleep':'Frozen');$('eFx').textContent=fx.join(' · ');
   $('slots').querySelectorAll('.slot').forEach(b=>{const k=b.dataset.k,c=S.cds[k]||0;b.classList.toggle('wait',c>0);b.querySelector('.cd').style.height=(c/SPELLS[k].cd*100)+'%'});

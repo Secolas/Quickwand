@@ -39,6 +39,7 @@ Laz wants a wizard school game to ride the Harry Potter trend (the HBO series), 
 - `endRun()`: winning sets `META.passed` and offers the next year; losing offers the same year again. After Year 3 it says Years 4 to 7 are not built.
 - Starting health per year: 24, 26, 28. Ambushers get +15% health per year, the sparring partner +30%. A step in `RUN.rows` can carry `up` (health multiplier).
 - Creature attacks are `FOES` entries with flags instead of names in code: `curse` (seconds asleep; goes through Parry), `heavy` (a normal Parry blocks half), `glyph`, `word`, `zz`, `thru`. Troll: Boulder, Club smash. Serpent: Venom, Stone gaze (through Parry, 2.6 s as stone), Tail lash. Wolf: Lunge (very fast), Howl, Bite.
+- **Creature attacks are not spells** (his question, 2026-12-05: "the serpent or ogre don't know spells but you can parry?"): Parry blocks them like any spell, but they are drawn as what they are through `look` (`foeShot()`): `rock`, `drop`, `swipe`, `claw`, `ring`, `eye`. Venom has `poison:3`: a hit that is not parried costs 1 health a second for 3 seconds (`S.p.poison`, "You · poisoned" by the health bar); Mend or a healing potion cures it.
 
 ### Phone and desktop (his request, 2026-12-05)
 

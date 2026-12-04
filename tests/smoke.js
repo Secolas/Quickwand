@@ -89,10 +89,11 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   ok(await E(()=>!!__qw.RUN.ambDone[__qw.RUN.row]),'then the run carries on to the node that was picked');
 
   await E(()=>{__qw.RUN.book=['gust','mirror','ember','hex'];__qw.open('duel','vell')});await scr('intro');await p.click('#inGo');await fight();
-  await E(()=>{__qw.S.p.hp=__qw.S.p.max=999});
+  await E(()=>{const S=__qw.S;S.p.hp=S.p.max=999;S.e.st='idle';S.e.t=30}); // he waits while the spells are tried
   await shape('caret');await p.waitForFunction(()=>__qw.S.e.burn>0,null,{timeout:3000});ok(true,'a peak casts Ember and sets him on fire');
   await shape('spiral',{x:106,y:420,s:200},1);await p.waitForFunction(()=>__qw.S.e.slow>0,null,{timeout:3000});ok(true,'a spiral casts Hex and slows him');
   await shape('tri');ok(await E(()=>__qw.S.p.wardUntil>__qw.S.clock),'a triangle raises the Mirror');
+  await E(()=>{__qw.S.e.t=0});
   await p.waitForFunction(()=>__qw.S.cds.gust===0&&__qw.S.shots.some(s=>s.own==='foe')&&__qw.S.clock>__qw.S.p.wardUntil,null,{timeout:30000,polling:'raf'});
   await shape('side',{x:106,y:420,s:200},1);
   ok(await E(()=>__qw.S.cds.gust>0&&!__qw.S.shots.some(s=>s.own==='foe'&&s.t>0.3)),'a sideways swipe casts Gust and blows the spell away');
@@ -143,6 +144,13 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   await p.waitForFunction(()=>__qw.S.p.sleep>0&&__qw.S.p.zz==='Stone',null,{timeout:5000});
   ok(true,'the stone gaze goes through Parry and turns you to stone');
   await p.waitForFunction(()=>__qw.S.p.sleep===0,null,{timeout:8000});
+  await E(()=>{const S=__qw.S;S.shots=[];S.pend=[];S.e.st='wind';S.e.spell='venom';S.e.windMax=1;S.e.t=0.05});
+  await p.waitForFunction(()=>__qw.S.p.poison>0,null,{timeout:8000});
+  await p.screenshot({path:path.join(__dirname,'shot-phone-venom.png')});
+  const hp0=await E(()=>__qw.S.p.hp);await p.waitForFunction(h=>__qw.S.p.hp<h,hp0,{timeout:4000});
+  ok((await p.textContent('#pName'))==='You · poisoned','venom poisons: health keeps dropping after the hit');
+  await E(()=>{const S=__qw.S;S.shots=[];S.pend=[];S.e.st='idle';S.e.t=9;S.p.poison=3;S.cds.mend=0});
+  await shape('down');ok(await E(()=>__qw.S.p.poison===0&&__qw.S.cds.mend>0),'Mend cures the poison');
   await win();await scr('end');
   ok((await p.textContent('#endT'))==='Year 2 passed'&&await E(()=>__qw.META.passed===2)&&(await p.textContent('#againBtn'))==='Start Year 3','beating the boss passes the year and opens Year 3');
   await p.click('#againBtn');await p.waitForFunction(()=>__qw.screen==='choice'||__qw.screen==='msg');
