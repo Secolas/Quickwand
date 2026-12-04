@@ -15,6 +15,11 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   async function stroke(pts,steps=3){await p.mouse.move(pts[0][0],pts[0][1]);await p.mouse.down();for(const q of pts.slice(1))await p.mouse.move(q[0],q[1],{steps});await p.mouse.up()}
   const shape=async(id,box={x:106,y:420,s:200},steps=3)=>{const pts=await p.evaluate(i=>__qw.shapePts(i),id);await stroke(pts.map(q=>[box.x+q[0]*box.s,box.y+q[1]*box.s]),steps)};
   const fight=()=>p.waitForFunction(()=>__qw.screen==='duel'&&__qw.S.phase==='fight',null,{timeout:8000});
+  // after a boss: its chest (walk on without Unlock, or open it and take ingredients), then the end screen
+  const bossEnd=async()=>{let r={opened:false};await p.waitForFunction(()=>['msg','lab'].includes(__qw.screen),null,{timeout:8000});
+    if(await E(()=>__qw.screen==='lab')){const cb=await p.locator('#mini').boundingBox();await shape('ell',{x:cb.x+cb.width*0.16,y:cb.y+cb.width*0.16,s:cb.width*0.68});await scr('choice');r={opened:true,total:await p.locator('#chCards .opt').count(),boons:await p.locator('#chCards [data-kind=boon]').count(),text:await p.textContent('#chP')};await p.click('#chCards [data-kind=mats]')}
+    else await p.click('#msgBtn');
+    await scr('end');return r};
   const win=async()=>{await E(()=>{const S=__qw.S;S.e.hp=1;S.e.st='idle';S.e.t=9;S.shots=[];S.pend=[];for(const k in S.cds)S.cds[k]=0;S.p.sleep=0});
     const id=await E(()=>__qw.RUN.book.find(k=>__qw.SPELLS[k].dmg>0));await shape(await E(i=>__qw.SPELLS[i].shape,id))};
 
@@ -65,6 +70,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   ok((await p.textContent('#chP')).includes('You pick up 1 spring water, 1 moth wing')&&await E(()=>__qw.META.mats.moth===1&&__qw.META.mats.water===4),'Pip drops a moth wing and spring water');
   await p.click('#chCards [data-kind=heart]');await scr('map');
   ok((await p.textContent('#matList')).includes('1 moth wing'),'the map lists your ingredients');
+  ok(await E(()=>__qw.RUN.rows.flat().filter(n=>n.chest).length===1&&__qw.RUN.rows[3][0].chest===true),'in Year 1 one rival drops a chest');
   ok(await E(()=>__qw.RUN.maxHp===28&&__qw.RUN.hp===28&&__qw.RUN.row===1),'the heart adds 4 max health and the map moves on');
 
   await p.click('.node.open[data-t=spell]');await scr('choice');
@@ -218,8 +224,8 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   await p.screenshot({path:path.join(__dirname,'shot-phone-chest.png')});
   const cb=await p.locator('#mini').boundingBox();
   await shape('ell',{x:cb.x+cb.width*0.16,y:cb.y+cb.width*0.16,s:cb.width*0.68});await scr('choice');
-  const nb=await p.locator('#chCards [data-kind=boon]').count(),nw=await p.locator('#chCards [data-kind=wand]').count();
-  ok((await p.textContent('#chT'))==='Pick a treasure'&&nb+nw===3&&nw<=1,'drawing Unlock opens the chest: 3 things to pick from, at most one of them a wand');
+  const nb=await p.locator('#chCards [data-kind=boon]').count(),nw=await p.locator('#chCards [data-kind=wand]').count(),nm=await p.locator('#chCards [data-kind=mats]').count();
+  ok((await p.textContent('#chT'))==='Pick a treasure'&&nb+nw+nm===3&&nw<=1&&nm===1&&nb>=1,'drawing Unlock opens the chest: a treasure, a pouch of ingredients, and a wand or a second treasure');
   await p.screenshot({path:path.join(__dirname,'shot-phone-loot.png')});
   await p.click('#chCards [data-kind=boon]');await scr('map');
   ok(await E(()=>__qw.RUN.boons.length===1)&&await p.isVisible('#boonList'),'the treasure is kept for the year and listed on the map');
@@ -229,6 +235,18 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   await p.screenshot({path:path.join(__dirname,'shot-phone-wand.png')});
   await p.click('#chCards [data-kind=wand]');await scr('map');
   ok(await E(()=>__qw.META.wand==='willow'&&JSON.parse(localStorage.getItem('quickwand.meta')).wand==='willow')&&(await p.textContent('#wandList')).startsWith('Willow wand'),'taking it replaces your wand, for good');
+  // a rival drops a chest: shut without Unlock, open with it
+  await E(()=>{__qw.RUN.book=['spark','parry','mend'];__qw.open('duel','bram',true)});await scr('intro');await p.click('#inGo');await fight();await win();await scr('choice');
+  ok((await p.textContent('#chP')).includes('A locked chest is left behind too.'),'the reward screen says the rival dropped a chest');
+  await p.click('#chCards [data-kind=heart]');await scr('msg');
+  ok((await p.textContent('#msgT'))==='You cannot open it'&&(await p.textContent('#msgP')).startsWith('Bram Hollis dropped a locked chest.'),'after the reward the chest stays shut without Unlock');
+  await p.click('#msgBtn');await scr('map');
+  await E(()=>{__qw.RUN.slots=4;__qw.RUN.book=['spark','parry','unlock','mend'];__qw.open('duel','bram',true)});await scr('intro');await p.click('#inGo');await fight();await win();await scr('choice');
+  await p.click('#chCards [data-kind=heart]');await scr('lab');
+  const cb2=await p.locator('#mini').boundingBox();await shape('ell',{x:cb2.x+cb2.width*0.16,y:cb2.y+cb2.width*0.16,s:cb2.width*0.68});await scr('choice');
+  const pouch=await p.locator('#chCards [data-kind=mats] b').first().textContent(),before=await E(()=>JSON.stringify(__qw.META.mats));
+  await p.click('#chCards [data-kind=mats]');await scr('map');
+  ok(await E(b=>{const o=JSON.parse(b),n=__qw.META.mats;return Object.keys(n).some(k=>n[k]===(o[k]||0)+3)},before),'with Unlock it opens on top of the reward: '+pouch+' adds 3 ingredients');
   await E(()=>{__qw.RUN.boons=['spark','brew'];__qw.RUN.row=7;__qw.open('boss','serpent')});await scr('intro');
   ok((await p.textContent('#inName'))==='The Well Serpent','the Year 2 boss is the Well Serpent');
   await p.screenshot({path:path.join(__dirname,'shot-phone-serpent.png')});
@@ -257,7 +275,8 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   ok((await p.textContent('#pName'))==='You · poisoned','venom poisons: health keeps dropping after the hit');
   await E(()=>{const S=__qw.S;S.shots=[];S.pend=[];S.e.st='idle';S.e.t=9;S.p.poison=3;S.cds.mend=0});
   await shape('down');ok(await E(()=>__qw.S.p.poison===0&&__qw.S.cds.mend>0),'Mend cures the poison');
-  await win();await scr('end');
+  await win();const be=await bossEnd();
+  ok(be.opened&&be.total===3&&be.boons===0&&be.text.includes('keep for good'),'the boss drops a chest too, with only a wand and ingredients inside');
   ok((await p.textContent('#endT'))==='Year 2 passed'&&await E(()=>__qw.META.passed===2)&&(await p.textContent('#againBtn'))==='Start Year 3','beating the boss passes the year and opens Year 3');
   await p.click('#againBtn');await p.waitForFunction(()=>__qw.screen==='choice'||__qw.screen==='msg');
   if(await E(()=>__qw.screen==='choice'))await p.click('#chSkip');
@@ -271,7 +290,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   await E(()=>{__qw.S.p.hp=__qw.S.p.max=999});
   await p.waitForFunction(()=>__qw.S.shots.some(s=>s.own==='foe'&&s.t>0.4),null,{timeout:20000});
   await p.screenshot({path:path.join(__dirname,'shot-phone-wolf.png')});
-  await win();await scr('end');
+  await win();await bossEnd();
   ok((await p.textContent('#endT'))==='Year 3 passed'&&(await p.textContent('#againBtn'))==='Start Year 4','passing Year 3 opens Year 4');
 
   // years 4 to 7
@@ -300,7 +319,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   await E(()=>{const S=__qw.S;S.shots=[];S.pend=[];S.e.st='guard';S.e.guard=6;S.e.ward=true;S.cds.storm=0});
   await shape('zig');await p.waitForFunction(()=>__qw.S.e.hp<__qw.S.e.def.hp&&__qw.S.e.st!=='guard',null,{timeout:3000});
   ok(true,'Storm breaks the Mirror');
-  await win();await scr('end');
+  await win();await bossEnd();
   ok((await p.textContent('#againBtn'))==='Start Year 6','passing Year 5 opens Year 6');
 
   await p.click('#againBtn');await scr('choice');await p.click('#chSkip');await scr('msg');await p.click('#msgBtn');await scr('map');
@@ -320,7 +339,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   await p.waitForFunction(()=>__qw.S.shots.filter(s=>s.own==='foe').length>=3,null,{timeout:8000,polling:'raf'});
   await p.screenshot({path:path.join(__dirname,'shot-phone-drake.png')});
   ok(true,'fire breath is a stream of shots');
-  await E(()=>{__qw.S.shots=[];__qw.S.pend=[]});await win();await scr('end');
+  await E(()=>{__qw.S.shots=[];__qw.S.pend=[]});await win();await bossEnd();
 
   await p.click('#againBtn');await scr('choice');await p.click('#chSkip');await scr('msg');
   ok((await p.textContent('#msgT'))==='Seventh year','Year 7 opens after the drake');
@@ -328,7 +347,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   await p.screenshot({path:path.join(__dirname,'shot-phone-map7.png')});
   await E(()=>{__qw.RUN.row=7;__qw.open('boss','vellk')});await scr('intro');
   await p.screenshot({path:path.join(__dirname,'shot-phone-vell.png')});
-  await p.click('#inGo');await fight();await E(()=>{__qw.S.p.hp=__qw.S.p.max=999});await win();await scr('end');
+  await p.click('#inGo');await fight();await E(()=>{__qw.S.p.hp=__qw.S.p.max=999});await win();await bossEnd();
   ok((await p.textContent('#endT'))==='Year 7 passed'&&(await p.textContent('#againBtn'))==='Back to the title'&&(await p.textContent('#endP')).includes('graduate'),'beating Vell in Year 7 ends the game: you graduate');
   await p.click('#againBtn');await scr('title');
   ok(await p.locator('.yr:disabled').count()===0,'all 7 years stay open on the title');

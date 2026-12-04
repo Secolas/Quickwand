@@ -186,7 +186,7 @@ p{margin:0;color:var(--soft)}
         <li>A spell you learn is yours for good. Your spellbook holds 2 spells in Year 1, 3 in Year 2 and 4 after that.</li>
         <li>In Years 6 and 7 you can master a spell: it is ready sooner and hits harder.</li>
         <li>You hold one wand. Better ones turn up in chests and in the bags raiders drop, and a wand you take is yours for good.</li>
-        <li>From Year 2 there are locked chests on the map. They only open with Unlock in your spellbook, and hold a treasure that lasts the year.</li>
+        <li>Some rivals and every boss drop a locked chest, and from Year 2 there is one on the map. A chest only opens with Unlock in your spellbook. Inside: a treasure that lasts the year, a wand or ingredients.</li>
       </ul>
       <div class="guide" id="helpGuide"></div>
       <button class="big" id="helpBack">Back</button>
@@ -536,12 +536,13 @@ const openYear=()=>Math.min(BUILT,META.passed+1);
 const weakLine=d=>[d.weak?'Weak to '+EL[d.weak]:'',d.resist?'Resists '+EL[d.resist]:''].filter(Boolean);
 const matN=k=>(META.mats&&META.mats[k])||0;
 const taught=k=>!RUN||POTIONS[k].year<=RUN.year;
+const addMat=(m,n)=>{if(!META.mats)META.mats={};META.mats[m]=matN(m)+n};
 const canBrew=k=>taught(k)&&POTIONS[k].needs.every(m=>matN(m)>0);
 const matLine=o=>Object.keys(MATS).filter(m=>o[m]>0).map(m=>o[m]+' '+MATS[m]).join(', ');
 // What a beaten opponent leaves behind: their own ingredient and spring water. A boss leaves two of its own.
 function dropMats(foe,boss){
-  const own=DROPS[foe]||'sunleaf',got={water:1};got[own]=boss?2:1;if(!META.mats)META.mats={};
-  for(const m in got)META.mats[m]=matN(m)+got[m];saveMeta();return got;
+  const own=DROPS[foe]||'sunleaf',got={water:1};got[own]=boss?2:1;
+  for(const m in got)addMat(m,got[m]);saveMeta();return got;
 }
 const has=k=>!!(RUN&&RUN.boons&&RUN.boons.includes(k));
 const mastered=id=>!!(META.master&&META.master.includes(id));
@@ -552,10 +553,12 @@ function masterSpell(id){META.master=META.master||[];if(!META.master.includes(id
 function learnForGood(id){if(!META.known.includes(id)){META.known.push(id);saveMeta()}}
 function newRun(y,book){
   const Y=YEARS[y-1];let spar=false,chest=y<2;
+  // Which rivals drop a locked chest: about 1 in 3. Year 1 has exactly one, as a first look at chests.
+  const drops=i=>y<2?i===1:Math.random()<1/3;
   const pick2=force=>{const pool=['spell','potion','dorm'];if(!spar)pool.push('spar');if(!chest)pool.push('chest');const two=shuffle(pool).slice(0,2);
     if(force&&!chest&&!two.includes('chest'))two[1]='chest';
-    return two.map(t=>{if(t==='spar'){spar=true;return {t:'duel',foe:Y.spar,up:1+0.3*(y-1)}}if(t==='chest')chest=true;return {t}})};
-  const D=i=>[{t:'duel',foe:Y.duels[i][0],up:Y.duels[i][1]||1}];
+    return two.map(t=>{if(t==='spar'){spar=true;return {t:'duel',foe:Y.spar,up:1+0.3*(y-1),chest:drops(-1)}}if(t==='chest')chest=true;return {t}})};
+  const D=i=>[{t:'duel',foe:Y.duels[i][0],up:Y.duels[i][1]||1,chest:drops(i)}];
   RUN={year:y,slots:Y.slots,rows:[D(0),[{t:'spell'},{t:'potion'}],pick2(),D(1),pick2(true),D(2),[{t:'dorm'},{t:'potion'}],[{t:'boss',foe:Y.boss}]],
     amb:ambushPlan(Y.amb),ambDone:{},row:0,cur:0,picks:[],hp:Y.hp,maxHp:Y.hp,book:book.slice(0,Y.slots),potions:[{k:'heal',q:1}],boons:[],stats:{duels:0,perfect:0,inter:0}};
   save();
@@ -679,20 +682,24 @@ function wandScreen(id,then){
     cards:[{svg:ico(ICON.wand),name:'Take the '+w.name.toLowerCase(),desc:w.desc,kind:'wand',on:()=>{META.wand=id;saveMeta();then()}},
       {svg:ico(ICON.wand),name:'Keep my '+mine.name.toLowerCase(),desc:mine.desc,kind:'keep',on:then}]});
 }
-function chestNode(){
+// A locked chest: on the map, dropped by a rival (`from`), or by a boss (`perm`: it holds only things kept for good).
+function chestNode(then,from,perm){
+  then=then||nextNode;const who=from?(FOE_DEFS[from].short||FOE_DEFS[from].name)+' dropped a locked chest. ':'';
   if(!RUN.book.includes('unlock')){const knows=META.known.includes('unlock');
-    msg('Locked chest','You cannot open it',knows?'You know Unlock, but you left it at school this year. A chest only opens with Unlock in your spellbook.':'It only opens with the Unlock spell in your spellbook. Unlock is taught in spell class from Year 2.',nextNode,'Walk on');return}
-  LAB={mode:'trace',spell:'unlock',chest:true,n:2,stroke:null,trail:null,done:false,miss:0};
-  labOpen('Locked chest','Cast Unlock','Draw the L to open the lock.');labText();
+    msg('Locked chest','You cannot open it',who+(knows?'You know Unlock, but you left it at school this year. A chest only opens with Unlock in your spellbook.':'It only opens with the Unlock spell in your spellbook. Unlock is taught in spell class from Year 2.'),then,'Walk on');return}
+  LAB={mode:'trace',spell:'unlock',chest:{then,perm:!!perm},n:2,stroke:null,trail:null,done:false,miss:0};
+  labOpen('Locked chest','Cast Unlock',who+'Draw the L to open the lock.');labText();
 }
-function chestLoot(){
-  const wd=Math.random()<0.6?findableWand():null;
-  const pool=shuffle(Object.keys(BOONS).filter(k=>!has(k)&&(!BOONS[k].need||RUN.book.includes(BOONS[k].need)))).slice(0,wd?2:3);
-  const wcard=wd?[{svg:ico(ICON.wand),name:WANDS[wd].name,desc:WANDS[wd].desc,note:'A wand · kept for good · replaces your '+WANDS[myWand()].name.toLowerCase(),kind:'wand',on:()=>{META.wand=wd;saveMeta();nextNode()}}]:[];
-  choice({kicker:'The chest opens',title:'Pick a treasure',text:'A treasure lasts until the end of this year. A wand is yours for good.',cols:3,
-    cards:wcard.concat(pool.map(k=>{const b=BOONS[k];return {svg:b.need?shapeSvg(SPELLS[b.need].shape):ico(ICON[b.icon]),name:b.name,desc:b.desc,note:b.need?'Boosts '+SPELLS[b.need].name:b.icon==='potion'?'Boosts potions':'',kind:'boon',
-      on:()=>{RUN.boons.push(k);if(k==='heart'){RUN.maxHp+=6;RUN.hp=Math.min(RUN.maxHp,RUN.hp+6)}nextNode()}}})),
-    skip:{label:'Leave it',on:nextNode}});
+function chestLoot(then,perm){
+  then=then||nextNode;const wd=perm||Math.random()<0.6?findableWand():null;
+  const pool=perm?[]:shuffle(Object.keys(BOONS).filter(k=>!has(k)&&(!BOONS[k].need||RUN.book.includes(BOONS[k].need)))).slice(0,wd?1:2);
+  const wcard=wd?[{svg:ico(ICON.wand),name:WANDS[wd].name,desc:WANDS[wd].desc,note:'A wand · kept for good · replaces your '+WANDS[myWand()].name.toLowerCase(),kind:'wand',on:()=>{META.wand=wd;saveMeta();then()}}]:[];
+  const bcards=pool.map(k=>{const b=BOONS[k];return {svg:b.need?shapeSvg(SPELLS[b.need].shape):ico(ICON[b.icon]),name:b.name,desc:b.desc,note:b.need?'Boosts '+SPELLS[b.need].name+' · this year':b.icon==='potion'?'Boosts potions · this year':'This year',kind:'boon',
+    on:()=>{RUN.boons.push(k);if(k==='heart'){RUN.maxHp+=6;RUN.hp=Math.min(RUN.maxHp,RUN.hp+6)}then()}}});
+  const mcards=shuffle(Object.keys(MATS).filter(m=>m!=='water')).slice(0,3-wcard.length-bcards.length).map(m=>{const P=POTIONS[Object.keys(POTIONS).find(k=>POTIONS[k].needs[0]===m)];
+    return {svg:ico(ICON[P.icon]),name:'Pouch of '+MATS[m],desc:'3 '+MATS[m]+', for the '+P.name.toLowerCase()+'.',note:'Ingredients · kept for good',kind:'mats',on:()=>{addMat(m,3);saveMeta();then()}}});
+  choice({kicker:'The chest opens',title:'Pick a treasure',text:perm?'The year is over, so this chest holds only things you keep for good.':'A treasure lasts until the end of this year. A wand and ingredients are yours for good.',cols:3,
+    cards:wcard.concat(bcards,mcards),skip:{label:'Leave it',on:then}});
 }
 function learnSpell(id,then){
   learnForGood(id);
@@ -702,10 +709,11 @@ function learnSpell(id,then){
     skip:{label:'Keep my spellbook',on:then}});
 }
 function rewardScreen(foe){
-  const d=FOE_DEFS[foe],cards=shuffle(unknown()).slice(0,2).map(id=>spellCard(id,()=>learnSpell(id,nextNode)));
-  cards.push({svg:ico(ICON.heart),name:'Stronger heart',desc:'+4 max health, and heal 4.',kind:'heart',on:()=>{RUN.maxHp+=4;RUN.hp=Math.min(RUN.maxHp,RUN.hp+4);nextNode()}});
-  if(cards.length<3)cards.push({svg:ico(ICON.dorm),name:'Catch your breath',desc:'Heal 8 health.',kind:'rest',on:()=>{RUN.hp=Math.min(RUN.maxHp,RUN.hp+8);nextNode()}});
-  choice({kicker:'You beat '+d.name,title:'Pick a reward',text:d.win+(S.got?' You pick up '+matLine(S.got)+'.':''),cards,cols:3});
+  const nd=RUN.rows[RUN.row][RUN.cur],after=()=>nd.chest?chestNode(nextNode,foe):nextNode();
+  const d=FOE_DEFS[foe],cards=shuffle(unknown()).slice(0,2).map(id=>spellCard(id,()=>learnSpell(id,after)));
+  cards.push({svg:ico(ICON.heart),name:'Stronger heart',desc:'+4 max health, and heal 4.',kind:'heart',on:()=>{RUN.maxHp+=4;RUN.hp=Math.min(RUN.maxHp,RUN.hp+4);after()}});
+  if(cards.length<3)cards.push({svg:ico(ICON.dorm),name:'Catch your breath',desc:'Heal 8 health.',kind:'rest',on:()=>{RUN.hp=Math.min(RUN.maxHp,RUN.hp+8);after()}});
+  choice({kicker:'You beat '+d.name,title:'Pick a reward',text:d.win+(S.got?' You pick up '+matLine(S.got)+'.':'')+(nd.chest?' A locked chest is left behind too.':''),cards,cols:3});
 }
 function addPotion(p){if(RUN.potions.length<3){RUN.potions.push(p);return true}
   let w=0;RUN.potions.forEach((x,i)=>{if(x.q<RUN.potions[w].q)w=i});if(RUN.potions[w].q<p.q){RUN.potions[w]=p;return true}return false}
@@ -785,7 +793,7 @@ mini.addEventListener('pointermove',e=>{if(!LAB||!LAB.down||LAB.done)return;cons
 const labUp=()=>{if(!LAB)return;LAB.down=false;if(LAB.mode==='pour'&&LAB.pouring&&!LAB.done)pourEnd(false);
   if(LAB.mode==='trace'&&LAB.stroke&&!LAB.done){const pts=LAB.stroke;LAB.stroke=null;const r=recognize(pts);
     if(r.why==='tap')return;const ok=r.k===SPELLS[LAB.spell].shape;LAB.trail={pts,ok,t:0.5};
-    if(ok){LAB.n++;LAB.miss=0;sfx.cast();if(LAB.n>=3){LAB.done=true;sfx.good();const id=LAB.spell,ms=LAB.master,ch=LAB.chest;setTimeout(()=>{LAB=null;if(ch)chestLoot();else if(ms){masterSpell(id);msg('Spell class',SPELLS[id].name+' mastered','It is now ready 30% sooner'+(SPELLS[id].dmg>0?' and does 1 more damage':id==='mend'?' and heals 5':'')+'. Mastered spells show a + after their name.',nextNode)}else learnSpell(id,nextNode)},700)}}
+    if(ok){LAB.n++;LAB.miss=0;sfx.cast();if(LAB.n>=3){LAB.done=true;sfx.good();const id=LAB.spell,ms=LAB.master,ch=LAB.chest;setTimeout(()=>{LAB=null;if(ch)chestLoot(ch.then,ch.perm);else if(ms){masterSpell(id);msg('Spell class',SPELLS[id].name+' mastered','It is now ready 30% sooner'+(SPELLS[id].dmg>0?' and does 1 more damage':id==='mend'?' and heals 5':'')+'. Mastered spells show a + after their name.',nextNode)}else learnSpell(id,nextNode)},700)}}
     else{LAB.miss=1.5;sfx.fizzle()}
     labText()}};
 mini.addEventListener('pointerup',labUp);mini.addEventListener('pointercancel',labUp);
@@ -1001,7 +1009,7 @@ function endDuel(win){
   if(S.phase==='end')return;S.phase='end';S.drink=null;$('drink').hidden=true;const foe=S.foe;
   if(win){S.got=dropMats(foe,!S.ambush&&RUN.rows[RUN.row][RUN.cur].t==='boss');RUN.stats.duels++;RUN.hp=Math.min(RUN.maxHp,Math.max(1,S.p.hp)+4);float('You win!',W/2,H*0.6,'#9d8cff',40);sfx.good()}
   else float('Defeated',W/2,H*0.6,'#ff8a8a',40);
-  setTimeout(()=>{if(!win)endRun(false);else if(S.ambush)ambushWon(foe);else if(RUN.rows[RUN.row][RUN.cur].t==='boss')nextNode();else rewardScreen(foe)},1300);
+  setTimeout(()=>{if(!win)endRun(false);else if(S.ambush)ambushWon(foe);else if(RUN.rows[RUN.row][RUN.cur].t==='boss')chestNode(nextNode,foe,true);else rewardScreen(foe)},1300);
 }
 function float(text,x,y,col='#f2f2f5',size=22){S.floats.push({text,x,y,col,size,t:1.1})}
 function burst(x,y,col,n=18,sp=220){for(let i=0;i<n;i++){const a=Math.random()*TAU,v=sp*(0.3+Math.random());S.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:0.5+Math.random()*0.4,col,s:2+Math.random()*3})}}
@@ -1288,7 +1296,7 @@ $('contBtn').onclick=()=>{wake();RUN=loadRun();if(RUN)showMap();else startYear(s
 goTitle();
 window.__qw={get S(){return S},get RUN(){return RUN},get LAB(){return LAB},get screen(){return screen},recognize,shapePts,SPELLS,FOE_DEFS,FOES,YEARS,BOONS,WANDS,POTIONS,MATS,DROPS,tip(){return tipPos()},myWand(){return Object.assign({hudTop},wandGeo())},findWand(id){wandScreen(id,showMap)},get META(){return META},
   setMeta(m){META=Object.assign({passed:0,known:START_KNOWN.slice(),book:START_KNOWN.slice(),master:[]},m);saveMeta();goTitle()},
-  open(t,foe){RUN.cur=0;RUN.ambDone[RUN.row]=1;RUN.rows[RUN.row]=[foe?{t,foe}:{t}];enterNode(0)},ambush(foe){RUN.amb[RUN.row]=foe;delete RUN.ambDone[RUN.row];showMap()}};
+  open(t,foe,chest){RUN.cur=0;RUN.ambDone[RUN.row]=1;RUN.rows[RUN.row]=[foe?{t,foe,chest:!!chest}:{t}];enterNode(0)},ambush(foe){RUN.amb[RUN.row]=foe;delete RUN.ambDone[RUN.row];showMap()}};
 }
 </script>
 </body>
