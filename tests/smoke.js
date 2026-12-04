@@ -123,6 +123,22 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   await p.click('#contBtn');await scr('map');ok(await E(()=>__qw.RUN.row===0),'Continue opens the saved map');
   await p.screenshot({path:path.join(__dirname,'shot-phone-map.png')});
 
+  // weaknesses
+  await E(()=>{__qw.RUN.book=['ember','frost','spark','storm'];__qw.open('duel','imp')});await scr('intro');
+  const tips=await p.textContent('#inMoves');
+  ok(tips.includes('Weak to ice')&&tips.includes('Resists fire'),'a creature shows its weakness before the fight');
+  await p.screenshot({path:path.join(__dirname,'shot-phone-weak.png')});
+  await p.click('#inGo');await fight();
+  await E(()=>{const S=__qw.S;S.p.hp=S.p.max=999;S.e.st='idle';S.e.t=30});
+  await shape('caret');await p.waitForFunction(()=>__qw.S.floats.some(f=>f.text==='Resists fire'),null,{timeout:3000});
+  ok(await E(()=>__qw.S.e.burn===0&&__qw.S.e.hp===12),'fire hardly works on the Cinder Imp: no burn, no damage');
+  await shape('v');await p.waitForFunction(()=>__qw.S.e.st==='frozen',null,{timeout:3000});
+  ok(await E(()=>__qw.S.e.hp===10&&__qw.S.e.frozen>3),'ice is its weakness: double damage and a longer freeze');
+  ok((await p.textContent('#eFx')).startsWith('Weak to ice · Resists fire'),'the weakness stays on screen during the fight');
+  await p.screenshot({path:path.join(__dirname,'shot-phone-weak2.png')});
+  await E(()=>__qw.open('duel','pip'));await scr('intro');
+  ok(!(await p.textContent('#inMoves')).includes('Weak'),'students and teachers have no weakness');
+
   // years
   await p.reload();await E(()=>__qw.setMeta({passed:1,known:['spark','parry','mend','gust'],book:['spark','parry']}));
   ok(await p.locator('.yr.on').getAttribute('data-y')==='2'&&await p.locator('.yr:disabled').count()===5&&(await p.textContent('#newBtn'))==='Start Year 2','passing Year 1 opens Year 2');
