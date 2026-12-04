@@ -36,7 +36,7 @@ p{margin:0;color:var(--soft)}
 #eFx{min-height:16px;margin-top:4px;color:var(--acc)}
 .bot{position:absolute;left:0;right:0;bottom:0;padding:0 max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 12px) max(16px,env(safe-area-inset-left,0px));pointer-events:none}
 .bot .in{display:flex;flex-direction:column;gap:10px}
-.slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.slots{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
 .slot{position:relative;height:60px;border-radius:8px;border:1px solid var(--acc);background:rgba(26,28,39,.85);font-weight:600;font-size:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;overflow:hidden;pointer-events:auto;padding:0}
 .slot svg{width:22px;height:22px;stroke-width:2.2}
 .slot .cd{position:absolute;left:0;right:0;bottom:0;height:0;background:rgba(10,11,16,.75)}
@@ -72,6 +72,13 @@ p{margin:0;color:var(--soft)}
 @media(min-width:640px){.cards.c3{grid-template-columns:repeat(3,minmax(0,1fr))}.cards.c2{grid-template-columns:repeat(2,minmax(0,1fr))}.cards.c4{grid-template-columns:repeat(4,minmax(0,1fr))}.cards.c3 .opt,.cards.c4 .opt{flex-direction:column;align-items:flex-start;padding:16px}}
 .logo{font:700 clamp(44px,12vw,72px)/1 'Pixelify Sans',Inter,sans-serif;color:var(--acc)}
 .keys{font-size:12px;color:var(--mute)}
+.years{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.yr{height:52px;border:1px solid var(--line);border-radius:10px;background:var(--deep);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.yr b{font-size:14px}.yr span{font-size:11px;color:var(--mute)}
+.yr.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.yr:disabled{opacity:.55;cursor:default}
+.opt.sel{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.opt.sel i{color:var(--acc)}
 @media(pointer:coarse){.keys{display:none}}
 .guide{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 @media(min-width:640px){.guide{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -152,7 +159,9 @@ p{margin:0;color:var(--soft)}
     <div class="card">
       <div class="logo">Quickwand</div>
       <p>A wizard school duel game. Draw your spells faster than your rival.</p>
-      <button class="big" id="newBtn">New school year</button>
+      <div class="years" id="yearRow"></div>
+      <div class="small" id="yearNote"></div>
+      <button class="big" id="newBtn">Start Year 1</button>
       <button class="ghost" id="contBtn" hidden>Continue</button>
       <button class="ghost" id="helpBtn">How to duel</button>
       <div class="keys">Mouse: hold the button and draw. Space: hold to drink. 1 2 3: pick a potion. Esc: pause.</div>
@@ -168,6 +177,7 @@ p{margin:0;color:var(--soft)}
         <li>Spark your rival while they are charging to stop the spell.</li>
         <li>A curse goes through a parry. Stop it before it flies, or blow it away.</li>
         <li>Your health carries over from duel to duel. Rest in the dorm or brew potions.</li>
+        <li>A spell you learn is yours for good. Each year your spellbook holds one more: 2, then 3, then 4.</li>
       </ul>
       <div class="guide" id="helpGuide"></div>
       <button class="big" id="helpBack">Back</button>
@@ -177,7 +187,7 @@ p{margin:0;color:var(--soft)}
   <section class="scr" id="map" hidden>
     <div class="mapgrid">
       <div class="mapcol">
-        <div class="row"><h2>Glyphwick · Year 1</h2><span class="small" id="mapStep" style="white-space:nowrap"></span></div>
+        <div class="row"><h2 id="mapTitle">Glyphwick · Year 1</h2><span class="small" id="mapStep" style="white-space:nowrap"></span></div>
         <div><div class="row"><span class="small">Health</span><span class="small" id="mapHp"></span></div><div class="bar acc"><i id="mapHpBar"></i></div></div>
         <div class="mapbox" id="mapBox"></div>
       </div>
@@ -235,7 +245,8 @@ p{margin:0;color:var(--soft)}
         <div><b id="sPar">0</b><span>Perfect parries</span></div>
         <div><b id="sInt">0</b><span>Spells stopped</span></div>
       </div>
-      <button class="big" id="againBtn">New school year</button>
+      <button class="big" id="againBtn">Try again</button>
+      <button class="ghost" id="homeBtn">Title</button>
     </div>
   </section>
 
@@ -334,14 +345,21 @@ const SPELLS={
   mirror:{name:'Mirror',shape:'tri',how:'Triangle',cd:10,desc:'For 3 seconds, sends back the next spell, even a curse.'},
   mend:{name:'Mend',shape:'down',how:'Flick down',cd:10,desc:'Heals 3 health.'}
 };
-const START_BOOK=['spark','parry','frost','storm'];
 const FOES={
   fire:{wind:0.85,travel:1.3,dmg:4,col:'#ff8a3d',core:'#ffe1a0',label:'FIREBALL',volley:[0],gap:0,tip:'Fireball: parry it.'},
   twin:{wind:0.65,travel:1.0,dmg:2,col:'#ff5f8a',core:'#ffd0dc',label:'TWIN SPARKS',volley:[-0.14,0.14],gap:0.38,tip:'Twin sparks: two quick shots.'},
   hail:{wind:0.8,travel:1.0,dmg:2,col:'#8fd8ff',core:'#eaf8ff',label:'HAIL',volley:[-0.18,0,0.18],gap:0.3,tip:'Hail: three fast shots.'},
-  curse:{wind:1.05,travel:1.6,dmg:1,col:'#b07cff',core:'#e6d6ff',label:'SLEEP CURSE',volley:[0],gap:0,tip:'Sleep curse: goes through Parry. Stop it with Spark while it charges.'},
-  meteor:{wind:1.7,travel:1.5,dmg:8,col:'#ff5a3d',core:'#ffd0a0',label:'METEOR',volley:[0],gap:0,big:1.5,tip:'Meteor: Parry only blocks half. Stop it, or parry at the last moment.'},
-  guard:{tip:'Shield: break it with Storm.'}
+  curse:{wind:1.05,travel:1.6,dmg:1,col:'#b07cff',core:'#e6d6ff',label:'SLEEP CURSE',volley:[0],gap:0,curse:2.2,glyph:'z',tip:'Sleep curse: goes through Parry. Stop it with Spark while it charges.'},
+  meteor:{wind:1.7,travel:1.5,dmg:8,col:'#ff5a3d',core:'#ffd0a0',label:'METEOR',volley:[0],gap:0,big:1.5,heavy:1,tip:'Meteor: Parry only blocks half. Stop it, or parry at the last moment.'},
+  rock:{wind:1.0,travel:1.4,dmg:4,col:'#c9a06a',core:'#f4e6c8',label:'BOULDER',volley:[0],gap:0,tip:'Boulder: parry it.'},
+  club:{wind:1.8,travel:1.3,dmg:8,col:'#c9a06a',core:'#f4e6c8',label:'CLUB SMASH',volley:[0],gap:0,big:1.5,heavy:1,tip:'Club smash: slow and heavy. Parry only blocks half. Spark it while the club goes up.'},
+  venom:{wind:0.65,travel:1.0,dmg:2,col:'#8fe07a',core:'#e8ffd8',label:'VENOM',volley:[-0.14,0.14],gap:0.38,tip:'Venom: two quick shots.'},
+  gaze:{wind:1.25,travel:1.5,dmg:1,col:'#e0d86a',core:'#fffbd0',label:'STONE GAZE',volley:[0],gap:0,curse:2.6,word:'Turned to stone',zz:'Stone',thru:'The gaze goes through parry!',tip:'Stone gaze: goes through Parry and turns you to stone. Spark it while the eyes glow.'},
+  tail:{wind:1.5,travel:1.3,dmg:8,col:'#4f9a6c',core:'#d8ffe6',label:'TAIL LASH',volley:[0],gap:0,big:1.5,heavy:1,tip:'Tail lash: Parry only blocks half. Stop it, or parry at the last moment.'},
+  lunge:{wind:0.55,travel:0.85,dmg:4,col:'#c4c6d2',core:'#ffffff',label:'LUNGE',volley:[0],gap:0,tip:'Lunge: very fast. Parry as soon as you see it.'},
+  howl:{wind:0.8,travel:1.0,dmg:2,col:'#8fd8ff',core:'#eaf8ff',label:'HOWL',volley:[-0.18,0,0.18],gap:0.3,tip:'Howl: three fast shots.'},
+  bite:{wind:1.3,travel:1.2,dmg:8,col:'#ff5a3d',core:'#ffd0a0',label:'BITE',volley:[0],gap:0,big:1.5,heavy:1,tip:'Bite: Parry only blocks half. Stop it, or parry at the last moment.'},
+  guard:{tip:'Shield: it blocks your spells for a moment. Storm breaks it.'}
 };
 const FOE_DEFS={
   pip:{name:'Pip Marlow',role:'First-year student',hp:14,speed:0.8,pow:0.75,student:1,pal:{h:'#3d5a48',H:'#8fd3a8',r:'#2a3d33',R:'#3a5546',k:'#8fd3a8'},
@@ -361,7 +379,33 @@ const FOE_DEFS={
   wisp:{name:'Gloom Wisp',role:'Ambush · creature',hp:14,speed:0.9,pow:1,spr:'wisp',tip:[8,10.5],pal:{g:'#8fb8d8',G:'#c4def0',m:'#12131a',e:'#12131a',H:'#b07cff'},
     p1:{curse:2,hail:2},p2:{curse:2,hail:3},intro:'A cold light drifts out of the wall and turns to face you.',win:'The wisp fades with a long sigh.'}
 };
-const AMBUSHERS=['raider','imp','wisp'];
+Object.assign(FOE_DEFS,{
+  troll:{name:'Cellar Troll',short:'Troll',role:'Creature · loose in the cellars',hp:26,speed:0.8,pow:0.75,spr:'troll',tip:[14,5.5],pal:{t:'#4f6650',T:'#6f8a6c',w:'#e8e2c8',c:'#6b4e36',k:'#3a2f28',e:'#12131a',H:'#c9a06a'},
+    p1:{rock:3,club:1},p2:{rock:2,club:2},intro:'It ducks under the cellar arch, dragging a club the size of a door.',win:'The troll sits down hard, blinks, and starts to snore.'},
+  vellx:{name:'Prof. Vell',short:'Prof. Vell',role:'Leader of the raiders',hp:30,speed:1,pow:1,pal:{h:'#3a2326',H:'#d85a5a',r:'#2b2f45',R:'#3c4160',k:'#d85a5a'},
+    p1:{fire:4,curse:2,guard:1},p2:{fire:3,twin:3,curse:2,guard:1},intro:'He takes a red mask out of his sleeve. "A first-year, in my way all year. Enough."',win:'"Beaten by a first-year." The Headmistress takes his wand.'},
+  sorrel:{name:'Prof. Sorrel',short:'Prof. Sorrel',role:'Potions teacher',hp:28,speed:1,pow:1,pal:{h:'#2f4a4a',H:'#7fd8c8',r:'#243636',R:'#335050',k:'#7fd8c8'},
+    p1:{fire:3,hail:2,guard:1},p2:{hail:3,curse:2,fire:2,guard:1},intro:'"A duel is a recipe. Timing is the only ingredient."',win:'"Good. You did not boil over."'},
+  serpent:{name:'The Well Serpent',short:'Serpent',role:'Creature · under the old well',hp:36,speed:1,pow:1,spr:'serpent',tip:[8,8.5],pal:{s:'#2f5a44',S:'#4f9a6c',e:'#ffe08a',v:'#d85a5a',H:'#8fe07a'},
+    p1:{venom:3,gaze:2,tail:1},p2:{venom:3,gaze:2,tail:2},intro:'The water in the old well goes still. Two yellow eyes open below you.',win:'The serpent sinks back into the dark water.'},
+  voss:{name:'Lysander Voss',role:'Captain of the duelling club',hp:26,speed:1.1,pow:1,student:1,pal:{h:'#3d4a5a',H:'#8fb8f0',r:'#2a333d',R:'#3a4655',k:'#8fb8f0'},
+    p1:{twin:3,fire:2,guard:1},p2:{twin:3,hail:2,guard:2},intro:'"Third-years bow first. Then they lose."',win:'"...I slipped."'},
+  wolf:{name:'The Moon Wolf',short:'Moon Wolf',role:'Creature · the forest at full moon',hp:42,speed:1.15,pow:1,spr:'wolf',tip:[7.5,7.5],pal:{g:'#3a3d4a',G:'#6a6e80',e:'#ffe08a',w:'#f2f2f5',H:'#c4c6d2'},
+    p1:{lunge:4,howl:2,bite:1},p2:{lunge:3,howl:3,bite:2},intro:'The clouds part. Something tall and grey steps out between the trees.',win:'The moon sets. The wolf limps away into the forest.'}
+});
+// One run = one school year. Spells in `pool` can be learned that year (and any year after).
+const YEARS=[
+  {slots:2,hp:24,pool:['mend','gust'],amb:['raider','imp'],spar:'bram',duels:[['pip'],['odile'],['troll']],boss:'vellx',title:'First year',
+    story:'You arrive at Glyphwick knowing two spells: Spark and Parry. Things keep going missing from the cellars, and masked raiders have been seen on the grounds.',
+    win:'Prof. Vell led the raiders all along. The Headmistress shakes your hand.'},
+  {slots:3,hp:26,pool:['frost','ember'],amb:['raider','imp','wisp'],spar:'pip',duels:[['bram'],['odile',1.2],['sorrel']],boss:'serpent',title:'Second year',
+    story:'Your spellbook now holds 3 spells. At night the old well in the courtyard hisses, and students who look into it come back stiff and silent.',
+    win:'The old well is quiet again.'},
+  {slots:4,hp:28,pool:['storm'],amb:['raider','imp','wisp'],spar:'bram',duels:[['voss'],['sorrel',1.2],['odile',1.4]],boss:'wolf',title:'Third year',
+    story:'Your spellbook now holds 4 spells. The moon is almost full, and something in the forest howls back at the school bell.',
+    win:'The forest is safe until the next full moon.'}
+];
+const BUILT=YEARS.length,START_KNOWN=['spark','parry'];
 const POTIONS={
   heal:{name:'Healing potion',icon:'potion',short:'Heal',amt:[4,6,9],desc:q=>'Heals '+POTIONS.heal.amt[q]+' health.'},
   sleep:{name:'Sleep draught',icon:'sleep',short:'Sleep',amt:[2,3,4.5],desc:q=>'Puts your rival to sleep for '+POTIONS.sleep.amt[q]+' seconds.'}
@@ -388,21 +432,38 @@ window.addEventListener('deviceorientation',e=>{if(e.beta==null)return;tilt.has=
 // ---------- run state ----------
 let RUN=null,S=null,LAB=null,screen='title';
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-function newRun(){
-  let spar=false;
+let META=loadMeta(),selYear=1;
+function loadMeta(){try{const m=JSON.parse(localStorage.getItem('quickwand.meta'));if(m&&Array.isArray(m.known)&&m.passed>=0)return m}catch(e){}return {passed:0,known:START_KNOWN.slice(),book:START_KNOWN.slice()}}
+function saveMeta(){try{localStorage.setItem('quickwand.meta',JSON.stringify(META))}catch(e){}}
+const openYear=()=>Math.min(BUILT,META.passed+1);
+function learnForGood(id){if(!META.known.includes(id)){META.known.push(id);saveMeta()}}
+function newRun(y,book){
+  const Y=YEARS[y-1];let spar=false;
   const pick2=()=>{const pool=['spell','potion','dorm'];if(!spar)pool.push('spar');const two=shuffle(pool).slice(0,2);
-    return two.map(t=>{if(t==='spar'){spar=true;return {t:'duel',foe:'bram'}}return {t}})};
-  RUN={rows:[[{t:'duel',foe:'pip'}],[{t:'spell'},{t:'potion'}],pick2(),[{t:'duel',foe:'odile'}],pick2(),[{t:'duel',foe:'vell'}],[{t:'dorm'},{t:'potion'}],[{t:'boss',foe:'wren'}]],
-    amb:ambushPlan(),ambDone:{},row:0,cur:0,picks:[],hp:24,maxHp:24,book:START_BOOK.slice(),potions:[{k:'heal',q:1}],stats:{duels:0,perfect:0,inter:0}};
+    return two.map(t=>{if(t==='spar'){spar=true;return {t:'duel',foe:Y.spar,up:1+0.3*(y-1)}}return {t}})};
+  const D=i=>[{t:'duel',foe:Y.duels[i][0],up:Y.duels[i][1]||1}];
+  RUN={year:y,slots:Y.slots,rows:[D(0),[{t:'spell'},{t:'potion'}],pick2(),D(1),pick2(),D(2),[{t:'dorm'},{t:'potion'}],[{t:'boss',foe:Y.boss}]],
+    amb:ambushPlan(Y.amb),ambDone:{},row:0,cur:0,picks:[],hp:Y.hp,maxHp:Y.hp,book:book.slice(0,Y.slots),potions:[{k:'heal',q:1}],stats:{duels:0,perfect:0,inter:0}};
   save();
 }
+// A year starts with the spells you know. When you know more than the spellbook holds, you pick which to bring.
+function startYear(y){
+  wake();const Y=YEARS[y-1],known=META.known;
+  const go=book=>{newRun(y,book);msg('Glyphwick · Year '+y,Y.title,Y.story,showMap,'Open the map')};
+  if(known.length<=Y.slots){go(known);return}
+  let sel=(META.book||[]).filter(id=>known.includes(id)).slice(0,Y.slots);for(const id of known)if(sel.length<Y.slots&&!sel.includes(id))sel.push(id);
+  const paint=()=>choice({kicker:'Year '+y+' · your spellbook holds '+Y.slots+' spells',title:'Pick '+Y.slots+' spells to bring',text:'You know '+known.length+' spells. Tap one to take it out or put it in.',cols:Math.min(4,known.length),
+    cards:known.map(id=>{const on=sel.includes(id),c=spellCard(id,()=>{if(on)sel=sel.filter(x=>x!==id);else if(sel.length<Y.slots)sel.push(id);paint()});c.sel=on;c.note=on?'In your spellbook':'Left at school';return c}),
+    skip:{big:sel.length===Y.slots,label:sel.length===Y.slots?'Start Year '+y:'Pick '+(Y.slots-sel.length)+' more',on:()=>{if(sel.length===Y.slots)go(sel)}}});
+  paint();
+}
 // 1 or 2 of the choice rows are blocked by an ambush: a raider or a creature
-function ambushPlan(){const rows=shuffle([2,4,6]).slice(0,Math.random()<0.5?1:2),foes=shuffle(AMBUSHERS),o={};rows.forEach((r,i)=>o[r]=foes[i]);return o}
+function ambushPlan(pool){const rows=shuffle([2,4,6]).slice(0,Math.random()<0.5?1:2),foes=shuffle(pool),o={};rows.forEach((r,i)=>o[r]=foes[i]);return o}
 const ambushHere=()=>RUN.amb&&RUN.amb[RUN.row]&&!RUN.ambDone[RUN.row]?RUN.amb[RUN.row]:null;
 function save(){try{localStorage.setItem('quickwand.run',JSON.stringify(RUN))}catch(e){}}
-function loadRun(){try{const r=JSON.parse(localStorage.getItem('quickwand.run'));if(r&&r.rows&&r.book&&r.row<r.rows.length)return r}catch(e){}return null}
+function loadRun(){try{const r=JSON.parse(localStorage.getItem('quickwand.run'));if(r&&r.rows&&r.book&&r.year&&r.slots&&r.row<r.rows.length)return r}catch(e){}return null}
 function clearRun(){try{localStorage.removeItem('quickwand.run')}catch(e){}}
-const unknown=()=>Object.keys(SPELLS).filter(id=>!RUN.book.includes(id));
+const unknown=()=>{const pool=[];for(let i=0;i<RUN.year;i++)pool.push(...YEARS[i].pool);return pool.filter(id=>!META.known.includes(id)&&!RUN.book.includes(id))};
 
 // ---------- screens ----------
 const SCREENS=['title','help','map','intro','choice','lab','msg','end','pause'];
@@ -414,8 +475,8 @@ function choice(o){
   o.cards.forEach(c=>{const b=document.createElement('button');b.className='opt';b.dataset.kind=c.kind||'';
     b.innerHTML=c.svg+'<div><b></b><span></span><i></i></div>';
     b.querySelector('b').textContent=c.name;b.querySelector('span').textContent=c.desc;b.querySelector('i').textContent=c.note||'';
-    b.onclick=c.on;box.appendChild(b)});
-  const sk=$('chSkip');sk.hidden=!o.skip;if(o.skip){sk.textContent=o.skip.label;sk.onclick=o.skip.on}
+    if(c.sel!=null){b.classList.toggle('sel',c.sel);b.setAttribute('aria-pressed',c.sel)}b.onclick=c.on;box.appendChild(b)});
+  const sk=$('chSkip');sk.hidden=!o.skip;if(o.skip){sk.className=o.skip.big?'big':'ghost';sk.textContent=o.skip.label;sk.onclick=o.skip.on}
   show('choice');
 }
 function msg(kicker,title,text,then,btn){$('msgK').textContent=kicker;$('msgT').textContent=title;$('msgP').textContent=text;$('msgBtn').textContent=btn||'Continue';$('msgBtn').onclick=then;show('msg')}
@@ -433,7 +494,7 @@ function showMap(){
         lines+='<line x1="'+x+'%" y1="'+y(r)+'" x2="'+x2+'%" y2="'+y(r+1)+'" stroke="'+(on?'#9d8cff':'#2c2e3e')+'" stroke-width="2" stroke-dasharray="4 6"/>'}))}
     rows[r].forEach((n,i)=>{
       const done=r<RUN.row&&RUN.picks[r]===i,open=r===RUN.row,type=n.t;
-      const label=type==='duel'?(FOE_DEFS[n.foe].short||FOE_DEFS[n.foe].name.split(' ')[0]):type==='boss'?'Headmistress':type==='spell'?'Spell class':type==='potion'?'Potions class':'Dorm';
+      const label=type==='duel'||type==='boss'?(FOE_DEFS[n.foe].short||FOE_DEFS[n.foe].name.split(' ')[0]):type==='spell'?'Spell class':type==='potion'?'Potions class':'Dorm';
       const aria=(type==='duel'||type==='boss'?'Duel: '+FOE_DEFS[n.foe].name:label)+(done?', done':open?', open':', locked');
       nodes+='<button class="node'+(type==='boss'?' boss':'')+(done?' done':open?' open':'')+'" data-i="'+i+'" data-t="'+type+'" style="left:'+X[i]+'%;top:'+y(r)+'px" aria-label="'+aria+'"'+(open?'':' disabled')+'>'+ico(done?ICON.check:ICON[type])+'<span>'+label+'</span></button>'})
   }
@@ -443,6 +504,7 @@ function showMap(){
   if(amb&&RUN.row>0)box.querySelector('.amb span').textContent='Ambush: '+FOE_DEFS[amb].name+' blocks the way';
   box.querySelectorAll('.node.open').forEach(b=>b.onclick=()=>enterNode(+b.dataset.i));
   box.scrollTop=Math.max(0,y(RUN.row)-box.clientHeight/2);
+  $('mapTitle').textContent='Glyphwick · Year '+RUN.year;
   $('mapStep').textContent='Step '+(RUN.row+1)+' of '+rows.length;
   $('mapHp').textContent=RUN.hp+' / '+RUN.maxHp;$('mapHpBar').style.width=(RUN.hp/RUN.maxHp*100)+'%';
   $('bookList').innerHTML=RUN.book.map(id=>'<div class="bk">'+shapeSvg(SPELLS[id].shape)+'<div>'+SPELLS[id].name+'<span class="d">'+SPELLS[id].desc+'</span></div></div>').join('');
@@ -460,14 +522,28 @@ function enterNode(i){
 }
 function nextNode(){RUN.picks[RUN.row]=RUN.cur;RUN.row++;if(RUN.row>=RUN.rows.length){endRun(true);return}save();showMap()}
 function endRun(win){
-  clearRun();
-  $('endT').textContent=win?'Year complete':'You lost the duel';
-  $('endP').textContent=win?'Headmistress Wren hands you the Golden Quill. You are top of Year 1 at Glyphwick.':'Your school year ends here. Every year the map and the rewards change.';
+  clearRun();const y=RUN.year,Y=YEARS[y-1],next=win&&y<BUILT?y+1:null;
+  META.book=RUN.book.filter(id=>META.known.includes(id));if(win)META.passed=Math.max(META.passed,y);saveMeta();
+  $('endT').textContent=win?'Year '+y+' passed':'You lost the duel';
+  $('endP').textContent=win?Y.win+(next?' Year '+next+' is open, and your spellbook grows to '+YEARS[next-1].slots+' spells.':' Years '+(BUILT+1)+' to 7 are not built yet.')
+    :'You have to repeat Year '+y+'. You keep every spell you learned: you know '+META.known.length+' of '+Object.keys(SPELLS).length+'.';
   $('sDuel').textContent=RUN.stats.duels;$('sPar').textContent=RUN.stats.perfect;$('sInt').textContent=RUN.stats.inter;
-  $('contBtn').hidden=true;show('end');
+  const b=$('againBtn'),home=win&&!next;b.textContent=home?'Back to the title':win?'Start Year '+next:'Try Year '+y+' again';
+  b.onclick=()=>{if(home)goTitle();else startYear(win?next:y)};$('homeBtn').hidden=home;
+  show('end');
+}
+function goTitle(){selYear=openYear();paintTitle();show('title')}
+function paintTitle(){
+  const run=loadRun(),oy=openYear();if(selYear>oy||selYear<1)selYear=oy;
+  $('yearRow').innerHTML=YEARS.map((Y,i)=>{const y=i+1,locked=y>oy;
+    return '<button class="yr'+(y===selYear?' on':'')+'" data-y="'+y+'" aria-pressed="'+(y===selYear)+'"'+(locked?' disabled':'')+'><b>Year '+y+'</b><span>'+(locked?'Locked':y<=META.passed?'Passed':Y.slots+' spells')+'</span></button>'}).join('');
+  $('yearRow').querySelectorAll('.yr').forEach(b=>b.onclick=()=>{selYear=+b.dataset.y;paintTitle()});
+  $('yearNote').textContent='You know '+META.known.length+' of '+Object.keys(SPELLS).length+' spells. In Year '+selYear+' your spellbook holds '+YEARS[selYear-1].slots+'.'+(META.passed>=BUILT?' Years '+(BUILT+1)+' to 7 are coming.':'');
+  $('newBtn').textContent='Start Year '+selYear;
+  $('contBtn').hidden=!run;if(run)$('contBtn').textContent='Continue Year '+run.year+' · step '+(run.row+1);
 }
 function introScreen(foe,ambush){
-  const d=FOE_DEFS[foe];$('inRole').textContent=d.role;$('inGo').textContent=ambush?'Fight':'Duel';$('inName').textContent=d.name;$('inLine').textContent=d.intro;
+  const d=FOE_DEFS[foe];$('inRole').textContent=d.role;$('inGo').textContent=ambush||d.spr?'Fight':'Duel';$('inName').textContent=d.name;$('inLine').textContent=d.intro;
   const keys=[...new Set([...Object.keys(d.p1),...Object.keys(d.p2)])];
   $('inMoves').innerHTML=keys.map(k=>'<li>'+FOES[k].tip+'</li>').join('');
   const pc=$('portrait'),px=pc.getContext('2d');px.clearRect(0,0,128,176);drawSprite(px,d,0,0,8,{});
@@ -480,8 +556,9 @@ function ambushWon(foe){
   save();msg('Ambush beaten',d.name+' is gone',d.win+' '+loot,()=>enterNode(RUN.cur),'Carry on');
 }
 function learnSpell(id,then){
-  if(RUN.book.length<4){RUN.book.push(id);then();return}
-  choice({kicker:'Your spellbook holds 4 spells',title:'Swap one for '+SPELLS[id].name+'?',cols:4,
+  learnForGood(id);
+  if(RUN.book.length<RUN.slots){RUN.book.push(id);then();return}
+  choice({kicker:'You know '+SPELLS[id].name+' for good. This year your spellbook holds '+RUN.slots+'.',title:'Swap one for '+SPELLS[id].name+'?',cols:RUN.slots,
     cards:RUN.book.map((old,i)=>{const c=spellCard(old,()=>{RUN.book[i]=id;then()});c.note='Tap to replace';return c}),
     skip:{label:'Keep my spellbook',on:then}});
 }
@@ -489,14 +566,16 @@ function rewardScreen(foe){
   const d=FOE_DEFS[foe],cards=shuffle(unknown()).slice(0,2).map(id=>spellCard(id,()=>learnSpell(id,nextNode)));
   cards.push({svg:ico(ICON.heart),name:'Stronger heart',desc:'+4 max health, and heal 4.',kind:'heart',on:()=>{RUN.maxHp+=4;RUN.hp=Math.min(RUN.maxHp,RUN.hp+4);nextNode()}});
   if(cards.length<3)cards.push({svg:ico(ICON.potion),name:'Perfect healing potion',desc:POTIONS.heal.desc(2),kind:'potion',on:()=>{addPotion({k:'heal',q:2});nextNode()}});
+  if(cards.length<3)cards.push({svg:ico(ICON.dorm),name:'Catch your breath',desc:'Heal 8 health.',kind:'rest',on:()=>{RUN.hp=Math.min(RUN.maxHp,RUN.hp+8);nextNode()}});
   choice({kicker:'You beat '+d.name,title:'Pick a reward',text:d.win,cards,cols:3});
 }
 function addPotion(p){if(RUN.potions.length<3){RUN.potions.push(p);return true}
   let w=0;RUN.potions.forEach((x,i)=>{if(x.q<RUN.potions[w].q)w=i});if(RUN.potions[w].q<p.q){RUN.potions[w]=p;return true}return false}
 function spellClass(){
-  const opts=shuffle(unknown()).slice(0,3);
-  if(!opts.length){RUN.maxHp+=2;RUN.hp=Math.min(RUN.maxHp,RUN.hp+2);msg('Spell class','Nothing left to learn','You already know every spell. You help the teacher instead: +2 max health.',nextNode);return}
-  choice({kicker:'Spell class',title:'Pick one spell to learn',cols:3,cards:opts.map(id=>spellCard(id,()=>traceLab(id))),skip:{label:'Skip class',on:nextNode}});
+  const fresh=shuffle(unknown()).slice(0,3),old=shuffle(META.known.filter(id=>!RUN.book.includes(id))).slice(0,3-fresh.length);
+  if(!fresh.length&&!old.length){RUN.maxHp+=2;RUN.hp=Math.min(RUN.maxHp,RUN.hp+2);msg('Spell class','Nothing new this year','You already know every spell taught in Year '+RUN.year+'. You help the teacher instead: +2 max health.',nextNode);return}
+  const cards=fresh.map(id=>spellCard(id,()=>traceLab(id))).concat(old.map(id=>{const c=spellCard(id,()=>learnSpell(id,nextNode));c.note='You know it · swap it in';return c}));
+  choice({kicker:'Spell class · Year '+RUN.year,title:fresh.length?'Pick one spell to learn':'Nothing new this year. Swap a spell in?',text:fresh.length?'You keep it for good, even if you lose.':'',cols:Math.max(2,cards.length),cards,skip:{label:'Skip class',on:nextNode}});
 }
 function potionClass(left){
   const mk=k=>({svg:ico(ICON[POTIONS[k].icon]),name:POTIONS[k].name,desc:POTIONS[k].desc(1)+' Better if you stir well.',kind:'potion',on:()=>stirLab(k,left)});
@@ -592,7 +671,25 @@ wisp:[
 "....gGGGGGGg....","...gGGGGGGGGg...","...gGeGGGGeGg...","...gGeGGGGeGg...","...gGGGGGGGGg...",
 "...gGGGmmGGGg...","...gGGGmmGGGg...","...gGGGGGGGGg...","...gGGGGGGGGg...","...ggGGGGGGgg...",
 "...gggGGGGggg...","...gggggggggg...","...gg.ggg.ggg...","...g...g...gg...","................",
-"................","................"]};
+"................","................"],
+troll:[
+"................","................",".....tttttt.....","....tTTTTTTt....","....tTeTTeTt..cc",
+"....tTTTTTTt..cc","....ttwTTwtt..cc","..tttttttttttccc",".tTTTTTTTTTTTtcc",".tTTtTTTTTTtTTc.",
+".tTTtTTTTTTtTTc.",".tTTtTTTTTTtTTt.",".tTTtTTTTTTtTTt.",".tTT.kkkkkk.TTt.",".ttt.kkkkkk.ttt.",
+".....kkkkkk.....","....tTT..TTt....","....tTT..TTt....","....tTT..TTt....","....tTT..TTt....",
+"...tttt..tttt...","................"],
+serpent:[
+"................","................","......ssss......",".....sSSSSs.....","....sSeSSeSs....",
+"....sSSSSSSs....",".....sSSSSs.....","......sSSs......",".......vv.......","......sSSs......",
+"......sSSs......",".....sSSs.......","....sSSs........","...sSSSssssss...","..sSSSSSSSSSSs..",
+"..sSSssssssSSs..","..sSSs....sSSs..","..sSSSssssSSSs..","...sSSSSSSSSs...","....ssssssss....",
+"................","................"],
+wolf:[
+"................","...g......g.....","...gg....gg.....","...gGggggGg.....","...gGGGGGGg.....",
+"...gGeGGeGg.....","...gGGGGGGg.....","....gGwwGg......","....gggggg......","..ggGGGGGGgg....",
+".ggGGGGGGGGgg...",".gGgGGGGGGgGg...",".gGgGGGGGGgGg...",".gG.gGGGGg.Gg...",".ww.gGGGGg.ww...",
+"....gGGGGg......","....gGggGg......","....gG..Gg......","....gG..Gg......","....gG..Gg......",
+"...ggg..ggg.....","................"]};
 const BASE_PAL={f:'#d8c0a8',e:'#12131a',b:'#c9c6d6',s:'#8a6d4b',w:'#d8c0a8'};
 function drawSprite(c,def,x,y,px,o){
   const pal=Object.assign({},BASE_PAL,def.pal),SPR=SPRITES[def.spr||'wizard'];
@@ -607,8 +704,8 @@ const tipPos=()=>{const f=foePos(),t=S.e.def.tip||[1.5,1.2];return {x:f.x+t[0]*f
 const impact=()=>({x:W/2,y:Math.min(H*0.74,H-225)});
 const meOrigin=()=>({x:W/2,y:impact().y+60});
 
-function blankDuel(foe){
-  const d=FOE_DEFS[foe];
+function blankDuel(foe,up){
+  const d=Object.assign({},FOE_DEFS[foe]);if(up&&up!==1)d.hp=Math.round(d.hp*up);
   return {phase:'idle',foe,clock:0,count:0,paused:false,
     p:{hp:RUN?RUN.hp:24,max:RUN?RUN.maxHp:24,shieldAt:-9,wardUntil:-9,sleep:0},
     e:{def:d,hp:d.hp,st:'idle',t:1.2,spell:null,windMax:1,flash:0,guard:0,frozen:0,asleep:false,slow:0,burn:0,burnT:0},
@@ -616,7 +713,7 @@ function blankDuel(foe){
 }
 S=blankDuel('vell');
 function startDuel(foe,ambush){
-  wake();S=blankDuel(foe);S.ambush=!!ambush;S.phase='count';S.count=3.2;for(const id of RUN.book)S.cds[id]=0;
+  wake();const nd=RUN.rows[RUN.row][RUN.cur];S=blankDuel(foe,ambush?1+0.15*(RUN.year-1):nd&&nd.foe===foe?nd.up:1);S.ambush=!!ambush;S.phase='count';S.count=3.2;for(const id of RUN.book)S.cds[id]=0;
   $('eName').textContent=S.e.def.name;renderHud();show('duel');
 }
 function renderHud(){
@@ -648,7 +745,7 @@ function castPlayer(id){
   return true;
 }
 function launchFoe(k,dx){const F=FOES[k],e=S.e,d=e.def,p2=e.hp<d.hp/2;
-  S.shots.push({own:'foe',k,t:0,travel:F.travel/(d.speed*(p2?1.1:1)),dmg:Math.max(1,Math.round(F.dmg*d.pow)),col:F.col,core:F.core,dx,big:F.big||1})}
+  S.shots.push({own:'foe',k,t:0,travel:F.travel/(d.speed*(p2?1.1:1)),dmg:Math.max(1,Math.round(F.dmg*d.pow)),col:F.col,core:F.core,dx,big:F.big||1,curse:F.curse||0,heavy:!!F.heavy,glyph:F.glyph,word:F.word,zz:F.zz,thru:F.thru})}
 function enemyAI(dt){
   const e=S.e,d=e.def;
   if(e.st==='frozen'){e.frozen-=dt;if(e.frozen<=0){e.st='idle';e.t=0.5;e.asleep=false}return}
@@ -667,19 +764,19 @@ function enemyAI(dt){
     e.st='wind';e.spell=k;e.windMax=e.t=FOES[k].wind/sp;sfx.charge();
   }
 }
-function reflect(s,mult){S.shots.push({own:'me',k:'reflect',t:0,travel:0.4,dmg:Math.max(1,Math.round(s.dmg*mult)),col:s.col,core:s.core,sleep:s.k==='curse'})}
+function reflect(s,mult){S.shots.push({own:'me',k:'reflect',t:0,travel:0.4,dmg:Math.max(1,Math.round(s.dmg*mult)),col:s.col,core:s.core,sleep:!!s.curse})}
 function hitMe(s){
   const p=S.p,since=S.clock-p.shieldAt,imp=impact();let dmg=s.dmg;
   if(S.clock<p.wardUntil){p.wardUntil=-9;float('Mirrored!',imp.x,imp.y-60,'#9d8cff',24);sfx.perfect();burst(imp.x,imp.y,'#9d8cff',26);reflect(s,1);return}
-  if(since<SHIELD&&s.k!=='curse'){
+  if(since<SHIELD&&!s.curse){
     if(since<=PERFECT){RUN.stats.perfect++;float('Perfect parry!',imp.x,imp.y-60,'#9d8cff',24);sfx.perfect();burst(imp.x,imp.y,'#9d8cff',26);reflect(s,1.5);return}
-    if(s.k!=='meteor'){float('Parried',imp.x,imp.y-60,'#f2f2f5',20);sfx.parry();burst(imp.x,imp.y,'#c9c6d6',12,160);return}
+    if(!s.heavy){float('Parried',imp.x,imp.y-60,'#f2f2f5',20);sfx.parry();burst(imp.x,imp.y,'#c9c6d6',12,160);return}
     dmg=Math.ceil(dmg/2);float('Too heavy! Half blocked',imp.x,imp.y-90,'#f2f2f5',16);
   }
-  if(since<SHIELD&&s.k==='curse')float('Curses go through parry!',imp.x,imp.y-90,'#b07cff',16);
+  if(since<SHIELD&&s.curse)float(s.thru||'Curses go through parry!',imp.x,imp.y-90,'#b07cff',16);
   p.hp=Math.max(0,p.hp-dmg);S.shake=0.35;S.red=0.45;sfx.hit();buzz(dmg>=4?120:60);
   burst(imp.x,imp.y,s.col,22,260);float('-'+dmg,imp.x,imp.y-50,'#ff8a8a',26);
-  if(s.k==='curse'){p.sleep=2.2;S.stroke=null;float('Asleep',W/2,H*0.6,'#b07cff',26)}
+  if(s.curse){p.sleep=s.curse;p.zz=s.zz||'Zzz';S.stroke=null;float(s.word||'Asleep',W/2,H*0.6,'#b07cff',26)}
   if(S.drink){S.drink=null;$('drink').hidden=true;float('Spilled!',W/2,H*0.66,'#ff8a8a',18)}
   if(p.hp<=0)endDuel(false);
 }
@@ -702,7 +799,7 @@ function hitFoe(s){
 // input: drawing
 cv.addEventListener('pointerdown',e=>{
   if(screen!=='duel'||S.phase!=='fight'||S.paused)return;
-  if(S.p.sleep>0){float('Asleep...',e.clientX,e.clientY-30,'#b07cff',18);return}
+  if(S.p.sleep>0){float(S.p.zz==='Stone'?'Stone...':'Asleep...',e.clientX,e.clientY-30,'#b07cff',18);return}
   if(S.drink)return;
   try{cv.setPointerCapture(e.pointerId)}catch(_){}
   S.stroke=[{x:e.clientX,y:e.clientY}];
@@ -821,7 +918,7 @@ function drawShots(){
       ctx.strokeStyle=s.col;ctx.globalAlpha=0.35+0.5*z;ctx.lineWidth=2;ctx.beginPath();ctx.arc(ix,imp.y,r+12+(1-z)*90,0,TAU);ctx.stroke();ctx.globalAlpha=1;
       for(let i=1;i<=4;i++){const zz=Math.max(0,z-i*0.05),e2=zz*zz*(0.6+0.4*zz);ctx.globalAlpha=0.18;glow(lerp(tip.x,ix,e2),lerp(tip.y,imp.y,e2),(6+R*e2)*0.7,s.col,s.col);ctx.globalAlpha=1}
       glow(x,y,r,s.col,s.core);
-      if(s.k==='curse'){ctx.font='700 '+Math.round(10+r*0.4)+"px 'Pixelify Sans',sans-serif";ctx.textAlign='center';ctx.fillStyle='#ffffff';ctx.fillText('z',x,y+r*0.15)}
+      if(s.glyph){ctx.font='700 '+Math.round(10+r*0.4)+"px 'Pixelify Sans',sans-serif";ctx.textAlign='center';ctx.fillStyle='#ffffff';ctx.fillText(s.glyph,x,y+r*0.15)}
     } else {
       const x=lerp(me.x,tgt.x,z),y=lerp(me.y,tgt.y,z),r=lerp(26,8,z);
       if(s.k==='storm'){ctx.strokeStyle=s.col;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(me.x,me.y);for(let i=1;i<=6;i++){const t=Math.min(z,i/6);ctx.lineTo(lerp(me.x,tgt.x,t)+(i%2?18:-18),lerp(me.y,tgt.y,t))}ctx.stroke()}
@@ -858,7 +955,7 @@ function draw(){
   ctx.restore();
   for(const f of S.floats){ctx.globalAlpha=Math.min(1,f.t*2);ctx.font='700 '+f.size+"px 'Pixelify Sans',Inter,sans-serif";ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#0f1018';ctx.strokeText(f.text,f.x,f.y);ctx.fillStyle=f.col;ctx.fillText(f.text,f.x,f.y)}ctx.globalAlpha=1;
   if(S.red>0){const g=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*0.3,W/2,H/2,Math.max(W,H)*0.7);g.addColorStop(0,'rgba(255,60,60,0)');g.addColorStop(1,'rgba(255,60,60,'+S.red+')');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
-  if(S.p.sleep>0){ctx.fillStyle='rgba(20,12,40,.55)';ctx.fillRect(0,H*0.5,W,H*0.5);label('Zzz '+S.p.sleep.toFixed(1),'#b07cff',H*0.62,32)}
+  if(S.p.sleep>0){ctx.fillStyle='rgba(20,12,40,.55)';ctx.fillRect(0,H*0.5,W,H*0.5);label((S.p.zz||'Zzz')+' '+S.p.sleep.toFixed(1),'#b07cff',H*0.62,32)}
   if(S.phase==='count'){const n=Math.ceil(S.count-0.2),t=n>0?String(n):'DUEL!';ctx.font="700 96px 'Pixelify Sans',Inter,sans-serif";ctx.textAlign='center';ctx.lineWidth=8;ctx.strokeStyle='#0f1018';ctx.strokeText(t,W/2,H*0.62);ctx.fillStyle='#9d8cff';ctx.fillText(t,W/2,H*0.62)}
 }
 function hud(){
@@ -878,11 +975,12 @@ $('helpGuide').innerHTML=Object.keys(SPELLS).map(id=>'<div class="g">'+shapeSvg(
 let helpFrom='title';
 $('helpBtn').onclick=()=>{helpFrom='title';show('help')};
 $('helpBack').onclick=()=>show(helpFrom);
-$('newBtn').onclick=()=>{wake();newRun();showMap()};
-$('againBtn').onclick=()=>{wake();newRun();showMap()};
-$('contBtn').onclick=()=>{wake();RUN=loadRun();if(RUN)showMap();else{newRun();showMap()}};
-$('contBtn').hidden=!loadRun();
-window.__qw={get S(){return S},get RUN(){return RUN},get LAB(){return LAB},get screen(){return screen},recognize,shapePts,SPELLS,FOE_DEFS,
+$('newBtn').onclick=()=>startYear(selYear);
+$('homeBtn').onclick=goTitle;
+$('contBtn').onclick=()=>{wake();RUN=loadRun();if(RUN)showMap();else startYear(selYear)};
+goTitle();
+window.__qw={get S(){return S},get RUN(){return RUN},get LAB(){return LAB},get screen(){return screen},recognize,shapePts,SPELLS,FOE_DEFS,FOES,YEARS,get META(){return META},
+  setMeta(m){META=Object.assign({passed:0,known:START_KNOWN.slice(),book:START_KNOWN.slice()},m);saveMeta();goTitle()},
   open(t,foe){RUN.cur=0;RUN.ambDone[RUN.row]=1;RUN.rows[RUN.row]=[foe?{t,foe}:{t}];enterNode(0)},ambush(foe){RUN.amb[RUN.row]=foe;delete RUN.ambDone[RUN.row];showMap()}};
 }
 </script>

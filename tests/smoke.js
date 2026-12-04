@@ -19,7 +19,13 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
     const id=await E(()=>__qw.RUN.book.find(k=>__qw.SPELLS[k].dmg>0));await shape(await E(i=>__qw.SPELLS[i].shape,id))};
 
   ok(await p.isVisible('#title')&&!(await p.isVisible('#contBtn')),'title shows, with no Continue on a fresh start');
-  await p.click('#newBtn');await scr('map');
+  ok(await p.locator('.yr').count()===3&&await p.locator('.yr:disabled').count()===2,'the title shows 3 years, and only Year 1 is open');
+  await p.click('#newBtn');await scr('msg');
+  ok((await p.textContent('#msgT'))==='First year','starting a year shows its story');
+  await p.click('#msgBtn');await scr('map');
+  ok(await E(()=>__qw.RUN.book.join()==='spark,parry'&&__qw.RUN.slots===2),'a first-year starts with Spark and Parry in a spellbook of 2');
+  ok((await p.textContent('#mapTitle'))==='Glyphwick · Year 1','the map names the year');
+  await E(()=>{__qw.RUN.slots=4;__qw.RUN.book=['spark','parry','frost','storm']}); // test only: a full spellbook
   ok(await p.locator('.node.open').count()===1&&await p.locator('.node').count()===12,'the map has 8 steps and one open node');
   const amb=await E(()=>Object.keys(__qw.RUN.amb).length);
   ok(amb===1||amb===2,'1 or 2 steps of the run have an ambush');
@@ -27,7 +33,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   await p.click('.node.open');await scr('intro');
   ok((await p.textContent('#inName'))==='Pip Marlow','the first duel is Pip');
   await p.click('#inGo');await fight();
-  ok(await p.locator('#slots .slot').count()===4,'the duel shows the 4 spells of the spellbook');
+  ok(await p.locator('#slots .slot').count()===4,'the duel shows the spells of the spellbook');
   await E(()=>{__qw.S.p.hp=__qw.S.p.max=999});
   await shape('up');await p.waitForFunction(()=>__qw.S.e.hp<14,null,{timeout:3000});
   ok(true,'flick up casts Spark and it hits');
@@ -54,7 +60,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   ok(await E(()=>__qw.RUN.maxHp===28&&__qw.RUN.hp===28&&__qw.RUN.row===1),'the heart adds 4 max health and the map moves on');
 
   await p.click('.node.open[data-t=spell]');await scr('choice');
-  ok(await p.locator('#chCards [data-kind=spell]').count()===3,'spell class offers 3 spells');
+  ok(await p.locator('#chCards [data-kind=spell]').count()===2,'spell class offers the 2 spells of Year 1');
   await p.click('#chCards .opt');await scr('lab');
   const learn=await E(()=>__qw.LAB.spell);
   const mb=await p.locator('#mini').boundingBox(),box={x:mb.x+mb.width*0.16,y:mb.y+mb.width*0.16,s:mb.width*0.68};
@@ -63,6 +69,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   ok((await p.textContent('#chT')).includes('Swap one for'),'tracing it 3 times learns it; a full spellbook asks which to swap');
   await p.locator('#chCards .opt').nth(3).click();await scr('map');
   ok(await E(l=>__qw.RUN.book[3]===l&&__qw.RUN.row===2,learn),'the new spell replaces the chosen one');
+  ok(await E(l=>__qw.META.known.join()==='spark,parry,'+l,learn),'and it is known for good');
 
   await E(()=>__qw.open('potion'));await scr('choice');await p.click('#chCards .opt');await scr('lab');
   const c={x:mb.x+mb.width/2,y:mb.y+mb.height/2};let ang=0;
@@ -99,16 +106,66 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
 
   await E(()=>{__qw.S.p.hp=1;__qw.S.e.t=0});await scr('end').catch(()=>{});
   await p.waitForFunction(()=>__qw.screen==='end',null,{timeout:40000});
-  ok((await p.textContent('#endT'))==='You lost the duel','losing a duel ends the run');
+  ok((await p.textContent('#endT'))==='You lost the duel'&&(await p.textContent('#endP')).includes('repeat Year 1'),'losing a duel means repeating the year');
+  ok((await p.textContent('#againBtn'))==='Try Year 1 again','the button offers the same year again');
 
-  await p.click('#againBtn');await scr('map');await p.reload();
+  await p.click('#againBtn');await scr('choice');
+  ok((await p.textContent('#chT'))==='Pick 2 spells to bring'&&await p.locator('#chCards .opt').count()===3&&await p.locator('#chCards .opt.sel').count()===2,
+    'knowing 3 spells with a spellbook of 2 asks which to bring; the learned spell survived the loss');
+  await p.locator('#chCards .opt.sel').first().click();
+  ok((await p.textContent('#chSkip'))==='Pick 1 more','taking one out asks for one more');
+  await p.locator('#chCards .opt:not(.sel)').first().click();
+  await p.click('#chSkip');await scr('msg');await p.click('#msgBtn');await scr('map');
+  ok(await E(()=>__qw.RUN.book.length===2&&__qw.RUN.year===1),'the year starts again with 2 spells');
+  await p.reload();
   ok(await p.isVisible('#contBtn'),'a run in progress offers Continue after a reload');
   await p.click('#contBtn');await scr('map');ok(await E(()=>__qw.RUN.row===0),'Continue opens the saved map');
   await p.screenshot({path:path.join(__dirname,'shot-phone-map.png')});
 
+  // years
+  await p.reload();await E(()=>__qw.setMeta({passed:1,known:['spark','parry','mend','gust'],book:['spark','parry']}));
+  ok(await p.locator('.yr.on').getAttribute('data-y')==='2'&&await p.locator('.yr:disabled').count()===1&&(await p.textContent('#newBtn'))==='Start Year 2','passing Year 1 opens Year 2');
+  await p.click('#newBtn');await scr('choice');
+  ok((await p.textContent('#chT'))==='Pick 3 spells to bring','Year 2 has a spellbook of 3');
+  await p.click('#chSkip');await scr('msg');await p.click('#msgBtn');await scr('map');
+  ok(await E(()=>__qw.RUN.year===2&&__qw.RUN.book.length===3&&__qw.RUN.rows[0][0].foe==='bram'&&__qw.RUN.rows[7][0].foe==='serpent'),'Year 2 runs from Bram to the Well Serpent');
+  await E(()=>__qw.open('spell'));await scr('choice');
+  const y2=await p.locator('#chCards b').allTextContents();
+  ok(y2.includes('Frost')&&y2.includes('Ember')&&!y2.includes('Storm')&&!y2.includes('Hex'),'Year 2 spell class teaches Frost and Ember, nothing later: '+y2.join(', '));
+  await p.click('#chSkip');await scr('map');
+  await E(()=>{__qw.RUN.row=7;__qw.open('boss','serpent')});await scr('intro');
+  ok((await p.textContent('#inName'))==='The Well Serpent','the Year 2 boss is the Well Serpent');
+  await p.screenshot({path:path.join(__dirname,'shot-phone-serpent.png')});
+  await p.click('#inGo');await fight();
+  await E(()=>{const S=__qw.S;S.p.hp=S.p.max=999;S.e.st='wind';S.e.spell='gaze';S.e.windMax=1;S.e.t=0.05});
+  await p.waitForFunction(()=>__qw.S.shots.some(s=>s.k==='gaze'&&s.travel-s.t<0.4),null,{timeout:8000,polling:'raf'});
+  await shape('circle',{x:136,y:450,s:140},1);
+  await p.waitForFunction(()=>__qw.S.p.sleep>0&&__qw.S.p.zz==='Stone',null,{timeout:5000});
+  ok(true,'the stone gaze goes through Parry and turns you to stone');
+  await p.waitForFunction(()=>__qw.S.p.sleep===0,null,{timeout:8000});
+  await win();await scr('end');
+  ok((await p.textContent('#endT'))==='Year 2 passed'&&await E(()=>__qw.META.passed===2)&&(await p.textContent('#againBtn'))==='Start Year 3','beating the boss passes the year and opens Year 3');
+  await p.click('#againBtn');await p.waitForFunction(()=>__qw.screen==='choice'||__qw.screen==='msg');
+  if(await E(()=>__qw.screen==='choice'))await p.click('#chSkip');
+  await scr('msg');await p.click('#msgBtn');await scr('map');
+  ok(await E(()=>__qw.RUN.year===3&&__qw.RUN.slots===4&&__qw.RUN.rows[7][0].foe==='wolf'),'Year 3 has a spellbook of 4 and ends with the Moon Wolf');
+  await E(()=>__qw.open('duel','troll'));await scr('intro');await p.click('#inGo');await fight();
+  await p.waitForFunction(()=>__qw.S.shots.some(s=>s.own==='foe'&&s.t>0.5),null,{timeout:20000});
+  await p.screenshot({path:path.join(__dirname,'shot-phone-troll.png')});
+  await E(()=>{__qw.S.p.hp=__qw.S.p.max=999});await win();await scr('choice');
+  await E(()=>{__qw.RUN.row=7;__qw.open('boss','wolf')});await scr('intro');await p.click('#inGo');await fight();
+  await E(()=>{__qw.S.p.hp=__qw.S.p.max=999});
+  await p.waitForFunction(()=>__qw.S.shots.some(s=>s.own==='foe'&&s.t>0.4),null,{timeout:20000});
+  await p.screenshot({path:path.join(__dirname,'shot-phone-wolf.png')});
+  await win();await scr('end');
+  ok((await p.textContent('#againBtn'))==='Back to the title'&&(await p.textContent('#endP')).includes('Years 4 to 7'),'after Year 3 the game says Years 4 to 7 are not built yet');
+  await p.click('#againBtn');await scr('title');
+  ok(await p.locator('.yr:disabled').count()===0,'all 3 years stay open on the title');
+  await p.screenshot({path:path.join(__dirname,'shot-phone-title.png')});
+
   // desktop
   const d=await (await b.newContext({viewport:{width:1440,height:900}})).newPage();watch(d);await d.goto(URL);
-  await d.click('#newBtn');
+  await d.click('#newBtn');await d.click('#msgBtn');
   const mapR=await d.locator('#mapBox').boundingBox(),side=await d.locator('.side').boundingBox();
   ok(side.x>=mapR.x+mapR.width&&await d.isVisible('.bk .d'),'desktop: the spellbook sits beside the map, with descriptions');
   await d.screenshot({path:path.join(__dirname,'shot-desktop-map.png')});

@@ -16,11 +16,29 @@ Laz wants a wizard school game to ride the Harry Potter trend (the HBO series), 
 - **Spells:** a spellbook of 4 fixed spells with cooldowns, not a random hand of cards. New spells come as "pick 1 of 3" rewards; a 5th means swapping one out.
 - **Duel:** real time and about reaction (his request): 3-2-1 starts it, then both sides cast freely. Every enemy spell is telegraphed (charge glow, name, then a growing projectile with a landing ring) so it can be parried in time.
 - **What makes it different** from other draw-a-spell games (Spellisimo, Magic Fusion, Swipe Casters): the phone is the wand (swing, voice, tilt, blow, with drawing as the fallback that always works) inside a boss run. Only drawing and tilt-to-drink exist so far.
+- **Seven school years, spells kept for good** (his idea, 2026-12-05: "I can't start with 3 spells yet since it's my first year"): one run = one year. Year 1 starts with 2 spells (Spark, Parry). Spells are learned in class or as rewards and kept for good, even after losing. The spellbook holds 2, 3, then 4 spells; easy shapes come first. Losing means repeating the year. Years 1 to 3 are built.
+- **Borrow the monster types, not the plot** (he asked to "copy Harry Potter without copyright": troll, two-faced boss, serpent): trolls, giant serpents, werewolves, dragons and tournaments are old myths and free. A teacher with a second face under a turban, a serpent in a hidden chamber, hooded soul-eaters and any year that follows a book's plot beat for beat are not. Each year uses a monster of the same kind with our own twist.
 - **Phone and desktop together** (2026-12-05): every screen must work with a finger at about 412 px wide and with a mouse and keyboard on a wide screen.
 
 ## What is built
 
-`index.html` is the whole game: one school year as a run. No build step, no backend. The run is saved in `localStorage` key `quickwand.run` after every step (Continue on the title).
+`index.html` is the whole game: three school years, each one a run. No build step, no backend. The run is saved in `localStorage` key `quickwand.run` after every step (Continue on the title). What lasts between runs is in `localStorage` key `quickwand.meta` (`META`: `passed` = years passed, `known` = spell ids known for good, `book` = the last spellbook used).
+
+### Years (`YEARS`, `startYear()`, `META`)
+
+| Year | Spellbook | Taught (`pool`) | Duels | Boss | Ambushes |
+|---|---|---|---|---|---|
+| 1 | 2 | Mend, Gust (straight lines) | Pip, Odile, Cellar Troll | Prof. Vell, who turns out to lead the raiders (`vellx`) | Raider, Imp |
+| 2 | 3 | Frost, Ember (V and peak) | Bram, Odile (x1.2 health), Prof. Sorrel | The Well Serpent | Raider, Imp, Wisp |
+| 3 | 4 | Storm (zigzag) | Lysander Voss, Prof. Sorrel (x1.2), Odile (x1.4) | The Moon Wolf | Raider, Imp, Wisp |
+
+- Hex (spiral) and Mirror (triangle) are kept for Years 4 to 7, which are not built. Headmistress Wren (`wren`) is defined but not used yet: she is meant for a later year.
+- A later year's spell class and rewards also offer any earlier year's spells not yet known (`unknown()`).
+- The title shows the three years (`paintTitle()`, `#yearRow`): Year N opens when Year N-1 is passed. `startYear(y)` shows "Pick N spells to bring" when more spells are known than the spellbook holds, then the year's short story, then the map.
+- A spell is saved to `META.known` the moment it is learned (`learnForGood()`), so it survives a lost duel. With a full spellbook it asks which one to swap, for this run only. Spell class also offers known spells left at school, to swap in.
+- `endRun()`: winning sets `META.passed` and offers the next year; losing offers the same year again. After Year 3 it says Years 4 to 7 are not built.
+- Starting health per year: 24, 26, 28. Ambushers get +15% health per year, the sparring partner +30%. A step in `RUN.rows` can carry `up` (health multiplier).
+- Creature attacks are `FOES` entries with flags instead of names in code: `curse` (seconds asleep; goes through Parry), `heavy` (a normal Parry blocks half), `glyph`, `word`, `zz`, `thru`. Troll: Boulder, Club smash. Serpent: Venom, Stone gaze (through Parry, 2.6 s as stone), Tail lash. Wolf: Lunge (very fast), Howl, Bite.
 
 ### Phone and desktop (his request, 2026-12-05)
 
@@ -30,33 +48,33 @@ One layout for both. The duel canvas fills the window; the bars (`.in`) are cent
 
 `recognize()` (between `// REC-START` and `// REC-END`) is rule-based, one stroke, and returns a shape id; either drawing direction works. A straight line is `up`, `down` or `side` by its angle. More than 1.5 turns is `spiral`. A closed loop is `tri` with 2 or more sharp corners, else `circle` (a circle that overshoots its start still counts). One sharp corner (or a rounded U) is `v` when the corner is lowest and `caret` when highest. 2 to 6 corners is `zig`.
 
-`SPELLS` (shape, cooldown): Spark (up, 0.9 s, 2 damage, stops a charge), Parry (circle, 1.3 s, shield for `SHIELD` 0.7 s; cast within `PERFECT` 0.32 s of the hit it reflects for 1.5x), Frost (v, 7 s, freezes 2.2 s), Storm (zig, 6 s, 6 damage, breaks a shield), Ember (caret, 5 s, 1 + 4 burn ticks), Gust (side, 6 s, removes every enemy spell in the air, curses too), Hex (spiral, 9 s, he and his spells are slower for 5 s), Mirror (tri, 10 s, for 3 s reflects the next spell, even a curse), Mend (down, 10 s, heals 3). `START_BOOK` = Spark, Parry, Frost, Storm. A drawn shape casts the spell in `RUN.book` with that shape, else "Not in your spellbook". `shapePts(id)` is the one source for the guide drawings, icons and tests.
+`SPELLS` (shape, cooldown): Spark (up, 0.9 s, 2 damage, stops a charge), Parry (circle, 1.3 s, shield for `SHIELD` 0.7 s; cast within `PERFECT` 0.32 s of the hit it reflects for 1.5x), Frost (v, 7 s, freezes 2.2 s), Storm (zig, 6 s, 6 damage, breaks a shield), Ember (caret, 5 s, 1 + 4 burn ticks), Gust (side, 6 s, removes every enemy spell in the air, curses too), Hex (spiral, 9 s, he and his spells are slower for 5 s), Mirror (tri, 10 s, for 3 s reflects the next spell, even a curse), Mend (down, 10 s, heals 3). `START_KNOWN` = Spark, Parry. A drawn shape casts the spell in `RUN.book` with that shape, else "Not in your spellbook". `shapePts(id)` is the one source for the guide drawings, icons and tests.
 
 ### The run (`newRun()`, `RUN`)
 
-8 steps (`RUN.rows`): Pip (duel) → Spell class or Potions class → 2 random choices → Odile (duel) → 2 random choices → Prof. Vell (duel) → Dorm or Potions class → Headmistress Wren (boss). Random choices come from Spell class, Potions class, Dorm and one optional sparring duel (Bram). Health carries over (24 at the start; +4 after every duel won). Losing a duel ends the run.
+Every year has the same 8 steps (`RUN.rows`): duel → Spell class or Potions class → 2 random choices → duel → 2 random choices → duel → Dorm or Potions class → boss. Random choices come from Spell class, Potions class, Dorm and one optional sparring duel. Health carries over within the year (+4 after every duel won). Losing a duel ends the run.
 
 - **Map** (`showMap()`): nodes bottom to top, the open step has a violet ring, done steps are filled. The academy is called Glyphwick.
-- **Duel reward** (`rewardScreen()`): pick 1 of 3: two spells not yet known, or Stronger heart (+4 max health, heal 4). A 5th spell asks which one to swap (`learnSpell()`).
-- **Spell class** (`spellClass()`, `traceLab()`): pick 1 of 3 spells, then draw its shape 3 times while the guide fades.
+- **Duel reward** (`rewardScreen()`): pick 1 of 3: up to two spells of this year not yet known, Stronger heart (+4 max health, heal 4, this year only), then a Perfect healing potion or Catch your breath (heal 8) to fill the row. A spell beyond the spellbook's size asks which one to swap (`learnSpell()`).
+- **Spell class** (`spellClass()`, `traceLab()`): pick a spell, then draw its shape 3 times while the guide fades.
 - **Potions class** (`potionClass()`, `stirLab()`): 2 brews. Pick Healing potion or Sleep draught, then stir for 6 s in the direction of the arrow, which flips every 2 s; 5 loops = Good, 8 = Perfect (`POTIONS[k].amt` = heal 4/6/9, sleep 2/3/4.5 s). A bag holds 3. The tilt, blow and pour patterns he asked for are not built; stirring is a first version.
 - **Dorm:** heals half of max health.
 - **Ambushes** (his idea, 2026-12-05: "marauders can show up randomly in map blocking your run... creatures also show up"): `ambushPlan()` blocks 1 or 2 of steps 3, 5 and 7 with a Masked Raider, a Cinder Imp or a Gloom Wisp (`AMBUSHERS`). The map shows "Ambush: X blocks the way"; tapping any node fights it first, then carries on to that node (`ambushWon()`: leaves a Good potion, or +3 health when the bag is full). They are called raiders, not marauders, because "Marauders" is a Harry Potter name.
-- **Opponents** (`FOE_DEFS`: health, speed, power, move weights before and below half health): Pip 14, Bram 18, Odile 22, Prof. Vell 28, Headmistress Wren 40, Raider 18, Imp 12, Wisp 14. Enemy spells (`FOES`): Fireball, Twin sparks (2 shots), Hail (3 shots), Sleep curse (goes through Parry; 2.2 s asleep), Meteor (8 damage; a normal Parry blocks half), Shield. Two Sparks within 2.2 s make an opponent with a shield likely to raise it.
-- **Sprites:** `SPRITES` wizard, imp, wisp (16 x 22 grids drawn in code, recoloured per opponent; students are the wizard without the beard). Placeholders until PixelLab art.
+- **Opponents** (`FOE_DEFS`: health, speed, power, move weights before and below half health): Pip 14, Bram 18, Odile 22, Voss 26, Prof. Sorrel 28, Prof. Vell 30 as the Year 1 boss (`vell`, 28, is the plain teacher and is only used by tests), Cellar Troll 26, Well Serpent 36, Moon Wolf 42, Headmistress Wren 40 (unused), Raider 18, Imp 12, Wisp 14. Enemy spells (`FOES`): Fireball, Twin sparks (2 shots), Hail (3 shots), Sleep curse (goes through Parry; 2.2 s asleep), Meteor (8 damage; a normal Parry blocks half), Shield. Two Sparks within 2.2 s make an opponent with a shield likely to raise it.
+- **Sprites:** `SPRITES` wizard, imp, wisp, troll, serpent, wolf (16 x 22 grids drawn in code, recoloured per opponent; students are the wizard without the beard). Placeholders until PixelLab art.
 - **Potions in a duel:** tap one (or key 1 2 3), then tilt the phone, hold the button or hold Space for 0.75 s. A hit while doing it spills it.
-- `window.__qw` (`S` duel, `RUN`, `LAB`, `screen`, `open(type, foe)`, `ambush(foe)`) is for tests only.
+- `window.__qw` (`S` duel, `RUN`, `LAB`, `screen`, `META`, `setMeta(m)`, `YEARS`, `open(type, foe)`, `ambush(foe)`) is for tests only.
 
 ## Testing
 
 - `node tests/rec.js`: the recognizer against 35 drawn strokes of all 9 shapes.
-- `node tests/smoke.js`: plays a run in headless Chromium (Playwright) at 412 x 800 and 1440 x 900: map, duel, all 9 spells, perfect parry, reward, spell class, potions class, ambush, keys, pause, losing, Continue, the desktop layout, no page errors, no outside requests except fonts.
+- `node tests/smoke.js`: plays a run in headless Chromium (Playwright) at 412 x 800 and 1440 x 900: map, duel, all 9 spells, perfect parry, reward, spell class, potions class, ambush, keys, pause, losing and repeating the year with the learned spell kept, picking spells to bring, Continue, Years 2 and 3 (spellbook size, what is taught, the stone gaze, passing a year), the desktop layout, no page errors, no outside requests except fonts.
 
-Run both before every push. Balance is a guess: nobody has played a whole run yet, and nothing was tuned on a real phone (shape recognition with a finger, parry timing, tilt-to-drink, how hard each opponent is).
+Run both before every push. Balance is a guess: nobody has played a whole year yet (Year 1 has only Spark for damage, so duels there may run long), and nothing was tuned on a real phone (shape recognition with a finger, parry timing, tilt-to-drink, how hard each opponent is).
 
 ## Planned next
 
-Creatures class (a Pixeleon-style search; keep one familiar per run: owl shows the next spell, toad takes a hit, fox boosts fire), the full potion patterns (tilt to pour, blow to cool), swing and voice casting, more years and bosses, a shop, PixelLab art. Mockups: https://claude.ai/artifact/2jPrxU8SJXgmdFWYKeHKWP
+Creatures class (a Pixeleon-style search; keep one familiar per run: owl shows the next spell, toad takes a hit, fox boosts fire), the full potion patterns (tilt to pour, blow to cool), swing and voice casting, Years 4 to 7 (Hex, Mirror, a tournament year, the Headmistress as the last exam), a shop, PixelLab art. Mockups: https://claude.ai/artifact/2jPrxU8SJXgmdFWYKeHKWP
 
 ## Working agreements
 
