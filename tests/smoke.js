@@ -43,7 +43,18 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   const tell=await E(()=>{const S=__qw.S,keep=[S.e.st,S.e.spell,S.e.t,S.e.windMax];S.e.st='idle';S.e.spell=null;const rest=__qw.tip().y;
     S.e.st='wind';S.e.spell='fire';S.e.windMax=1;S.e.t=0.1;const up=__qw.tip().y;S.e.st='idle';S.e.spell=null;S.e.flick=0.22;const snap=__qw.tip().y;
     S.e.flick=0;[S.e.st,S.e.spell,S.e.t,S.e.windMax]=keep;return {rest,up,snap}});
-  ok(tell.up<tell.rest-10&&tell.snap>tell.rest+10,'the rival raises his wand while charging and snaps it down at the cast '+JSON.stringify(tell));
+  ok(tell.up<tell.rest-10&&tell.snap>tell.up+10&&tell.snap<tell.rest-10,'Pip raises his wand while charging and snaps it out toward you at the cast '+JSON.stringify(tell));
+  // Pip is the one rival drawn by PixelLab (a test): his clip follows what he is doing
+  const pose=await E(()=>{const S=__qw.S,e=S.e,keep=[e.st,e.spell,e.t,e.windMax,e.asleep,e.frozen,e.flash,e.flick,e.hp,S.phase],r={art:__qw.art()};
+    e.st='idle';e.spell=null;e.flash=0;e.flick=0;e.anK='';r.idle=__qw.pose()[0];
+    e.st='wind';e.spell='fire';e.windMax=1;e.t=1;r.wind=__qw.pose();e.anT-=0.5;r.held=__qw.pose();
+    e.st='idle';e.spell=null;e.flick=0.22;r.out=__qw.pose();e.flick=0;e.anK='';
+    e.flash=0.18;r.hurt=__qw.pose()[0];e.flash=0;e.anK='';
+    e.st='frozen';e.asleep=true;r.sleep=__qw.pose()[0];e.asleep=false;r.ice=__qw.pose();e.st='idle';
+    S.phase='end';e.hp=0;r.beaten=__qw.pose()[0];e.hp=5;const hp=S.p.hp;S.p.hp=0;r.cheer=__qw.pose()[0];S.p.hp=hp;
+    [e.st,e.spell,e.t,e.windMax,e.asleep,e.frozen,e.flash,e.flick,e.hp,S.phase]=keep;e.anK='';return r});
+  ok(pose.art&&pose.idle===0&&pose.wind.join()==='1,0'&&pose.held[0]===1&&pose.held[1]>=4&&pose.held[1]<=5&&pose.out.join()==='1,6'&&pose.hurt===2&&pose.sleep===3&&pose.ice.join()==='0,0'&&pose.beaten===4&&pose.cheer===5,
+    'Pip is animated: waits, raises and holds the wand, snaps it out, flinches, sleeps, kneels when beaten, cheers when he wins '+JSON.stringify(pose));
   await p.waitForTimeout(100);const mw=await E(()=>__qw.myWand());
   ok(mw.hudTop>300&&mw.ty<mw.hudTop-60&&mw.tx>206&&mw.tx<412&&mw.by>mw.hudTop,'your own wand shows above the spell buttons, on the right');
   await shape('up');ok(await E(()=>__qw.S.cast>0),'your wand flicks when you cast');await p.waitForFunction(()=>__qw.S.e.hp<__qw.S.e.def.hp,null,{timeout:3000});
