@@ -35,12 +35,17 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   ok(true,'V casts Frost and freezes him');
   await shape('zig');ok(await E(()=>__qw.S.cds.storm>0),'zigzag casts Storm');
   await shape('spiral');ok(await E(()=>__qw.S.floats.some(f=>f.text==='Not in your spellbook')),'a shape that is not in the spellbook does nothing');
-  let perfect=false;
+  let perfect=false,why=[];
+  const ring=(await p.evaluate(()=>__qw.shapePts('circle'))).map(q=>[136+q[0]*140,450+q[1]*140]);
   for(let i=0;i<12&&!perfect;i++){
-    await p.waitForFunction(()=>__qw.S.shots.some(s=>s.own==='foe'&&s.travel-s.t<0.3)&&__qw.S.cds.parry===0,null,{timeout:25000,polling:'raf'});
-    await shape('circle',{x:136,y:450,s:140},1);await p.waitForTimeout(700);
+    await p.waitForFunction(()=>__qw.S.cds.parry===0&&!__qw.S.p.sleep,null,{timeout:25000,polling:'raf'});
+    await p.mouse.move(ring[0][0],ring[0][1]);await p.mouse.down();for(const q of ring.slice(1))await p.mouse.move(q[0],q[1]);
+    await p.waitForFunction(()=>__qw.S.shots.some(s=>s.own==='foe'&&s.k!=='curse'&&s.travel-s.t<0.22),null,{timeout:25000,polling:'raf'});
+    await p.mouse.up();await p.waitForTimeout(700);
     perfect=await E(()=>__qw.RUN.stats.perfect>0);
+    if(!perfect)why.push(await E(()=>__qw.S.floats.map(f=>f.text).join('|')));
   }
+  if(!perfect)console.log('parry tries:',why.join(' / '));
   ok(perfect,'a late circle is a perfect parry');
   await E(()=>{__qw.S.p.hp=20;__qw.S.p.max=24});
   await win();await scr('choice');
