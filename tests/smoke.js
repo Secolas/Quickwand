@@ -19,7 +19,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
     const id=await E(()=>__qw.RUN.book.find(k=>__qw.SPELLS[k].dmg>0));await shape(await E(i=>__qw.SPELLS[i].shape,id))};
 
   ok(await p.isVisible('#title')&&!(await p.isVisible('#contBtn')),'title shows, with no Continue on a fresh start');
-  ok(await p.locator('.yr').count()===3&&await p.locator('.yr:disabled').count()===2,'the title shows 3 years, and only Year 1 is open');
+  ok(await p.locator('.yr').count()===7&&await p.locator('.yr:disabled').count()===6,'the title shows 7 years, and only Year 1 is open');
   await p.click('#newBtn');await scr('msg');
   ok((await p.textContent('#msgT'))==='First year','starting a year shows its story');
   await p.click('#msgBtn');await scr('map');
@@ -125,7 +125,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
 
   // years
   await p.reload();await E(()=>__qw.setMeta({passed:1,known:['spark','parry','mend','gust'],book:['spark','parry']}));
-  ok(await p.locator('.yr.on').getAttribute('data-y')==='2'&&await p.locator('.yr:disabled').count()===1&&(await p.textContent('#newBtn'))==='Start Year 2','passing Year 1 opens Year 2');
+  ok(await p.locator('.yr.on').getAttribute('data-y')==='2'&&await p.locator('.yr:disabled').count()===5&&(await p.textContent('#newBtn'))==='Start Year 2','passing Year 1 opens Year 2');
   await p.click('#newBtn');await scr('choice');
   ok((await p.textContent('#chT'))==='Pick 3 spells to bring','Year 2 has a spellbook of 3');
   await p.click('#chSkip');await scr('msg');await p.click('#msgBtn');await scr('map');
@@ -166,9 +166,66 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   await p.waitForFunction(()=>__qw.S.shots.some(s=>s.own==='foe'&&s.t>0.4),null,{timeout:20000});
   await p.screenshot({path:path.join(__dirname,'shot-phone-wolf.png')});
   await win();await scr('end');
-  ok((await p.textContent('#againBtn'))==='Back to the title'&&(await p.textContent('#endP')).includes('Years 4 to 7'),'after Year 3 the game says Years 4 to 7 are not built yet');
+  ok((await p.textContent('#endT'))==='Year 3 passed'&&(await p.textContent('#againBtn'))==='Start Year 4','passing Year 3 opens Year 4');
+
+  // years 4 to 7
+  await p.reload();await E(()=>__qw.setMeta({passed:3,known:['spark','parry','mend','gust','frost','ember','storm'],book:['spark','parry','frost','storm']}));
+  await p.click('#newBtn');await scr('choice');await p.click('#chSkip');await scr('msg');
+  ok((await p.textContent('#msgT')).includes('Ember Cup'),'Year 4 is the Ember Cup');
+  await p.click('#msgBtn');await scr('map');
+  ok(await E(()=>__qw.RUN.rows[0][0].foe==='kaja'&&__qw.RUN.rows[7][0].foe==='odilex'),'Year 4 runs from Kaja to Odile in the final');
+  await E(()=>__qw.open('spell'));await scr('choice');
+  const y4=await p.locator('#chCards b').allTextContents();
+  ok(y4.includes('Hex')&&!y4.includes('Mirror'),'Year 4 spell class teaches Hex: '+y4.join(', '));
+  await p.click('#chSkip');await scr('map');
+
+  await E(()=>__qw.setMeta({passed:4,known:['spark','parry','mend','gust','frost','ember','storm','hex'],book:['spark','parry','frost','storm']}));
+  await p.click('#newBtn');await scr('choice');await p.click('#chSkip');await scr('msg');await p.click('#msgBtn');await scr('map');
+  await E(()=>__qw.open('spell'));await scr('choice');
+  ok((await p.locator('#chCards b').allTextContents()).includes('Mirror'),'Year 5 spell class teaches Mirror');
+  await p.click('#chSkip');await scr('map');
+  await E(()=>{__qw.RUN.row=7;__qw.open('boss','ghost')});await scr('intro');
+  ok((await p.textContent('#inName'))==='The Grey Duelist','the Year 5 boss is the Grey Duelist');
+  await p.click('#inGo');await fight();
+  await E(()=>{const S=__qw.S;S.p.hp=S.p.max=999;S.shots=[];S.pend=[];S.e.st='guard';S.e.guard=6;S.e.ward=true});
+  await p.waitForTimeout(250);await p.screenshot({path:path.join(__dirname,'shot-phone-ghost.png')});
+  await shape('up');await p.waitForFunction(()=>__qw.S.shots.some(s=>s.own==='foe'&&s.k==='back'),null,{timeout:3000});
+  ok(await E(()=>__qw.S.e.hp===__qw.S.e.def.hp),'his Mirror sends your spell back at you');
+  await E(()=>{const S=__qw.S;S.shots=[];S.pend=[];S.e.st='guard';S.e.guard=6;S.e.ward=true;S.cds.storm=0});
+  await shape('zig');await p.waitForFunction(()=>__qw.S.e.hp<__qw.S.e.def.hp&&__qw.S.e.st!=='guard',null,{timeout:3000});
+  ok(true,'Storm breaks the Mirror');
+  await win();await scr('end');
+  ok((await p.textContent('#againBtn'))==='Start Year 6','passing Year 5 opens Year 6');
+
+  await p.click('#againBtn');await scr('choice');await p.click('#chSkip');await scr('msg');await p.click('#msgBtn');await scr('map');
+  ok(await E(()=>__qw.RUN.year===6&&__qw.RUN.rows[7][0].foe==='drake'),'Year 6 ends with the Cinder Drake');
+  await E(()=>__qw.open('spell'));await scr('choice');
+  ok((await p.locator('#chCards b').allTextContents()).includes('Mirror')&&await p.locator('#chCards [data-kind=master]').count()===2,'Year 6 spell class offers the spell skipped in Year 5, and 2 spells to master');
+  await p.click('#chCards [data-kind=master]');await scr('lab');
+  const ms=await E(()=>__qw.LAB.spell);
+  const mb2=await p.locator('#mini').boundingBox(),box2={x:mb2.x+mb2.width*0.16,y:mb2.y+mb2.width*0.16,s:mb2.width*0.68};
+  for(let i=0;i<3;i++){await shape(await E(i=>__qw.SPELLS[i].shape,ms),box2,ms==='parry'?1:3);await p.waitForTimeout(150)}
+  await scr('msg');
+  ok(await E(m=>__qw.META.master.join()===m,ms)&&(await p.textContent('#msgT')).includes('mastered'),'drawing it 3 times from memory masters it for good');
+  await p.click('#msgBtn');await scr('map');
+  await E(()=>{__qw.RUN.row=7;__qw.open('boss','drake')});await scr('intro');await p.click('#inGo');await fight();
+  ok(await p.locator('#slots .slot',{hasText:'+'}).count()===1,'a mastered spell shows a + in the duel');
+  await E(()=>{const S=__qw.S;S.p.hp=S.p.max=999;S.e.st='wind';S.e.spell='breath';S.e.windMax=1;S.e.t=0.05});
+  await p.waitForFunction(()=>__qw.S.shots.filter(s=>s.own==='foe').length>=3,null,{timeout:8000,polling:'raf'});
+  await p.screenshot({path:path.join(__dirname,'shot-phone-drake.png')});
+  ok(true,'fire breath is a stream of shots');
+  await E(()=>{__qw.S.shots=[];__qw.S.pend=[]});await win();await scr('end');
+
+  await p.click('#againBtn');await scr('choice');await p.click('#chSkip');await scr('msg');
+  ok((await p.textContent('#msgT'))==='Seventh year','Year 7 opens after the drake');
+  await p.click('#msgBtn');await scr('map');
+  await p.screenshot({path:path.join(__dirname,'shot-phone-map7.png')});
+  await E(()=>{__qw.RUN.row=7;__qw.open('boss','vellk')});await scr('intro');
+  await p.screenshot({path:path.join(__dirname,'shot-phone-vell.png')});
+  await p.click('#inGo');await fight();await E(()=>{__qw.S.p.hp=__qw.S.p.max=999});await win();await scr('end');
+  ok((await p.textContent('#endT'))==='Year 7 passed'&&(await p.textContent('#againBtn'))==='Back to the title'&&(await p.textContent('#endP')).includes('graduate'),'beating Vell in Year 7 ends the game: you graduate');
   await p.click('#againBtn');await scr('title');
-  ok(await p.locator('.yr:disabled').count()===0,'all 3 years stay open on the title');
+  ok(await p.locator('.yr:disabled').count()===0,'all 7 years stay open on the title');
   await p.screenshot({path:path.join(__dirname,'shot-phone-title.png')});
 
   // desktop
