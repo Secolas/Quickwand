@@ -55,6 +55,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
     [e.st,e.spell,e.t,e.windMax,e.asleep,e.frozen,e.flash,e.flick,e.hp,S.phase]=keep;e.anK='';return r});
   ok(pose.art&&pose.idle===0&&pose.wind.join()==='1,0'&&pose.held[0]===1&&pose.held[1]>=4&&pose.held[1]<=5&&pose.out.join()==='1,6'&&pose.hurt===2&&pose.sleep===3&&pose.ice.join()==='0,0'&&pose.beaten===4&&pose.cheer===5,
     'Pip is animated: waits, raises and holds the wand, snaps it out, flinches, sleeps, kneels when beaten, cheers when he wins '+JSON.stringify(pose));
+  ok(await E(()=>__qw.arts().length===Object.keys(__qw.FOE_DEFS).length&&Object.keys(__qw.FOE_DEFS).length===21),'every rival has its PixelLab sheet loaded: '+await E(()=>__qw.arts().length));
   await p.waitForTimeout(100);const mw=await E(()=>__qw.myWand());
   ok(mw.hudTop>300&&mw.ty<mw.hudTop-60&&mw.tx>206&&mw.tx<412&&mw.by>mw.hudTop,'your own wand shows above the spell buttons, on the right');
   await shape('up');ok(await E(()=>__qw.S.cast>0),'your wand flicks when you cast');await p.waitForFunction(()=>__qw.S.e.hp<__qw.S.e.def.hp,null,{timeout:3000});

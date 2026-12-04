@@ -1,0 +1,166 @@
+# Makes the rivals' pictures and animations with PixelLab, in the look approved for Pip (2026-12-04).
+#   python3 make.py base <id...> [--seeds 3,7]   one front-facing picture per seed  -> raw/<id>/base<seed>.png   (1 generation each)
+#   python3 make.py anim <id...> [--clips a,b]   the 7 clips from raw/<id>/base.png -> raw/<id>/<clip>.png       (1 generation each)
+#   python3 make.py build <id...>                one sheet per rival -> <id>.png, and its numbers -> meta.json   (free)
+# The key is never in a file: the environment's proxy adds it to requests for api.pixellab.ai.
+import sys,os,io,json,time,base64,threading,urllib.request,urllib.error
+from concurrent.futures import ThreadPoolExecutor
+from PIL import Image
+API='https://api.pixellab.ai/v2';HERE=os.path.dirname(os.path.abspath(__file__));RAW=os.path.join(HERE,'raw')
+PAR=int(os.environ.get('PAR','3'))
+def call(method,path,body=None):
+    for attempt in range(60):
+        req=urllib.request.Request(API+path,method=method,data=json.dumps(body).encode() if body is not None else None,headers={'Authorization':'Bearer proxy','Content-Type':'application/json'})
+        try:
+            with urllib.request.urlopen(req,timeout=600) as r:return json.loads(r.read())
+        except urllib.error.HTTPError as e:
+            msg=e.read()[:400]
+            if e.code in(429,500,502,503,504):time.sleep(6+attempt);continue
+            raise RuntimeError('HTTP %d %s'%(e.code,msg))
+        except (urllib.error.URLError,TimeoutError,ConnectionError) as e:time.sleep(5);continue
+    raise RuntimeError('gave up '+path)
+def wait(r):
+    jid=r.get('background_job_id')
+    while jid:
+        time.sleep(4);r=call('GET','/background-jobs/'+jid)
+        if r.get('status')=='completed':break
+        if r.get('status') in('failed','cancelled'):raise RuntimeError(json.dumps(r)[:400])
+    return r
+def imgs(o,out):
+    if isinstance(o,dict):
+        if isinstance(o.get('base64'),str) and len(o['base64'])>100:out.append(o['base64'])
+        for v in o.values():imgs(v,out)
+    elif isinstance(o,list):
+        for v in o:imgs(v,out)
+    return out
+dec=lambda b:Image.open(io.BytesIO(base64.b64decode(b.split(',',1)[-1]))).convert('RGBA')
+def enc(im):
+    b=io.BytesIO();im.save(b,'PNG');return {'type':'base64','format':'png','base64':base64.b64encode(b.getvalue()).decode()}
+bal=lambda:call('GET','/balance')['subscription']['generations']
+
+LOOK='retro handheld RPG battle sprite, chunky simple shapes, flat colours, very limited palette'
+HUMAN='realistic body proportions, small head, tall and slim, front view, body and face turned straight toward the camera, looking directly at the viewer, symmetrical stance, both eyes visible, standing upright, full body, '+LOOK
+BEAST='front view, facing the camera, looking directly at the viewer, full body, '+LOOK
+# kind: wand | staff | beast.  size = the picture; it stands in the middle of a 64 x 64 frame, `up` pixels above the bottom.
+C={
+ 'bram':dict(kind='wand',p='he',size=(32,48),who='teenage wizard school student, stocky boy with short brown hair, long brown cloak with amber gold trim, confident grin',hold='holding a plain short oak wand in one hand down at his side'),
+ 'odile':dict(kind='wand',p='she',size=(32,48),who='teenage wizard school student, girl with long dark plum hair in a braid over one shoulder, long plum purple cloak with pink trim, proud look',hold='holding a long pale silver wand in one hand down at her side'),
+ 'voss':dict(kind='wand',p='he',size=(32,52),who='older teenage wizard school student, tall boy with slicked back black hair, long slate blue duelling coat with light blue trim, smug look',hold='holding a polished black wand in one hand down at his side'),
+ 'kaja':dict(kind='wand',p='she',size=(32,48),who='teenage wizard student from the far north, girl with pale blond braids, teal cloak with a white fur collar and ice blue trim, calm look',hold='holding a pale ice blue wand in one hand down at her side'),
+ 'idris':dict(kind='wand',p='he',size=(32,48),who='teenage wizard student from the desert, boy with dark brown skin and short curly black hair, sand coloured cloak with gold trim and a gold sash, friendly smile',hold='holding a short cedar wand in one hand down at his side'),
+ 'raider':dict(kind='wand',p='he',size=(32,52),who='masked bandit wizard, adult, dark red hood up, black cloth mask over the mouth and nose, dark leather coat, ready stance',hold='holding a cracked short wand in one hand down at his side'),
+ 'vell':dict(kind='staff',p='he',size=(36,56),who='wizard teacher, thin adult man with a pointed dark red wizard hat and a short black beard, long navy blue robe with dark red trim, cold stare',hold='holding a tall wooden staff upright in one hand, the staff standing on the ground beside him'),
+ 'wren':dict(kind='staff',p='she',size=(36,56),who='headmistress of a wizard academy, tall elderly woman with silver hair in a high bun, long black robe with gold trim and a gold star clasp, stern look',hold='holding a tall black staff with a gold cap upright in one hand, the staff standing on the ground beside her'),
+ 'sorrel':dict(kind='staff',p='he',size=(36,56),who='wizard potions teacher, plump cheerful adult man with a teal pointed wizard hat, dark teal robe, stained leather apron, small potion bottles on his belt',hold='holding a tall wooden staff with a copper cap upright in one hand, the staff standing on the ground beside him'),
+ 'quill':dict(kind='staff',p='she',size=(36,52),who='old wizard runes teacher, small old woman with a long white braid and a wide brim olive green hat, olive brown robe with pale yellow rune marks, sharp eyes',hold='holding a tall wooden staff carved with runes upright in one hand, the staff standing on the ground beside her'),
+ 'ghost':dict(kind='staff',p='he',size=(36,56),up=3,who='ghost of an old duellist wizard, man, whole body see-through pale blue grey, tattered old-fashioned long coat, hollow dark eyes, floating above the ground, legs fading into mist',hold='holding a tall pale ghostly staff upright in one hand'),
+ 'vellk':dict(kind='staff',p='he',size=(36,56),who='raider king wizard, older thin man with a grey beard and a scar across one cheek, dark iron crown, tattered dark red cloak over black leather armour, fierce look',hold='holding a tall staff wrapped in red cloth upright in one hand, the staff standing on the ground beside him'),
+ 'imp':dict(kind='beast',size=(32,36),who='small fire imp creature, red orange skin, little horns, small bat wings, glowing yellow eyes, tail with a burning tip, wide grin, standing on two legs',
+   up_a='it rears back, puffs up its chest and raises both claws above its head, a ball of fire growing between its claws',out_a='it hurls the ball of fire straight at the camera, lunging toward the viewer with a big bright orange flash, then settles back',
+   sleep='it curls up and falls asleep where it stands, eyes closed, wings folded',beaten='it is defeated: it collapses flat on the ground, eyes shut, and the flame on its tail goes out',cheer='it wins: it cackles and hops with joy, claws in the air'),
+ 'wisp':dict(kind='beast',size=(32,40),up=6,who='floating ghostly wisp creature, pale blue glowing ball of mist with hollow dark eyes and a long trailing tail of mist, eerie',
+   up_a='it swells up larger and brighter, its hollow eyes glow, pale mist gathers in front of it',out_a='it surges forward at the camera with its mouth wide open and a big bright pale flash, then shrinks back to where it was',
+   sleep='it falls asleep in the air: its eyes close, its glow dims and it sinks a little and sways',beaten='it is defeated: it fades and shrinks into a few thin wisps of mist near the ground',cheer='it wins: it spins in a happy loop and glows brighter'),
+ 'troll':dict(kind='beast',size=(56,60),who='huge cellar troll, grey green skin, small head, two tusks, big belly, ragged loincloth, holding a big wooden club in one hand',
+   up_a='it lifts its big wooden club high above its head with both hands and holds it there, roaring',out_a='it smashes the club down hard toward the camera, the club head huge in the foreground with a big bright impact flash, then pulls the club back to its side',
+   sleep='it falls asleep on its feet: its eyes close, its head droops, the club hangs loose and it sways and snores',beaten='it is defeated: it drops its club, falls to its knees and slumps forward, eyes shut',cheer='it wins: it beats its chest and roars, shaking its club in the air'),
+ 'serpent':dict(kind='beast',size=(48,60),who='giant green serpent rising out of a round stone well, coiled body, yellow eyes, red forked tongue, fangs',
+   up_a='it rears up tall, pulls its head back and opens its mouth wide showing its fangs, its eyes glowing bright yellow',out_a='it strikes forward at the camera, its head lunging toward the viewer with fangs bared and a big bright flash, then pulls back',
+   sleep='it falls asleep: its eyes close and its head sinks down and rests on the edge of the well',beaten='it is defeated: its eyes close, its whole body goes limp and it slumps down sideways until its head lies flat on the stone edge of the well, tongue hanging out',cheer='it wins: it rises tall, sways and hisses with its tongue flicking'),
+ 'wolf':dict(kind='beast',size=(60,48),who='huge grey wolf on four legs, snarling, glowing yellow eyes, silver fur, head lowered',
+   up_a='it drops its chest almost to the ground and pulls back onto its hind legs like a spring, its jaws opening wide and its eyes blazing bright yellow, and stays in that pose',out_a='it leaps straight at the camera: its head and open jaws get much bigger and closer to the viewer with a big bright white flash, then it lands back in place',
+   sleep='it lies down, puts its head on its paws and falls asleep, eyes closed',beaten='it is defeated: it collapses onto its side and lies still, eyes shut',cheer='it wins: it throws its head back and howls'),
+ 'drake':dict(kind='beast',size=(60,60),who='small red dragon, wings half spread, orange belly, two horns, smoke from the nostrils, sitting upright',
+   up_a='it rears up, spreads its wings wide and draws its head back, fire glowing in its open mouth',out_a='it thrusts its head forward at the camera and breathes a burst of bright fire straight toward the viewer, then closes its mouth',
+   sleep='it curls its tail around itself, lowers its head and falls asleep, a little smoke rising from its nostrils',beaten='it is defeated: it collapses on the ground with its wings limp, eyes shut',cheer='it wins: it spreads its wings and roars at the sky with a puff of fire'),
+}
+def prompt(id):
+    c=C[id];return c['who']+', '+(c['hold']+', '+HUMAN if c['kind']!='beast' else BEAST)
+def pad(id,im):
+    c=C[id];f=Image.new('RGBA',(64,64),(0,0,0,0));f.paste(im,((64-im.width)//2,64-im.height-c.get('up',0)));return f
+def actions(id):
+    c=C[id];k=c['kind'];p=c.get('p','it');P={'he':'his','she':'her','it':'its'}[p];F='facing the viewer the whole time: ' if k!='beast' else 'facing the viewer: '
+    if k=='wand':
+        up=F+p+' raises '+P+' wand arm high above '+P+' head and holds the wand up, the wand tip glowing with a small spark. '+P+' body and face stay turned to the front, feet planted'
+        out='front view, shoulders square to the camera the whole time, '+p+' never turns sideways: '+p+' brings the wand down in front of '+P+' chest and thrusts the wand tip straight out at the camera, the wand foreshortened and seen end-on, with a big bright white starburst flash at the tip, then '+p+' lowers the wand back to '+P+' side'
+    elif k=='staff':
+        up=F+p+' grips '+P+' staff with both hands and holds it upright in front of '+P+' chest. a large ball of bright glowing light swells at the top of the staff and keeps growing brighter. '+p+' leans back a little, '+P+' robe blown by the wind of the magic, and stays in that pose. '+P+' body and face stay turned to the front, feet planted'
+        out='front view, shoulders square to the camera the whole time, '+p+' never turns sideways: '+p+' thrusts the glowing top of the staff straight out at the camera and the ball of light flies at the viewer with a big bright white starburst flash, then '+p+' stands the staff back on the ground at '+P+' side'
+    else:up=F+c['up_a'];out=F+c['out_a']
+    hum=k!='beast'
+    return {
+     'raise':(up,6,None),'strike':(out,4,'raise'),
+     'idle':(F+'idle loop: '+p+' breathes calmly, blinks once'+(', '+P+' cloak sways a little' if hum else ', and shifts a little'),4,'loop'),
+     'hurt':(F+p+' is hit hard, flinches backwards, head jerks back, eyes squeezed shut, mouth open in pain, then steadies again',6,'loop'),
+     'sleep':(F+(c.get('sleep') or p+' falls asleep on '+P+' feet, '+P+' eyes close, '+P+' head droops forward, '+P+' arms hang limp and '+p+' sways gently'),6,None),
+     'beaten':(F+(c.get('beaten') or p+' is defeated, '+p+' drops to '+P+' knees, '+('lets '+P+' wand fall' if k=='wand' else 'leaning on '+P+' staff')+', lowers '+P+' head and looks sad'),8,None),
+     'cheer':(F+(c.get('cheer') or (p+' wins, grins with joy and lifts '+P+' wand in triumph above '+P+' head' if k=='wand' else p+' wins: '+p+' laughs, throws '+P+' free arm up in the air and shakes '+P+' staff up and down in triumph, a bright spark on the top of the staff')),6,'loop'),
+    }
+def frames(path):
+    s=Image.open(path).convert('RGBA');return [s.crop((i*64,0,i*64+64,64)) for i in range(s.width//64)]
+def sheet(fr):
+    o=Image.new('RGBA',(64*len(fr),64),(0,0,0,0))
+    for i,f in enumerate(fr):o.paste(f,(64*i,0))
+    return o
+def do_base(id,seed):
+    try:_do_base(id,seed)
+    except Exception as e:print('FAILED base',id,seed,str(e)[:300],flush=True)
+def _do_base(id,seed):
+    d=os.path.join(RAW,id);os.makedirs(d,exist_ok=True);out=os.path.join(d,'base%d.png'%seed)
+    if os.path.exists(out):return
+    w,h=C[id]['size'];r=wait(call('POST','/create-image-pixen',{'description':prompt(id),'image_size':{'width':w,'height':h},'view':'side','direction':'south','detail':'low detail','outline':'single color black outline','no_background':True,'seed':seed}))
+    dec(imgs(r,[])[0]).save(out);print('base',id,seed,flush=True)
+def do_clip(id,name,seed=11):
+    d=os.path.join(RAW,id);out=os.path.join(d,name+'.png')
+    if os.path.exists(out):return
+    action,n,mode=actions(id)[name];base=pad(id,Image.open(os.path.join(d,'base.png')).convert('RGBA'));first=base
+    if mode=='raise':first=frames(os.path.join(d,'raise.png'))[-1]
+    body={'first_frame':enc(first),'action':action,'frame_count':n,'no_background':True,'seed':seed,'drift_threshold':0}
+    if mode in('loop','raise'):body['last_frame']=enc(base)
+    r=wait(call('POST','/animate-with-text-v3',body));fr=[dec(b) for b in imgs(r.get('last_response',r),[])]
+    sheet(fr).save(out);print('clip',id,name,len(fr),flush=True)
+def do_anim(id,clips,seed):
+    for n in ('raise','strike','idle','hurt','sleep','beaten','cheer'):
+        if clips and n not in clips:continue
+        try:do_clip(id,n,seed)
+        except Exception as e:print('FAILED',id,n,str(e)[:300],flush=True)
+def hard(im):
+    px=im.load()
+    for y in range(im.height):
+        for x in range(im.width):
+            p=px[x,y];px[x,y]=(p[0],p[1],p[2],255) if p[3]>=128 else (0,0,0,0)
+    return im
+def build(id):
+    d=os.path.join(RAW,id);cfg=json.load(open(os.path.join(d,'fix.json'))) if os.path.exists(os.path.join(d,'fix.json')) else {}
+    g=lambda n:frames(os.path.join(d,n+'.png'))
+    up,st,ch=g('raise'),g('strike'),g('cheer')
+    rows={'idle':[g('idle')[i] for i in cfg.get('idle',[0,1,2,3,4])],'cast':[up[i] for i in cfg.get('up',[0,1,2,4,5,6])]+[st[i] for i in cfg.get('out',[1,2,3,4])],'hurt':g('hurt')[:7],'sleep':g('sleep')[:7],'beaten':g('beaten')[:9],'cheer':[ch[i] for i in cfg.get('cheer',[0,1,2,3,4,6])]}
+    if cfg.get('idle_clear'):   # a stray mark above the head in the waiting clip
+        top=rows['idle'][0].getbbox()[1]-1
+        for f in rows['idle']:f.paste((0,0,0,0),(0,0,64,max(0,top)))
+    o=Image.new('RGBA',(640,384),(0,0,0,0))
+    for r,k in enumerate(('idle','cast','hurt','sleep','beaten','cheer')):o.paste(sheet(rows[k]),(0,64*r))
+    hard(o);q=o.quantize(255,method=Image.Quantize.FASTOCTREE,dither=Image.Dither.NONE)   # 8-bit: about a third of the size
+    q.save(os.path.join(HERE,id+'.png'),optimize=True)
+    base=rows['idle'][0];bb=base.getbbox();hold=rows['cast'][5];hb=hold.getbbox()
+    top=[x for x in range(64) if hold.getpixel((x,hb[1]))[3]>100];upt=[sum(top)/len(top)+0.5,hb[1]+2]
+    rel=rows['cast'][7];pts=[(x,y) for y in range(64) for x in range(64) if rel.getpixel((x,y))[3]>100 and min(rel.getpixel((x,y))[:3])>215 and not(base.getpixel((x,y))[3]>100 and min(base.getpixel((x,y))[:3])>215)]
+    out=[round(sum(p[0] for p in pts)/len(pts)+0.5,1),round(sum(p[1] for p in pts)/len(pts)+0.5,1)] if len(pts)>=6 else [32,(bb[1]+bb[3])//2]
+    m={'g':bb[3]+C.get(id,{}).get('up',0),'box':list(bb),'top':min(bb[1],hb[1],rows['cast'][4].getbbox()[1]),'tips':{'rest':[32,(bb[1]+bb[3])//2+6],'up':[round(upt[0],1),upt[1]],'out':out}}
+    m['tips'].update(cfg.get('tips',{}));return m
+if __name__=='__main__':
+    cmd=sys.argv[1];args=sys.argv[2:];opt={}
+    while '--seeds' in args or '--clips' in args or '--seed' in args:
+        i=next(i for i,a in enumerate(args) if a.startswith('--'));opt[args[i][2:]]=args[i+1];del args[i:i+2]
+    ids=args or list(C)
+    if cmd=='base':
+        seeds=[int(s) for s in opt.get('seeds','3,7').split(',')]
+        with ThreadPoolExecutor(PAR) as ex:list(ex.map(lambda t:do_base(*t),[(i,s) for i in ids for s in seeds]))
+    elif cmd=='anim':
+        clips=opt.get('clips','').split(',') if opt.get('clips') else None
+        with ThreadPoolExecutor(PAR) as ex:list(ex.map(lambda i:do_anim(i,clips,int(opt.get('seed',11))),ids))
+    elif cmd=='build':
+        mp=os.path.join(HERE,'meta.json');meta=json.load(open(mp)) if os.path.exists(mp) else {}
+        for i in ids:meta[i]=build(i);print(i,meta[i])
+        json.dump(meta,open(mp,'w'),indent=0)
+    print('left',bal())
