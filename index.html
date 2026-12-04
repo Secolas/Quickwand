@@ -118,7 +118,7 @@ p{margin:0;color:var(--soft)}
 .bk{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:8px;background:var(--panel);font-size:11px;font-weight:600;text-align:center}
 .bk svg{width:22px;height:22px;color:var(--acc)}
 .bk .d{display:none;font-weight:400;color:var(--soft)}
-#potList,#boonList{font-size:12px;color:var(--soft)}
+#potList,#boonList,#wandList{font-size:12px;color:var(--soft)}
 @media(min-width:900px){
   .mapgrid{flex-direction:row;gap:28px}
   .side{width:340px;flex:none;padding-top:46px;gap:10px}
@@ -126,7 +126,7 @@ p{margin:0;color:var(--soft)}
   .bk{flex-direction:row;text-align:left;gap:12px;padding:10px 12px;font-size:14px}
   .bk svg{width:30px;height:30px;flex:none}
   .bk .d{display:block;font-size:12px}
-  #potList,#boonList{font-size:13px}
+  #potList,#boonList,#wandList{font-size:13px}
 }
 @media(prefers-reduced-motion:reduce){button:active{transform:none}.node.open{animation:none}}
 </style>
@@ -182,6 +182,7 @@ p{margin:0;color:var(--soft)}
         <li>Your health carries over from duel to duel. Rest in the dorm or brew potions.</li>
         <li>A spell you learn is yours for good. Your spellbook holds 2 spells in Year 1, 3 in Year 2 and 4 after that.</li>
         <li>In Years 6 and 7 you can master a spell: it is ready sooner and hits harder.</li>
+        <li>You hold one wand. Better ones turn up in chests and in the bags raiders drop, and a wand you take is yours for good.</li>
         <li>From Year 2 there are locked chests on the map. They only open with Unlock in your spellbook, and hold a treasure that lasts the year.</li>
       </ul>
       <div class="guide" id="helpGuide"></div>
@@ -201,6 +202,8 @@ p{margin:0;color:var(--soft)}
         <div id="bookList"></div>
         <h3>Potions</h3>
         <div id="potList"></div>
+        <h3>Your wand</h3>
+        <div id="wandList"></div>
         <h3 id="boonH" hidden>Treasure</h3>
         <div id="boonList" hidden></div>
       </aside>
@@ -210,7 +213,7 @@ p{margin:0;color:var(--soft)}
   <section class="scr dim" id="intro" hidden>
     <div class="card">
       <canvas id="portrait" width="128" height="176"></canvas>
-      <div><div class="small" id="inRole"></div><h1 id="inName"></h1></div>
+      <div><div class="small" id="inRole"></div><h1 id="inName"></h1><div class="small" id="inWand"></div></div>
       <p id="inLine"></p>
       <ul class="tips" id="inMoves"></ul>
       <button class="big" id="inGo">Duel</button>
@@ -343,6 +346,7 @@ const ICON={
   dorm:'<path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/>',
   boss:'<path d="M3 18h18L19 7l-4 4-3-6-3 6-4-4z"/>',
   heart:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',
+  wand:'<path d="M4 20L15 9M17 3l1 3 3 1-3 1-1 3-1-3-3-1 3-1z"/>',
   chest:'<path d="M4 10a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v9H4zM4 12h16M12 11v3"/>',
   check:'<path d="M5 12l5 5 9-10"/>'
 };
@@ -379,17 +383,17 @@ const FOES={
   ward:{tip:'Mirror: your next spell comes back at you. Wait for it to fade, break it with Storm, or open it with Unlock.'}
 };
 const FOE_DEFS={
-  pip:{name:'Pip Marlow',role:'First-year student',hp:14,speed:0.8,pow:0.75,student:1,pal:{h:'#3d5a48',H:'#8fd3a8',r:'#2a3d33',R:'#3a5546',k:'#8fd3a8'},
+  pip:{name:'Pip Marlow',wand:[2,'#b08a5a','A short hazel wand, chewed at one end'],role:'First-year student',hp:14,speed:0.8,pow:0.75,student:1,pal:{h:'#3d5a48',H:'#8fd3a8',r:'#2a3d33',R:'#3a5546',k:'#8fd3a8'},
     p1:{fire:1},p2:{fire:3,twin:1},intro:'"I only learned this one last week. Ready?"',win:'"Ow. Okay, you are good."'},
-  bram:{name:'Bram Hollis',role:'Second-year student',hp:18,speed:0.9,pow:1,student:1,pal:{h:'#5a4a3d',H:'#e0b070',r:'#3d3229',R:'#55463a',k:'#e0b070'},
+  bram:{name:'Bram Hollis',wand:[0,'#6b4a2e','A plain oak wand, a hand-me-down'],role:'Second-year student',hp:18,speed:0.9,pow:1,student:1,pal:{h:'#5a4a3d',H:'#e0b070',r:'#3d3229',R:'#55463a',k:'#e0b070'},
     p1:{fire:3,twin:2},p2:{fire:2,twin:3,guard:1},intro:'"Sparring? Sure. I will go easy on you."',win:'"Fine. That was not easy."'},
-  odile:{name:'Odile Crane',role:'Top of her class',hp:22,speed:1,pow:1,student:1,pal:{h:'#5a3d4f',H:'#f0a0c8',r:'#3d2a36',R:'#553a4b',k:'#f0a0c8'},
+  odile:{name:'Odile Crane',wand:[1,'#e6e2ea','A long silver birch wand'],role:'Top of her class',hp:22,speed:1,pow:1,student:1,pal:{h:'#5a3d4f',H:'#f0a0c8',r:'#3d2a36',R:'#553a4b',k:'#f0a0c8'},
     p1:{fire:3,twin:2,guard:1},p2:{fire:2,twin:3,curse:1,guard:1},intro:'"Try to keep up. I have a class in ten minutes."',win:'"Hm. Beginner\'s luck."'},
-  vell:{name:'Prof. Vell',short:'Prof. Vell',role:'Charms teacher',hp:28,speed:1,pow:1,pal:{h:'#3b3656',H:'#9d8cff',r:'#2b2f45',R:'#3c4160',k:'#9d8cff'},
+  vell:{name:'Prof. Vell',short:'Prof. Vell',wand:[0,'#8a6d4b','A tall elm staff'],role:'Charms teacher',hp:28,speed:1,pow:1,pal:{h:'#3b3656',H:'#9d8cff',r:'#2b2f45',R:'#3c4160',k:'#9d8cff'},
     p1:{fire:5,curse:3,guard:1},p2:{fire:3,twin:3,curse:2,guard:1},intro:'"Wands out. Show me what you have learned."',win:'"Well cast. Full marks."'},
-  wren:{name:'Headmistress Wren',role:'Head of the academy',hp:40,speed:1.1,pow:1,student:1,pal:{h:'#2a2a30',H:'#f0d070',r:'#1f1f26',R:'#34343f',k:'#f0d070'},
+  wren:{name:'Headmistress Wren',wand:[0,'#2a2a30','A blackwood staff with a gold cap'],role:'Head of the academy',hp:40,speed:1.1,pow:1,student:1,staff:1,pal:{h:'#2a2a30',H:'#f0d070',r:'#1f1f26',R:'#34343f',k:'#f0d070'},
     p1:{fire:3,hail:2,curse:2,guard:1},p2:{fire:2,hail:3,curse:2,meteor:2,guard:1},intro:'"The last exam of the year. Do not hold back."',win:'"Remarkable. The year is yours."'},
-  raider:{name:'Masked Raider',short:'Raider',role:'Ambush · thief',hp:18,speed:1,pow:1,student:1,pal:{h:'#3a2326',H:'#d85a5a',r:'#241a1c',R:'#3a2a2d',k:'#d85a5a',f:'#2b2b33'},
+  raider:{name:'Masked Raider',short:'Raider',wand:[3,'#5a4444','A stolen wand, cracked and taped'],role:'Ambush · thief',hp:18,speed:1,pow:1,student:1,pal:{h:'#3a2326',H:'#d85a5a',r:'#241a1c',R:'#3a2a2d',k:'#d85a5a',f:'#2b2b33'},
     p1:{fire:2,twin:2,guard:1},p2:{twin:3,curse:1,guard:1},intro:'"Hand over the spellbook, kid, and nobody gets hexed."',win:'The raider drops a bag and runs for the gate.'},
   imp:{name:'Cinder Imp',weak:'ice',resist:'fire',role:'Ambush · creature',hp:12,speed:1.15,pow:0.75,spr:'imp',tip:[7.5,9.5],pal:{c:'#a8442e',C:'#d0714a',w:'#5a2a22',t:'#f2e6d0',e:'#ffe08a',H:'#ff8a3d'},
     p1:{fire:2,twin:2},p2:{twin:3,fire:1},intro:'It drops from the rafters, hissing and spitting sparks.',win:'The imp squeals and scurries into a vent.'},
@@ -399,32 +403,32 @@ const FOE_DEFS={
 Object.assign(FOE_DEFS,{
   troll:{name:'Cellar Troll',short:'Troll',weak:'fire',role:'Creature · loose in the cellars',hp:26,speed:0.8,pow:0.75,spr:'troll',tip:[14,5.5],pal:{t:'#4f6650',T:'#6f8a6c',w:'#e8e2c8',c:'#6b4e36',k:'#3a2f28',e:'#12131a',H:'#c9a06a'},
     p1:{rock:3,club:1},p2:{rock:2,club:2},intro:'It ducks under the cellar arch, dragging a club the size of a door.',win:'The troll sits down hard, blinks, and starts to snore.'},
-  vellx:{name:'Prof. Vell',short:'Prof. Vell',role:'Leader of the raiders',hp:30,speed:1,pow:1,pal:{h:'#3a2326',H:'#d85a5a',r:'#2b2f45',R:'#3c4160',k:'#d85a5a'},
+  vellx:{name:'Prof. Vell',wand:[0,'#8a6d4b','A tall elm staff'],short:'Prof. Vell',role:'Leader of the raiders',hp:30,speed:1,pow:1,pal:{h:'#3a2326',H:'#d85a5a',r:'#2b2f45',R:'#3c4160',k:'#d85a5a'},
     p1:{fire:4,curse:2,guard:1},p2:{fire:3,twin:3,curse:2,guard:1},intro:'He takes a red mask out of his sleeve. "A first-year, in my way all year. Enough."',win:'"Beaten by a first-year." The Headmistress takes his wand.'},
-  sorrel:{name:'Prof. Sorrel',short:'Prof. Sorrel',role:'Potions teacher',hp:28,speed:1,pow:1,pal:{h:'#2f4a4a',H:'#7fd8c8',r:'#243636',R:'#335050',k:'#7fd8c8'},
+  sorrel:{name:'Prof. Sorrel',wand:[0,'#b87a4a','A copper-capped staff, stained by potions'],short:'Prof. Sorrel',role:'Potions teacher',hp:28,speed:1,pow:1,pal:{h:'#2f4a4a',H:'#7fd8c8',r:'#243636',R:'#335050',k:'#7fd8c8'},
     p1:{fire:3,hail:2,guard:1},p2:{hail:3,curse:2,fire:2,guard:1},intro:'"A duel is a recipe. Timing is the only ingredient."',win:'"Good. You did not boil over."'},
   serpent:{name:'The Well Serpent',short:'Serpent',weak:'ice',resist:'fire',role:'Creature · under the old well',hp:36,speed:1,pow:1,spr:'serpent',tip:[8,8.5],pal:{s:'#2f5a44',S:'#4f9a6c',e:'#ffe08a',v:'#d85a5a',H:'#8fe07a'},
     p1:{venom:3,gaze:2,tail:1},p2:{venom:3,gaze:2,tail:2},intro:'The water in the old well goes still. Two yellow eyes open below you.',win:'The serpent sinks back into the dark water.'},
-  voss:{name:'Lysander Voss',role:'Captain of the duelling club',hp:26,speed:1.1,pow:1,student:1,pal:{h:'#3d4a5a',H:'#8fb8f0',r:'#2a333d',R:'#3a4655',k:'#8fb8f0'},
+  voss:{name:'Lysander Voss',wand:[1,'#2a2a30','A black walnut wand, polished daily'],role:'Captain of the duelling club',hp:26,speed:1.1,pow:1,student:1,pal:{h:'#3d4a5a',H:'#8fb8f0',r:'#2a333d',R:'#3a4655',k:'#8fb8f0'},
     p1:{twin:3,fire:2,guard:1},p2:{twin:3,hail:2,guard:2},intro:'"Third-years bow first. Then they lose."',win:'"...I slipped."'},
   wolf:{name:'The Moon Wolf',short:'Moon Wolf',weak:'fire',resist:'ice',role:'Creature · the forest at full moon',hp:42,speed:1.15,pow:1,spr:'wolf',tip:[7.5,7.5],pal:{g:'#3a3d4a',G:'#6a6e80',e:'#ffe08a',w:'#f2f2f5',H:'#c4c6d2'},
     p1:{lunge:4,howl:2,bite:1},p2:{lunge:3,howl:3,bite:2},intro:'The clouds part. Something tall and grey steps out between the trees.',win:'The moon sets. The wolf limps away into the forest.'}
 });
 // One run = one school year. Spells in `pool` can be learned that year (and any year after).
 Object.assign(FOE_DEFS,{
-  kaja:{name:'Kaja Frostholm',role:'Champion of Northmere',hp:32,speed:1.1,pow:1,student:1,pal:{h:'#3d5560',H:'#a8e0f0',r:'#2a3a42',R:'#3a505a',k:'#a8e0f0'},
+  kaja:{name:'Kaja Frostholm',wand:[3,'#cfe6f0','A wand of frozen driftwood'],role:'Champion of Northmere',hp:32,speed:1.1,pow:1,student:1,pal:{h:'#3d5560',H:'#a8e0f0',r:'#2a3a42',R:'#3a505a',k:'#a8e0f0'},
     p1:{hail:3,twin:2,guard:1},p2:{hail:4,curse:1,twin:2,guard:1},intro:'"In Northmere we duel on the ice. This hall is warm. I will be quick."',win:'"You are fast for a southerner."'},
-  idris:{name:'Idris Vale',role:'Champion of Sunspire',hp:34,speed:1.05,pow:1,student:1,pal:{h:'#5a4630',H:'#f0c060',r:'#3d3020',R:'#55432e',k:'#f0c060'},
+  idris:{name:'Idris Vale',wand:[0,'#c98a3a','A cedar wand banded with brass'],role:'Champion of Sunspire',hp:34,speed:1.05,pow:1,student:1,pal:{h:'#5a4630',H:'#f0c060',r:'#3d3020',R:'#55432e',k:'#f0c060'},
     p1:{fire:3,twin:2,meteor:1},p2:{fire:2,meteor:2,twin:2,guard:1},intro:'"Sunspire has held the Cup for nine years. Ten sounds better."',win:'"Nine is still a good number."'},
-  odilex:{name:'Odile Crane',short:'Odile',role:'The Ember Cup final',hp:46,speed:1.15,pow:1,student:1,pal:{h:'#5a3d4f',H:'#f0a0c8',r:'#3d2a36',R:'#553a4b',k:'#f0a0c8'},
+  odilex:{name:'Odile Crane',short:'Odile',wand:[1,'#e6e2ea','A long silver birch wand'],role:'The Ember Cup final',hp:46,speed:1.15,pow:1,student:1,pal:{h:'#5a3d4f',H:'#f0a0c8',r:'#3d2a36',R:'#553a4b',k:'#f0a0c8'},
     p1:{fire:2,twin:3,curse:2,guard:1},p2:{twin:3,hail:2,curse:2,meteor:1,guard:2},intro:'"You and me in the final. Of course it is."',win:'"Next time I win." She is almost smiling.'},
-  quill:{name:'Prof. Quill',short:'Prof. Quill',role:'Runes teacher',hp:40,speed:1.05,pow:1,pal:{h:'#4a4436',H:'#e0d8a0',r:'#34302a',R:'#4a453a',k:'#e0d8a0'},
+  quill:{name:'Prof. Quill',wand:[0,'#a89a6a','A staff carved with runes'],short:'Prof. Quill',role:'Runes teacher',hp:40,speed:1.05,pow:1,pal:{h:'#4a4436',H:'#e0d8a0',r:'#34302a',R:'#4a453a',k:'#e0d8a0'},
     p1:{curse:2,hail:2,fire:2,ward:1},p2:{curse:2,hail:3,twin:2,ward:2},intro:'"Careful what you throw at me. It may come back."',win:'"Noted. I shall mark that down as a pass."'},
-  ghost:{name:'The Grey Duelist',short:'Grey Duelist',weak:'storm',resist:'ice',role:'Ghost · the old duelling hall',hp:50,speed:1.15,pow:1,pal:{h:'#6a7a8a',H:'#dfeaf2',r:'#55657a',R:'#7c8da2',k:'#dfeaf2',f:'#c8d6e2',b:'#dfeaf2',s:'#9fb0c0',w:'#c8d6e2',e:'#2a3440'},
+  ghost:{name:'The Grey Duelist',short:'Grey Duelist',wand:[0,'#9fb0c0','A staff you can see through'],weak:'storm',resist:'ice',role:'Ghost · the old duelling hall',hp:50,speed:1.15,pow:1,pal:{h:'#6a7a8a',H:'#dfeaf2',r:'#55657a',R:'#7c8da2',k:'#dfeaf2',f:'#c8d6e2',b:'#dfeaf2',s:'#9fb0c0',w:'#c8d6e2',e:'#2a3440'},
     p1:{twin:3,fire:2,curse:2,ward:2},p2:{hail:3,twin:2,curse:2,meteor:1,ward:2},intro:'The candles in the old hall light themselves. "Two hundred years, and no one has beaten me. Bow."',win:'He bows first, at last, and fades with the candle smoke.'},
   drake:{name:'The Cinder Drake',short:'Drake',weak:'ice',resist:'fire',role:'Creature · nesting on the north tower',hp:60,speed:1.1,pow:1,spr:'drake',tip:[8,7.2],pal:{d:'#6a2a22',D:'#b04a32',B:'#e0a060',W:'#7a3a2a',e:'#ffe08a',n:'#3a1612',H:'#ff8a3d'},
     p1:{breath:3,wing:2,bite:1},p2:{breath:3,wing:2,bite:2},intro:'The roof tiles are hot under your shoes. It unfolds its wings and looks straight at you.',win:'The drake shakes itself, leaps off the tower, and flies north.'},
-  vellk:{name:'Vell, the Raider King',short:'Vell',role:'Back for the school',hp:64,speed:1.2,pow:1,pal:{h:'#3a2326',H:'#d85a5a',r:'#241a1c',R:'#3a2a2d',k:'#d85a5a',b:'#8a8696'},
+  vellk:{name:'Vell, the Raider King',wand:[0,'#5a2a2a','His old staff, wrapped in red cloth'],short:'Vell',role:'Back for the school',hp:64,speed:1.2,pow:1,pal:{h:'#3a2326',H:'#d85a5a',r:'#241a1c',R:'#3a2a2d',k:'#d85a5a',b:'#8a8696'},
     p1:{fire:3,twin:3,curse:2,guard:1,ward:1},p2:{twin:3,hail:2,curse:2,meteor:2,guard:1,ward:2},intro:'"Six years ago a child cost me this school. Look at you now. Shall we finish it?"',win:'His wand snaps. The raiders at the gate see it, and run.'}
 });
 const YEARS=[
@@ -457,6 +461,18 @@ const POTIONS={
 };
 const QUAL=['Weak','Good','Perfect'];
 let SHIELD=0.7,PERFECT=0.32;
+// Your wand. You hold one; a wand you find can replace it, and it is kept between years.
+const WANDS={
+  ash:{name:'Ash wand',desc:'Your first wand. Nothing special about it.'},
+  willow:{name:'Willow wand',desc:'Light and quick: every spell is ready 10% sooner.'},
+  oak:{name:'Oak wand',desc:'Heavy: Spark, Storm, Frost and Ember do 1 more damage.'},
+  birch:{name:'Silver birch wand',desc:'Steady: Parry lasts longer and the perfect moment is easier to hit.'},
+  yew:{name:'Yew wand',desc:'Fast: your spells fly to their target 30% quicker.'},
+  rowan:{name:'Rowan wand',desc:'Kind: Mend and healing potions heal 2 more.'},
+  storm:{name:'Stormglass wand',desc:'Rare. Every spell is ready 20% sooner.'}
+};
+const myWand=()=>WANDS[META.wand]?META.wand:'ash',wandIs=k=>myWand()===k;
+function findableWand(){const pool=Object.keys(WANDS).filter(k=>k!=='ash'&&k!=='storm'&&!wandIs(k));if(!wandIs('storm')&&Math.random()<0.15)return 'storm';return pool[Math.floor(Math.random()*pool.length)]}
 // Treasures from chests. They last for the rest of the year. `need` = only offered when that spell is in the spellbook.
 const BOONS={
   quick:{name:'Quick wrist',desc:'Every spell is ready 15% sooner.',icon:'spell'},
@@ -498,8 +514,8 @@ const weakLine=d=>[d.weak?'Weak to '+EL[d.weak]:'',d.resist?'Resists '+EL[d.resi
 const has=k=>!!(RUN&&RUN.boons&&RUN.boons.includes(k));
 const mastered=id=>!!(META.master&&META.master.includes(id));
 const nameOf=id=>SPELLS[id].name+(mastered(id)?'+':'');
-const cdOf=id=>Math.round(SPELLS[id].cd*(mastered(id)?0.7:1)*(has('quick')?0.85:1)*10)/10;
-const dmgOf=id=>(SPELLS[id].dmg||0)+(mastered(id)&&SPELLS[id].dmg>0?1:0)+(id==='spark'&&has('spark')?1:0)+(id==='storm'&&has('storm')?2:0);
+const cdOf=id=>Math.round(SPELLS[id].cd*(mastered(id)?0.7:1)*(has('quick')?0.85:1)*(wandIs('willow')?0.9:wandIs('storm')?0.8:1)*10)/10;
+const dmgOf=id=>(SPELLS[id].dmg||0)+(mastered(id)&&SPELLS[id].dmg>0?1:0)+(id==='spark'&&has('spark')?1:0)+(id==='storm'&&has('storm')?2:0)+(SPELLS[id].dmg>0&&wandIs('oak')?1:0);
 function masterSpell(id){META.master=META.master||[];if(!META.master.includes(id)){META.master.push(id);saveMeta()}}
 function learnForGood(id){if(!META.known.includes(id)){META.known.push(id);saveMeta()}}
 function newRun(y,book){
@@ -574,6 +590,7 @@ function showMap(){
   $('mapStep').textContent='Step '+(RUN.row+1)+' of '+rows.length;
   $('mapHp').textContent=RUN.hp+' / '+RUN.maxHp;$('mapHpBar').style.width=(RUN.hp/RUN.maxHp*100)+'%';
   $('bookList').innerHTML=RUN.book.map(id=>'<div class="bk">'+shapeSvg(SPELLS[id].shape)+'<div>'+nameOf(id)+'<span class="d">'+SPELLS[id].desc+'</span></div></div>').join('');
+  $('wandList').textContent=WANDS[myWand()].name+'. '+WANDS[myWand()].desc;
   const bl=RUN.boons||[];$('boonH').hidden=$('boonList').hidden=!bl.length;$('boonList').textContent=bl.map(k=>BOONS[k].name+': '+BOONS[k].desc).join(' ');
   $('potList').textContent=RUN.potions.length?RUN.potions.map(potLine).join(' · '):'None. Brew some in Potions class.';
   show('map');
@@ -612,7 +629,7 @@ function paintTitle(){
 }
 const elSpell=el=>SPELLS[Object.keys(SPELLS).find(id=>SPELLS[id].el===el)].name;
 function introScreen(foe,ambush){
-  const d=FOE_DEFS[foe];$('inRole').textContent=d.role;$('inGo').textContent=ambush||d.spr?'Fight':'Duel';$('inName').textContent=d.name;$('inLine').textContent=d.intro;
+  const d=FOE_DEFS[foe];$('inRole').textContent=d.role;$('inGo').textContent=ambush||d.spr?'Fight':'Duel';$('inName').textContent=d.name;$('inWand').textContent=d.wand?d.wand[2]+'.':'';$('inWand').hidden=!d.wand;$('inLine').textContent=d.intro;
   const keys=[...new Set([...Object.keys(d.p1),...Object.keys(d.p2)])];
   const wk=[];if(d.weak)wk.push('<li><b>Weak to '+EL[d.weak]+'</b>: '+elSpell(d.weak)+' does double damage and works longer.</li>');if(d.resist)wk.push('<li><b>Resists '+EL[d.resist]+'</b>: '+elSpell(d.resist)+' does half damage and hardly works.</li>');
   $('inMoves').innerHTML=wk.join('')+keys.map(k=>'<li>'+FOES[k].tip+'</li>').join('');
@@ -623,7 +640,14 @@ function ambushWon(foe){
   RUN.ambDone[RUN.row]=1;RUN.stats.amb=(RUN.stats.amb||0)+1;const d=FOE_DEFS[foe],p={k:Math.random()<0.5?'heal':'sleep',q:1};let loot;
   if(RUN.potions.length<3){RUN.potions.push(p);loot='You find a '+potLine(p)+' left behind.'}
   else{const n=Math.min(3,RUN.maxHp-RUN.hp);RUN.hp+=n;loot='You catch your breath. +'+n+' health.'}
-  save();msg('Ambush beaten',d.name+' is gone',d.win+' '+loot,()=>enterNode(RUN.cur),'Carry on');
+  const wd=foe==='raider'&&Math.random()<0.4?findableWand():null,go=()=>enterNode(RUN.cur);
+  save();msg('Ambush beaten',d.name+' is gone',d.win+' '+loot+(wd?' There is a wand in the bag too.':''),wd?()=>wandScreen(wd,go):go,wd?'Look at the wand':'Carry on');
+}
+function wandScreen(id,then){
+  const w=WANDS[id],mine=WANDS[myWand()];
+  choice({kicker:'You found a wand',title:w.name,text:'You can hold one wand, and you keep it between years. Taking this one leaves your '+mine.name.toLowerCase()+' behind.',cols:2,
+    cards:[{svg:ico(ICON.wand),name:'Take the '+w.name.toLowerCase(),desc:w.desc,kind:'wand',on:()=>{META.wand=id;saveMeta();then()}},
+      {svg:ico(ICON.wand),name:'Keep my '+mine.name.toLowerCase(),desc:mine.desc,kind:'keep',on:then}]});
 }
 function chestNode(){
   if(!RUN.book.includes('unlock')){const knows=META.known.includes('unlock');
@@ -632,10 +656,12 @@ function chestNode(){
   labOpen('Locked chest','Cast Unlock','Draw the L to open the lock.');labText();
 }
 function chestLoot(){
-  const pool=shuffle(Object.keys(BOONS).filter(k=>!has(k)&&(!BOONS[k].need||RUN.book.includes(BOONS[k].need)))).slice(0,3);
-  choice({kicker:'The chest opens',title:'Pick a treasure',text:'It lasts until the end of this year.',cols:3,
-    cards:pool.map(k=>{const b=BOONS[k];return {svg:b.need?shapeSvg(SPELLS[b.need].shape):ico(ICON[b.icon]),name:b.name,desc:b.desc,note:b.need?'Boosts '+SPELLS[b.need].name:b.icon==='potion'?'Boosts potions':'',kind:'boon',
-      on:()=>{RUN.boons.push(k);if(k==='heart'){RUN.maxHp+=6;RUN.hp=Math.min(RUN.maxHp,RUN.hp+6)}nextNode()}}}),
+  const wd=Math.random()<0.6?findableWand():null;
+  const pool=shuffle(Object.keys(BOONS).filter(k=>!has(k)&&(!BOONS[k].need||RUN.book.includes(BOONS[k].need)))).slice(0,wd?2:3);
+  const wcard=wd?[{svg:ico(ICON.wand),name:WANDS[wd].name,desc:WANDS[wd].desc,note:'A wand · kept for good · replaces your '+WANDS[myWand()].name.toLowerCase(),kind:'wand',on:()=>{META.wand=wd;saveMeta();nextNode()}}]:[];
+  choice({kicker:'The chest opens',title:'Pick a treasure',text:'A treasure lasts until the end of this year. A wand is yours for good.',cols:3,
+    cards:wcard.concat(pool.map(k=>{const b=BOONS[k];return {svg:b.need?shapeSvg(SPELLS[b.need].shape):ico(ICON[b.icon]),name:b.name,desc:b.desc,note:b.need?'Boosts '+SPELLS[b.need].name:b.icon==='potion'?'Boosts potions':'',kind:'boon',
+      on:()=>{RUN.boons.push(k);if(k==='heart'){RUN.maxHp+=6;RUN.hp=Math.min(RUN.maxHp,RUN.hp+6)}nextNode()}}})),
     skip:{label:'Leave it',on:nextNode}});
 }
 function learnSpell(id,then){
@@ -783,17 +809,24 @@ drake:[
 "WWWWDDBBBBDDWWWW","WWWdDDBBBBDDdWWW","WW.dDDBBBBDDd.WW","W..dDDBBBBDDd..W","...dDDBBBBDDd...",
 "...dDDDBBDDDd...","....dDDDDDDd....","....DD....DD....","....DD....DD....","...ddd....ddd...",
 "................","................"]};
+// students and raiders hold a short wand, not a teacher's staff
+SPRITES.student=SPR.map(r=>r.replace(/s/g,'.'));
+const WAND_SHAPES=[[[2,9],[1,8],[1,7],[0,6]],[[2,9],[2,8],[1,7],[1,6],[1,5]],[[2,9],[1,8],[0,7]],[[2,9],[1,8],[2,7],[1,6]]]; // plain, long, short, crooked
+const wandOf=d=>d.student&&!d.staff;
+const wandShape=d=>WAND_SHAPES[(d.wand&&d.wand[0])||0];
 const BASE_PAL={f:'#d8c0a8',e:'#12131a',b:'#c9c6d6',s:'#8a6d4b',w:'#d8c0a8'};
 function drawSprite(c,def,x,y,px,o){
-  const pal=Object.assign({},BASE_PAL,def.pal),SPR=SPRITES[def.spr||'wizard'];
+  const pal=Object.assign({},BASE_PAL,def.pal),SPR=SPRITES[def.spr||(wandOf(def)?'student':'wizard')];
   for(let r=0;r<SPR.length;r++)for(let q=0;q<16;q++){let ch=SPR[r][q];if(!ch||ch==='.')continue;
     if(ch==='b'&&def.student)ch=r<=8?'f':'R';
     let col=pal[ch];if(o.flash)col='#ffffff';else if(o.frozen)col=ch==='e'?'#12131a':'#9fd9f5';
+    if(ch==='s'&&def.wand)col=o.flash?'#ffffff':o.frozen?'#9fd9f5':def.wand[1];
     c.fillStyle=col;c.fillRect(x+q*px+(o.shk||0),y+r*px+(o.bob||0),px,px)}
+  if(wandOf(def)){const Wd=wandShape(def);Wd.forEach(([q,r],i)=>{c.fillStyle=o.flash?'#ffffff':o.frozen?'#9fd9f5':i===Wd.length-1?pal.H:(def.wand?def.wand[1]:pal.s);c.fillRect(x+q*px+(o.shk||0),y+r*px+(o.bob||0),px,px)})}
 }
 const PX=()=>Math.max(4,Math.floor(Math.min(W*0.5/16,H*0.3/22)));
 function foePos(){const px=PX();const w=16*px,h=22*px;return {x:Math.round(W/2-w/2),y:Math.round(H*0.47-h),w,h,px}}
-const tipPos=()=>{const f=foePos(),t=S.e.def.tip||[1.5,1.2];return {x:f.x+t[0]*f.px,y:f.y+t[1]*f.px}};
+const tipPos=()=>{const f=foePos(),d0=S.e.def,ws=wandShape(d0),t=d0.tip||(wandOf(d0)?[ws[ws.length-1][0]+0.5,ws[ws.length-1][1]+0.5]:[1.5,1.2]);return {x:f.x+t[0]*f.px,y:f.y+t[1]*f.px}};
 const impact=()=>({x:W/2,y:Math.min(H*0.74,H-225)});
 const meOrigin=()=>({x:W/2,y:impact().y+60});
 
@@ -806,7 +839,7 @@ function blankDuel(foe,up){
 }
 S=blankDuel('vell');
 function startDuel(foe,ambush){
-  wake();SHIELD=has('shield')?1.0:0.7;PERFECT=has('shield')?0.42:0.32;const nd=RUN.rows[RUN.row][RUN.cur];S=blankDuel(foe,ambush?1+0.15*(RUN.year-1):nd&&nd.foe===foe?nd.up:1);S.ambush=!!ambush;S.phase='count';S.count=3.2;for(const id of RUN.book)S.cds[id]=0;
+  wake();SHIELD=0.7+(has('shield')?0.3:0)+(wandIs('birch')?0.15:0);PERFECT=0.32+(has('shield')?0.1:0)+(wandIs('birch')?0.08:0);const nd=RUN.rows[RUN.row][RUN.cur];S=blankDuel(foe,ambush?1+0.15*(RUN.year-1):nd&&nd.foe===foe?nd.up:1);S.ambush=!!ambush;S.phase='count';S.count=3.2;for(const id of RUN.book)S.cds[id]=0;
   $('eName').textContent=S.e.def.name;renderHud();show('duel');
 }
 function renderHud(){
@@ -831,13 +864,13 @@ function castPlayer(id){
   S.cds[id]=cdOf(id);
   if(id==='parry'){S.p.shieldAt=S.clock;sfx.parry()}
   else if(id==='mirror'){S.p.wardUntil=S.clock+3;sfx.perfect();float('Mirror up',imp.x,imp.y-70,'#9d8cff',20)}
-  else if(id==='mend'){const n=Math.min((mastered(id)?5:3)+(has('mend')?2:0),S.p.max-S.p.hp);S.p.hp+=n;float('+'+n,W/2,H*0.7,'#9d8cff',28);if(S.p.poison>0){S.p.poison=0;float('Poison cured',W/2,H*0.64,'#8fe07a',18)}burst(W/2,H*0.8,'#9d8cff',16,160);sfx.drink()}
+  else if(id==='mend'){const n=Math.min((mastered(id)?5:3)+(has('mend')?2:0)+(wandIs('rowan')?2:0),S.p.max-S.p.hp);S.p.hp+=n;float('+'+n,W/2,H*0.7,'#9d8cff',28);if(S.p.poison>0){S.p.poison=0;float('Poison cured',W/2,H*0.64,'#8fe07a',18)}burst(W/2,H*0.8,'#9d8cff',16,160);sfx.drink()}
   else if(id==='unlock'){const e=S.e,f=foePos(),cx=f.x+f.w/2;
     if(e.st==='guard'){float(e.ward?'Mirror unlocked!':'Shield unlocked!',cx,f.y-10,'#f0d070',22);burst(cx,f.y+f.h*0.45,'#f0d070',18,220);e.st='idle';e.t=0.8;e.guard=0;e.ward=false;sfx.perfect()}
     else{float('Nothing to unlock',imp.x,imp.y-70,'#a3a5b4',18);sfx.fizzle()}}
   else if(id==='gust'){const n=S.shots.filter(s=>s.own==='foe').length+S.pend.length;S.shots=S.shots.filter(s=>s.own!=='foe');S.pend=[];S.gust=0.45;
     float(n?'Blown away!':'Nothing to blow away',imp.x,imp.y-70,n?'#f2f2f5':'#a3a5b4',20);sfx.cast()}
-  else{S.shots.push({own:'me',k:id,t:0,travel:sp.travel,dmg:dmgOf(id),col:sp.col,core:'#ffffff'});if(id==='spark')S.recent.push(S.clock);sfx.cast()}
+  else{S.shots.push({own:'me',k:id,t:0,travel:sp.travel*(wandIs('yew')?0.7:1),dmg:dmgOf(id),col:sp.col,core:'#ffffff'});if(id==='spark')S.recent.push(S.clock);sfx.cast()}
   return true;
 }
 function launchFoe(k,dx){const F=FOES[k],e=S.e,d=e.def,p2=e.hp<d.hp/2;
@@ -935,7 +968,7 @@ hb.addEventListener('pointerdown',e=>{holding=true;try{hb.setPointerCapture(e.po
 ['pointerup','pointercancel','pointerleave'].forEach(n=>hb.addEventListener(n,()=>holding=false));
 function usePotion(){
   const p=RUN.potions.splice(S.drink.i,1)[0];S.drink=null;$('drink').hidden=true;renderHud();sfx.drink();
-  if(p.k==='heal'){const n=Math.min(POTIONS.heal.amt[p.q]+(has('brew')?3:0),S.p.max-S.p.hp);S.p.hp+=n;if(S.p.poison>0){S.p.poison=0;float('Poison cured',W/2,H*0.64,'#8fe07a',18)}float('+'+n,W/2,H*0.7,'#9d8cff',28);burst(W/2,H*0.78,'#9d8cff',20,180)}
+  if(p.k==='heal'){const n=Math.min(POTIONS.heal.amt[p.q]+(has('brew')?3:0)+(wandIs('rowan')?2:0),S.p.max-S.p.hp);S.p.hp+=n;if(S.p.poison>0){S.p.poison=0;float('Poison cured',W/2,H*0.64,'#8fe07a',18)}float('+'+n,W/2,H*0.7,'#9d8cff',28);burst(W/2,H*0.78,'#9d8cff',20,180)}
   else{const e=S.e,f=foePos();e.st='frozen';e.frozen=POTIONS.sleep.amt[p.q];e.asleep=true;e.spell=null;float('Asleep',f.x+f.w/2,f.y-10,'#b07cff',22);burst(f.x+f.w/2,f.y+f.h*0.4,'#5f6bd6',22,180)}
 }
 function setPause(on){if(screen!=='duel'&&screen!=='pause')return;if(S.phase==='end')return;S.paused=on;S.stroke=null;holding=false;show(on?'pause':'duel')}
@@ -1098,7 +1131,7 @@ $('newBtn').onclick=()=>startYear(selYear);
 $('homeBtn').onclick=goTitle;
 $('contBtn').onclick=()=>{wake();RUN=loadRun();if(RUN)showMap();else startYear(selYear)};
 goTitle();
-window.__qw={get S(){return S},get RUN(){return RUN},get LAB(){return LAB},get screen(){return screen},recognize,shapePts,SPELLS,FOE_DEFS,FOES,YEARS,BOONS,get META(){return META},
+window.__qw={get S(){return S},get RUN(){return RUN},get LAB(){return LAB},get screen(){return screen},recognize,shapePts,SPELLS,FOE_DEFS,FOES,YEARS,BOONS,WANDS,findWand(id){wandScreen(id,showMap)},get META(){return META},
   setMeta(m){META=Object.assign({passed:0,known:START_KNOWN.slice(),book:START_KNOWN.slice(),master:[]},m);saveMeta();goTitle()},
   open(t,foe){RUN.cur=0;RUN.ambDone[RUN.row]=1;RUN.rows[RUN.row]=[foe?{t,foe}:{t}];enterNode(0)},ambush(foe){RUN.amb[RUN.row]=foe;delete RUN.ambDone[RUN.row];showMap()}};
 }
