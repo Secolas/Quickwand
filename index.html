@@ -174,6 +174,7 @@ p{margin:0;color:var(--soft)}
       <h1>How to duel</h1>
       <ul class="tips">
         <li>Draw a spell's shape anywhere on the screen to cast it. Tap a spell button to see its shape.</li>
+        <li>Watch your rival's wand: it goes up while a spell is charging and snaps forward when the spell leaves.</li>
         <li>Parry just before a spell lands to send it back.</li>
         <li>Spark your rival while they are charging to stop the spell.</li>
         <li>A curse goes through a parry. Stop it before it flies, or blow it away.</li>
@@ -463,13 +464,13 @@ const QUAL=['Weak','Good','Perfect'];
 let SHIELD=0.7,PERFECT=0.32;
 // Your wand. You hold one; a wand you find can replace it, and it is kept between years.
 const WANDS={
-  ash:{name:'Ash wand',desc:'Your first wand. Nothing special about it.'},
-  willow:{name:'Willow wand',desc:'Light and quick: every spell is ready 10% sooner.'},
-  oak:{name:'Oak wand',desc:'Heavy: Spark, Storm, Frost and Ember do 1 more damage.'},
-  birch:{name:'Silver birch wand',desc:'Steady: Parry lasts longer and the perfect moment is easier to hit.'},
-  yew:{name:'Yew wand',desc:'Fast: your spells fly to their target 30% quicker.'},
-  rowan:{name:'Rowan wand',desc:'Kind: Mend and healing potions heal 2 more.'},
-  storm:{name:'Stormglass wand',desc:'Rare. Every spell is ready 20% sooner.'}
+  ash:{col:['#b9a58a','#7a6a56','#e9e4ff'],name:'Ash wand',desc:'Your first wand. Nothing special about it.'},
+  willow:{col:['#c9c08a','#8a8456','#e9e4ff'],name:'Willow wand',desc:'Light and quick: every spell is ready 10% sooner.'},
+  oak:{col:['#7a5636','#4a3422','#e9e4ff'],name:'Oak wand',desc:'Heavy: Spark, Storm, Frost and Ember do 1 more damage.'},
+  birch:{col:['#e6e2ea','#a8a4b0','#9d8cff'],name:'Silver birch wand',desc:'Steady: Parry lasts longer and the perfect moment is easier to hit.'},
+  yew:{col:['#9a5040','#5a2e26','#e9e4ff'],name:'Yew wand',desc:'Fast: your spells fly to their target 30% quicker.'},
+  rowan:{col:['#b87440','#6e4426','#ffd0a0'],name:'Rowan wand',desc:'Kind: Mend and healing potions heal 2 more.'},
+  storm:{col:['#8fd8ff','#4f8fc0','#ffffff'],name:'Stormglass wand',desc:'Rare. Every spell is ready 20% sooner.'}
 };
 const myWand=()=>WANDS[META.wand]?META.wand:'ash',wandIs=k=>myWand()===k;
 function findableWand(){const pool=Object.keys(WANDS).filter(k=>k!=='ash'&&k!=='storm'&&!wandIs(k));if(!wandIs('storm')&&Math.random()<0.15)return 'storm';return pool[Math.floor(Math.random()*pool.length)]}
@@ -814,28 +815,56 @@ SPRITES.student=SPR.map(r=>r.replace(/s/g,'.'));
 const WAND_SHAPES=[[[2,9],[1,8],[1,7],[0,6]],[[2,9],[2,8],[1,7],[1,6],[1,5]],[[2,9],[1,8],[0,7]],[[2,9],[1,8],[2,7],[1,6]]]; // plain, long, short, crooked
 const wandOf=d=>d.student&&!d.staff;
 const wandShape=d=>WAND_SHAPES[(d.wand&&d.wand[0])||0];
+// wk 0..1 = how far the charge is, fl 1..0 = just after the cast. The wand swings around the hand.
+function wandPts(d,wk,fl){
+  const sh=wandShape(d);if(!wk&&!fl)return sh;
+  const n=sh.length,hx=2.5,hy=10.2-Math.round(wk*2),len=n+(wk>0.4?1:0),a0=Math.atan2(sh[n-1][1]+0.5-10.2,sh[n-1][0]+0.5-2.5);
+  const a=fl?2.5+angDiff(a0,2.5)*(1-fl)*(1-fl):a0+angDiff(-1.4,a0)*Math.min(1,wk*1.25),out=[];
+  for(let i=1;i<=len;i++)out.push([Math.round(hx+Math.cos(a)*i-0.5),Math.round(hy+Math.sin(a)*i-0.5)]);
+  return out;
+}
 const BASE_PAL={f:'#d8c0a8',e:'#12131a',b:'#c9c6d6',s:'#8a6d4b',w:'#d8c0a8'};
 function drawSprite(c,def,x,y,px,o){
   const pal=Object.assign({},BASE_PAL,def.pal),SPR=SPRITES[def.spr||(wandOf(def)?'student':'wizard')];
+  const sdy=def.spr||wandOf(def)?0:(Math.round((o.fl||0)*1.4)-Math.round((o.wk||0)*2))*px; // a staff is lifted, then brought down
   for(let r=0;r<SPR.length;r++)for(let q=0;q<16;q++){let ch=SPR[r][q];if(!ch||ch==='.')continue;
     if(ch==='b'&&def.student)ch=r<=8?'f':'R';
     let col=pal[ch];if(o.flash)col='#ffffff';else if(o.frozen)col=ch==='e'?'#12131a':'#9fd9f5';
     if(ch==='s'&&def.wand)col=o.flash?'#ffffff':o.frozen?'#9fd9f5':def.wand[1];
-    c.fillStyle=col;c.fillRect(x+q*px+(o.shk||0),y+r*px+(o.bob||0),px,px)}
-  if(wandOf(def)){const Wd=wandShape(def);Wd.forEach(([q,r],i)=>{c.fillStyle=o.flash?'#ffffff':o.frozen?'#9fd9f5':i===Wd.length-1?pal.H:(def.wand?def.wand[1]:pal.s);c.fillRect(x+q*px+(o.shk||0),y+r*px+(o.bob||0),px,px)})}
+    c.fillStyle=col;c.fillRect(x+q*px+(o.shk||0),y+r*px+(o.bob||0)+(ch==='s'?sdy:ch==='w'&&!def.spr?(wandOf(def)?-Math.round((o.wk||0)*2)*px:sdy):0),px,px)}
+  if(wandOf(def)){const Wd=wandPts(def,o.wk||0,o.fl||0);Wd.forEach(([q,r],i)=>{c.fillStyle=o.flash?'#ffffff':o.frozen?'#9fd9f5':i===Wd.length-1?pal.H:(def.wand?def.wand[1]:pal.s);c.fillRect(x+q*px+(o.shk||0),y+r*px+(o.bob||0),px,px)})}
 }
 const PX=()=>Math.max(4,Math.floor(Math.min(W*0.5/16,H*0.3/22)));
 function foePos(){const px=PX();const w=16*px,h=22*px;return {x:Math.round(W/2-w/2),y:Math.round(H*0.47-h),w,h,px}}
-const tipPos=()=>{const f=foePos(),d0=S.e.def,ws=wandShape(d0),t=d0.tip||(wandOf(d0)?[ws[ws.length-1][0]+0.5,ws[ws.length-1][1]+0.5]:[1.5,1.2]);return {x:f.x+t[0]*f.px,y:f.y+t[1]*f.px}};
+const foePose=()=>{const e=S.e;return {wk:e.st==='wind'&&e.spell?1-Math.max(0,e.t)/e.windMax:0,fl:e.flick>0?e.flick/0.22:0}};
+const tipPos=()=>{const f=foePos(),d0=S.e.def,ps=foePose();let t;
+  if(d0.tip)t=d0.tip;else if(wandOf(d0)){const ws=wandPts(d0,ps.wk,ps.fl),l=ws[ws.length-1];t=[l[0]+0.5,l[1]+0.5]}else t=[1.5,1.2+Math.round(ps.fl*1.4)-Math.round(ps.wk*2)];
+  return {x:f.x+t[0]*f.px,y:f.y+t[1]*f.px}};
 const impact=()=>({x:W/2,y:Math.min(H*0.74,H-225)});
-const meOrigin=()=>({x:W/2,y:impact().y+60});
+// Your own wand comes up from behind the spell buttons, on the right. Your spells leave from its tip.
+let hudTop=0;
+function wandGeo(){
+  const top=hudTop>0?hudTop:H-165,k=S.cast>0?S.cast/0.18:0,now=performance.now()/1000,zz=S.p.sleep>0?1:0;
+  let tx=W/2+Math.min(96,W*0.22)+Math.sin(now*2)*2-k*18+zz*14,ty=top-92+Math.cos(now*1.6)*2-k*16+zz*40;
+  if(S.stroke&&S.stroke.length){const q=S.stroke[S.stroke.length-1];tx+=Math.max(-20,Math.min(20,(q.x-tx)*0.1));ty+=Math.max(-20,Math.min(20,(q.y-ty)*0.1))}
+  return {tx,ty,bx:W/2+Math.min(96,W*0.22)+46,by:top+34};
+}
+const meOrigin=()=>{const g=wandGeo();return {x:g.tx,y:g.ty}};
+function drawMyWand(){
+  if(S.phase==='end'&&S.p.hp<=0)return;
+  const g=wandGeo(),u=4,n=Math.ceil(Math.hypot(g.bx-g.tx,g.by-g.ty)/u),c=WANDS[myWand()].col;
+  for(let i=n;i>=0;i--){const t=i/n,x=g.tx+(g.bx-g.tx)*t,y=g.ty+(g.by-g.ty)*t,w=t<0.5?2:t<0.62?4:3;
+    ctx.fillStyle=i===0?c[2]:t>0.62?c[1]:c[0];ctx.fillRect(Math.round(x/u)*u-(w>>1)*u,Math.round(y/u)*u,w*u,u)}
+  if(S.cast>0){const k=S.cast/0.18;glow(g.tx,g.ty,8+k*12,S.castCol,'#ffffff')}
+  else if(S.stroke){ctx.globalAlpha=0.6;glow(g.tx,g.ty,7,'#9d8cff','#e9e4ff');ctx.globalAlpha=1}
+}
 
 function blankDuel(foe,up){
   const d=Object.assign({},FOE_DEFS[foe]);if(up&&up!==1){d.hp=Math.round(d.hp*up);d.speed=d.speed*(1+(up-1)*0.25)}
   return {phase:'idle',foe,clock:0,count:0,paused:false,
     p:{hp:RUN?RUN.hp:24,max:RUN?RUN.maxHp:24,shieldAt:-9,wardUntil:-9,sleep:0,poison:0,poisonT:0},
-    e:{def:d,hp:d.hp,st:'idle',t:1.2,spell:null,windMax:1,flash:0,guard:0,frozen:0,asleep:false,slow:0,burn:0,burnT:0},
-    shots:[],pend:[],parts:[],floats:[],cds:{},stroke:null,trail:null,ghost:null,shake:0,red:0,gust:0,drink:null,recent:[]};
+    e:{def:d,hp:d.hp,st:'idle',t:1.2,spell:null,windMax:1,flash:0,guard:0,frozen:0,asleep:false,slow:0,burn:0,burnT:0,flick:0},
+    shots:[],pend:[],parts:[],floats:[],cds:{},stroke:null,trail:null,ghost:null,shake:0,red:0,gust:0,drink:null,recent:[],cast:0,castCol:'#9d8cff'};
 }
 S=blankDuel('vell');
 function startDuel(foe,ambush){
@@ -861,7 +890,7 @@ const pickW=t=>{let s=0;for(const k in t)s+=t[k];let r=Math.random()*s;for(const
 function castPlayer(id){
   const sp=SPELLS[id],imp=impact();
   if(S.cds[id]>0){float(sp.name+' not ready',W/2,H*0.62,'#a3a5b4',18);sfx.fizzle();return false}
-  S.cds[id]=cdOf(id);
+  S.cds[id]=cdOf(id);S.cast=0.18;S.castCol=sp.col||'#9d8cff';
   if(id==='parry'){S.p.shieldAt=S.clock;sfx.parry()}
   else if(id==='mirror'){S.p.wardUntil=S.clock+3;sfx.perfect();float('Mirror up',imp.x,imp.y-70,'#9d8cff',20)}
   else if(id==='mend'){const n=Math.min((mastered(id)?5:3)+(has('mend')?2:0)+(wandIs('rowan')?2:0),S.p.max-S.p.hp);S.p.hp+=n;float('+'+n,W/2,H*0.7,'#9d8cff',28);if(S.p.poison>0){S.p.poison=0;float('Poison cured',W/2,H*0.64,'#8fe07a',18)}burst(W/2,H*0.8,'#9d8cff',16,160);sfx.drink()}
@@ -884,7 +913,7 @@ function enemyAI(dt){
   const p2=e.hp<d.hp/2,sp=d.speed*(p2?1.15:1);
   if(e.st==='wind'&&e.t<=0){const k=e.spell,F=FOES[k];
     F.volley.forEach((dx,i)=>{if(i===0)launchFoe(k,dx);else S.pend.push({at:S.clock+i*F.gap,k,dx})});
-    e.st='idle';e.spell=null;e.t=(0.9+Math.random()*0.9)/sp/(p2?1.15:1);return}
+    e.st='idle';e.spell=null;e.flick=0.22;e.t=(0.9+Math.random()*0.9)/sp/(p2?1.15:1);return}
   if(e.st==='idle'&&e.t<=0){
     S.recent=S.recent.filter(t=>S.clock-t<2.2);const tbl=p2?d.p2:d.p1;
     if(tbl.guard&&S.recent.length>=2&&Math.random()<0.55){e.st='guard';e.guard=1.6;e.ward=false;S.recent=[];return}
@@ -990,7 +1019,7 @@ function update(dt){
   S.floats=S.floats.filter(f=>f.t>0);
   if(S.trail){S.trail.t-=dt;if(S.trail.t<=0)S.trail=null}
   if(S.ghost){S.ghost.t-=dt;if(S.ghost.t<=0)S.ghost=null}
-  S.shake=Math.max(0,S.shake-dt);S.red=Math.max(0,S.red-dt);S.gust=Math.max(0,S.gust-dt);S.e.flash=Math.max(0,S.e.flash-dt);
+  S.shake=Math.max(0,S.shake-dt);S.red=Math.max(0,S.red-dt);S.gust=Math.max(0,S.gust-dt);S.e.flash=Math.max(0,S.e.flash-dt);S.e.flick=Math.max(0,S.e.flick-dt);S.cast=Math.max(0,S.cast-dt);
   if(S.paused)return;
   if(S.phase==='count'){S.count-=dt;if(S.count<=0){S.phase='fight';S.e.t=1.0}}
   if(S.phase!=='fight')return;
@@ -1032,9 +1061,9 @@ function drawArena(){
 }
 function label(text,col,y,size=26){ctx.font='700 '+size+"px 'Pixelify Sans',Inter,sans-serif";ctx.textAlign='center';ctx.fillStyle=col;ctx.fillText(text,W/2,y)}
 function drawFoe(){
-  const e=S.e,f=foePos(),px=f.px,bob=e.st==='idle'?Math.round(Math.sin(S.clock*3)*px*0.25):0,top=f.y-18;
+  const e=S.e,f=foePos(),px=f.px,ps=foePose(),bob=ps.wk||ps.fl?Math.round((ps.fl*0.7-ps.wk*0.5)*px):e.st==='idle'?Math.round(Math.sin(S.clock*3)*px*0.25):0,top=f.y-18;
   ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(f.x+f.w/2,f.y+f.h,f.w*0.45,px*1.2,0,0,TAU);ctx.fill();
-  drawSprite(ctx,e.def,f.x,f.y,px,{flash:e.flash>0,frozen:e.st==='frozen'&&!e.asleep,bob,shk:e.flash>0?(Math.random()-0.5)*px:0});
+  drawSprite(ctx,e.def,f.x,f.y,px,{flash:e.flash>0,frozen:e.st==='frozen'&&!e.asleep,bob,wk:ps.wk,fl:ps.fl,shk:e.flash>0?(Math.random()-0.5)*px:0});
   const tip=tipPos();
   if(e.st==='wind'&&e.spell){const F=FOES[e.spell],k=1-Math.max(0,e.t)/e.windMax;
     glow(tip.x,tip.y+bob,(6+k*18)*(F.big||1),F.col,F.core);
@@ -1099,7 +1128,7 @@ function drawStroke(pts,col,alpha,width){
 function draw(){
   ctx.setTransform(DPR,0,0,DPR,0,0);ctx.save();
   if(S.shake>0)ctx.translate((Math.random()-0.5)*16*S.shake,(Math.random()-0.5)*16*S.shake);
-  drawArena();drawFoe();drawShots();drawGhost();
+  drawArena();drawFoe();if(screen==='duel'||screen==='pause')drawMyWand();drawShots();drawGhost();
   for(const p of S.parts){ctx.globalAlpha=Math.min(1,p.t*2);ctx.fillStyle=p.col;ctx.fillRect(p.x,p.y,p.s,p.s)}ctx.globalAlpha=1;
   if(S.trail)drawStroke(S.trail.pts,S.trail.col,S.trail.t/0.45,6);
   if(S.stroke)drawStroke(S.stroke,'#e9e4ff',1,6);
@@ -1110,7 +1139,7 @@ function draw(){
   if(S.phase==='count'){const n=Math.ceil(S.count-0.2),t=n>0?String(n):'DUEL!';ctx.font="700 96px 'Pixelify Sans',Inter,sans-serif";ctx.textAlign='center';ctx.lineWidth=8;ctx.strokeStyle='#0f1018';ctx.strokeText(t,W/2,H*0.62);ctx.fillStyle='#9d8cff';ctx.fillText(t,W/2,H*0.62)}
 }
 function hud(){
-  if(screen!=='duel')return;const e=S.e;
+  if(screen!=='duel')return;const e=S.e;hudTop=document.querySelector('#hud .bot').getBoundingClientRect().top;
   $('eHp').style.width=(e.hp/e.def.hp*100)+'%';$('eTxt').textContent=e.hp+' / '+e.def.hp;
   $('pName').textContent=S.p.poison>0?'You · poisoned':'You';
   $('pHp').style.width=(S.p.hp/S.p.max*100)+'%';$('pTxt').textContent=S.p.hp+' / '+S.p.max;
@@ -1131,7 +1160,7 @@ $('newBtn').onclick=()=>startYear(selYear);
 $('homeBtn').onclick=goTitle;
 $('contBtn').onclick=()=>{wake();RUN=loadRun();if(RUN)showMap();else startYear(selYear)};
 goTitle();
-window.__qw={get S(){return S},get RUN(){return RUN},get LAB(){return LAB},get screen(){return screen},recognize,shapePts,SPELLS,FOE_DEFS,FOES,YEARS,BOONS,WANDS,findWand(id){wandScreen(id,showMap)},get META(){return META},
+window.__qw={get S(){return S},get RUN(){return RUN},get LAB(){return LAB},get screen(){return screen},recognize,shapePts,SPELLS,FOE_DEFS,FOES,YEARS,BOONS,WANDS,tip(){return tipPos()},myWand(){return Object.assign({hudTop},wandGeo())},findWand(id){wandScreen(id,showMap)},get META(){return META},
   setMeta(m){META=Object.assign({passed:0,known:START_KNOWN.slice(),book:START_KNOWN.slice(),master:[]},m);saveMeta();goTitle()},
   open(t,foe){RUN.cur=0;RUN.ambDone[RUN.row]=1;RUN.rows[RUN.row]=[foe?{t,foe}:{t}];enterNode(0)},ambush(foe){RUN.amb[RUN.row]=foe;delete RUN.ambDone[RUN.row];showMap()}};
 }
