@@ -15,11 +15,9 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   async function stroke(pts,steps=3){await p.mouse.move(pts[0][0],pts[0][1]);await p.mouse.down();for(const q of pts.slice(1))await p.mouse.move(q[0],q[1],{steps});await p.mouse.up()}
   const shape=async(id,box={x:106,y:420,s:200},steps=3)=>{const pts=await p.evaluate(i=>__qw.shapePts(i),id);await stroke(pts.map(q=>[box.x+q[0]*box.s,box.y+q[1]*box.s]),steps)};
   const fight=()=>p.waitForFunction(()=>__qw.screen==='duel'&&__qw.S.phase==='fight',null,{timeout:8000});
-  // after a boss: its chest (walk on without Unlock, or open it and take ingredients), then the end screen
-  const bossEnd=async()=>{let r={opened:false};await p.waitForFunction(()=>['msg','lab'].includes(__qw.screen),null,{timeout:8000});
-    if(await E(()=>__qw.screen==='lab')){const cb=await p.locator('#mini').boundingBox();await shape('ell',{x:cb.x+cb.width*0.16,y:cb.y+cb.width*0.16,s:cb.width*0.68});await scr('choice');r={opened:true,total:await p.locator('#chCards .opt').count(),boons:await p.locator('#chCards [data-kind=boon]').count(),text:await p.textContent('#chP')};await p.click('#chCards [data-kind=mats]')}
-    else await p.click('#msgBtn');
-    await scr('end');return r};
+  // after a boss: what it drops (ingredients, no chest), then the end screen
+  const bossEnd=async()=>{await scr('choice');const r={loot:await p.locator('#chCards [data-kind=loot]').count(),chest:await p.locator('#chCards [data-kind=boon], #chCards [data-kind=wand]').count(),skip:await p.textContent('#chSkip')};
+    await p.click('#chSkip');await scr('end');return r};
   const win=async()=>{await E(()=>{const S=__qw.S;S.e.hp=1;S.e.st='idle';S.e.t=9;S.shots=[];S.pend=[];for(const k in S.cds)S.cds[k]=0;S.p.sleep=0});
     const id=await E(()=>__qw.RUN.book.find(k=>__qw.SPELLS[k].dmg>0));await shape(await E(i=>__qw.SPELLS[i].shape,id))};
 
@@ -82,7 +80,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   await p.waitForTimeout(100);const mw=await E(()=>__qw.myWand());
   ok(mw.hudTop>300&&mw.ty<mw.hudTop-60&&mw.tx>206&&mw.tx<412&&mw.by>mw.hudTop,'your own wand shows above the spell buttons, on the right');
   await shape('up');ok(await E(()=>__qw.S.cast>0),'your wand flicks when you cast');ok(await E(()=>__qw.fx().playing.includes('flash')),'a cast flash plays at the wand tip');await p.waitForFunction(()=>__qw.S.e.hp<__qw.S.e.def.hp,null,{timeout:3000});
-  ok(await E(()=>__qw.fx().playing.includes('spark_hit')),'the hit plays its own effect on the rival');
+  ok(await E(()=>__qw.S.parts.some(q=>q.star)&&!__qw.fx().playing.some(k=>/_hit|bolt|smash|slash/.test(k))),'a hit on the rival only twinkles a few sparkles, no big effect');
   ok(true,'flick up casts Spark and it hits');
   await shape('v');await p.waitForFunction(()=>__qw.S.e.st==='frozen',null,{timeout:3000});
   ok(true,'V casts Frost and freezes him');
@@ -110,7 +108,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   ok(await E(()=>document.querySelectorAll('#bookList .bk .duo').length===__qw.RUN.book.length&&document.querySelectorAll('#matList .px').length>0),'the spellbook boxes and the ingredients show their pictures');
   const pl1=await E(()=>Object.assign(__qw.plan(),{col:getComputedStyle(document.querySelector('#mapBox .fp:not(.go) i')).backgroundColor,subs:[...document.querySelectorAll('#mapBox .sub')].map(e=>e.textContent)}));
   ok(pl1.walked>0&&pl1.go>0&&pl1.col==='rgb(125, 122, 116)'&&pl1.subs[0]==='Pip, beaten','after a duel the steps you took are grey, and the room says who was beaten '+JSON.stringify(pl1.subs.slice(0,2)));
-  ok(await E(()=>__qw.RUN.rows.flat().filter(n=>n.chest).length===1&&__qw.RUN.rows[3][0].chest===true),'in Year 1 one rival drops a chest');
+  ok(await E(()=>__qw.RUN.rows.flat().filter(n=>n.chest||n.t==='chest').length===0),'Year 1 has no chests, and rivals never drop one');
   ok(await E(()=>__qw.RUN.maxHp===24&&__qw.RUN.hp===24&&__qw.RUN.row===1),'max health is unchanged (no heart reward any more) and the map moves on');
 
   await p.click('.node.open[data-t=spell]');await scr('choice');
@@ -231,8 +229,9 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
 
   // weaknesses
   await E(()=>{__qw.RUN.book=['ember','frost','spark','storm'];__qw.open('duel','imp')});await scr('intro');
-  const tips=await p.textContent('#inMoves');
-  ok(tips.includes('Weak to ice')&&tips.includes('Resists fire'),'a creature shows its weakness before the fight');
+  const ty=await E(()=>({t:document.getElementById('inTypes').textContent,weak:!!document.querySelector('#inTypes .tyk + .ty.ice'),res:!!document.querySelector('#inTypes .ty.fire'),icons:document.querySelectorAll('#inMoves li .px, #inMoves li .pxi').length,moves:document.querySelectorAll('#inMoves li').length}));
+  ok(ty.t.startsWith('Weak')&&ty.weak&&ty.res,'a creature shows its weakness and resistance as type badges before the fight '+JSON.stringify(ty));
+  ok(ty.moves>=2&&ty.icons===ty.moves,'every attack is listed with its picture');
   await p.screenshot({path:path.join(__dirname,'shot-phone-weak.png')});
   await p.click('#inGo');await fight();
   await E(()=>{const S=__qw.S;S.p.hp=S.p.max=999;S.e.st='idle';S.e.t=30});
@@ -240,10 +239,10 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   ok(await E(()=>__qw.S.e.burn===0&&__qw.S.e.hp===12),'fire hardly works on the Cinder Imp: no burn, no damage');
   await shape('v');await p.waitForFunction(()=>__qw.S.e.st==='frozen',null,{timeout:3000});
   ok(await E(()=>__qw.S.e.hp===10&&__qw.S.e.frozen>3),'ice is its weakness: double damage and a longer freeze');
-  ok((await p.textContent('#eFx')).startsWith('Weak to ice · Resists fire'),'the weakness stays on screen during the fight');
+  ok(await E(()=>!!document.querySelector('#eFx .ty.ice')&&!!document.querySelector('#eFx .ty.fire')),'the type badges stay on screen during the fight');
   await p.screenshot({path:path.join(__dirname,'shot-phone-weak2.png')});
   await E(()=>__qw.open('duel','pip'));await scr('intro');
-  ok(!(await p.textContent('#inMoves')).includes('Weak'),'students and teachers have no weakness');
+  ok(!(await p.isVisible('#inTypes'))&&await p.locator('#inMoves li .px').count()>=1,'students and teachers have no weakness, and their spells show pictures');
 
   // years
   await p.reload();await E(()=>__qw.setMeta({passed:1,known:['spark','parry','mend','gust'],book:['spark','parry']}));
@@ -288,18 +287,10 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   await p.screenshot({path:path.join(__dirname,'shot-phone-wand.png')});
   await p.click('#chCards [data-kind=wand]');await scr('map');
   ok(await E(()=>__qw.META.wand==='willow'&&JSON.parse(localStorage.getItem('quickwand.meta')).wand==='willow')&&(await p.textContent('#wandList')).startsWith('Willow wand'),'taking it replaces your wand, for good');
-  // a rival drops a chest: shut without Unlock, open with it
-  await E(()=>{__qw.META.known=__qw.META.known.filter(x=>x!=='unlock');__qw.open('duel','bram',true)});await scr('intro');await p.click('#inGo');await fight();await win();await scr('choice');
-  ok((await p.textContent('#chP')).includes('A locked chest is left behind too.'),'the reward screen says the rival dropped a chest');
-  await p.click('#chSkip');await scr('msg');
-  ok((await p.textContent('#msgT'))==='You cannot open it'&&(await p.textContent('#msgP')).startsWith('Bram Hollis dropped a locked chest.'),'after the reward the chest stays shut without Unlock');
-  await p.click('#msgBtn');await scr('map');
+  // a beaten rival leaves ingredients only: no chest (chests stand on the map)
   await E(()=>{__qw.META.known.push('unlock');__qw.open('duel','bram',true)});await scr('intro');await p.click('#inGo');await fight();await win();await scr('choice');
-  await p.click('#chSkip');await scr('lab');
-  const cb2=await p.locator('#mini').boundingBox();await shape('ell',{x:cb2.x+cb2.width*0.16,y:cb2.y+cb2.width*0.16,s:cb2.width*0.68});await scr('choice');
-  const pouch=await p.locator('#chCards [data-kind=mats] b').first().textContent(),before=await E(()=>JSON.stringify(__qw.META.mats));
-  await p.click('#chCards [data-kind=mats]');await scr('map');
-  ok(await E(b=>{const o=JSON.parse(b),n=__qw.META.mats;return Object.keys(n).some(k=>n[k]===(o[k]||0)+3)},before),'with Unlock it opens on top of the reward: '+pouch+' adds 3 ingredients');
+  ok(!(await p.textContent('#chP')).includes('chest')&&(await p.textContent('#chSkip'))==='Carry on','a beaten rival drops no chest: the reward says Carry on');
+  await p.click('#chSkip');await scr('map');
   await E(()=>{__qw.RUN.boons=['spark','brew'];__qw.RUN.row=7;__qw.open('boss','serpent')});await scr('intro');
   ok((await p.textContent('#inName'))==='The Well Serpent','the Year 2 boss is the Well Serpent');
   await p.screenshot({path:path.join(__dirname,'shot-phone-serpent.png')});
@@ -329,7 +320,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   await E(()=>{const S=__qw.S;S.shots=[];S.pend=[];S.e.st='idle';S.e.t=9;S.p.poison=3;S.cds.mend=0});
   await shape('down');ok(await E(()=>__qw.S.p.poison===0&&__qw.S.cds.mend>0),'Mend cures the poison');
   await win();const be=await bossEnd();
-  ok(be.opened&&be.total===3&&be.boons===0&&be.text.includes('keep for good'),'the boss drops a chest too, with only a wand and ingredients inside');
+  ok(be.loot>=1&&be.chest===0&&be.skip==='Carry on','the boss drops ingredients and no chest');
   ok((await p.textContent('#endT'))==='Year 2 passed'&&await E(()=>__qw.META.passed===2)&&(await p.textContent('#againBtn'))==='Start Year 3','beating the boss passes the year and opens Year 3');
   await p.click('#againBtn');await p.waitForFunction(()=>__qw.screen==='choice'||__qw.screen==='msg');
   if(await E(()=>__qw.screen==='choice'))await p.click('#chSkip');
