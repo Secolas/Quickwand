@@ -112,6 +112,16 @@ Every year has the same 8 steps (`RUN.rows`): duel → Spell class or Potions cl
 - **Potions in a duel:** tap one (or key 1 2 3), then tilt the phone, hold the button or hold Space for 0.75 s. A hit while doing it spills it.
 - `window.__qw` (`S` duel, `RUN`, `LAB`, `screen`, `META`, `setMeta(m)`, `YEARS`, `open(type, foe)`, `ambush(foe)`) is for tests only.
 
+## Drafts waiting for his yes (2026-12-05, nothing of this is in the game)
+
+He asked for an inventory icon, little boxes for the equipped spells and potions, a box for map spells (Unlock now, "Lift" later), the ingredients inside a bag that opens with a cute animation, and the map redone like the walking-footsteps map from Harry Potter, and said "show me all drafts first". The drafts are on the canvas "Wand Duel · gameplay drafts" (https://claude.ai/artifact/2jPrxU8SJXgmdFWYKeHKWP, bottom row) and in `docs/drafts/` (`gen.py` writes them; pictures beside it).
+
+- **Walking map:** a floor plan of Glyphwick drawn in code from `RUN.rows` (one room per step, halls for duels, a middle passage, the boss's place at the top). Your footprints show where you have been and step toward the open rooms; rivals pace in their rooms; an ambusher walks the corridor one step ahead. Two looks: dark like the app, or a paper sheet. Only the idea is borrowed: never copy the real map's look, lettering, fold-out design, wording or name ribbons.
+- **Bag:** `art/raw/bag/base.png` (candidate 13 of 25 from `art/style.py bag 48 3`, so it follows `docs/art-guide.md`) and `open.png` (9 frames, the flap flips up). On a tap the bag hops, opens, sparkles, and each ingredient flies out to its box. The wand and treasures are listed below.
+- **Boxes:** on the map a bar with Spells, Potions (3 boxes) and Map spells; in a duel the same boxes above the health bar, a countdown on a spell that is not ready, Unlock as a dashed extra box.
+- **Open decisions:** map look (dark recommended); whether Unlock, once it has its own box, still works in a duel (recommended yes) and so no longer costs a spellbook slot; a limit of 3 carried potions.
+- Cost: 14 generations (2 unused pixen bag icons, 10 for the candidates, 2 opening clips); 1,432 of 2,000 left.
+
 ## Testing
 
 - `node tests/rec.js`: the recognizer against 41 drawn strokes of all 10 shapes.
