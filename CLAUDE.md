@@ -111,7 +111,7 @@ Run both before every push. Balance is a guess: nobody has played a whole year y
 
 ## Planned next
 
-Creatures class (a Pixeleon-style search; keep one familiar per run: owl shows the next spell, toad takes a hit, fox boosts fire), the full potion patterns (tilt to pour, blow to cool), swing and voice casting, a shop. Mockups: https://claude.ai/artifact/2jPrxU8SJXgmdFWYKeHKWP
+`docs/roadmap.md` is the list (2026-12-05): five new duel mechanics he picked from the research (a finisher on a focus meter, a disarm, a cleanse, the Frost then Storm combo, countering by copying the rival's stroke), the open art work from the review, and the older ideas (creatures class, full potion patterns, swing and voice casting, a shop). Nothing in it is built. Keep it up to date when something ships or is added.
 
 ## Working agreements
 
