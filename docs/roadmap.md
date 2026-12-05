@@ -71,7 +71,7 @@ Suggested build order: 4, 1, 5, 2, 3. The reasons are under each item.
 2. Remake the 8 backdrops at half size so their pixels are the same size as the rivals' (16 generations).
 3. Give the remaining still attacks an animation in flight: boulder, club, stone eye, tail, wind blade.
 4. Decide whether students get smaller heads to match the adults (about 60 generations).
-5. One look for the interface: pixel font only, pixel frames in place of thin borders.
+5. ~~One look for the interface: pixel font only, pixel frames in place of thin borders.~~ Done 2026-12-05: the map's paper, ink and fonts everywhere (see CLAUDE.md, "The look").
 6. One animation per attack for the troll, the serpent and the Drake, as the Moon Wolf has.
 7. A chest opening animation.
 

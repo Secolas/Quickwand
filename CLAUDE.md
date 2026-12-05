@@ -57,6 +57,14 @@ Years 4 to 7 keep to the rule above. The cup is a duelling ladder with visiting 
 - Creature attacks are `FOES` entries with flags instead of names in code: `curse` (seconds asleep; goes through Parry), `heavy` (a normal Parry blocks half), `glyph`, `word`, `zz`, `thru`. Troll: Boulder, Club smash. Serpent: Venom, Stone gaze (through Parry, 2.6 s as stone), Tail lash. Wolf: Lunge (very fast), Howl, Bite.
 - **Creature attacks are not spells** (his question, 2026-12-05: "the serpent or ogre don't know spells but you can parry?"): Parry blocks them like any spell, but they are drawn as what they are through `look` (`foeShot()`): `rock`, `drop`, `swipe`, `claw`, `ring`, `eye`. Venom has `poison:3`: a hit that is not parried costs 1 health a second for 3 seconds (`S.p.poison`, "You · poisoned" by the health bar); Mend or a healing potion cures it.
 
+### The look (his request, 2026-12-05: "follow fonts, art, color from the map for the game, no more blue, everything fantasy same art")
+
+Everything uses the map's look. Colours (CSS variables in `:root`): a near-black brown page (`--bg` #1a120b), worn paper for every card, sheet and box (`art/paper.png`, a seamless 120 px tile shown at 240 px, made by `art/plan.py`), brown ink for text on paper (`--ink` #3b2a1a and two lighter browns), cream for text on dark (`--cream` #eee0be). There is no accent colour: what is chosen or open gets a near-black ink frame (`--blk`). No blue or violet in the interface; colours of magic (Frost's ice blue, Storm's yellow) and of the pictures stay.
+- Fonts: Jacquard 12 (titles, names; at 24, 36, 60 and 72 px so its 12 px grid stays crisp) and Pixelify Sans for all other text. Inter is gone.
+- Frames are SVGs inside the stylesheet: `--card` is the map's hatched wall with a block at each corner (`border-image`, 14 px), `--box`, `--box-ink`, `--box-blk`, `--box-cream` are 2 px lines with cut corners for boxes and buttons (`.pbox` = paper box). Main buttons (`.big`) are ink with cream text; `.ghost` is an ink outline.
+- Spell strokes on paper use `art/shapes-ink.png` (the white core of `art/shapes.png` in ink). The duel's own effects that were violet (your cast trail, Mirror, Perfect parry, the lab's guides and bars) are pale gold `#f0d9a0`; the healing potion's liquid is a muted rose (`#b0506a`). The tracing and brewing pad (`#mini`) stays dark, like a slate.
+- Not checked on his phone yet: readability of Pixelify Sans in long texts, and whether the paper boxes in the duel distract.
+
 ### Phone and desktop (his request, 2026-12-05)
 
 One layout for both. The duel canvas fills the window; the bars (`.in`) are centred at most 720 px wide. From 900 px wide the map shows the boxes and the spellbook with descriptions beside it (`.side`, `#bookMore`), choice cards sit in a row, and the arena draws four columns. Mouse draws spells; keys: Space = hold to use a potion, 1 2 3 = pick a potion, Esc or P = pause. Leaving the tab pauses a duel.

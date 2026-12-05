@@ -2,6 +2,8 @@
 """Pictures for the map screen, made from art that already exists (no PixelLab):
    art/ink.png   every rival's first frame and the room drawings as ink-and-wash figures for the paper plan
    art/bag.png   the satchel opening, 9 frames of 44 x 56, cut from art/raw/bag/open.png
+   art/paper.png a seamless tile of the same worn paper, for every card and box (120 px, shown at 240 px: a 2 px grid)
+   art/shapes-ink.png  the spell strokes of art/shapes.png in ink, for paper
    and the INK line in index.html (where each figure sits in ink.png).
    python3 art/plan.py"""
 import json, os, re
@@ -44,4 +46,46 @@ def main():
     out.save(os.path.join(HERE, 'bag.png'))
     print('ink.png', sheet.size, len(where), 'figures · bag.png', out.size)
 
-if __name__ == '__main__': main()
+def paper_tile(n=120, seed=7):
+    """value noise on lattices that wrap around, so the tile repeats without a seam; only the four light tans, so text stays readable"""
+    import random
+    rnd = random.Random(seed); tans = [(238, 224, 190), (232, 217, 181), (225, 208, 170), (214, 196, 156)]
+    def layer(cells):
+        v = [[rnd.random() for _ in range(cells)] for _ in range(cells)]; step = n / cells
+        def f(x, y):
+            fx, fy = x / step, y / step; ix, iy = int(fx), int(fy); tx, ty = fx - ix, fy - iy
+            sx, sy = tx * tx * (3 - 2 * tx), ty * ty * (3 - 2 * ty)
+            a = v[iy % cells][ix % cells]; b = v[iy % cells][(ix + 1) % cells]; c = v[(iy + 1) % cells][ix % cells]; d = v[(iy + 1) % cells][(ix + 1) % cells]
+            return (a + (b - a) * sx) + ((c + (d - c) * sx) - (a + (b - a) * sx)) * sy
+        return f
+    A, B, C = layer(3), layer(8), layer(30)
+    im = Image.new('RGB', (n, n)); px = im.load()
+    for y in range(n):
+        for x in range(n):
+            v = A(x, y) * .5 + B(x, y) * .3 + C(x, y) * .2 + (rnd.random() - .5) * .04
+            px[x, y] = tans[0 if v < .48 else 1 if v < .58 else 2 if v < .68 else 3]
+    im.save(os.path.join(HERE, 'paper.png'))
+
+def shapes_ink():
+    """the white core of each stroke, without the lone sparkles, one pixel thicker, in ink"""
+    from PIL import ImageFilter
+    im = Image.open(os.path.join(HERE, 'shapes.png')).convert('RGBA'); W, H = im.size; p = im.load()
+    core = [[p[x, y][3] > 160 and min(p[x, y][:3]) > 225 for x in range(W)] for y in range(H)]
+    seen = [[False] * W for _ in range(H)]; keep = Image.new('L', (W, H), 0); k = keep.load()
+    for y in range(H):
+        for x in range(W):
+            if not core[y][x] or seen[y][x]: continue
+            st, comp = [(x, y)], []; seen[y][x] = True
+            while st:
+                a, b = st.pop(); comp.append((a, b))
+                for da in (-1, 0, 1):
+                    for db in (-1, 0, 1):
+                        c, d = a + da, b + db
+                        if 0 <= c < W and 0 <= d < H and core[d][c] and not seen[d][c]: seen[d][c] = True; st.append((c, d))
+            if len(comp) >= 8:
+                for a, b in comp: k[a, b] = 255
+    keep = keep.filter(ImageFilter.MaxFilter(3))
+    o = Image.new('RGBA', (W, H), INK + (0,)); o.putalpha(keep); o.save(os.path.join(HERE, 'shapes-ink.png'))
+
+if __name__ == '__main__':
+    main(); paper_tile(); shapes_ink(); print('paper.png, shapes-ink.png')
