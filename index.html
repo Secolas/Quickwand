@@ -366,9 +366,9 @@ function drawPic(c,n,x,y,size,rot,flip){
 const FX={"block":{"row":0,"n":9,"fps":12,"loop":0},"bolt":{"row":1,"n":8,"fps":12,"loop":0},"fire_hit":{"row":2,"n":9,"fps":12,"loop":0},"fireball":{"row":3,"n":8,"fps":12,"loop":1},"flash":{"row":4,"n":5,"fps":10,"loop":0},"gust":{"row":5,"n":9,"fps":12,"loop":0},"heal":{"row":6,"n":9,"fps":12,"loop":0},"hex_hit":{"row":7,"n":9,"fps":12,"loop":0},"ice":{"row":8,"n":8,"fps":10,"loop":1},"ice_hit":{"row":9,"n":9,"fps":12,"loop":0},"meteor":{"row":10,"n":8,"fps":10,"loop":1},"orb":{"row":11,"n":8,"fps":10,"loop":1},"slash":{"row":12,"n":8,"fps":15,"loop":0},"smash":{"row":13,"n":9,"fps":12,"loop":0},"spark":{"row":14,"n":8,"fps":10,"loop":1},"spark_hit":{"row":15,"n":9,"fps":12,"loop":0},"twin":{"row":16,"n":8,"fps":12,"loop":1},"venom":{"row":17,"n":8,"fps":10,"loop":1},"venom_hit":{"row":18,"n":9,"fps":12,"loop":0}};
 const fxImg=new Image();fxImg.src='art/fx.png';
 const fxOK=k=>!!FX[k]&&fxImg.complete&&fxImg.naturalWidth>0;
-function fx(k,x,y,size,flip){if(S&&S.fx&&FX[k])S.fx.push({k,x,y,size,t:0,flip:!!flip})}   // play one once
+function fx(k,x,y,size,flip,al){if(S&&S.fx&&FX[k])S.fx.push({k,x,y,size,t:0,flip:!!flip,al:al||1})}   // play one once
 function drawFxFrame(c,k,fr,x,y,size,flip){const F=FX[k];c.save();c.imageSmoothingEnabled=false;c.translate(Math.round(x),Math.round(y));if(flip)c.scale(-1,1);c.drawImage(fxImg,fr*64,F.row*64,64,64,-size/2,-size/2,size,size);c.restore()}
-function drawFx(){if(!fxImg.complete||!fxImg.naturalWidth)return;for(const q of S.fx){const F=FX[q.k],fr=Math.floor(q.t*F.fps);if(fr<F.n)drawFxFrame(ctx,q.k,fr,q.x,q.y,q.size,q.flip)}}
+function drawFx(){if(!fxImg.complete||!fxImg.naturalWidth)return;for(const q of S.fx){const F=FX[q.k],fr=Math.floor(q.t*F.fps);if(fr<F.n){ctx.globalAlpha=q.al;drawFxFrame(ctx,q.k,fr,q.x,q.y,q.size,q.flip);ctx.globalAlpha=1}}}
 // which animated effect an attack or spell flies as, and which one plays where it lands
 const FLY_FX={fire:'fireball',breath:'fireball',twin:'twin',hail:'ice',curse:'orb',meteor:'meteor',venom:'venom',back:'spark',spark:'spark',frost:'ice',ember:'fireball',hex:'orb',reflect:'spark'};
 const HIT_FX={fire:'fire_hit',breath:'fire_hit',meteor:'fire_hit',hail:'ice_hit',twin:'spark_hit',curse:'hex_hit',gaze:'hex_hit',rock:'smash',club:'smash',tail:'smash',wing:'smash',venom:'venom_hit',lunge:'slash',bite:'slash',howl:'spark_hit',back:'spark_hit',
@@ -1109,16 +1109,16 @@ function enemyAI(dt){
 function reflect(s,mult){S.shots.push({own:'me',k:'reflect',t:0,travel:0.4,dmg:Math.max(1,Math.round(s.dmg*mult)),col:s.col,core:s.core,sleep:!!s.curse})}
 function hitMe(s){
   const p=S.p,since=S.clock-p.shieldAt,imp=impact();let dmg=s.dmg;
-  if(S.clock<p.wardUntil){p.wardUntil=-9;float('Mirrored!',imp.x,imp.y-60,'#9d8cff',24);sfx.perfect();burst(imp.x,imp.y,'#9d8cff',26);fx('block',imp.x,imp.y,260);reflect(s,1);return}
+  if(S.clock<p.wardUntil){p.wardUntil=-9;float('Mirrored!',imp.x,imp.y-125,'#9d8cff',20);sfx.perfect();burst(imp.x,imp.y-60,'#9d8cff',6);fx('block',imp.x,imp.y-60,92,false,0.6);reflect(s,1);return}
   if(since<SHIELD&&!s.curse){
-    if(since<=PERFECT){RUN.stats.perfect++;float('Perfect parry!',imp.x,imp.y-60,'#9d8cff',24);sfx.perfect();burst(imp.x,imp.y,'#9d8cff',26);fx('block',imp.x,imp.y,320);fx('spark_hit',imp.x,imp.y,200);reflect(s,1.5);return}
-    if(!s.heavy){float('Parried',imp.x,imp.y-60,'#f2f2f5',20);sfx.parry();burst(imp.x,imp.y,'#c9c6d6',12,160);fx('block',imp.x,imp.y,230);return}
+    if(since<=PERFECT){RUN.stats.perfect++;float('Perfect parry!',imp.x,imp.y-125,'#9d8cff',20);sfx.perfect();burst(imp.x,imp.y-60,'#9d8cff',7);fx('block',imp.x,imp.y-60,100,false,0.7);reflect(s,1.5);return}
+    if(!s.heavy){float('Parried',imp.x,imp.y-125,'#f2f2f5',18);sfx.parry();burst(imp.x,imp.y-60,'#c9c6d6',4,140);fx('block',imp.x,imp.y-60,80,false,0.55);return}
     dmg=Math.ceil(dmg/2);float('Too heavy! Half blocked',imp.x,imp.y-90,'#f2f2f5',16);
   }
   if(p.bark>0)dmg=Math.ceil(dmg/2);
   if(since<SHIELD&&s.curse)float(s.thru||'Curses go through parry!',imp.x,imp.y-90,'#b07cff',16);
   p.hp=Math.max(0,p.hp-dmg);S.shake=0.35;S.red=0.45;sfx.hit();buzz(dmg>=4?120:60);
-  burst(imp.x,imp.y,s.col,22,260);fx(HIT_FX[s.k]||'spark_hit',imp.x+(s.dx||0)*Math.min(W,720),imp.y,230*(s.big||1));float('-'+dmg,imp.x,imp.y-50,'#ff8a8a',26);
+  burst(imp.x,imp.y,s.col,22,260);fx(HIT_FX[s.k]||'spark_hit',imp.x+(s.dx||0)*Math.min(W,720),imp.y,170*(s.big||1),false,0.9);float('-'+dmg,imp.x,imp.y-50,'#ff8a8a',26);
   if(s.poison&&p.hp>0){p.poison=s.poison;p.poisonT=1;float('Poisoned',W/2,H*0.6,'#8fe07a',24)}
   if(s.curse){p.sleep=s.curse;p.zz=s.zz||'Zzz';S.stroke=null;float(s.word||'Asleep',W/2,H*0.6,'#b07cff',26)}
   if(S.drink&&!has('steady')){S.drink=null;$('drink').hidden=true;float('Spilled!',W/2,H*0.66,'#ff8a8a',18)}
@@ -1346,8 +1346,8 @@ function drawShots(){
   }
   const since=S.clock-S.p.shieldAt,rx=Math.min(W*0.42,170);
   if(S.phase==='fight'&&since<SHIELD){const a=1-since/SHIELD,perfect=since<=PERFECT;
-    ctx.strokeStyle=perfect?'#c9bfff':'#9d8cff';ctx.lineWidth=perfect?6:4;ctx.globalAlpha=0.4+0.6*a;
-    ctx.fillStyle='rgba(157,140,255,.12)';ctx.beginPath();ctx.ellipse(imp.x,imp.y+10,rx,70,0,Math.PI,0);ctx.fill();ctx.stroke();ctx.globalAlpha=1}
+    ctx.strokeStyle=perfect?'#c9bfff':'#9d8cff';ctx.lineWidth=perfect?4:3;ctx.globalAlpha=perfect?0.8:0.2+0.4*a;   // a thin arc, no heavy fill: the drawing has to stay visible
+    ctx.fillStyle='rgba(157,140,255,.04)';ctx.beginPath();ctx.ellipse(imp.x,imp.y+10,rx,70,0,Math.PI,0);ctx.fill();ctx.stroke();ctx.globalAlpha=1}
   if(S.phase==='fight'&&S.clock<S.p.wardUntil){ctx.strokeStyle='#e9e4ff';ctx.lineWidth=3;ctx.fillStyle='rgba(233,228,255,.08)';ctx.beginPath();ctx.moveTo(imp.x,imp.y-80);ctx.lineTo(imp.x+rx,imp.y+20);ctx.lineTo(imp.x-rx,imp.y+20);ctx.closePath();ctx.fill();ctx.stroke()}
   if(S.gust>0){ctx.strokeStyle='rgba(242,242,245,'+(S.gust/0.45)*0.7+')';ctx.lineWidth=3;const k=1-S.gust/0.45;
     for(let i=0;i<5;i++){const y=H*0.5+i*H*0.06,x=lerp(W*0.1,W*0.6,k)+(i%2)*40;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+W*0.25,y-20);ctx.stroke()}}
