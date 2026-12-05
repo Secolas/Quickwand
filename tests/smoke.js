@@ -61,6 +61,12 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
     for(const k of ['lunge','bite','howl']){S.e.st='wind';S.e.spell=k;S.e.anK='';r[k]=__qw.pose()[0];S.e.st='idle';S.e.spell=null;S.e.flick=0.22;r[k+'Out']=__qw.pose().join();S.e.flick=0;S.e.anK=''}
     S.e=keep;S.phase=st;return r});
   ok(wolf.lunge===6&&wolf.bite===7&&wolf.howl===8&&wolf.lungeOut==='6,6'&&wolf.biteOut==='7,6'&&wolf.howlOut==='8,6','the Moon Wolf winds up and strikes differently for Lunge, Bite and Howl '+JSON.stringify(wolf));
+  // every picture that is not a rival: icons, attacks, spell strokes and backdrops, all drawn by PixelLab
+  const px=await E(()=>Object.assign(__qw.pix(),{slots:document.querySelectorAll('#slots .slot').length,slotPx:document.querySelectorAll('#slots .slot .duo .px').length,slotSh:document.querySelectorAll('#slots .slot .duo .sh').length,potPx:document.querySelectorAll('#pots .pot .px').length,pots:document.querySelectorAll('#pots .pot').length,
+    places:[__qw.place('pip'),__qw.place('troll'),__qw.place('raider',true),__qw.place('vellx',false,true),__qw.place('sorrel')].join()}));
+  ok(px.ready&&px.names===59&&px.all.length===0,'the picture sheet is loaded and has every spell, potion, ingredient, wand, treasure, map step and attack '+JSON.stringify(px.all));
+  ok(px.slots>0&&px.slotPx===px.slots&&px.slotSh===px.slots&&px.potPx===px.pots,'each spell button shows its picture and its stroke, each potion its bottle');
+  ok(px.bg==='class'&&px.arena.startsWith('class|')&&px.places==='class,cellar,cellar,cellar,class','students duel in the classroom; the troll, an ambush and the boss in the Year 1 cellar '+px.places);
   await p.waitForTimeout(100);const mw=await E(()=>__qw.myWand());
   ok(mw.hudTop>300&&mw.ty<mw.hudTop-60&&mw.tx>206&&mw.tx<412&&mw.by>mw.hudTop,'your own wand shows above the spell buttons, on the right');
   await shape('up');ok(await E(()=>__qw.S.cast>0),'your wand flicks when you cast');await p.waitForFunction(()=>__qw.S.e.hp<__qw.S.e.def.hp,null,{timeout:3000});
@@ -87,6 +93,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   ok((await p.textContent('#chP')).includes('You pick up 1 spring water, 1 moth wing')&&await E(()=>__qw.META.mats.moth===1&&__qw.META.mats.water===4),'Pip drops a moth wing and spring water');
   await p.click('#chCards [data-kind=heart]');await scr('map');
   ok((await p.textContent('#matList')).includes('1 moth wing'),'the map lists your ingredients');
+  ok(await E(()=>document.querySelectorAll('#mapBox .node:not(.done) .px').length>0&&document.querySelectorAll('#bookList .bk .duo').length===__qw.RUN.book.length&&document.querySelectorAll('#matList .px').length>0),'map steps, the spellbook and the ingredients show their pictures');
   ok(await E(()=>__qw.RUN.rows.flat().filter(n=>n.chest).length===1&&__qw.RUN.rows[3][0].chest===true),'in Year 1 one rival drops a chest');
   ok(await E(()=>__qw.RUN.maxHp===28&&__qw.RUN.hp===28&&__qw.RUN.row===1),'the heart adds 4 max health and the map moves on');
 
@@ -304,6 +311,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   await p.screenshot({path:path.join(__dirname,'shot-phone-troll.png')});
   await E(()=>{__qw.S.p.hp=__qw.S.p.max=999});await win();await scr('choice');
   await E(()=>{__qw.RUN.row=7;__qw.open('boss','wolf')});await scr('intro');await p.click('#inGo');await fight();
+  ok(await E(()=>__qw.pix().bg==='forest'),'the Moon Wolf is fought in the forest');
   await E(()=>{__qw.S.p.hp=__qw.S.p.max=999});
   await p.waitForFunction(()=>__qw.S.shots.some(s=>s.own==='foe'&&s.t>0.4),null,{timeout:20000});
   await p.screenshot({path:path.join(__dirname,'shot-phone-wolf.png')});

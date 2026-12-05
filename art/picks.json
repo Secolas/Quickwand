@@ -1,0 +1,100 @@
+{
+ "items": {
+  "heal": 3,
+  "sleep": 3,
+  "fire": 3,
+  "quick": 3,
+  "bark": 3,
+  "water": 3,
+  "sunleaf": 7,
+  "moth": 3,
+  "cinder": 7,
+  "sparkroot": 3,
+  "ironbark": 3,
+  "w_ash": 3,
+  "w_willow": 3,
+  "w_oak": 7,
+  "w_birch": 3,
+  "w_yew": 3,
+  "w_rowan": 7,
+  "w_storm": 3,
+  "chest": 3,
+  "chest_open": 7,
+  "b_quick": 7,
+  "b_spark": 7,
+  "b_storm": 3,
+  "b_frost": 3,
+  "b_ember": 3,
+  "b_shield": 3,
+  "b_mend": 7,
+  "b_brew": 7,
+  "b_steady": 3,
+  "b_heart": 7,
+  "spark": 3,
+  "parry": 3,
+  "frost": 7,
+  "storm": 7,
+  "ember": 3,
+  "gust": 3,
+  "hex": 7,
+  "mirror": 3,
+  "mend": 3,
+  "unlock": 7,
+  "n_duel": 3,
+  "n_spell": 7,
+  "n_potion": 7,
+  "n_dorm": 7,
+  "n_boss": 7,
+  "heart": 7,
+  "s_fire": 3,
+  "s_twin": 7,
+  "s_hail": 7,
+  "s_curse": 7,
+  "s_meteor": 3,
+  "s_rock": 3,
+  "s_club": 3,
+  "s_venom": 3,
+  "s_gaze": 3,
+  "s_tail": 7,
+  "s_claw": 7,
+  "s_bite": 7,
+  "s_wing": 3
+ },
+ "bg": {
+  "class": {
+   "seed": 7,
+   "cut": 148
+  },
+  "cellar": {
+   "seed": 7,
+   "cut": 152
+  },
+  "well": {
+   "seed": 7,
+   "cut": 144
+  },
+  "forest": {
+   "seed": 3,
+   "cut": 166
+  },
+  "cup": {
+   "seed": 7,
+   "cut": 146
+  },
+  "hall": {
+   "seed": 3,
+   "cut": 150
+  },
+  "tower": {
+   "seed": 7,
+   "cut": 192,
+   "floor": "#2b2226",
+   "line": "#3b3036"
+  },
+  "gate": {
+   "seed": 3,
+   "cut": 152
+  }
+ },
+ "shapes": {}
+}

@@ -42,6 +42,7 @@ p{margin:0;color:var(--soft)}
 .slot svg{width:22px;height:22px;stroke-width:2.2}
 .slot .cd{position:absolute;left:0;right:0;bottom:0;height:0;background:rgba(10,11,16,.75)}
 .slot.wait{border-color:var(--line);color:#7c7f90}
+.slot.wait .duo{opacity:.4}
 .row2{display:flex;gap:10px;align-items:center}
 .me{flex:1}
 .pots{display:flex;gap:8px}
@@ -68,6 +69,12 @@ p{margin:0;color:var(--soft)}
 .opt{display:flex;gap:12px;align-items:center;text-align:left;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--deep)}
 .opt:hover{border-color:var(--acc)}
 .opt svg{width:36px;height:36px;flex:none;color:var(--acc)}
+.px{--s:32px;display:block;flex:none;width:var(--s);height:var(--s);background:url(art/items.png) no-repeat;image-rendering:pixelated;background-size:calc(var(--s)*12) calc(var(--s)*var(--pr)*1.5);background-position:calc(var(--s)*(-1.5*var(--c) - .25)) calc(var(--s)*(-1.5*var(--r) - .25))}
+.px.big{--s:48px;background-size:calc(var(--s)*8) calc(var(--s)*var(--pr));background-position:calc(var(--s)*-1*var(--c)) calc(var(--s)*-1*var(--r))}
+.sh{display:block;flex:none;width:32px;height:32px;background:url(art/shapes.png) no-repeat;background-size:1000% 100%;background-position:calc(var(--c)*-32px) 0}
+.duo{display:flex;align-items:center;gap:4px;flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
+.chips span{display:inline-flex;align-items:center;gap:4px}
 .opt b{display:block;font-size:15px}
 .opt span{display:block;font-size:12px;color:var(--soft)}
 .opt i{display:block;font-style:normal;font-size:11px;color:var(--mute);margin-top:2px}
@@ -111,6 +118,7 @@ p{margin:0;color:var(--soft)}
 .node.open span{color:var(--ink)}
 .node.done{background:var(--acc);border-color:var(--acc);color:#12131a}
 .node:disabled{cursor:default}
+.node:disabled:not(.done) .px{opacity:.5;filter:grayscale(.7)}
 .amb{position:absolute;left:50%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:6px;padding:5px 12px 5px 6px;border-radius:999px;background:var(--ink);color:#12131a;font-size:12px;font-weight:700;white-space:nowrap}
 .amb svg{width:18px;height:18px;stroke-width:3}
 @keyframes pulse{50%{box-shadow:0 0 0 7px rgba(157,140,255,.18)}}
@@ -337,27 +345,24 @@ function shapePts(id){
     v:[[.12,.15],[.5,.88],[.88,.15]],caret:[[.12,.85],[.5,.12],[.88,.85]],
     zig:[[.08,.25],[.36,.8],[.64,.25],[.92,.8]],ell:[[.25,.1],[.25,.85],[.85,.85]],tri:[[.5,.1],[.9,.85],[.1,.85],[.5,.1]]}[id];
 }
-function shapeSvg(id){
-  const inner={up:'<path d="M12 21V4M6 10l6-6 6 6"/>',down:'<path d="M12 3v17M6 14l6 6 6-6"/>',side:'<path d="M3 12h17M14 6l6 6-6 6"/>'}[id]
-    ||'<polyline points="'+shapePts(id).map(p=>(2+p[0]*20).toFixed(1)+','+(2+p[1]*20).toFixed(1)).join(' ')+'"/>';
-  return '<svg viewBox="0 0 24 24" aria-hidden="true">'+inner+'</svg>';
-}
 const ico=d=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+d+'</svg>';
-const ICON={
-  duel:'<path d="M5 19L19 5M5 5l14 14"/>',
-  spell:'<path d="M3 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H3zM21 5h-7a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h7z"/>',
-  potion:'<path d="M9 2h6M10 2v6L4 19a2 2 0 0 0 2 3h12a2 2 0 0 0 2-3L14 8V2"/>',
-  sleep:'<path d="M9 2h6M10 2v6L4 19a2 2 0 0 0 2 3h12a2 2 0 0 0 2-3L14 8V2"/><path d="M10 13h4l-4 5h4"/>',
-  fire:'<path d="M9 2h6M10 2v6L4 19a2 2 0 0 0 2 3h12a2 2 0 0 0 2-3L14 8V2"/><path d="M12 12c2.2 2 2.2 4.5 0 6.5c-2.2-2-2.2-4.5 0-6.5z"/>',
-  quick:'<path d="M9 2h6M10 2v6L4 19a2 2 0 0 0 2 3h12a2 2 0 0 0 2-3L14 8V2"/><path d="M13 11.5l-3 3.5h4l-3 3.5"/>',
-  bark:'<path d="M9 2h6M10 2v6L4 19a2 2 0 0 0 2 3h12a2 2 0 0 0 2-3L14 8V2"/><path d="M9 13h6v3l-3 3-3-3z"/>',
-  dorm:'<path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/>',
-  boss:'<path d="M3 18h18L19 7l-4 4-3-6-3 6-4-4z"/>',
-  heart:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',
-  wand:'<path d="M4 20L15 9M17 3l1 3 3 1-3 1-1 3-1-3-3-1 3-1z"/>',
-  chest:'<path d="M4 10a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v9H4zM4 12h16M12 11v3"/>',
-  check:'<path d="M5 12l5 5 9-10"/>'
-};
+const ICON={check:'<path d="M5 12l5 5 9-10"/>'};
+// Pictures drawn by PixelLab (art/items.py): item, spell and map icons and flying attacks in one sheet of 48 px cells (art/items.png),
+// the stroke of each spell (art/shapes.png, 64 px each) and the duel backdrops (art/bg/). PIX and BGS are written by `items.py build`.
+const PIX={"cols":8,"rows":8,"big":["chest","chest_open","s_meteor","s_club","s_tail","s_bite"],"names":["heal","sleep","fire","quick","bark","water","sunleaf","moth","cinder","sparkroot","ironbark","w_ash","w_willow","w_oak","w_birch","w_yew","w_rowan","w_storm","chest","chest_open","b_quick","b_spark","b_storm","b_frost","b_ember","b_shield","b_mend","b_brew","b_steady","b_heart","spark","parry","frost","storm","ember","gust","hex","mirror","mend","unlock","n_duel","n_spell","n_potion","n_dorm","n_boss","heart","s_fire","s_twin","s_hail","s_curse","s_meteor","s_rock","s_club","s_venom","s_gaze","s_tail","s_claw","s_bite","s_wing"]};
+const BGS={"class":{"cut":148},"cellar":{"cut":152},"well":{"cut":144},"forest":{"cut":166},"cup":{"cut":146},"hall":{"cut":150},"tower":{"cut":192,"floor":"#2b2226","line":"#3b3036"},"gate":{"cut":152}};
+const PIXI={};PIX.names.forEach((n,i)=>PIXI[n]=i);
+const pixImg=new Image();pixImg.src='art/items.png';
+document.documentElement.style.setProperty('--pr',PIX.rows);
+const pic=n=>{const i=PIXI[n];return '<em class="px'+(PIX.big.includes(n)?' big':'')+'" style="--c:'+i%PIX.cols+';--r:'+Math.floor(i/PIX.cols)+'"></em>'};
+const SHAPE_IDS=['up','down','side','v','caret','zig','ell','tri','circle','spiral'];
+const shapePic=id=>'<em class="sh" style="--c:'+SHAPE_IDS.indexOf(id)+'"></em>';
+const duo=id=>'<em class="duo">'+pic(id)+shapePic(SPELLS[id].shape)+'</em>';   // a spell = its picture and the stroke that casts it
+function drawPic(c,n,x,y,size,rot,flip){
+  const i=PIXI[n];if(i==null||!pixImg.complete||!pixImg.naturalWidth)return false;const big=PIX.big.includes(n),o=big?0:8,s=big?48:32;
+  c.save();c.imageSmoothingEnabled=false;c.translate(x,y);if(rot)c.rotate(rot);if(flip)c.scale(-1,1);c.drawImage(pixImg,(i%PIX.cols)*48+o,Math.floor(i/PIX.cols)*48+o,s,s,-size/2,-size/2,size,size);c.restore();return true;
+}
+const NODE_PIC={duel:'n_duel',boss:'n_boss',spell:'n_spell',potion:'n_potion',dorm:'n_dorm',chest:'chest'};
 const SPELLS={
   spark:{name:'Spark',shape:'up',how:'Flick up',cd:1.1,dmg:2,travel:0.42,col:'#e9e4ff',desc:'2 damage. Stops a spell being charged, but not twice in a row.'},
   parry:{name:'Parry',shape:'circle',how:'Circle',cd:1.3,desc:'Blocks a spell. Cast it late to send the spell back.'},
@@ -558,7 +563,7 @@ function newRun(y,book){
   const drops=i=>y<2?i===1:Math.random()<1/3;
   const pick2=force=>{const pool=['spell','potion','dorm'];if(!spar)pool.push('spar');if(!chest)pool.push('chest');const two=shuffle(pool).slice(0,2);
     if(force&&!chest&&!two.includes('chest'))two[1]='chest';
-    return two.map(t=>{if(t==='spar'){spar=true;return {t:'duel',foe:Y.spar,up:1+0.3*(y-1),chest:drops(-1)}}if(t==='chest')chest=true;return {t}})};
+    return two.map(t=>{if(t==='spar'){spar=true;return {t:'duel',foe:Y.spar,spar:1,up:1+0.3*(y-1),chest:drops(-1)}}if(t==='chest')chest=true;return {t}})};
   const D=i=>[{t:'duel',foe:Y.duels[i][0],up:Y.duels[i][1]||1,chest:drops(i)}];
   RUN={year:y,slots:Y.slots,rows:[D(0),[{t:'spell'},{t:'potion'}],pick2(),D(1),pick2(true),D(2),[{t:'dorm'},{t:'potion'}],[{t:'boss',foe:Y.boss}]],
     amb:ambushPlan(Y.amb),ambDone:{},row:0,cur:0,picks:[],hp:Y.hp,maxHp:Y.hp,book:book.slice(0,Y.slots),potions:[{k:'heal',q:1}],boons:[],stats:{duels:0,perfect:0,inter:0}};
@@ -586,7 +591,7 @@ const unknown=()=>{const pool=[];for(let i=0;i<RUN.year;i++)pool.push(...YEARS[i
 // ---------- screens ----------
 const SCREENS=['title','help','map','intro','choice','lab','msg','end','pause'];
 function show(id){screen=id;for(const s of SCREENS)$(s).hidden=s!==id;$('hud').hidden=id!=='duel';if(id!=='duel')$('drink').hidden=true}
-function spellCard(id,on){const s=SPELLS[id];return {svg:shapeSvg(s.shape),name:nameOf(id),desc:s.desc,note:s.how+' · wait '+cdOf(id)+' s'+(s.el?' · '+EL[s.el]:''),on,kind:'spell'}}
+function spellCard(id,on){const s=SPELLS[id];return {svg:duo(id),name:nameOf(id),desc:s.desc,note:s.how+' · wait '+cdOf(id)+' s'+(s.el?' · '+EL[s.el]:''),on,kind:'spell'}}
 function choice(o){
   $('chK').textContent=o.kicker||'';$('chT').textContent=o.title;$('chP').textContent=o.text||'';$('chP').hidden=!o.text;
   const box=$('chCards');box.className='cards c'+(o.cols||o.cards.length);box.innerHTML='';
@@ -614,7 +619,7 @@ function showMap(){
       const done=r<RUN.row&&RUN.picks[r]===i,open=r===RUN.row,type=n.t;
       const label=type==='duel'||type==='boss'?(FOE_DEFS[n.foe].short||FOE_DEFS[n.foe].name.split(' ')[0]):type==='spell'?'Spell class':type==='potion'?'Potions class':type==='chest'?(RUN.book.includes('unlock')?'Chest':'Chest · needs Unlock'):'Dorm';
       const aria=(type==='duel'||type==='boss'?'Duel: '+FOE_DEFS[n.foe].name:label)+(done?', done':open?', open':', locked');
-      nodes+='<button class="node'+(type==='boss'?' boss':'')+(done?' done':open?' open':'')+'" data-i="'+i+'" data-t="'+type+'" style="left:'+X[i]+'%;top:'+y(r)+'px" aria-label="'+aria+'"'+(open?'':' disabled')+'>'+ico(done?ICON.check:ICON[type])+'<span>'+label+'</span></button>'})
+      nodes+='<button class="node'+(type==='boss'?' boss':'')+(done?' done':open?' open':'')+'" data-i="'+i+'" data-t="'+type+'" style="left:'+X[i]+'%;top:'+y(r)+'px" aria-label="'+aria+'"'+(open?'':' disabled')+'>'+(done?ico(ICON.check):pic(NODE_PIC[type]))+'<span>'+label+'</span></button>'})
   }
   const amb=ambushHere();
   if(amb&&RUN.row>0)nodes+='<div class="amb" style="top:'+((y(RUN.row)+y(RUN.row-1))/2)+'px">'+ico('<path d="M12 4v10M12 19v.5"/>')+'<span></span></div>';
@@ -625,10 +630,11 @@ function showMap(){
   $('mapTitle').textContent='Glyphwick · Year '+RUN.year;
   $('mapStep').textContent='Step '+(RUN.row+1)+' of '+rows.length;
   $('mapHp').textContent=RUN.hp+' / '+RUN.maxHp;$('mapHpBar').style.width=(RUN.hp/RUN.maxHp*100)+'%';
-  $('bookList').innerHTML=RUN.book.map(id=>'<div class="bk">'+shapeSvg(SPELLS[id].shape)+'<div>'+nameOf(id)+'<span class="d">'+SPELLS[id].desc+'</span></div></div>').join('');
-  $('wandList').textContent=WANDS[myWand()].name+'. '+WANDS[myWand()].desc;
-  const bl=RUN.boons||[];$('boonH').hidden=$('boonList').hidden=!bl.length;$('boonList').textContent=bl.map(k=>BOONS[k].name+': '+BOONS[k].desc).join(' ');
-  $('potList').textContent=RUN.potions.length?RUN.potions.map(potLine).join(' · '):'None. Brew some in Potions class.';$('matList').textContent='Ingredients: '+(matLine(META.mats||{})||'none');
+  $('bookList').innerHTML=RUN.book.map(id=>'<div class="bk">'+duo(id)+'<div>'+nameOf(id)+'<span class="d">'+SPELLS[id].desc+'</span></div></div>').join('');
+  $('wandList').className='chips';$('wandList').innerHTML='<span>'+pic('w_'+myWand())+'<span></span></span>';$('wandList').querySelector('span span').textContent=WANDS[myWand()].name+'. '+WANDS[myWand()].desc;
+  const bl=RUN.boons||[];$('boonH').hidden=$('boonList').hidden=!bl.length;$('boonList').className='chips';$('boonList').innerHTML=bl.map(k=>'<span>'+pic('b_'+k)+BOONS[k].name+': '+BOONS[k].desc+'</span>').join('');
+  $('potList').className='chips';$('potList').innerHTML=RUN.potions.length?RUN.potions.map(p=>'<span>'+pic(p.k)+potLine(p)+'</span>').join(''):'None. Brew some in Potions class.';
+  const mm=META.mats||{},ml=Object.keys(MATS).filter(m=>mm[m]>0);$('matList').className='chips';$('matList').innerHTML=ml.length?ml.map(m=>'<span>'+pic(m)+mm[m]+' '+MATS[m]+'</span>').join(''):'Ingredients: none';
   show('map');
   box.scrollTop=Math.max(0,y(RUN.row)-box.clientHeight/2);
 }
@@ -682,8 +688,8 @@ function ambushWon(foe){
 function wandScreen(id,then){
   const w=WANDS[id],mine=WANDS[myWand()];
   choice({kicker:'You found a wand',title:w.name,text:'You can hold one wand, and you keep it between years. Taking this one leaves your '+mine.name.toLowerCase()+' behind.',cols:2,
-    cards:[{svg:ico(ICON.wand),name:'Take the '+w.name.toLowerCase(),desc:w.desc,kind:'wand',on:()=>{META.wand=id;saveMeta();then()}},
-      {svg:ico(ICON.wand),name:'Keep my '+mine.name.toLowerCase(),desc:mine.desc,kind:'keep',on:then}]});
+    cards:[{svg:pic('w_'+id),name:'Take the '+w.name.toLowerCase(),desc:w.desc,kind:'wand',on:()=>{META.wand=id;saveMeta();then()}},
+      {svg:pic('w_'+myWand()),name:'Keep my '+mine.name.toLowerCase(),desc:mine.desc,kind:'keep',on:then}]});
 }
 // A locked chest: on the map, dropped by a rival (`from`), or by a boss (`perm`: it holds only things kept for good).
 function chestNode(then,from,perm){
@@ -696,11 +702,11 @@ function chestNode(then,from,perm){
 function chestLoot(then,perm){
   then=then||nextNode;const wd=perm||Math.random()<0.6?findableWand():null;
   const pool=perm?[]:shuffle(Object.keys(BOONS).filter(k=>!has(k)&&(!BOONS[k].need||RUN.book.includes(BOONS[k].need)))).slice(0,wd?1:2);
-  const wcard=wd?[{svg:ico(ICON.wand),name:WANDS[wd].name,desc:WANDS[wd].desc,note:'A wand · kept for good · replaces your '+WANDS[myWand()].name.toLowerCase(),kind:'wand',on:()=>{META.wand=wd;saveMeta();then()}}]:[];
-  const bcards=pool.map(k=>{const b=BOONS[k];return {svg:b.need?shapeSvg(SPELLS[b.need].shape):ico(ICON[b.icon]),name:b.name,desc:b.desc,note:b.need?'Boosts '+SPELLS[b.need].name+' · this year':b.icon==='potion'?'Boosts potions · this year':'This year',kind:'boon',
+  const wcard=wd?[{svg:pic('w_'+wd),name:WANDS[wd].name,desc:WANDS[wd].desc,note:'A wand · kept for good · replaces your '+WANDS[myWand()].name.toLowerCase(),kind:'wand',on:()=>{META.wand=wd;saveMeta();then()}}]:[];
+  const bcards=pool.map(k=>{const b=BOONS[k];return {svg:pic('b_'+k),name:b.name,desc:b.desc,note:b.need?'Boosts '+SPELLS[b.need].name+' · this year':b.icon==='potion'?'Boosts potions · this year':'This year',kind:'boon',
     on:()=>{RUN.boons.push(k);if(k==='heart'){RUN.maxHp+=6;RUN.hp=Math.min(RUN.maxHp,RUN.hp+6)}then()}}});
   const mcards=shuffle(Object.keys(MATS).filter(m=>m!=='water')).slice(0,3-wcard.length-bcards.length).map(m=>{const P=POTIONS[Object.keys(POTIONS).find(k=>POTIONS[k].needs[0]===m)];
-    return {svg:ico(ICON[P.icon]),name:'Pouch of '+MATS[m],desc:'3 '+MATS[m]+', for the '+P.name.toLowerCase()+'.',note:'Ingredients · kept for good',kind:'mats',on:()=>{addMat(m,3);saveMeta();then()}}});
+    return {svg:pic(m),name:'Pouch of '+MATS[m],desc:'3 '+MATS[m]+', for the '+P.name.toLowerCase()+'.',note:'Ingredients · kept for good',kind:'mats',on:()=>{addMat(m,3);saveMeta();then()}}});
   choice({kicker:'The chest opens',title:'Pick a treasure',text:perm?'The year is over, so this chest holds only things you keep for good.':'A treasure lasts until the end of this year. A wand and ingredients are yours for good.',cols:3,
     cards:wcard.concat(bcards,mcards),skip:{label:'Leave it',on:then}});
 }
@@ -714,8 +720,8 @@ function learnSpell(id,then){
 function rewardScreen(foe){
   const nd=RUN.rows[RUN.row][RUN.cur],after=()=>nd.chest?chestNode(nextNode,foe):nextNode();
   const d=FOE_DEFS[foe],cards=shuffle(unknown()).slice(0,2).map(id=>spellCard(id,()=>learnSpell(id,after)));
-  cards.push({svg:ico(ICON.heart),name:'Stronger heart',desc:'+4 max health, and heal 4.',kind:'heart',on:()=>{RUN.maxHp+=4;RUN.hp=Math.min(RUN.maxHp,RUN.hp+4);after()}});
-  if(cards.length<3)cards.push({svg:ico(ICON.dorm),name:'Catch your breath',desc:'Heal 8 health.',kind:'rest',on:()=>{RUN.hp=Math.min(RUN.maxHp,RUN.hp+8);after()}});
+  cards.push({svg:pic('heart'),name:'Stronger heart',desc:'+4 max health, and heal 4.',kind:'heart',on:()=>{RUN.maxHp+=4;RUN.hp=Math.min(RUN.maxHp,RUN.hp+4);after()}});
+  if(cards.length<3)cards.push({svg:pic('n_dorm'),name:'Catch your breath',desc:'Heal 8 health.',kind:'rest',on:()=>{RUN.hp=Math.min(RUN.maxHp,RUN.hp+8);after()}});
   choice({kicker:'You beat '+d.name,title:'Pick a reward',text:d.win+(S.got?' You pick up '+matLine(S.got)+'.':'')+(nd.chest?' A locked chest is left behind too.':''),cards,cols:3});
 }
 function addPotion(p){if(RUN.potions.length<3){RUN.potions.push(p);return true}
@@ -733,7 +739,7 @@ function spellClass(){
 function potionClass(left){
   const all=Object.keys(POTIONS),any=all.some(canBrew);
   const mk=k=>{const P=POTIONS[k],ok=canBrew(k),miss=P.needs.filter(m=>!matN(m));
-    return {svg:ico(ICON[P.icon]),name:P.name,desc:P.desc(1),note:!taught(k)?'Taught in Year '+P.year:ok?'Uses '+P.needs.map(m=>MATS[m]).join(' + ')+' · you '+BREW[P.brew][0].toLowerCase()+' it':'Missing: '+miss.map(m=>MATS[m]).join(', '),kind:'potion',off:!ok,on:()=>brewLab(k,left)}};
+    return {svg:pic(k),name:P.name,desc:P.desc(1),note:!taught(k)?'Taught in Year '+P.year:ok?'Uses '+P.needs.map(m=>MATS[m]).join(' + ')+' · you '+BREW[P.brew][0].toLowerCase()+' it':'Missing: '+miss.map(m=>MATS[m]).join(', '),kind:'potion',off:!ok,on:()=>brewLab(k,left)}};
   choice({kicker:'Potions class · '+left+' brew'+(left>1?'s':'')+' left',title:any?'What will you brew?':'Nothing to brew with',
     text:'You have '+(matLine(META.mats||{})||'no ingredients')+'. Everyone you beat drops some. You can carry 3 potions.',cols:all.length,cards:all.map(mk),skip:{label:left===2?'Skip class':'Done',on:nextNode}});
 }
@@ -830,7 +836,8 @@ function labDraw(){
   if(!LAB||screen!=='lab')return;
   const w=mini.width/DPR,h=mini.height/DPR;mx.setTransform(DPR,0,0,DPR,0,0);mx.clearRect(0,0,w,h);mx.lineCap='round';mx.lineJoin='round';
   if(LAB.mode==='trace'){
-    const pts=shapePts(SPELLS[LAB.spell].shape),m=w*0.16,s=w-2*m,al=LAB.chest?0.6:LAB.master?0.12:[0.85,0.4,0.1][Math.min(2,LAB.n)];
+    if(LAB.chest){mx.globalAlpha=LAB.done?1:0.7;drawPic(mx,LAB.done?'chest_open':'chest',w/2,h*0.5,Math.max(48,Math.floor(w*0.62/48)*48));mx.globalAlpha=1}
+    const pts=shapePts(SPELLS[LAB.spell].shape),m=w*0.16,s=w-2*m,al=LAB.chest?0.8:LAB.master?0.12:[0.85,0.4,0.1][Math.min(2,LAB.n)];
     mx.setLineDash([8,10]);mx.strokeStyle='rgba(233,228,255,'+al+')';mx.lineWidth=5;mx.beginPath();pts.forEach((p,i)=>i?mx.lineTo(m+p[0]*s,m+p[1]*s):mx.moveTo(m+p[0]*s,m+p[1]*s));mx.stroke();mx.setLineDash([]);
     mx.fillStyle='rgba(157,140,255,'+Math.max(al,0.35)+')';mx.beginPath();mx.arc(m+pts[0][0]*s,m+pts[0][1]*s,8,0,TAU);mx.fill();
     if(!LAB.chest)for(let i=0;i<3;i++){mx.beginPath();mx.arc(w/2-22+i*22,h-18,6,0,TAU);if(i<LAB.n){mx.fillStyle='#9d8cff';mx.fill()}else{mx.strokeStyle='#6d7080';mx.lineWidth=2;mx.stroke()}}
@@ -1023,6 +1030,8 @@ function drawMyWand(){
   else if(S.stroke){ctx.globalAlpha=0.6;glow(g.tx,g.ty,7,'#9d8cff','#e9e4ff');ctx.globalAlpha=1}
 }
 
+// Where a duel happens: students and teachers in the duelling classroom; creatures (they have a `tip`), raiders, ambushes and the boss in the year's own place. The Cup year is all in the arena.
+function placeOf(foe,ambush,nd){const d=FOE_DEFS[foe],here=YEAR_BG[(RUN?RUN.year:1)-1]||'class';return ambush||(nd&&nd.t==='boss')||!!d.tip||foe==='raider'||(RUN&&RUN.year===4)?here:'class'}
 function blankDuel(foe,up){
   const d=Object.assign({},FOE_DEFS[foe]);if(up&&up!==1){d.hp=Math.round(d.hp*up);d.speed=d.speed*(1+(up-1)*0.25)}
   return {phase:'idle',foe,clock:0,count:0,paused:false,
@@ -1032,13 +1041,13 @@ function blankDuel(foe,up){
 }
 S=blankDuel('vell');
 function startDuel(foe,ambush){
-  wake();SHIELD=0.7+(has('shield')?0.3:0)+(wandIs('birch')?0.15:0);PERFECT=0.32+(has('shield')?0.1:0)+(wandIs('birch')?0.08:0);const nd=RUN.rows[RUN.row][RUN.cur];S=blankDuel(foe,ambush?1+0.15*(RUN.year-1):nd&&nd.foe===foe?nd.up:1);S.ambush=!!ambush;S.phase='count';S.count=3.2;for(const id of RUN.book)S.cds[id]=0;
+  wake();SHIELD=0.7+(has('shield')?0.3:0)+(wandIs('birch')?0.15:0);PERFECT=0.32+(has('shield')?0.1:0)+(wandIs('birch')?0.08:0);const nd=RUN.rows[RUN.row][RUN.cur];S=blankDuel(foe,ambush?1+0.15*(RUN.year-1):nd&&nd.foe===foe?nd.up:1);S.ambush=!!ambush;S.bg=placeOf(foe,!!ambush,nd);S.phase='count';S.count=3.2;for(const id of RUN.book)S.cds[id]=0;
   $('eName').textContent=S.e.def.name;renderHud();show('duel');
 }
 function renderHud(){
-  $('slots').innerHTML=RUN.book.map(id=>'<button class="slot" data-k="'+id+'" aria-label="'+SPELLS[id].name+': '+SPELLS[id].how+'. Tap to see the shape">'+shapeSvg(SPELLS[id].shape)+nameOf(id)+'<i class="cd"></i></button>').join('');
+  $('slots').innerHTML=RUN.book.map(id=>'<button class="slot" data-k="'+id+'" aria-label="'+SPELLS[id].name+': '+SPELLS[id].how+'. Tap to see the shape">'+duo(id)+nameOf(id)+'<i class="cd"></i></button>').join('');
   $('slots').querySelectorAll('.slot').forEach(b=>b.onclick=()=>{S.ghost={k:b.dataset.k,t:1.6}});
-  $('pots').innerHTML=RUN.potions.map((p,i)=>'<button class="pot" data-i="'+i+'" aria-label="'+potLine(p)+'">'+ico(ICON[POTIONS[p.k].icon])+'<b>'+POTIONS[p.k].short+'</b></button>').join('');
+  $('pots').innerHTML=RUN.potions.map((p,i)=>'<button class="pot" data-i="'+i+'" aria-label="'+potLine(p)+'">'+pic(p.k)+'<b>'+POTIONS[p.k].short+'</b></button>').join('');
   $('pots').querySelectorAll('.pot').forEach(b=>b.onclick=()=>openPotion(+b.dataset.i));
 }
 function endDuel(win){
@@ -1217,7 +1226,34 @@ function update(dt){
 // drawing
 function glow(x,y,r,col,core){const g=ctx.createRadialGradient(x,y,0,x,y,r*2.2);g.addColorStop(0,core);g.addColorStop(0.25,col);g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r*2.2,0,TAU);ctx.fill()}
 const lerp=(a,b,t)=>a+(b-a)*t;
+const YEAR_BG=['cellar','well','forest','cup','hall','tower','gate'],bgImg={},AR={key:'',pad:30,cam:0,hz:0};
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function bgReady(){const id=S&&S.bg||'class';if(!BGS[id])return null;if(!bgImg[id]){const im=new Image();im.onload=()=>{AR.key=''};im.src='art/bg/'+id+'.png';bgImg[id]=im}return bgImg[id].complete&&bgImg[id].naturalWidth?id:null}
+// Built once per place and screen size: the wall (a little soft, as the far layer) and the floor, each row wider than the last.
+function buildArena(id){
+  const im=bgImg[id],B=BGS[id],hz=Math.round(H*0.43),pad=AR.pad,fw=W+2*pad,fh=H-hz,k=Math.max(fw/384,hz/B.cut);
+  const mk=(w,h)=>{const c=document.createElement('canvas');c.width=Math.round(w*DPR);c.height=Math.round(h*DPR);const x=c.getContext('2d');x.setTransform(DPR,0,0,DPR,0,0);x.imageSmoothingEnabled=false;return [c,x]};
+  const [wc,wx]=mk(fw,hz);if('filter' in wx)wx.filter='blur(0.7px)';wx.drawImage(im,0,0,384,B.cut,fw/2-192*k,hz-B.cut*k,384*k,B.cut*k);wx.filter='none';
+  wx.fillStyle='rgba(15,16,24,.34)';wx.fillRect(0,0,fw,hz);
+  const [fc,fx]=mk(fw,fh);
+  if(B.cut<192){const n=192-B.cut,t0=0.55,v1=1/t0-1/(1+t0);
+    for(let y=0;y<fh;y++){const t=y/fh,v=(1/t0-1/(t+t0))/v1,s=k*(1+t/t0);fx.drawImage(im,0,B.cut+Math.min(n-1,Math.floor(v*n)),384,1,fw/2-192*s,y,384*s,1.6)}}
+  else{fx.fillStyle=B.floor;fx.fillRect(0,0,fw,fh);fx.strokeStyle=B.line;fx.lineWidth=2;const sp=Math.max(fw,H*1.2);
+    for(let i=-9;i<=9;i++){fx.beginPath();fx.moveTo(fw/2+i*sp*0.05,0);fx.lineTo(fw/2+i*sp*0.32,fh);fx.stroke()}
+    for(let q=1;q<7;q++){const y=fh*Math.pow(q/7,1.8);fx.beginPath();fx.moveTo(0,y);fx.lineTo(fw,y);fx.stroke()}}
+  const g=fx.createLinearGradient(0,0,0,fh);g.addColorStop(0,'rgba(15,16,24,.45)');g.addColorStop(0.12,'rgba(15,16,24,.28)');g.addColorStop(1,'rgba(15,16,24,.72)');fx.fillStyle=g;fx.fillRect(0,0,fw,fh);
+  AR.wall=wc;AR.floor=fc;AR.hz=hz;
+}
 function drawArena(){
+  const id=bgReady();if(!id){AR.cam=0;return drawArenaPlain()}
+  const key=id+'|'+W+'|'+H+'|'+DPR;if(AR.key!==key){buildArena(id);AR.key=key}
+  let want=0;if(!calm){want=Math.sin(performance.now()/1000*0.45)*0.55;if(S.stroke&&S.stroke.length)want+=(S.stroke[S.stroke.length-1].x/W-0.5)*1.1}
+  AR.cam+=(want-AR.cam)*0.06;const cam=AR.cam,pad=AR.pad,hz=AR.hz;
+  ctx.fillStyle='#0f1018';ctx.fillRect(0,0,W,H);
+  ctx.drawImage(AR.wall,-pad-cam*6,0,W+2*pad,hz);
+  ctx.save();ctx.transform(1,0,-cam*20/(H-hz),1,-pad-cam*6,hz);ctx.drawImage(AR.floor,0,0,W+2*pad,H-hz);ctx.restore();
+}
+function drawArenaPlain(){
   ctx.fillStyle='#0f1018';ctx.fillRect(0,0,W,H);
   const hz=H*0.47,cw=Math.min(W*0.1,90);
   ctx.fillStyle='#141624';ctx.fillRect(0,0,W,hz);
@@ -1247,7 +1283,13 @@ function drawFoe(){
   if(e.slow>0){ctx.strokeStyle='rgba(176,124,255,.6)';ctx.lineWidth=2;ctx.setLineDash([4,8]);ctx.beginPath();ctx.ellipse(f.x+f.w/2,f.y+f.h,f.w*0.6,px*2,0,0,TAU);ctx.stroke();ctx.setLineDash([])}
 }
 // creature attacks are not spells: a rock, drops of venom, a swipe, claws, a howl, an eye
+const SHOT_PIC={fire:'s_fire',twin:'s_twin',hail:'s_hail',curse:'s_curse',meteor:'s_meteor',rock:'s_rock',club:'s_club',venom:'s_venom',gaze:'s_gaze',tail:'s_tail',lunge:'s_claw',bite:'s_bite',breath:'s_fire',wing:'s_wing'};
+const SHOT_SPIN={rock:4,meteor:2.5,club:5,hail:3,wing:6};   // these turn as they fly
 function foeShot(s,x,y,r){
+  const P=s.k==='bite'&&S.e.def.art!=='wolf'?null:SHOT_PIC[s.k];   // the jaws picture is a wolf's; anyone else's bite keeps the drawn teeth
+  if(P&&PIXI[P]!=null&&pixImg.complete&&pixImg.naturalWidth){ctx.globalAlpha=0.3;glow(x,y,r*1.15,s.col,s.col);ctx.globalAlpha=1;
+    const big=PIX.big.includes(P),size=r*(big?2.9:2.6)*(s.k==='bite'?0.9+0.12*Math.abs(Math.sin(s.t*9)):1+0.05*Math.sin(s.t*14));
+    drawPic(ctx,P,x,y,size,(SHOT_SPIN[s.k]||0)*s.t,s.k==='breath'&&s.dx<0);return}
   const L=s.look;ctx.lineCap='round';
   if(L==='rock'){ctx.save();ctx.translate(x,y);ctx.rotate(s.t*4);ctx.fillStyle='#7d705f';ctx.beginPath();for(let i=0;i<8;i++){const a=i/8*TAU,rr=r*(i%2?1.2:0.95);if(i)ctx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr);else ctx.moveTo(rr,0)}ctx.closePath();ctx.fill();
     ctx.fillStyle='#a8977f';ctx.fillRect(-r*0.55,-r*0.6,r*0.7,r*0.45);ctx.fillStyle='#5a5044';ctx.fillRect(r*0.05,r*0.15,r*0.5,r*0.35);ctx.restore()}
@@ -1278,7 +1320,8 @@ function drawShots(){
     } else {
       const x=lerp(me.x,tgt.x,z),y=lerp(me.y,tgt.y,z),r=lerp(26,8,z);
       if(s.k==='storm'){ctx.strokeStyle=s.col;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(me.x,me.y);for(let i=1;i<=6;i++){const t=Math.min(z,i/6);ctx.lineTo(lerp(me.x,tgt.x,t)+(i%2?18:-18),lerp(me.y,tgt.y,t))}ctx.stroke()}
-      glow(x,y,r,s.col,s.core);
+      if(PIXI[s.k]!=null&&pixImg.complete&&pixImg.naturalWidth){ctx.globalAlpha=0.35;glow(x,y,r,s.col,s.col);ctx.globalAlpha=1;drawPic(ctx,s.k,x,y,r*2.6,s.k==='spark'||s.k==='frost'?s.t*8:0)}
+      else glow(x,y,r,s.col,s.core);
     }
   }
   const since=S.clock-S.p.shieldAt,rx=Math.min(W*0.42,170);
@@ -1304,7 +1347,7 @@ function drawStroke(pts,col,alpha,width){
 function draw(){
   ctx.setTransform(DPR,0,0,DPR,0,0);ctx.save();
   if(S.shake>0)ctx.translate((Math.random()-0.5)*16*S.shake,(Math.random()-0.5)*16*S.shake);
-  drawArena();drawFoe();if(screen==='duel'||screen==='pause')drawMyWand();drawShots();drawGhost();
+  drawArena();ctx.save();ctx.translate(-AR.cam*8,0);drawFoe();ctx.restore();if(screen==='duel'||screen==='pause')drawMyWand();drawShots();drawGhost();
   for(const p of S.parts){ctx.globalAlpha=Math.min(1,p.t*2);ctx.fillStyle=p.col;ctx.fillRect(p.x,p.y,p.s,p.s)}ctx.globalAlpha=1;
   if(S.trail)drawStroke(S.trail.pts,S.trail.col,S.trail.t/0.45,6);
   if(S.stroke)drawStroke(S.stroke,'#e9e4ff',1,6);
@@ -1328,7 +1371,7 @@ function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;update(dt);
 requestAnimationFrame(frame);
 
 // ---------- title ----------
-$('helpGuide').innerHTML=Object.keys(SPELLS).map(id=>'<div class="g">'+shapeSvg(SPELLS[id].shape)+'<div><b>'+SPELLS[id].name+'</b><span>'+SPELLS[id].how+'</span></div></div>').join('');
+$('helpGuide').innerHTML=Object.keys(SPELLS).map(id=>'<div class="g">'+duo(id)+'<div><b>'+SPELLS[id].name+'</b><span>'+SPELLS[id].how+'</span></div></div>').join('');
 let helpFrom='title';
 $('helpBtn').onclick=()=>{helpFrom='title';show('help')};
 $('helpBack').onclick=()=>show(helpFrom);
@@ -1336,7 +1379,7 @@ $('newBtn').onclick=()=>startYear(selYear);
 $('homeBtn').onclick=goTitle;
 $('contBtn').onclick=()=>{wake();RUN=loadRun();if(RUN)showMap();else startYear(selYear)};
 goTitle();
-window.__qw={get S(){return S},get RUN(){return RUN},get LAB(){return LAB},get screen(){return screen},recognize,shapePts,SPELLS,FOE_DEFS,FOES,YEARS,BOONS,WANDS,POTIONS,MATS,DROPS,tip(){return tipPos()},art(){return !!artOf(S.e.def)},arts(){return Object.keys(FOE_DEFS).filter(k=>artOf(FOE_DEFS[k]))},pose(){return artPose(S.e)},myWand(){return Object.assign({hudTop},wandGeo())},findWand(id){wandScreen(id,showMap)},get META(){return META},
+window.__qw={get S(){return S},get RUN(){return RUN},get LAB(){return LAB},get screen(){return screen},recognize,shapePts,SPELLS,FOE_DEFS,FOES,YEARS,BOONS,WANDS,POTIONS,MATS,DROPS,tip(){return tipPos()},art(){return !!artOf(S.e.def)},arts(){return Object.keys(FOE_DEFS).filter(k=>artOf(FOE_DEFS[k]))},pix(){return {ready:pixImg.complete&&pixImg.naturalWidth>0,names:PIX.names.length,bg:S.bg,arena:AR.key,cam:AR.cam,all:Object.keys(SHOT_PIC).map(k=>SHOT_PIC[k]).concat(Object.keys(SPELLS),Object.keys(POTIONS),Object.keys(MATS),Object.keys(WANDS).map(k=>'w_'+k),Object.keys(BOONS).map(k=>'b_'+k),Object.values(NODE_PIC),['heart','chest_open']).filter(n=>PIXI[n]==null)}},place(f,a,b){return placeOf(f,!!a,b?{t:'boss'}:null)},pose(){return artPose(S.e)},myWand(){return Object.assign({hudTop},wandGeo())},findWand(id){wandScreen(id,showMap)},get META(){return META},
   setMeta(m){META=Object.assign({passed:0,known:START_KNOWN.slice(),book:START_KNOWN.slice(),master:[]},m);saveMeta();goTitle()},
   open(t,foe,chest){RUN.cur=0;RUN.ambDone[RUN.row]=1;RUN.rows[RUN.row]=[foe?{t,foe,chest:!!chest}:{t}];enterNode(0)},ambush(foe){RUN.amb[RUN.row]=foe;delete RUN.ambDone[RUN.row];showMap()}};
 }
