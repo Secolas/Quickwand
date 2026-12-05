@@ -66,6 +66,7 @@ p{margin:0;color:var(--soft)}
 .tips{margin:0;padding-left:18px;color:var(--soft);font-size:13px;display:flex;flex-direction:column;gap:4px}
 .cards{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
 .opt:disabled{opacity:.45;cursor:default}
+.opt[data-kind=loot]{pointer-events:none}
 .opt{display:flex;gap:12px;align-items:center;text-align:left;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--deep)}
 .opt:hover{border-color:var(--acc)}
 .opt svg{width:36px;height:36px;flex:none;color:var(--acc)}
@@ -191,11 +192,11 @@ p{margin:0;color:var(--soft)}
         <li>Creatures do not cast spells. They throw, bite and spit, and Parry blocks those too.</li>
         <li>Creatures have a weakness. Ember is fire, Frost is ice, Storm is lightning: the right one does double damage, the wrong one hardly works.</li>
         <li>Your health carries over from duel to duel. Rest in the dorm or brew potions.</li>
-        <li>Every potion needs two ingredients and is brewed its own way: stir, pour, heat, shake or crush. Everyone you beat drops ingredients, and you keep them between years. Year 1 teaches the healing potion and the sleep draught; later years teach the rest.</li>
-        <li>A spell you learn is yours for good. Your spellbook holds 2 spells in Year 1, 3 in Year 2 and 4 after that.</li>
+        <li>Every potion needs two ingredients and is brewed its own way: stir, pour, heat, shake or crush. Everyone you beat drops ingredients and nothing else, and you keep them between years. Year 1 teaches the healing potion and the sleep draught; later years teach the rest.</li>
+        <li>Spells are learned only in Spell class, and potions are brewed only in Potions class. A spell you learn is yours for good. Your spellbook holds 2 spells in Year 1, 3 in Year 2 and 4 after that.</li>
         <li>In Years 6 and 7 you can master a spell: it is ready sooner and hits harder.</li>
-        <li>You hold one wand. Better ones turn up in chests and in the bags raiders drop, and a wand you take is yours for good.</li>
-        <li>Some rivals and every boss drop a locked chest, and from Year 2 there is one on the map. A chest only opens with Unlock in your spellbook. Inside: a treasure that lasts the year, a wand or ingredients.</li>
+        <li>You hold one wand. Better ones are rare and turn up only in chests, and a wand you take is yours for good.</li>
+        <li>Some rivals and every boss drop a locked chest, and from Year 2 there is one on the map. A chest only opens with Unlock in your spellbook. Chests are the only place for boosts and rare things: a treasure that lasts the year, a wand or a pouch of ingredients.</li>
       </ul>
       <div class="guide" id="helpGuide"></div>
       <button class="big" id="helpBack">Back</button>
@@ -492,6 +493,7 @@ const MATS={water:'spring water',sunleaf:'sunleaf',moth:'moth wing',cinder:'cind
 const DROPS={pip:'moth',bram:'sunleaf',odile:'moth',vell:'cinder',wren:'sunleaf',raider:'sparkroot',imp:'cinder',wisp:'moth',troll:'ironbark',vellx:'cinder',sorrel:'sunleaf',
   serpent:'ironbark',voss:'cinder',wolf:'ironbark',kaja:'sunleaf',idris:'sparkroot',odilex:'moth',quill:'sparkroot',ghost:'moth',drake:'cinder',vellk:'sparkroot'};
 const START_MATS={water:3,sunleaf:2};
+const REST=6;   // health back after every duel won (was 4 plus a reward card)
 const BREW={
   stir:['Stir','Stir in circles the way the arrow points. It changes direction!','stirring'],
   pour:['Pour','Hold to pour. Let go when it reaches the line. 3 pours, each one faster.','pouring'],
@@ -693,8 +695,8 @@ function introScreen(foe,ambush){
 }
 function ambushWon(foe){
   RUN.ambDone[RUN.row]=1;RUN.stats.amb=(RUN.stats.amb||0)+1;const d=FOE_DEFS[foe],loot='You pick up '+matLine(S.got||{})+'.';
-  const wd=foe==='raider'&&Math.random()<0.4?findableWand():null,go=()=>enterNode(RUN.cur);
-  save();msg('Ambush beaten',d.name+' is gone',d.win+' '+loot+(wd?' There is a wand in the bag too.':''),wd?()=>wandScreen(wd,go):go,wd?'Look at the wand':'Carry on');
+  const go=()=>enterNode(RUN.cur);   // wands are rare and come only from chests now
+  save();msg('Ambush beaten',d.name+' is gone',d.win+' '+loot,go,'Carry on');
 }
 function wandScreen(id,then){
   const w=WANDS[id],mine=WANDS[myWand()];
@@ -728,12 +730,11 @@ function learnSpell(id,then){
     cards:RUN.book.map((old,i)=>{const c=spellCard(old,()=>{RUN.book[i]=id;then()});c.note='Tap to replace';return c}),
     skip:{label:'Keep my spellbook',on:then}});
 }
-function rewardScreen(foe){
-  const nd=RUN.rows[RUN.row][RUN.cur],after=()=>nd.chest?chestNode(nextNode,foe):nextNode();
-  const d=FOE_DEFS[foe],cards=shuffle(unknown()).slice(0,2).map(id=>spellCard(id,()=>learnSpell(id,after)));
-  cards.push({svg:pic('heart'),name:'Stronger heart',desc:'+4 max health, and heal 4.',kind:'heart',on:()=>{RUN.maxHp+=4;RUN.hp=Math.min(RUN.maxHp,RUN.hp+4);after()}});
-  if(cards.length<3)cards.push({svg:pic('n_dorm'),name:'Catch your breath',desc:'Heal 8 health.',kind:'rest',on:()=>{RUN.hp=Math.min(RUN.maxHp,RUN.hp+8);after()}});
-  choice({kicker:'You beat '+d.name,title:'Pick a reward',text:d.win+(S.got?' You pick up '+matLine(S.got)+'.':'')+(nd.chest?' A locked chest is left behind too.':''),cards,cols:3});
+function rewardScreen(foe){   // a beaten rival leaves ingredients and nothing else (his rule, 2026-12-05): spells and potions come from class, boosts and rare things from chests
+  const nd=RUN.rows[RUN.row][RUN.cur],after=()=>nd.chest?chestNode(nextNode,foe):nextNode(),d=FOE_DEFS[foe],got=S.got||{};
+  const use=m=>{const k=Object.keys(POTIONS).filter(p=>POTIONS[p].needs.includes(m));return m==='water'?'Goes into every potion.':'For the '+POTIONS[k[0]].name.toLowerCase()+'.'};
+  const cards=Object.keys(got).map(m=>({svg:pic(m),name:got[m]+' '+MATS[m],desc:use(m),kind:'loot'}));
+  choice({kicker:'You beat '+d.name,title:'You pick up',text:d.win+' You catch your breath: +'+REST+' health.'+(nd.chest?' A locked chest is left behind too.':''),cards,cols:cards.length,skip:{label:nd.chest?'Look at the chest':'Carry on',big:1,on:after}});
 }
 function addPotion(p){if(RUN.potions.length<3){RUN.potions.push(p);return true}
   let w=0;RUN.potions.forEach((x,i)=>{if(x.q<RUN.potions[w].q)w=i});if(RUN.potions[w].q<p.q){RUN.potions[w]=p;return true}return false}
@@ -1063,7 +1064,7 @@ function renderHud(){
 }
 function endDuel(win){
   if(S.phase==='end')return;S.phase='end';S.drink=null;$('drink').hidden=true;const foe=S.foe;
-  if(win){S.got=dropMats(foe,!S.ambush&&RUN.rows[RUN.row][RUN.cur].t==='boss');RUN.stats.duels++;RUN.hp=Math.min(RUN.maxHp,Math.max(1,S.p.hp)+4);float('You win!',W/2,H*0.6,'#9d8cff',40);sfx.good()}
+  if(win){S.got=dropMats(foe,!S.ambush&&RUN.rows[RUN.row][RUN.cur].t==='boss');RUN.stats.duels++;RUN.hp=Math.min(RUN.maxHp,Math.max(1,S.p.hp)+REST);float('You win!',W/2,H*0.6,'#9d8cff',40);sfx.good()}
   else float('Defeated',W/2,H*0.6,'#ff8a8a',40);
   setTimeout(()=>{if(!win)endRun(false);else if(S.ambush)ambushWon(foe);else if(RUN.rows[RUN.row][RUN.cur].t==='boss')chestNode(nextNode,foe,true);else rewardScreen(foe)},1300);
 }
