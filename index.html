@@ -247,6 +247,48 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
 .moves{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:19px;color:var(--ink2)}
 .moves li{display:flex;align-items:center;gap:10px}.moves b{color:var(--ink)}
 .moves .px,.pxbox{flex:none;width:32px;height:32px}.pxbox{display:grid;place-items:center}.pxbox .pxi{fill:var(--ink)}
+#book{position:fixed;inset:0;z-index:5;background:rgba(20,13,8,.72);display:flex;align-items:flex-end;justify-content:center}
+#book.shut{animation:dimout .26s .5s forwards}
+@media(min-width:700px){#book{align-items:center}}
+.maphead{gap:8px}.maphead h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.maphead #bookBtn{position:relative;flex:none;width:58px;height:52px;padding:0;display:grid;place-items:center;border-image:var(--box-ink) 2}
+.tomeico{display:block;width:30px;height:36px;background:#5a2e1e;box-shadow:inset 0 0 0 2px #17120d,inset 4px 0 0 2px #17120d;position:relative}
+.tomeico::after{content:'';position:absolute;left:12px;top:12px;width:10px;height:10px;background:#e6c27a;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+.tomestage{height:100px;display:flex;align-items:center;justify-content:center;perspective:520px}
+.tome{position:relative;width:132px;height:88px}
+.tome .pg{position:absolute;top:0;width:66px;height:88px;background:repeating-linear-gradient(#eee0be 0 10px,#d4c198 10px 12px) 0 14px/100% calc(100% - 28px) no-repeat,#eee0be;box-shadow:inset 0 0 0 2px #3b2a1a}
+.tome .pg.l{left:0}.tome .pg.r{right:0}
+.tome .cov{position:absolute;left:66px;top:-3px;width:68px;height:94px;background:#5a2e1e;box-shadow:inset 0 0 0 2px #17120d,inset 0 0 0 5px #5a2e1e,inset 0 0 0 6px #c8962e;transform-origin:0 50%;backface-visibility:hidden}
+.tome .cov::after{content:'';position:absolute;left:24px;top:37px;width:20px;height:20px;background:#e6c27a;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+.tome .pg.l{opacity:0}
+.tome.still .cov,.tome.open .cov{transform:rotateY(-180deg)}.tome.still .pg.l{opacity:1}
+.tome.open .cov{animation:covOpen .5s .1s ease-in-out both}.tome.open .pg.l{animation:pgShow .5s .1s both}
+.tome.close .cov{animation:covOpen .4s .18s ease-in-out reverse both}.tome.close .pg.l{animation:pgShow .4s .18s reverse both}
+@keyframes covOpen{from{transform:rotateY(0)}to{transform:rotateY(-180deg)}}
+@keyframes pgShow{0%,49%{opacity:0}50%,100%{opacity:1}}
+#book.go #bookBody>*{animation:popIn .28s backwards;animation-delay:calc(.5s + var(--i,0)*18ms)}
+#book.go #bookBody .matgrid>*,#book.go #bookBody .rcps>*{animation:popIn .28s backwards;animation-delay:calc(.5s + var(--i,0)*18ms)}
+#book.shut #bookBody{transition:opacity .15s;opacity:0}
+@keyframes popIn{from{opacity:0;transform:translateY(6px) scale(.9)}}
+#bookBody h3{margin:10px 0 6px}
+.mat.none{opacity:.5}.mat .pxbox .pxi{fill:var(--ink3)}.mat.on2{border-image:var(--box-blk) 2;box-shadow:inset 0 0 0 2px var(--blk)}
+.mat .duo .sh{width:32px;height:32px}
+.rcps{display:flex;flex-direction:column;gap:6px}
+.rcp{display:flex;align-items:center;gap:6px;padding:6px 8px;color:var(--ink);text-align:left;font-size:13px}
+.rcp .rn{flex:1;font-weight:700}.rcp .eq{color:var(--ink3);font-weight:700}.rcp .px{--s:28px;width:28px;height:28px}
+.rcp.off{opacity:.55}.rcp .yr2{font-size:11px;color:var(--ink3);margin-left:4px;white-space:nowrap}
+#bookInfo{position:sticky;bottom:0;min-height:36px;margin:0;padding:6px 0;font-size:13px;line-height:18px;color:var(--ink);background:url(art/paper.png) 0 0/240px}
+#chTop h3{margin:0 0 6px;font-size:12px;color:var(--ink3)}
+.slotrow{display:flex;gap:8px;margin-bottom:12px}
+.slotrow .bx{--b:auto;width:72px;height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--ink);background:var(--paper2);border-image:var(--box-blk) 2;box-shadow:inset 0 0 0 2px var(--blk);font-size:12px}
+.slotrow .bx.none{background:transparent;border:2px dashed var(--ink3);border-image:none;box-shadow:none}
+.cards.tiles{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.cards.tiles .opt{flex-direction:column;align-items:center;gap:4px;padding:10px 2px 8px;text-align:center}
+.cards.tiles .opt{position:relative;background:transparent}.cards.tiles .opt.sel{background:var(--paper2)}.cards.tiles .opt.sel::after{content:'';position:absolute;right:6px;top:6px;width:8px;height:8px;background:var(--blk)}
+.cards.tiles .opt:not(.sel):hover{border-image:var(--box) 2;box-shadow:none}
+.cards.tiles .opt span,.cards.tiles .opt i{display:none}.cards.tiles .opt b{font-size:13px}
+#chInfo{min-height:36px;margin:0;font-size:13px;line-height:18px;color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.tome .cov,.tome .pg,#book.go #bookBody *,#book.shut,#book .bagcard.shut{animation:none!important}}
 </style>
 
 </head>
@@ -319,9 +361,10 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
       <div class="mapcol">
         <div class="maphead">
           <div>
-            <div class="row"><h2 id="mapTitle">Glyphwick · Year 1</h2><span class="small" id="mapStep" style="white-space:nowrap"></span></div>
-            <div class="row" style="margin-top:4px"><span class="small">Health</span><span class="small" id="mapHp"></span></div><div class="bar" style="margin-top:6px"><i id="mapHpBar"></i></div>
+            <h2 id="mapTitle">Glyphwick · Year 1</h2>
+            <div class="row" style="margin-top:4px"><span class="small">Health <span id="mapHp"></span></span><span class="small" id="mapStep" style="white-space:nowrap"></span></div><div class="bar" style="margin-top:6px"><i id="mapHpBar"></i></div>
           </div>
+          <button id="bookBtn" class="pbox" aria-label="Open your spellbook"><span class="tomeico"></span></button>
           <button id="bagBtn" class="pbox" aria-label="Open your bag"><span class="bagpic"></span><b id="bagN"></b></button>
         </div>
         <div class="mapbox" id="mapBox"></div>
@@ -335,6 +378,14 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
         <p id="boxInfo"></p>
         <div id="bookMore"></div>
       </aside>
+    </div>
+    <div id="book" hidden>
+      <div class="bagcard bookcard" role="dialog" aria-label="Your spellbook">
+        <div class="tomestage"><div class="tome" id="tome"><i class="pg l"></i><i class="pg r"></i><i class="cov"></i></div></div>
+        <div id="bookBody"></div>
+        <p id="bookInfo"></p>
+        <button class="ghost" id="bookClose">Close the book</button>
+      </div>
     </div>
     <div id="bag" hidden>
       <div class="bagcard" role="dialog" aria-label="Your bag">
@@ -362,7 +413,9 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
     <div class="card wide">
       <div><div class="small" id="chK"></div><h1 id="chT"></h1></div>
       <p id="chP"></p>
+      <div id="chTop" hidden></div>
       <div class="cards" id="chCards"></div>
+      <p id="chInfo" hidden></p>
       <button class="ghost" id="chSkip" hidden></button>
     </div>
   </section>
@@ -520,6 +573,7 @@ const PXI={
   storm:['.....###.','....###..','...###...','..######.','.....##..','....##...','...##....','..##.....','.#.......'],
   guard:['.#######.','#########','##.....##','##.....##','##.....##','.##...##.','.##...##.','..##.##..','...###...'],
   ward:['....#....','...###...','...#.#...','..##.##..','..#...#..','.##...##.','.#.....#.','#########','#########'],
+  lock:['...###...','..#...#..','..#...#..','.#######.','.#######.','.###.###.','.###.###.','.#######.','.#######.'],
   howl:['......#..','...#...#.','.#..#...#','##..#...#','###.#...#','##..#...#','.#..#...#','...#...#.','......#..']};
 const pxIco=(k,sz)=>'<svg class="pxi" width="'+sz+'" height="'+sz+'" viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true">'+PXI[k].map((r,y)=>[...r].map((c,x)=>c==='#'?'<rect x="'+x+'" y="'+y+'" width="1" height="1"/>':'').join('')).join('')+'</svg>';
 const tyBadge=(el,small)=>'<span class="ty '+el+'">'+pxIco(el,small?12:18)+EL[el][0].toUpperCase()+EL[el].slice(1)+'</span>';
@@ -722,9 +776,14 @@ function startYear(y){
   const go=book=>{newRun(y,book);msg('Glyphwick · Year '+y,Y.title,Y.story,showMap,'Open the map')};
   if(known.length<=Y.slots){go(known);return}
   let sel=(META.book||[]).filter(id=>known.includes(id)).slice(0,Y.slots);for(const id of known)if(sel.length<Y.slots&&!sel.includes(id))sel.push(id);
-  const paint=()=>choice({kicker:'Year '+y+' · your spellbook holds '+Y.slots+' spells',title:'Pick '+Y.slots+' spells to bring',text:'You know '+known.length+' spells. Tap one to take it out or put it in.',cols:Math.min(4,known.length),
-    cards:known.map(id=>{const on=sel.includes(id),c=spellCard(id,()=>{if(on)sel=sel.filter(x=>x!==id);else if(sel.length<Y.slots)sel.push(id);paint()});c.sel=on;c.note=on?'In your spellbook':'Left at school';return c}),
-    skip:{big:sel.length===Y.slots,label:sel.length===Y.slots?'Start Year '+y:'Pick '+(Y.slots-sel.length)+' more',on:()=>{if(sel.length===Y.slots)go(sel)}}});
+  let last=null;const tell=id=>nameOf(id)+': '+SPELLS[id].desc+' '+SPELLS[id].how+', wait '+cdOf(id)+' s.';
+  const paint=()=>{
+    const top='<h3>Your spellbook · '+sel.length+' of '+Y.slots+'</h3><div class="slotrow">'+Array.from({length:Y.slots},(_,i)=>sel[i]?'<button class="bx pbox bk" data-id="'+sel[i]+'" aria-label="Take out '+nameOf(sel[i])+'">'+duo(sel[i])+'<span>'+nameOf(sel[i])+'</span></button>':'<span class="bx none" aria-label="Empty place"></span>').join('')+'</div><h3>Spells you know</h3>';
+    choice({kicker:'Year '+y,title:'Pick '+Y.slots+' spells to bring',text:'Tap a spell to put it in your spellbook or take it out.',tiles:1,top,info:last?tell(last):'',
+      cards:known.map(id=>({svg:duo(id),name:nameOf(id),desc:'',note:'',sel:sel.includes(id),kind:'spell',on:()=>{last=id;if(sel.includes(id))sel=sel.filter(x=>x!==id);else if(sel.length<Y.slots)sel.push(id);paint()}})),
+      skip:{big:sel.length===Y.slots,label:sel.length===Y.slots?'Start Year '+y:'Pick '+(Y.slots-sel.length)+' more',on:()=>{if(sel.length===Y.slots)go(sel)}}});
+    $('chTop').querySelectorAll('button.bk').forEach(b=>b.onclick=()=>{last=b.dataset.id;sel=sel.filter(x=>x!==b.dataset.id);paint()});
+  };
   paint();
 }
 // 1 or 2 of the choice rows are blocked by an ambush: a raider or a creature
@@ -739,7 +798,7 @@ const unknown=()=>{const pool=[];for(let i=0;i<RUN.year;i++)pool.push(...YEARS[i
 const SCREENS=['title','help','map','intro','choice','lab','msg','end','pause'];
 function show(id){
   const prev=screen,move=prev!==id&&!calm,oc=move&&SCREENS.includes(prev)?$(prev).querySelector(':scope > .card'):null,snap=oc&&!$(prev).hidden?cardSnap(oc):null;
-  screen=id;if(!$('bag').hidden||$('bag').classList.contains('shut')){clearTimeout(bagT);$('bag').classList.remove('shut');$('bag').querySelector('.bagcard').classList.remove('shut');$('bagPic').classList.remove('close')}$('bag').hidden=true;for(const s of SCREENS)$(s).hidden=s!==id;$('hud').hidden=id!=='duel';if(id!=='duel')$('drink').hidden=true;
+  screen=id;if(!$('bag').hidden||$('bag').classList.contains('shut')){clearTimeout(bagT);$('bag').classList.remove('shut');$('bag').querySelector('.bagcard').classList.remove('shut');$('bagPic').classList.remove('close')}$('bag').hidden=true;if(typeof resetBook==='function'&&$('book'))resetBook();for(const s of SCREENS)$(s).hidden=s!==id;$('hud').hidden=id!=='duel';if(id!=='duel')$('drink').hidden=true;
   if(id==='title')startHome();else stopHome();
   if(!move)return;const nc=SCREENS.includes(id)?$(id).querySelector(':scope > .card'):null;
   if(nc)letterOpen(nc);else if(snap)letterClose(snap.el,snap.r);
@@ -747,7 +806,8 @@ function show(id){
 function spellCard(id,on){const s=SPELLS[id];return {svg:duo(id),name:nameOf(id),desc:s.desc,note:s.util?s.how+' · map spell · takes no spellbook place':s.how+' · wait '+cdOf(id)+' s'+(s.el?' · '+EL[s.el]:''),on,kind:'spell'}}
 function choice(o){
   $('chK').textContent=o.kicker||'';$('chT').textContent=o.title;$('chP').textContent=o.text||'';$('chP').hidden=!o.text;
-  const box=$('chCards');box.className='cards c'+(o.cols||o.cards.length);box.innerHTML='';
+  const box=$('chCards');box.className=o.tiles?'cards tiles':'cards c'+(o.cols||o.cards.length);box.innerHTML='';
+  $('chTop').hidden=!o.top;$('chTop').innerHTML=o.top||'';$('chInfo').hidden=!o.info;$('chInfo').textContent=o.info||'';
   o.cards.forEach(c=>{const b=document.createElement('button');b.className='opt';b.dataset.kind=c.kind||'';
     b.innerHTML=c.svg+'<div><b></b><span></span><i></i></div>';
     b.querySelector('b').textContent=c.name;b.querySelector('span').textContent=c.desc;b.querySelector('i').textContent=c.note||'';
@@ -1029,6 +1089,48 @@ function closeBag(){
   bagT=setTimeout(done,780);
 }
 $('bagBtn').onclick=openBag;$('bagClose').onclick=closeBag;$('bag').onclick=e=>{if(e.target===$('bag'))closeBag()};
+// ---------- the spellbook: everything you know and carry, in little boxes (his request, 2026-12-05) ----------
+// Opens like a book (the cover swings open, the boxes pop in) and closes the same way backwards, like the bag.
+function paintBook(){
+  let i=0;const T=(inner,label,key,cls,n)=>'<button class="mat '+(cls||'')+'" data-k="'+key+'" style="--i:'+(i++)+'">'+inner+(n!=null?'<b>'+n+'</b>':'')+'<span>'+label+'</span></button>';
+  const lock='<em class="pxbox">'+pxIco('lock',24)+'</em>',all=Object.keys(SPELLS),duel=all.filter(id=>!SPELLS[id].util),util=all.filter(id=>SPELLS[id].util),mm=META.mats||{};
+  let h='<h3>In your spellbook · '+RUN.book.length+' of '+RUN.slots+'</h3><div class="matgrid">';
+  for(let k=0;k<RUN.slots;k++){const id=RUN.book[k];h+=id?T(duo(id),nameOf(id),'s:'+id,'on'):T('<em class="pxbox"></em>','Empty','s:','none')}
+  h+='</div><h3>Spells you know · '+duel.filter(id=>META.known.includes(id)).length+' of '+duel.length+'</h3><div class="matgrid">';
+  for(const id of duel)h+=META.known.includes(id)?T(duo(id),nameOf(id),'s:'+id,RUN.book.includes(id)?'on':''):T(lock,'?','x:'+id,'none');
+  h+='</div><h3>Map spells</h3><div class="matgrid">';
+  for(const id of util)h+=META.known.includes(id)?T(duo(id),SPELLS[id].name,'u:'+id):T(lock,'?','u:','none');
+  h+='</div><h3>Potions you carry</h3><div class="matgrid">';
+  for(let k=0;k<3;k++){const p=RUN.potions[k];h+=p?T(pic(p.k),POTIONS[p.k].short,'p:'+k):T('<em class="pxbox"></em>','Empty','p:','none')}
+  h+='</div><h3>Recipes</h3><div class="rcps">';
+  for(const k of Object.keys(POTIONS)){const P=POTIONS[k],ok=taught(k);
+    h+='<button class="rcp pbox'+(ok?'':' off')+'" data-k="r:'+k+'" style="--i:'+(i++)+'">'+pic(k)+'<span class="rn">'+P.name+'</span><span class="eq">=</span>'+P.needs.map(m=>pic(m)).join('<span class="eq">+</span>')+(ok?'':'<span class="yr2">Year '+P.year+'</span>')+'</button>'}
+  h+='</div><h3>Ingredients</h3><div class="matgrid">';
+  for(const m of Object.keys(MATS))h+=T(pic(m),MATS[m][0].toUpperCase()+MATS[m].slice(1),'m:'+m,mm[m]?'':'none',mm[m]||0);
+  $('bookBody').innerHTML=h+'</div>';
+  $('bookBody').querySelectorAll('[data-k]').forEach(el=>el.onclick=()=>{
+    $('bookBody').querySelectorAll('.on2').forEach(o=>o.classList.remove('on2'));el.classList.add('on2');
+    const [t,v]=el.dataset.k.split(':');let tx='';
+    if(t==='s')tx=v?nameOf(v)+': '+SPELLS[v].desc+' '+SPELLS[v].how+', wait '+cdOf(v)+' s.'+(RUN.book.includes(v)?' In your spellbook.':' Left at school this year.'):'An empty place. Spells are learned in Spell class.';
+    else if(t==='x')tx='A spell you have not learned yet. Spell class teaches new ones each year.';
+    else if(t==='u')tx=v?SPELLS[v].name+', a map spell: '+SPELLS[v].desc+' '+SPELLS[v].how+'.':'A map spell you have not learned yet. Unlock is taught in Spell class from Year 2.';
+    else if(t==='p')tx=v?(p=>potLine(p)[0].toUpperCase()+potLine(p).slice(1)+': '+POTIONS[p.k].desc(p.q))(RUN.potions[+v]):'Room for a potion. You can carry 3.';
+    else if(t==='r'){const P=POTIONS[v];tx=P.name+': '+P.desc(1)+' Needs '+P.needs.map(m=>MATS[m]).join(' and ')+'. Brewed by '+({stir:'stirring',pour:'pouring',heat:'heating',shake:'shaking',crush:'crushing'}[P.brew]||P.brew)+(taught(v)?'.':'. Taught in Year '+P.year+'.')}
+    else if(t==='m')tx=MATS[v][0].toUpperCase()+MATS[v].slice(1)+': '+matUse(v)+' You have '+(mm[v]||0)+'.';
+    $('bookInfo').textContent=tx});
+}
+let bookT=0;
+function openBook(){
+  wake();paintBook();const b=$('book'),t=$('tome');b.hidden=false;b.classList.remove('shut');b.querySelector('.bagcard').classList.remove('shut');$('bookInfo').textContent='Tap anything to read about it.';
+  t.classList.remove('open','close','still');b.classList.remove('go');if(calm){t.classList.add('still');return}void t.offsetWidth;t.classList.add('open');b.classList.add('go');sfx.cast();
+}
+function resetBook(){clearTimeout(bookT);const b=$('book');b.hidden=true;b.classList.remove('shut','go');b.querySelector('.bagcard').classList.remove('shut');$('tome').classList.remove('open','close')}
+function closeBook(){
+  const b=$('book');if(b.hidden||b.classList.contains('shut'))return;if(calm){resetBook();return}
+  b.classList.remove('go');b.querySelector('.bagcard').scrollTop=0;const t=$('tome');t.classList.remove('open');void t.offsetWidth;t.classList.add('close');b.classList.add('shut');b.querySelector('.bagcard').classList.add('shut');
+  bookT=setTimeout(resetBook,780);
+}
+$('bookBtn').onclick=openBook;$('bookClose').onclick=closeBook;$('book').onclick=e=>{if(e.target===$('book'))closeBook()};
 function enterNode(i){
   wake();RUN.cur=i;const n=RUN.rows[RUN.row][i],amb=ambushHere();
   if(amb){introScreen(amb,true);return}
@@ -1577,6 +1679,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&screen==='
 document.addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey)return;
   if(e.key==='Escape'&&!$('bag').hidden){closeBag();return}
+  if(e.key==='Escape'&&!$('book').hidden){closeBook();return}
   if(e.key==='Escape'||e.key==='p'||e.key==='P'){if(screen==='duel')setPause(true);else if(screen==='pause')setPause(false);return}
   if(screen!=='duel')return;
   if(e.key===' '){e.preventDefault();if(!S.drink&&RUN.potions.length)openPotion(0);holding=true}

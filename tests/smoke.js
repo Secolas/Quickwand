@@ -436,6 +436,13 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   await m.click('#bagBtn');await m.waitForTimeout(1900);await m.click('#bagClose');
   ok(await m.evaluate(()=>document.getElementById('bag').classList.contains('shut')&&document.getElementById('bagPic').classList.contains('close')),'bag: closing plays the flap shutting');
   await m.waitForTimeout(1000);ok(!(await m.isVisible('#bag')),'bag: then the sheet is gone');
+  await m.click('#bookBtn');ok(await m.evaluate(()=>document.getElementById('tome').classList.contains('open')),'book: the cover swings open');
+  await m.waitForTimeout(1300);
+  const bk=await m.evaluate(()=>({book:document.querySelectorAll('#bookBody .matgrid')[0].querySelectorAll('.mat').length,known:document.querySelectorAll('#bookBody .mat[data-k^="s:"]').length,locked:document.querySelectorAll('#bookBody .mat[data-k^="x:"]').length,rcp:document.querySelectorAll('#bookBody .rcp').length,mats:document.querySelectorAll('#bookBody .mat[data-k^="m:"]').length}));
+  ok(bk.book>=2&&bk.rcp===5&&bk.mats===6&&bk.locked>0,'book: your spellbook in little boxes, every spell (unknown ones locked), 5 recipes and 6 ingredients '+JSON.stringify(bk));
+  await m.click('#bookBody .rcp');ok((await m.textContent('#bookInfo')).startsWith('Healing potion'),'book: tapping a recipe says what it needs');
+  await m.click('#bookClose');ok(await m.evaluate(()=>document.getElementById('tome').classList.contains('close')),'book: closing swings the cover shut');
+  await m.waitForTimeout(1000);ok(!(await m.isVisible('#book')),'book: then it is gone');
   const n0=await m.evaluate(()=>document.querySelectorAll('#homeWalk .fp').length);await m.waitForTimeout(700);
   ok(await m.evaluate(n=>document.querySelectorAll('#homeWalk .fp').length<=n,n0),'home: nobody walks while the title is closed');
 
