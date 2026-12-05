@@ -67,7 +67,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   ok(px.ready&&px.names===59&&px.all.length===0,'the picture sheet is loaded and has every spell, potion, ingredient, wand, treasure, map step and attack '+JSON.stringify(px.all));
   ok(px.slots>0&&px.slotPx===0&&px.slotSh===px.slots&&px.potPx===px.pots,'each spell button shows its stroke (no spell picture, removed at his request), each potion its bottle');
   const fxs=await E(()=>__qw.fx());
-  ok(fxs.ready&&fxs.names.length===19&&fxs.missing.length===0,'the animated effects are loaded: every flying attack and every hit has one '+JSON.stringify(fxs.missing));
+  ok(fxs.ready&&fxs.names.length===21&&fxs.missing.length===0,'the animated effects are loaded: every flying attack and every hit has one '+JSON.stringify(fxs.missing));
   ok(px.bg==='class'&&px.arena.startsWith('class|')&&px.places==='class,cellar,cellar,cellar,class','students duel in the classroom; the troll, an ambush and the boss in the Year 1 cellar '+px.places);
   await p.waitForTimeout(100);const mw=await E(()=>__qw.myWand());
   ok(mw.hudTop>300&&mw.ty<mw.hudTop-60&&mw.tx>206&&mw.tx<412&&mw.by>mw.hudTop,'your own wand shows above the spell buttons, on the right');

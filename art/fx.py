@@ -9,7 +9,9 @@ rows=[];meta={}
 for k in names:
     j=json.load(open(os.path.join(RAW,k+'.json')));im=Image.open(os.path.join(RAW,k+'.png')).convert('RGBA')
     fr=j['frames'] if isinstance(j['frames'],list) else list(j['frames'].values())
-    cells=[im.crop((f['frame']['x'],f['frame']['y'],f['frame']['x']+64,f['frame']['y']+64)) for f in fr]
+    cells=[]
+    for f in fr:   # a frame smaller than 64 x 64 (the ground wave is 64 x 48) is centred in its cell
+        q=f['frame'];c=Image.new('RGBA',(64,64),(0,0,0,0));c.alpha_composite(im.crop((q['x'],q['y'],q['x']+q['w'],q['y']+q['h'])),((64-q['w'])//2,(64-q['h'])//2));cells.append(c)
     r=json.load(open(os.path.join(RAW,k+'.resp.json')))
     while len(cells)>1 and not r.get('loop') and cells[-1].getbbox() is None:cells.pop()   # an empty last frame is not needed
     meta[k]={'row':len(rows),'n':len(cells),'fps':r.get('fps',12),'loop':1 if r.get('loop') else 0};rows.append(cells)

@@ -351,7 +351,7 @@ const ICON={check:'<path d="M5 12l5 5 9-10"/>'};
 // Pictures drawn by PixelLab (art/items.py): item, spell and map icons and flying attacks in one sheet of 48 px cells (art/items.png),
 // the stroke of each spell (art/shapes.png, 64 px each) and the duel backdrops (art/bg/). PIX and BGS are written by `items.py build`.
 const PIX={"cols":8,"rows":8,"big":["chest","chest_open","s_meteor","s_club","s_tail","s_bite"],"names":["heal","sleep","fire","quick","bark","water","sunleaf","moth","cinder","sparkroot","ironbark","w_ash","w_willow","w_oak","w_birch","w_yew","w_rowan","w_storm","chest","chest_open","b_quick","b_spark","b_storm","b_frost","b_ember","b_shield","b_mend","b_brew","b_steady","b_heart","spark","parry","frost","storm","ember","gust","hex","mirror","mend","unlock","n_duel","n_spell","n_potion","n_dorm","n_boss","heart","s_fire","s_twin","s_hail","s_curse","s_meteor","s_rock","s_club","s_venom","s_gaze","s_tail","s_claw","s_bite","s_wing"]};
-const BGS={"class":{"cut":148},"cellar":{"cut":152},"well":{"cut":144},"forest":{"cut":166},"cup":{"cut":146},"hall":{"cut":150},"tower":{"cut":192,"floor":"#2b2226","line":"#3b3036"},"gate":{"cut":152}};
+const BGS={"class":{"cut":126},"cellar":{"cut":152},"well":{"cut":144},"forest":{"cut":166},"cup":{"cut":146},"hall":{"cut":150},"tower":{"cut":192,"floor":"#2b2226","line":"#3b3036"},"gate":{"cut":152}};
 const PIXI={};PIX.names.forEach((n,i)=>PIXI[n]=i);
 const pixImg=new Image();pixImg.src='art/items.png';
 document.documentElement.style.setProperty('--pr',PIX.rows);
@@ -364,14 +364,15 @@ function drawPic(c,n,x,y,size,rot,flip){
   c.save();c.imageSmoothingEnabled=false;c.translate(x,y);if(rot)c.rotate(rot);if(flip)c.scale(-1,1);c.drawImage(pixImg,(i%PIX.cols)*48+o,Math.floor(i/PIX.cols)*48+o,s,s,-size/2,-size/2,size,size);c.restore();return true;
 }
 // Animated effects (art/fx.py): one row of 64 px frames per effect in art/fx.png. FX is written by `python3 art/fx.py`.
-const FX={"block":{"row":0,"n":9,"fps":12,"loop":0},"bolt":{"row":1,"n":8,"fps":12,"loop":0},"fire_hit":{"row":2,"n":9,"fps":12,"loop":0},"fireball":{"row":3,"n":8,"fps":12,"loop":1},"flash":{"row":4,"n":5,"fps":10,"loop":0},"gust":{"row":5,"n":9,"fps":12,"loop":0},"heal":{"row":6,"n":9,"fps":12,"loop":0},"hex_hit":{"row":7,"n":9,"fps":12,"loop":0},"ice":{"row":8,"n":8,"fps":10,"loop":1},"ice_hit":{"row":9,"n":9,"fps":12,"loop":0},"meteor":{"row":10,"n":8,"fps":10,"loop":1},"orb":{"row":11,"n":8,"fps":10,"loop":1},"slash":{"row":12,"n":8,"fps":15,"loop":0},"smash":{"row":13,"n":9,"fps":12,"loop":0},"spark":{"row":14,"n":8,"fps":10,"loop":1},"spark_hit":{"row":15,"n":9,"fps":12,"loop":0},"twin":{"row":16,"n":8,"fps":12,"loop":1},"venom":{"row":17,"n":8,"fps":10,"loop":1},"venom_hit":{"row":18,"n":9,"fps":12,"loop":0}};
+const FX={"block":{"row":0,"n":9,"fps":12,"loop":0},"bolt":{"row":1,"n":8,"fps":12,"loop":0},"fire_hit":{"row":2,"n":9,"fps":12,"loop":0},"fireball":{"row":3,"n":8,"fps":12,"loop":1},"flash":{"row":4,"n":5,"fps":10,"loop":0},"gust":{"row":5,"n":9,"fps":12,"loop":0},"heal":{"row":6,"n":9,"fps":12,"loop":0},"hex_hit":{"row":7,"n":9,"fps":12,"loop":0},"ice":{"row":8,"n":8,"fps":10,"loop":1},"ice_hit":{"row":9,"n":9,"fps":12,"loop":0},"meteor":{"row":10,"n":8,"fps":10,"loop":1},"orb":{"row":11,"n":8,"fps":10,"loop":1},"rock":{"row":12,"n":8,"fps":10,"loop":1},"slash":{"row":13,"n":8,"fps":15,"loop":0},"smash":{"row":14,"n":9,"fps":12,"loop":0},"spark":{"row":15,"n":8,"fps":10,"loop":1},"spark_hit":{"row":16,"n":9,"fps":12,"loop":0},"twin":{"row":17,"n":8,"fps":12,"loop":1},"venom":{"row":18,"n":8,"fps":10,"loop":1},"venom_hit":{"row":19,"n":9,"fps":12,"loop":0},"wave":{"row":20,"n":8,"fps":12,"loop":1}};
 const fxImg=new Image();fxImg.src='art/fx.png';
 const fxOK=k=>!!FX[k]&&fxImg.complete&&fxImg.naturalWidth>0;
 function fx(k,x,y,size,flip,al){if(S&&S.fx&&FX[k])S.fx.push({k,x,y,size,t:0,flip:!!flip,al:al||1})}   // play one once
 function drawFxFrame(c,k,fr,x,y,size,flip){const F=FX[k];c.save();c.imageSmoothingEnabled=false;c.translate(Math.round(x),Math.round(y));if(flip)c.scale(-1,1);c.drawImage(fxImg,fr*64,F.row*64,64,64,-size/2,-size/2,size,size);c.restore()}
 function drawFx(){if(!fxImg.complete||!fxImg.naturalWidth)return;for(const q of S.fx){const F=FX[q.k],fr=Math.floor(q.t*F.fps);if(fr<F.n){ctx.globalAlpha=q.al;drawFxFrame(ctx,q.k,fr,q.x,q.y,q.size,q.flip);ctx.globalAlpha=1}}}
 // which animated effect an attack or spell flies as, and which one plays where it lands
-const FLY_FX={fire:'fireball',breath:'fireball',twin:'twin',hail:'ice',curse:'orb',meteor:'meteor',venom:'venom',back:'spark',spark:'spark',frost:'ice',ember:'fireball',hex:'orb',reflect:'spark'};
+const FLY_BIG={rock:1.7,wave:1.7};   // these fill less of their frame, so they are drawn larger
+const FLY_FX={rock:'rock',club:'wave',fire:'fireball',breath:'fireball',twin:'twin',hail:'ice',curse:'orb',meteor:'meteor',venom:'venom',back:'spark',spark:'spark',frost:'ice',ember:'fireball',hex:'orb',reflect:'spark'};
 const HIT_FX={fire:'fire_hit',breath:'fire_hit',meteor:'fire_hit',hail:'ice_hit',twin:'spark_hit',curse:'hex_hit',gaze:'hex_hit',rock:'smash',club:'smash',tail:'smash',wing:'smash',venom:'venom_hit',lunge:'slash',bite:'slash',howl:'spark_hit',back:'spark_hit',
   spark:'spark_hit',frost:'ice_hit',storm:'bolt',ember:'fire_hit',hex:'hex_hit',reflect:'spark_hit'};
 const NODE_PIC={duel:'n_duel',boss:'n_boss',spell:'n_spell',potion:'n_potion',dorm:'n_dorm',chest:'chest'};
@@ -988,7 +989,7 @@ function drawSprite(c,def,x,y,px,o){
 // g = the row of the ground under the feet, top = the highest row the body reaches while charging, box = the body in the first frame, tips = where the wand tip (or the mouth) is:
 // at rest, raised while charging, and pointed at you. moves = attacks with their own row (wind-up and strike), and zoom = how far
 // the rival also jumps at you on that strike. Written by art/install.py from art/meta.json.
-const ART={pip:{g:63,top:2,box:[20,17,43,63],tips:{rest:[29,57],up:[22.5,4],out:[44,40]}},bram:{g:63,top:2,box:[16,16,44,63],tips:{rest:[32,45],up:[20.0,6],out:[32,39]}},odile:{g:63,top:4,box:[18,17,44,63],tips:{rest:[32,46],up:[21.5,7],out:[32,40]}},voss:{g:63,top:2,box:[19,13,45,63],tips:{rest:[32,44],up:[20.5,4],out:[32,38]}},kaja:{g:63,top:0,box:[16,17,48,63],tips:{rest:[32,46],up:[23.0,6],out:[31.2,31.3]}},idris:{g:64,top:4,box:[16,16,44,64],tips:{rest:[32,46],up:[20.5,9],out:[32,40]}},raider:{g:63,top:1,box:[16,12,47,63],tips:{rest:[32,43],up:[20.0,4],out:[32,37]}},vell:{g:64,top:4,box:[16,9,48,64],tips:{rest:[32,42],up:[23.0,6],out:[35.8,36.1]}},wren:{g:64,top:1,box:[16,8,49,64],tips:{rest:[32,42],up:[32.5,8],out:[32.0,17.1]}},sorrel:{g:63,top:2,box:[14,8,50,63],tips:{rest:[32,41],up:[24.2,6],out:[32,35]}},quill:{g:62,top:2,box:[15,13,48,62],tips:{rest:[32,43],up:[24.5,6],out:[32,37]}},ghost:{g:62,top:6,box:[16,6,48,59],tips:{rest:[32,38],up:[24.5,8],out:[31.5,35.2]}},vellk:{g:64,top:0,box:[15,8,48,64],tips:{rest:[32,42],up:[24.0,2],out:[30.3,21.9]}},imp:{g:64,top:7,box:[12,28,52,64],tips:{rest:[32,52],up:[29.2,9],out:[45.2,46.2]}},wisp:{g:64,top:7,box:[19,18,45,58],tips:{rest:[32,44],up:[32,30],out:[31,28]}},troll:{g:64,top:3,box:[2,3,62,64],tips:{rest:[52,12],up:[25.9,6],out:[44,20]}},serpent:{g:64,top:13,box:[7,17,57,64],tips:{rest:[32,27],up:[32,22],out:[30,23]}},wolf:{g:63,top:6,box:[8,17,59,63],tips:{rest:[32,46],up:[31,36],out:[31,38]},moves:{lunge:{row:6,zoom:0.55},bite:{row:7,zoom:0.4},howl:{row:8}}},drake:{g:64,top:3,box:[2,4,62,64],tips:{rest:[32,19],up:[32,17],out:[32,36]}}};
+const ART={pip:{g:63,top:2,box:[20,17,43,63],tips:{rest:[29,57],up:[22.5,4],out:[44,40]}},bram:{g:63,top:2,box:[16,16,44,63],tips:{rest:[32,45],up:[20.0,6],out:[32,39]}},odile:{g:63,top:4,box:[18,17,44,63],tips:{rest:[32,46],up:[21.5,7],out:[32,40]}},voss:{g:63,top:2,box:[19,13,45,63],tips:{rest:[32,44],up:[20.5,4],out:[32,38]}},kaja:{g:63,top:0,box:[16,17,48,63],tips:{rest:[32,46],up:[23.0,6],out:[31.2,31.3]}},idris:{g:64,top:4,box:[16,16,44,64],tips:{rest:[32,46],up:[20.5,9],out:[32,40]}},raider:{g:63,top:1,box:[16,12,47,63],tips:{rest:[32,43],up:[20.0,4],out:[32,37]}},vell:{g:64,top:4,box:[16,9,48,64],tips:{rest:[32,42],up:[23.0,6],out:[35.8,36.1]}},wren:{g:64,top:1,box:[16,8,49,64],tips:{rest:[32,42],up:[32.5,8],out:[32.0,17.1]}},sorrel:{g:63,top:2,box:[14,8,50,63],tips:{rest:[32,41],up:[24.2,6],out:[32,35]}},quill:{g:62,top:2,box:[15,13,48,62],tips:{rest:[32,43],up:[24.5,6],out:[32,37]}},ghost:{g:62,top:6,box:[16,6,48,59],tips:{rest:[32,38],up:[24.5,8],out:[31.5,35.2]}},vellk:{g:64,top:0,box:[15,8,48,64],tips:{rest:[32,42],up:[24.0,2],out:[30.3,21.9]}},imp:{g:64,top:7,box:[12,28,52,64],tips:{rest:[32,52],up:[29.2,9],out:[45.2,46.2]}},wisp:{g:64,top:7,box:[19,18,45,58],tips:{rest:[32,44],up:[32,30],out:[31,28]}},troll:{g:64,top:3,box:[2,3,62,64],tips:{rest:[52,12],up:[25.9,6],out:[36,52]}},serpent:{g:64,top:13,box:[7,17,57,64],tips:{rest:[32,27],up:[32,22],out:[30,23]}},wolf:{g:63,top:6,box:[8,17,59,63],tips:{rest:[32,46],up:[31,36],out:[31,38]},moves:{lunge:{row:6,zoom:0.55},bite:{row:7,zoom:0.4},howl:{row:8}}},drake:{g:64,top:3,box:[2,4,62,64],tips:{rest:[32,19],up:[32,17],out:[32,36]}}};
 for(const k in ART){ART[k].img=new Image();ART[k].img.src='art/'+k+'.png'}
 const ROW={idle:0,cast:1,hurt:2,sleep:3,beaten:4,cheer:5};
 const artOf=d=>{const A=d.art&&ART[d.art];return A&&A.img.complete&&A.img.naturalWidth?A:null};
@@ -1018,7 +1019,8 @@ function drawArt(c,A,row,fr,x,y,s,o){
 const PX=()=>Math.max(4,Math.floor(Math.min(W*0.5/16,H*0.3/22)));
 function foePos(){const px=PX();const w=16*px,h=22*px;return {x:Math.round(W/2-w/2),y:Math.round(H*0.47-h),w,h,px}}
 const foePose=()=>{const e=S.e;return {wk:e.st==='wind'&&e.spell?1-Math.max(0,e.t)/e.windMax:0,fl:e.flick>0?e.flick/0.22:0}};
-const tipPos=()=>{const f=foePos(),d0=S.e.def,ps=foePose(),A=artOf(d0);let t;
+const tipPos=out=>{const f=foePos(),d0=S.e.def,ps=foePose(),A=artOf(d0);let t;if(out)ps.fl=1;   // out: where an attack leaves from, whatever the pose is right now
+  
   if(A){const e=S.e,s=artScale(f),M=A.moves&&A.moves[e.st==='wind'?e.spell:e.anMove],T=M&&M.tips?Object.assign({},A.tips,M.tips):A.tips,k=e.st==='wind'&&e.spell?Math.min(1,(e.windMax-Math.max(0,e.t))/0.32):0;t=ps.fl?T.out:[T.rest[0]+(T.up[0]-T.rest[0])*k,T.rest[1]+(T.up[1]-T.rest[1])*k];
     return {x:f.x+f.w/2+(t[0]-32)*s,y:f.y+f.h+(t[1]-A.g)*s}}
   if(d0.tip)t=d0.tip;else if(wandOf(d0)){const ws=wandPts(d0,ps.wk,ps.fl),l=ws[ws.length-1];t=[l[0]+0.5,l[1]+0.5]}else t=[1.5,1.2+Math.round(ps.fl*1.4)-Math.round(ps.wk*2)];
@@ -1087,8 +1089,9 @@ function castPlayer(id){
   else{S.shots.push({own:'me',k:id,t:0,travel:sp.travel*(wandIs('yew')?0.7:1),dmg:dmgOf(id),col:sp.col,core:'#ffffff'});if(id==='spark')S.recent.push(S.clock);sfx.cast();const mo=meOrigin();fx('flash',mo.x,mo.y,84);burst(mo.x,mo.y,sp.col,8,150)}
   return true;
 }
-function launchFoe(k,dx){const F=FOES[k],e=S.e,d=e.def,p2=e.hp<d.hp/2,tp=tipPos();fx('flash',tp.x,tp.y,90*(F.big||1));burst(tp.x,tp.y,F.col,8,160);
-  S.shots.push({own:'foe',k,t:0,travel:F.travel/(d.speed*(p2?1.1:1)),dmg:Math.max(1,Math.round(F.dmg*d.pow)),col:F.col,core:F.core,dx,big:F.big||1,curse:F.curse||0,heavy:!!F.heavy,glyph:F.glyph,word:F.word,zz:F.zz,thru:F.thru,look:F.look,poison:F.poison||0})}
+function launchFoe(k,dx){const F=FOES[k],e=S.e,d=e.def,p2=e.hp<d.hp/2,tp=tipPos(1);if(!F.look){fx('flash',tp.x,tp.y,90*(F.big||1));burst(tp.x,tp.y,F.col,8,160)}   // a thrown rock or a swung club gets no magic flash
+  
+  S.shots.push({own:'foe',k,ox:tp.x,oy:tp.y,t:0,travel:F.travel/(d.speed*(p2?1.1:1)),dmg:Math.max(1,Math.round(F.dmg*d.pow)),col:F.col,core:F.core,dx,big:F.big||1,curse:F.curse||0,heavy:!!F.heavy,glyph:F.glyph,word:F.word,zz:F.zz,thru:F.thru,look:F.look,poison:F.poison||0})}
 function enemyAI(dt){
   const e=S.e,d=e.def;
   if(e.st==='frozen'){e.frozen-=dt;if(e.frozen<=0){e.st='idle';e.t=0.5;e.asleep=false}return}
@@ -1118,8 +1121,8 @@ function hitMe(s){
   }
   if(p.bark>0)dmg=Math.ceil(dmg/2);
   if(since<SHIELD&&s.curse)float(s.thru||'Curses go through parry!',imp.x,imp.y-90,'#b07cff',16);
-  p.hp=Math.max(0,p.hp-dmg);S.shake=0.35;S.red=0.45;sfx.hit();buzz(dmg>=4?120:60);
-  burst(imp.x,imp.y,s.col,22,260);fx(HIT_FX[s.k]||'spark_hit',imp.x+(s.dx||0)*Math.min(W,720),imp.y,170*(s.big||1),false,0.9);float('-'+dmg,imp.x,imp.y-50,'#ff8a8a',26);
+  p.hp=Math.max(0,p.hp-dmg);S.shake=0.12;S.red=0.22;sfx.hit();buzz(dmg>=4?120:60);
+  burst(imp.x,imp.y-60,s.col,6,150);fx(HIT_FX[s.k]||'spark_hit',imp.x+(s.dx||0)*Math.min(W,720),imp.y-60,96,false,0.6);float('-'+dmg,imp.x,imp.y-120,'#ff8a8a',24);   // kept small and above the drawing area, like the parry (his note: the battle has to stay clean)
   if(s.poison&&p.hp>0){p.poison=s.poison;p.poisonT=1;float('Poisoned',W/2,H*0.6,'#8fe07a',24)}
   if(s.curse){p.sleep=s.curse;p.zz=s.zz||'Zzz';S.stroke=null;float(s.word||'Asleep',W/2,H*0.6,'#b07cff',26)}
   if(S.drink&&!has('steady')){S.drink=null;$('drink').hidden=true;float('Spilled!',W/2,H*0.66,'#ff8a8a',18)}
@@ -1304,7 +1307,7 @@ function trail(s,x,y,r,drift){if(S.paused||S.phase!=='fight'||Math.random()>0.55
   S.parts.push({x:x+(Math.random()-0.5)*r*1.2,y:y+(Math.random()-0.5)*r*1.2,vx:(Math.random()-0.5)*50,vy:(Math.random()-0.5)*50+drift,t:0.25+Math.random()*0.3,col:Math.random()<0.6?s.col:s.core,s:z})}
 function foeShot(s,x,y,r){
   const A=FLY_FX[s.k];
-  if(fxOK(A)){ctx.globalAlpha=0.3;glow(x,y,r*1.2,s.col,s.col);ctx.globalAlpha=1;drawFxFrame(ctx,A,Math.floor(s.t*FX[A].fps)%FX[A].n,x,y,r*3.5,s.dx<0);return}
+  if(fxOK(A)){ctx.globalAlpha=0.3;glow(x,y,r*1.2,s.col,s.col);ctx.globalAlpha=1;drawFxFrame(ctx,A,Math.floor(s.t*FX[A].fps)%FX[A].n,x,y,Math.max(80,r*3.5)*(FLY_BIG[A]||1),s.dx<0);return}   // never smaller than 80 px: a tiny copy has much finer pixels than the rival and reads as an icon stuck on it
   const P=s.k==='bite'&&S.e.def.art!=='wolf'?null:SHOT_PIC[s.k];   // the jaws picture is a wolf's; anyone else's bite keeps the drawn teeth
   if(P&&PIXI[P]!=null&&pixImg.complete&&pixImg.naturalWidth){ctx.globalAlpha=0.3;glow(x,y,r*1.15,s.col,s.col);ctx.globalAlpha=1;
     const big=PIX.big.includes(P),size=r*(big?2.9:2.6)*(s.k==='bite'?0.9+0.12*Math.abs(Math.sin(s.t*9)):1+0.05*Math.sin(s.t*14));
@@ -1331,7 +1334,7 @@ function drawShots(){
     const z=Math.min(1,s.t/s.travel);
     if(s.own==='foe'){
       const ez=z*z*(0.6+0.4*z),ix=imp.x+s.dx*sx,R=46*s.big;
-      const x=lerp(tip.x,ix,ez),y=lerp(tip.y,imp.y,ez),r=6+R*ez;
+      const x=lerp(s.ox!=null?s.ox:tip.x,ix,ez),y=lerp(s.oy!=null?s.oy:tip.y,imp.y,ez),r=6+R*ez;   // it flies from where it was let go, not from wherever the wand or club is now
       ctx.strokeStyle=s.col;ctx.globalAlpha=0.35+0.5*z;ctx.lineWidth=2;ctx.beginPath();ctx.arc(ix,imp.y,r+12+(1-z)*90,0,TAU);ctx.stroke();ctx.globalAlpha=1;
       for(let i=1;i<=4;i++){const zz=Math.max(0,z-i*0.05),e2=zz*zz*(0.6+0.4*zz);ctx.globalAlpha=0.18;glow(lerp(tip.x,ix,e2),lerp(tip.y,imp.y,e2),(6+R*e2)*0.7,s.col,s.col);ctx.globalAlpha=1}
       foeShot(s,x,y,r);trail(s,x,y,r,-40);

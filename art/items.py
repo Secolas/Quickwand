@@ -85,7 +85,7 @@ F={
 SIZE={'s_meteor':48,'s_club':48,'s_tail':48,'s_bite':48,'chest':48,'chest_open':48}
 BG_LOOK='pixel art background for a retro handheld RPG battle, straight-on view of the far wall, the bottom third is flat empty ground, dark muted colours, limited palette, no people, no characters, no text'
 BG={
- 'class':'duelling classroom in a wizard school, stone wall with tall arched windows, bookshelves, two wooden practice dummies, candle light',
+ 'class':'empty duelling hall inside a wizard school: a long stone back wall with tall arched windows, bookshelves set into the wall, wall candles and one long hanging banner, and in front of the wall a wide open bare flagstone floor',   # nothing may stand on the floor: the game stretches the floor toward the player, and a prop standing on it turns into long streaks (his screenshot, 2026-12-05). Naming things to leave out ("no tables") made the model draw them.
  'cellar':'castle cellar under a wizard school, stone brick wall with low arches, wooden barrels and crates stacked along the wall, two torches',
  'well':'wizard school courtyard at night, an old round stone well in the middle, ivy covered stone walls, one lantern, green mist',
  'forest':'dark forest clearing at night, a huge full moon between tall pine trees, cold blue moonlight',

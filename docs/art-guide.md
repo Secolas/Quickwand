@@ -19,6 +19,12 @@ Pictures: `docs/style/pip-style-proof.png` (the first proof: today's three style
 7. The picture holds only the character. No scenery in the sprite (the old serpent had a well baked in, which is why it looked odd in front of a backdrop).
 8. Friendly storybook mood even for monsters: dangerous by shape and expression, not by gore or realistic texture.
 
+## Rules for a clean battle (his notes after playing Year 1, 2026-12-05)
+
+- Nothing in a duel may look like an icon. An attack flies as an animated effect in the chunky effect style, never as a detailed item picture, and never smaller than 80 px on screen.
+- Effects on the player (hit, parry) are small, partly see-through and sit above the area where the finger draws.
+- A backdrop has nothing standing on its floor. The floor is stretched toward the player, so a prop there turns into streaks. Describe the wall and "a wide open bare floor"; do not list things to leave out.
+
 ## How to make a new character in this style
 
 1. `python3 art/style.py <name> <canvas> 3 "<what it is>"`: candidates from PixelLab's style tool with Pip, Odile and Bram as the style (10 to 16 generations a call). The tool fills its canvas, so the canvas sets the size: 48 for a small creature (25 candidates), 60 for a person or a person-sized creature (16), 76 for a huge one (9). The contact sheet is `art/raw/style/<name>.png`.
