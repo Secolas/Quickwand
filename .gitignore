@@ -1,1 +1,2 @@
 tests/shot-*.png
+__pycache__/
