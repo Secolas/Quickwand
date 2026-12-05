@@ -8,7 +8,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   const errs=[],reqs=[];
   const watch=p=>{p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
     p.on('request',r=>{const u=r.url();if(!u.startsWith('file:')&&!u.includes('fonts.g'))reqs.push(u)})};
-  const ctx=await b.newContext({viewport:{width:412,height:800}});
+  const ctx=await b.newContext({viewport:{width:412,height:800},reducedMotion:'reduce'});
   const p=await ctx.newPage();watch(p);await p.goto(URL);
   const E=(f,a)=>p.evaluate(f,a);
   const scr=name=>p.waitForFunction(n=>__qw.screen===n,name,{timeout:8000});
@@ -408,7 +408,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   await p.screenshot({path:path.join(__dirname,'shot-phone-title.png')});
 
   // desktop
-  const d=await (await b.newContext({viewport:{width:1440,height:900}})).newPage();watch(d);await d.goto(URL);
+  const d=await (await b.newContext({viewport:{width:1440,height:900},reducedMotion:'reduce'})).newPage();watch(d);await d.goto(URL);
   await d.click('#newBtn');await d.click('#msgBtn');
   const mapR=await d.locator('#mapBox').boundingBox(),side=await d.locator('.side').boundingBox();
   ok(side.x>=mapR.x+mapR.width&&await d.isVisible('#bookMore .d')&&await d.locator('.side .bx').count()===6,'desktop: the boxes and the spellbook sit beside the map, with descriptions');
@@ -421,6 +421,26 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   ok(await d.evaluate(()=>__qw.S.cds.spark>0),'desktop: the mouse draws spells');
   await d.waitForFunction(()=>__qw.S.shots.some(s=>s.own==='foe'&&s.t>0.6),null,{timeout:20000});
   await d.screenshot({path:path.join(__dirname,'shot-desktop-duel.png')});
+
+  // the home plan with wandering footsteps, and the letter that opens and folds between menus (motion on)
+  const m=await (await b.newContext({viewport:{width:412,height:800}})).newPage();watch(m);await m.goto(URL);
+  await m.waitForTimeout(1500);
+  const home=await m.evaluate(()=>({w:document.getElementById('homeCv').width,tags:[...document.querySelectorAll('#homeWalk .tag')].map(t=>t.textContent),fp:document.querySelectorAll('#homeWalk .fp').length}));
+  ok(home.w>=400,'home: the school plan is drawn behind the title ('+home.w+' px)');
+  ok(home.tags.length>=5&&home.tags.includes('Pip'),'home: named footsteps walk the plan '+JSON.stringify(home.tags));
+  ok(home.fp>=10,'home: footprints appear as they walk ('+home.fp+')');
+  await m.click('#helpBtn');
+  ok(await m.evaluate(()=>document.querySelector('#help .card').classList.contains('unfold')&&!!document.querySelector('#letter .env.open')),'letter: a menu comes out of the envelope and unfolds');
+  await m.waitForTimeout(1200);
+  ok(await m.evaluate(()=>!document.querySelector('#help .card.unfold')&&!document.querySelector('#letter .env')),'letter: the envelope is gone once the card is open');
+  await m.evaluate(()=>{__qw.setMeta({passed:0});});await m.waitForTimeout(900);
+  await m.click('#newBtn');await m.waitForTimeout(900);
+  if(await m.evaluate(()=>__qw.screen)==='choice'){await m.evaluate(()=>document.querySelector('#choice button.big').click());await m.waitForTimeout(900)}
+  await m.click('#msgBtn');
+  const fold=await m.evaluate(()=>({scr:__qw.screen,card:!!document.querySelector('#letter .card.fold'),ids:document.querySelectorAll('#letter [id]').length,env:!!document.querySelector('#letter .env.close')}));
+  ok(fold.scr==='map'&&fold.card&&fold.env&&fold.ids===0,'letter: going to the map folds the card back into the envelope '+JSON.stringify(fold));
+  const n0=await m.evaluate(()=>document.querySelectorAll('#homeWalk .fp').length);await m.waitForTimeout(700);
+  ok(await m.evaluate(n=>document.querySelectorAll('#homeWalk .fp').length<=n,n0),'home: nobody walks while the title is closed');
 
   ok(errs.length===0,'no page errors '+JSON.stringify(errs));
   ok(reqs.length===0,'no outside requests except fonts '+JSON.stringify(reqs));

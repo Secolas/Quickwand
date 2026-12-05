@@ -98,7 +98,6 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
 @media(min-width:420px){.logo{font-size:72px}}
 .keys{font-size:12px;color:var(--ink3)}
 .years{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-@media(min-width:640px){.years{grid-template-columns:repeat(7,minmax(0,1fr))}}
 .yr{height:52px;color:var(--ink);background:var(--paper2);border:2px solid transparent;border-image:var(--box) 2;background-clip:padding-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
 .yr b{font-size:14px}.yr span{font-size:11px;color:var(--ink3)}
 .yr.on{border-image:var(--box-blk) 2;box-shadow:inset 0 0 0 2px var(--blk)}
@@ -191,6 +190,44 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
   #bag{align-items:center}
 }
 @media(prefers-reduced-motion:reduce){button:active{transform:none}.node.open,.you::before,.bagcard{animation:none}.fp.go{animation:none;opacity:1}}
+/* home: the whole school plan on paper, with everyone's footsteps wandering the corridors */
+.scr.home{background:var(--bg)}
+#homeCv{position:absolute;left:0;top:0;image-rendering:pixelated}
+#homeWalk{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.card{position:relative}
+.home .card{z-index:1}
+.fp.h i{background:var(--blk)}
+.fp.h{animation:fpfade 3.6s linear forwards}
+@keyframes fpfade{0%{opacity:0}5%{opacity:1}50%{opacity:1}100%{opacity:0}}
+.tag{position:absolute;font:700 11px/14px 'Pixelify Sans',system-ui,sans-serif;color:var(--cream);background:var(--blk);padding:0 4px;white-space:nowrap;transition:left .36s linear,top .36s linear}
+/* the letter: every menu comes out of an envelope and unfolds; going back folds it up and seals it again */
+#letter{position:fixed;inset:0;pointer-events:none;z-index:20;overflow:hidden}
+.env{position:absolute;width:150px;height:100px;margin:-50px 0 0 -75px;perspective:420px}
+.env svg{position:absolute;left:0;top:0;display:block;overflow:visible}
+.env .flap{transform-origin:50% 0}
+.env .seal{transform-box:fill-box;transform-origin:50% 50%}
+.env.open{animation:envOpen .78s ease-out both}
+.env.open .flap{animation:flapOpen .26s .14s ease-in forwards}
+.env.open .seal{animation:sealOff .14s forwards}
+.env.close{animation:envClose .82s ease-in both}
+.env.close .flap{transform:rotateX(180deg);animation:flapClose .22s .42s ease-out forwards}
+.env.close .seal{opacity:0;animation:sealOn .15s .64s forwards}
+@keyframes envOpen{0%{opacity:0;transform:translateY(24px) scale(.6)}22%{opacity:1;transform:none}60%{opacity:1;transform:none}100%{opacity:0;transform:translateY(46px) scale(.92)}}
+@keyframes envClose{0%{opacity:0;transform:translateY(46px) scale(.92)}35%{opacity:1;transform:none}82%{opacity:1;transform:none}100%{opacity:0;transform:scale(.7)}}
+@keyframes flapOpen{to{transform:rotateX(180deg)}}
+@keyframes flapClose{to{transform:rotateX(0)}}
+@keyframes sealOff{to{opacity:0;transform:scale(1.5)}}
+@keyframes sealOn{from{opacity:0;transform:scale(1.7)}to{opacity:1;transform:none}}
+.card.unfold{animation:unfold .58s .2s cubic-bezier(.2,.7,.3,1) both}
+.card.unfold::after,.card.fold::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(transparent calc(33.3% - 1px),rgba(59,42,26,.45) 0 calc(33.3% + 1px),transparent 0 calc(66.7% - 1px),rgba(59,42,26,.45) 0 calc(66.7% + 1px),transparent 0)}
+.card.unfold::after{animation:crease .58s .2s both}
+.card.fold{position:fixed;margin:0;z-index:1;animation:fold .45s ease-in forwards}
+.card.fold::after{animation:crease .3s reverse both}
+@keyframes unfold{0%{opacity:0;transform:translateY(var(--ey,0px)) scale(.42);clip-path:inset(33.4% 0 33.4% 0)}30%{opacity:1;transform:translateY(calc(var(--ey,0px)*.3)) scale(.9);clip-path:inset(33.4% 0 33.4% 0)}62%{transform:none;clip-path:inset(0 0 33.4% 0)}100%{transform:none;clip-path:inset(0)}}
+@keyframes fold{0%{clip-path:inset(0)}35%{clip-path:inset(0 0 33.4% 0)}65%{opacity:1;transform:none;clip-path:inset(33.4% 0 33.4% 0)}100%{opacity:0;transform:translateY(var(--ey,0px)) scale(.42);clip-path:inset(33.4% 0 33.4% 0)}}
+@keyframes crease{0%,55%{opacity:1}100%{opacity:0}}
+.fp.h.still{animation:none;opacity:1}
+@media(prefers-reduced-motion:reduce){.card.unfold,.card.fold,.env{animation:none!important}}
 </style>
 
 </head>
@@ -219,7 +256,9 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
     <button id="holdBtn">Hold</button>
   </div>
 
-  <section class="scr dim" id="title">
+  <div id="letter" aria-hidden="true"></div>
+  <section class="scr home" id="title">
+    <canvas id="homeCv" aria-hidden="true"></canvas><div id="homeWalk" aria-hidden="true"></div>
     <div class="card">
       <div class="logo">Quickwand</div>
       <p>A wizard school duel game. Draw your spells faster than your rival.</p>
@@ -671,7 +710,13 @@ const unknown=()=>{const pool=[];for(let i=0;i<RUN.year;i++)pool.push(...YEARS[i
 
 // ---------- screens ----------
 const SCREENS=['title','help','map','intro','choice','lab','msg','end','pause'];
-function show(id){screen=id;$('bag').hidden=true;for(const s of SCREENS)$(s).hidden=s!==id;$('hud').hidden=id!=='duel';if(id!=='duel')$('drink').hidden=true}
+function show(id){
+  const prev=screen,move=prev!==id&&!calm,oc=move&&SCREENS.includes(prev)?$(prev).querySelector(':scope > .card'):null,snap=oc&&!$(prev).hidden?cardSnap(oc):null;
+  screen=id;$('bag').hidden=true;for(const s of SCREENS)$(s).hidden=s!==id;$('hud').hidden=id!=='duel';if(id!=='duel')$('drink').hidden=true;
+  if(id==='title')startHome();else stopHome();
+  if(!move)return;const nc=SCREENS.includes(id)?$(id).querySelector(':scope > .card'):null;
+  if(nc)letterOpen(nc);else if(snap)letterClose(snap.el,snap.r);
+}
 function spellCard(id,on){const s=SPELLS[id];return {svg:duo(id),name:nameOf(id),desc:s.desc,note:s.util?s.how+' · map spell · takes no spellbook place':s.how+' · wait '+cdOf(id)+' s'+(s.el?' · '+EL[s.el]:''),on,kind:'spell'}}
 function choice(o){
   $('chK').textContent=o.kicker||'';$('chT').textContent=o.title;$('chP').textContent=o.text||'';$('chP').hidden=!o.text;
@@ -754,14 +799,119 @@ function drawPlan(g){
   for(const r in RUN.amb)if(!RUN.ambDone[r]&&+r>=RUN.row&&+r<n){const k=FOE_DEFS[RUN.amb[r]].art,f=INK[k];if(f)fig(k,M+(f[1]>>1),yt(+r)+RH-6)}
   c.drawImage(tc,0,0);
 }
-const replan=()=>{if(screen==='map'&&RUN)drawPlan(planGeo())};
+const replan=()=>{if(screen==='map'&&RUN)drawPlan(planGeo());if(screen==='title')startHome()};
 inkImg.onload=replan;
 try{document.fonts.load('24px "Jacquard 12"').then(replan,()=>{})}catch(e){}
-window.addEventListener('resize',()=>{const cvs=$('planCv');if(screen==='map'&&RUN&&cvs&&cvs.width!==planGeo().W)showMap()});
+window.addEventListener('resize',()=>{if(screen==='title'&&HOME.g&&(HOME.g.W!==($('title').clientWidth>>1<<1)||HOME.g.H!==($('title').clientHeight>>1<<1)))startHome();const cvs=$('planCv');if(screen==='map'&&RUN&&cvs&&cvs.width!==planGeo().W)showMap()});
 function foot(x,y,way,k){
-  const parts=way==='u'?[[0,0,6,6],[1,8,4,4]]:way==='l'?[[0,0,6,6],[8,1,4,4]]:[[6,0,6,6],[0,1,4,4]];
+  const parts=way==='u'?[[0,0,6,6],[1,8,4,4]]:way==='d'?[[0,6,6,6],[1,0,4,4]]:way==='l'?[[0,0,6,6],[8,1,4,4]]:[[6,0,6,6],[0,1,4,4]];
   return '<div class="fp'+(k==null?'':' go')+'" style="left:'+x+'px;top:'+y+'px'+(k==null?'':';animation-delay:'+(k*0.32).toFixed(2)+'s')+'">'+parts.map(q=>'<i style="left:'+q[0]+'px;top:'+q[1]+'px;width:'+q[2]+'px;height:'+q[3]+'px"></i>').join('')+'</div>';
 }
+// ---------- home: the school plan with everyone's footsteps ----------
+// The whole sheet behind the title card: rooms along the top and the bottom, a corridor around a great hall, and
+// footprints with a small name tag wandering the corridors and into the rooms (his idea, 2026-12-05). Only the idea of a
+// living school plan is borrowed: our own school, rooms, names and plain tags.
+const HOME={walkers:[],timer:0,g:null,nodes:[]};
+const HOME_TOP=[{name:['Library']},{name:['Spell','Classroom'],fig:'n_spell'},{name:['Greenhouse']},{name:['Potions','Cellar'],fig:'n_potion'},{name:['Old Well']},{name:['Bell Tower']}];
+const HOME_BOT=[{name:['Dormitory'],fig:'n_dorm'},{name:['Duelling','Hall']},{name:['Vault'],fig:'chest'},{name:['Practice','Yard']},{name:['Kitchens']},{name:['Cellars']}];
+const HOME_WHO=['Pip','Bram','Odile','Prof. Vell','Prof. Sorrel','Wren'];
+const ev=v=>Math.round(v/2)*2;
+function planKit(c){
+  const R=(col,x,y,w,h)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
+  const hwall=(x0,x1,y,t)=>{t=t||PL.WL;if(x1-x0<4)return;R(PL.pale,x0,y,x1-x0,t);R(PL.ink,x0,y,x1-x0,2);R(PL.ink,x0,y+t-2,x1-x0,2);
+    for(let x=x0-x0%6;x<x1;x+=6)for(let k=0;k<(t-4)/2;k++){const xx=x+k*2;if(xx>=x0&&xx<x1-1)R(PL.mid,xx,y+2+k*2,2,2)}
+    R(PL.ink,x0,y,2,t);R(PL.ink,x1-2,y,2,t)};
+  const vwall=(x,y0,y1,t)=>{t=t||PL.WL;if(y1-y0<4)return;R(PL.pale,x,y0,t,y1-y0);R(PL.ink,x,y0,2,y1-y0);R(PL.ink,x+t-2,y0,2,y1-y0);
+    for(let y=y0-y0%6;y<y1;y+=6)for(let k=0;k<(t-4)/2;k++){const yy=y+k*2;if(yy>=y0&&yy<y1-1)R(PL.mid,x+2+k*2,yy,2,2)}
+    R(PL.ink,x,y0,t,2);R(PL.ink,x,y1-2,t,2)};
+  const block=(cx,cy)=>{R(PL.ink,cx,cy,18,18);R(PL.pale,cx+2,cy+2,14,14);for(let k=0;k<12;k+=4)R(PL.mid,cx+4+k,cy+4+k,2,2)};
+  const fig=(k,right,bottom,a)=>{const f=INK[k];if(!f||!inkImg.complete||!inkImg.naturalWidth)return;c.globalAlpha=a||1;c.drawImage(inkImg,f[0],0,f[1],f[2],right-f[1],bottom-f[2],f[1],f[2]);c.globalAlpha=1};
+  // lettering is drawn on its own sheet, then cut to hard pixels
+  const letters=(W,H,draw)=>{const tc=document.createElement('canvas');tc.width=W;tc.height=H;const t=tc.getContext('2d');t.textBaseline='alphabetic';draw(t);
+    const id=t.getImageData(0,0,W,H),p=id.data;for(let i=3;i<p.length;i+=4)p[i]=p[i]>112?255:0;t.putImageData(id,0,0);c.drawImage(tc,0,0)};
+  return {R,hwall,vwall,block,fig,letters};
+}
+function homeGeo(){
+  const sec=$('title'),card=sec.querySelector('.card'),W=Math.max(300,sec.clientWidth)>>1<<1,H=Math.max(400,sec.clientHeight)>>1<<1,ct=card.offsetTop,cb=ct+card.offsetHeight;
+  const CW=34,X0=10,X1=W-10,Y0=10,Y1=H-10,rowT=ev(Math.max(64,Math.min(150,ct-74))),rowB=ev(Math.max(64,Math.min(150,H-cb-74)));
+  const tTop=Y0+8,tBot=tTop+rowT,ctY0=tBot+6,ctY1=ctY0+CW,bBot=Y1-8,bTop=bBot-rowB,cbY1=bTop-6,cbY0=cbY1-CW;
+  const n=Math.max(2,Math.min(6,Math.round((X1-X0-16)/170))),xs=i=>ev(X0+8+i*(X1-X0-16)/n);
+  return {hallFree:ct>ctY1+44||(card.offsetLeft>X0+8+CW+150),W,H,CW,X0,X1,Y0,Y1,rowT,rowB,tTop,tBot,ctY0,ctY1,Ct:ctY0+CW/2,bTop,bBot,cbY0,cbY1,Cb:cbY0+CW/2,clX1:X0+8+CW,crX0:X1-8-CW,Cl:X0+8+CW/2,Cr:X1-8-CW/2,n,xs};
+}
+function drawHome(g){
+  const cvs=$('homeCv'),c=cvs.getContext('2d'),{W,H,X0,X1,Y0,Y1,n,xs}=g,K=planKit(c);
+  cvs.width=W;cvs.height=H;cvs.style.width=W+'px';cvs.style.height=H+'px';c.imageSmoothingEnabled=false;
+  c.drawImage(paperOf(W,H),0,0,W,H);
+  K.hwall(X0,X1,Y0,8);K.hwall(X0,X1,Y1-8,8);K.vwall(X0,Y0,Y1,8);K.vwall(X1-8,Y0,Y1,8);
+  for(const [cx,cy] of [[4,4],[W-22,4],[4,H-22],[W-22,H-22]])K.block(cx,cy);
+  const doorWall=(y)=>{let x=X0+8;for(let i=0;i<n;i++){const d=ev((xs(i)+xs(i+1))/2);K.hwall(x,d-14,y);x=d+14}K.hwall(x,X1-8,y)};
+  for(let i=1;i<n;i++){K.vwall(xs(i)-3,g.tTop,g.tBot);K.vwall(xs(i)-3,g.bTop,g.bBot)}
+  doorWall(g.tBot);doorWall(g.cbY1);
+  K.hwall(g.clX1,g.crX0,g.ctY1);K.hwall(g.clX1,g.crX0,g.cbY0-6);K.vwall(g.clX1,g.ctY1,g.cbY0);K.vwall(g.crX0-6,g.ctY1,g.cbY0);
+  for(let i=0;i<n;i++){const t=HOME_TOP[i],b=HOME_BOT[i];
+    if(g.rowT>=88&&t.fig)K.fig(t.fig,xs(i+1)-10,g.tBot-4);if(g.rowB>=88&&b.fig)K.fig(b.fig,xs(i+1)-10,g.bBot-4)}
+  K.letters(W,H,t=>{t.font='24px "Jacquard 12",Georgia,serif';t.fillStyle=PL.ink;
+    for(let i=0;i<n;i++){HOME_TOP[i].name.forEach((s,j)=>t.fillText(s,xs(i)+10,g.tTop+21+j*20));HOME_BOT[i].name.forEach((s,j)=>t.fillText(s,xs(i)+10,g.bTop+21+j*20))}
+    if(g.hallFree)t.fillText('Great Hall',g.clX1+14,g.ctY1+30)});
+}
+function homeGraph(g){
+  const N=[],A=(x,y,room)=>{N.push({x:ev(x),y:ev(y),room:!!room,nb:[]});return N.length-1},L=(a,b)=>{N[a].nb.push(b);N[b].nb.push(a)};
+  const a=A(g.Cl,g.Ct),b=A(g.Cr,g.Ct),c=A(g.Cr,g.Cb),d=A(g.Cl,g.Cb),top=[a,b],bot=[d,c];
+  for(let i=0;i<g.n;i++){const dx=(g.xs(i)+g.xs(i+1))/2;
+    let k=A(dx,g.Ct);L(k,A(dx,g.tTop+g.rowT*0.58,1));top.push(k);
+    k=A(dx,g.Cb);L(k,A(dx,g.bTop+g.rowB*0.5,1));bot.push(k)}
+  for(const line of [top,bot]){line.sort((p,q)=>N[p].x-N[q].x);for(let i=1;i<line.length;i++)L(line[i-1],line[i])}
+  L(a,d);L(b,c);return N;
+}
+function homeStep(w,now){
+  if(now<w.next)return;const N=HOME.nodes,T=N[w.to],dx=T.x-w.x,dy=T.y-w.y;
+  if(!dx&&!dy){const was=w.at;w.at=w.to;const nb=N[w.at].nb,opts=nb.length>1?nb.filter(k=>k!==was):nb;w.to=opts[Math.floor(Math.random()*opts.length)];
+    w.next=now+(N[w.at].room?1400+Math.random()*2600:0);return}
+  let way;if(dx){const m=Math.sign(dx)*Math.min(14,Math.abs(dx));w.x+=m;way=dx>0?'r':'l'}else{const m=Math.sign(dy)*Math.min(14,Math.abs(dy));w.y+=m;way=dy>0?'d':'u'}
+  w.side=-w.side;const px=w.x-6+(way==='u'||way==='d'?4*w.side:0),py=w.y-6+(way==='l'||way==='r'?4*w.side:0);
+  $('homeWalk').insertAdjacentHTML('afterbegin',foot(px,py,way).replace('class="fp"','class="fp h"'));
+  w.tag.style.left=(w.x+8)+'px';w.tag.style.top=(w.y-22)+'px';
+  w.next=now+330+Math.random()*120;
+}
+function homeTick(){if(screen!=='title'){stopHome();return}if(document.hidden)return;const now=performance.now();HOME.walkers.forEach(w=>homeStep(w,now))}
+function stopHome(){clearInterval(HOME.timer);HOME.timer=0}
+function startHome(){
+  stopHome();if(screen!=='title')return;
+  const g=HOME.g=homeGeo();drawHome(g);const N=HOME.nodes=homeGraph(g),box=$('homeWalk');box.innerHTML='';
+  const starts=shuffle(N.map((_,i)=>i).filter(i=>!N[i].room));
+  HOME.walkers=HOME_WHO.map((name,i)=>{const at=starts[i%starts.length],tag=document.createElement('div');tag.className='tag';tag.textContent=name;box.appendChild(tag);
+    const w={name,tag,at,to:N[at].nb[0],x:N[at].x,y:N[at].y,side:1,next:performance.now()+i*170};tag.style.left=(w.x+8)+'px';tag.style.top=(w.y-22)+'px';return w});
+  if(!calm)HOME.timer=setInterval(homeTick,60);
+  else HOME.walkers.forEach(w=>box.insertAdjacentHTML('afterbegin',foot(w.x-6,w.y-6,'u').replace('class="fp"','class="fp h still"')));
+}
+$('homeWalk').addEventListener('animationend',e=>{if(e.target.classList.contains('h'))e.target.remove()});
+
+// ---------- the letter: each menu comes out of an envelope and unfolds; going back folds it and seals it ----------
+const ENV_SVG='<svg width="150" height="100" shape-rendering="crispEdges"><rect width="150" height="100" fill="#e6d6b0"/><path d="M1 99L75 52L149 99" stroke="#3b2a1a" stroke-width="2" fill="none"/><rect width="150" height="2" fill="#3b2a1a"/><rect y="98" width="150" height="2" fill="#3b2a1a"/><rect width="2" height="100" fill="#3b2a1a"/><rect x="148" width="2" height="100" fill="#3b2a1a"/></svg>'
+  +'<svg class="flap" width="150" height="64" shape-rendering="crispEdges"><path d="M1 1H149L75 60Z" fill="#ddcba2" stroke="#3b2a1a" stroke-width="2"/>'
+  +'<g class="seal"><path d="M67 42h16v2h4v4h2v12h-2v4h-4v2h-16v-2h-4v-4h-2v-12h2v-4h4z" fill="#5a2e1e"/><path d="M74 46h2v6h6v2h-6v6h-2v-6h-6v-2h6z" fill="#e6c27a"/></g></svg>';
+let letT=0;
+function envAt(x,y,cls){const L=$('letter');L.querySelectorAll('.env').forEach(e=>e.remove());const e=document.createElement('div');e.className='env '+cls;e.style.left=Math.round(x)+'px';e.style.top=Math.round(y)+'px';e.innerHTML=ENV_SVG;L.appendChild(e);
+  clearTimeout(letT);letT=setTimeout(()=>{L.innerHTML=''},1000)}
+// a card taller than the screen folds around the middle of the part you can see
+function letterMid(r){const top=Math.max(r.top,0),bot=Math.min(r.bottom,innerHeight),oy=Math.round((top+bot)/2-r.top),ey=Math.round(Math.min((bot-top)*0.18,90));return [oy,ey]}
+function letterOpen(card){
+  card.classList.remove('unfold');void card.offsetWidth;const r=card.getBoundingClientRect(),[oy,ey]=letterMid(r);
+  card.style.transformOrigin='50% '+oy+'px';card.style.setProperty('--ey',ey+'px');card.classList.add('unfold');envAt(r.left+r.width/2,r.top+oy+ey,'open');
+}
+function letterClose(el,r){
+  const L=$('letter'),[oy,ey]=letterMid(r);L.querySelectorAll('.card').forEach(x=>x.remove());el.style.transformOrigin='50% '+oy+'px';
+  el.style.left=r.left+'px';el.style.top=r.top+'px';el.style.width=r.width+'px';el.style.height=r.height+'px';el.style.setProperty('--ey',ey+'px');el.classList.add('fold');
+  L.appendChild(el);envAt(r.left+r.width/2,r.top+oy+ey,'close');
+}
+function cardSnap(card){
+  const el=card.cloneNode(true),r=card.getBoundingClientRect();el.removeAttribute('id');el.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));el.classList.remove('unfold');el.setAttribute('inert','');
+  const oc=card.querySelectorAll('canvas'),cc=el.querySelectorAll('canvas');
+  oc.forEach((o,i)=>{const k=cc[i];k.width=o.width;k.height=o.height;k.style.width=o.offsetWidth+'px';k.style.height=o.offsetHeight+'px';try{k.getContext('2d').drawImage(o,0,0)}catch(e){}});
+  return {el,r};
+}
+document.addEventListener('animationend',e=>{if(e.animationName==='unfold'){e.target.classList.remove('unfold');e.target.style.transformOrigin=''}});
+
 function showMap(){
   show('map');
   const g=planGeo(),rows=RUN.rows,{W,H,M,yt}=g,RH=PL.RH,box=$('mapBox'),amb=ambushHere();
@@ -943,7 +1093,7 @@ function potionClass(left){
 
 // ---------- lab: trace a spell, brew a potion (stir, pour, heat, shake, crush) ----------
 const mini=$('mini'),mx=mini.getContext('2d');
-function labOpen(k,t,p){$('labK').textContent=k;$('labT').textContent=t;$('labP').textContent=p;show('lab');const r=mini.getBoundingClientRect();mini.width=Math.round(r.width*DPR);mini.height=Math.round(r.height*DPR)}
+function labOpen(k,t,p){$('labK').textContent=k;$('labT').textContent=t;$('labP').textContent=p;show('lab');mini.width=Math.round(mini.clientWidth*DPR);mini.height=Math.round(mini.clientHeight*DPR)}
 function traceLab(id,master){
   LAB={mode:'trace',spell:id,master:!!master,n:0,stroke:null,trail:null,done:false,miss:0};
   labOpen('Spell class',(master?'Master ':'')+SPELLS[id].name,master?'Draw the shape 3 times from memory. The guide is almost gone.':'Draw the shape 3 times. The guide fades each time.');labText();
