@@ -228,6 +228,15 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
 @keyframes crease{0%,55%{opacity:1}100%{opacity:0}}
 .fp.h.still{animation:none;opacity:1}
 @media(prefers-reduced-motion:reduce){.card.unfold,.card.fold,.env{animation:none!important}}
+.inkf{position:absolute;pointer-events:none;background:url(art/ink-idle.png) no-repeat;image-rendering:pixelated;animation:inkidle 1.36s step-end infinite}
+@keyframes inkidle{0%{background-position-x:0}22%{background-position-x:calc(var(--w)*-1)}44%{background-position-x:calc(var(--w)*-2)}56%{background-position-x:calc(var(--w)*-3)}78%{background-position-x:calc(var(--w)*-4)}}
+.bagcard.shut{animation:sink .26s .5s ease-in forwards}
+@keyframes sink{to{transform:translateY(60px);opacity:0}}
+#bag.shut{animation:dimout .26s .5s forwards}
+@keyframes dimout{to{background:rgba(20,13,8,0)}}
+.bagpic.big.close{background-position:-704px 0;animation:bagshut .4s steps(8) .16s forwards,baghop .6s ease-out .1s}
+@keyframes bagshut{to{background-position:0 0}}
+@media(prefers-reduced-motion:reduce){.inkf,.bagcard.shut,#bag.shut,.bagpic.big.close{animation:none}}
 </style>
 
 </head>
@@ -712,7 +721,7 @@ const unknown=()=>{const pool=[];for(let i=0;i<RUN.year;i++)pool.push(...YEARS[i
 const SCREENS=['title','help','map','intro','choice','lab','msg','end','pause'];
 function show(id){
   const prev=screen,move=prev!==id&&!calm,oc=move&&SCREENS.includes(prev)?$(prev).querySelector(':scope > .card'):null,snap=oc&&!$(prev).hidden?cardSnap(oc):null;
-  screen=id;$('bag').hidden=true;for(const s of SCREENS)$(s).hidden=s!==id;$('hud').hidden=id!=='duel';if(id!=='duel')$('drink').hidden=true;
+  screen=id;if(!$('bag').hidden||$('bag').classList.contains('shut')){clearTimeout(bagT);$('bag').classList.remove('shut');$('bag').querySelector('.bagcard').classList.remove('shut');$('bagPic').classList.remove('close')}$('bag').hidden=true;for(const s of SCREENS)$(s).hidden=s!==id;$('hud').hidden=id!=='duel';if(id!=='duel')$('drink').hidden=true;
   if(id==='title')startHome();else stopHome();
   if(!move)return;const nc=SCREENS.includes(id)?$(id).querySelector(':scope > .card'):null;
   if(nc)letterOpen(nc);else if(snap)letterClose(snap.el,snap.r);
@@ -735,6 +744,7 @@ function potLine(p){return QUAL[p.q]+' '+POTIONS[p.k].name.toLowerCase()}
 // One canvas on a 2 px grid (paper, hatched walls, lettering, ink figures from art/ink.png), a button over every room, and
 // footprints as small boxes on top. Nobody on the plan moves: only your own steps do. The steps you can take are black and
 // walk; the steps you took are grey and still (his choice, 2026-12-05). INK is written by art/plan.py: name -> [x, width, height].
+const INKI={"pip":[0,23,46],"bram":[48,28,49],"odile":[99,26,46],"voss":[147,26,52],"kaja":[201,32,46],"idris":[249,28,48],"raider":[299,31,51],"vell":[352,32,55],"wren":[409,33,57],"sorrel":[468,36,57],"quill":[527,33,51],"ghost":[580,32,54],"vellk":[636,34,57],"imp":[695,40,38],"wisp":[735,26,41],"troll":[778,60,63],"serpent":[843,50,49],"wolf":[894,51,46],"drake":[942,60,62]};
 const INK={"pip":[0,23,46],"bram":[25,28,47],"odile":[55,26,46],"voss":[83,26,50],"kaja":[111,32,46],"idris":[145,28,48],"raider":[175,31,51],"vell":[208,32,55],"wren":[242,33,56],"sorrel":[277,36,55],"quill":[315,33,49],"ghost":[350,32,53],"vellk":[384,33,56],"imp":[419,40,36],"wisp":[461,26,40],"troll":[489,60,61],"serpent":[551,50,47],"wolf":[603,51,46],"drake":[656,60,60],"n_spell":[718,32,30],"n_potion":[752,32,32],"n_dorm":[786,32,32],"chest":[820,42,38]};
 const inkImg=new Image();inkImg.src='art/ink.png';
 const PL={ink:'#3b2a1a',mid:'#6b5238',wash:'#a08660',pale:'#d4c198',paper:['#eee0be','#e6d6b0','#ddcba2','#d1bd92','#c0a97c','#aa9066'],RH:70,WL:6};
@@ -769,7 +779,7 @@ function paperOf(W,H){   // worn paper: three layers of soft noise cut into six 
   x.putImageData(im,0,0);return paperCv=c;
 }
 function drawPlan(g){
-  const cvs=$('planCv');if(!cvs)return;const c=cvs.getContext('2d'),{W,H,M,yt,top,bot,n}=g,{RH,WL}=PL,rows=RUN.rows;
+  const cvs=$('planCv'),live=[];if(!cvs)return live;const c=cvs.getContext('2d'),{W,H,M,yt,top,bot,n}=g,{RH,WL}=PL,rows=RUN.rows;
   cvs.width=W;cvs.height=H;cvs.style.width=W+'px';cvs.style.height=H+'px';c.imageSmoothingEnabled=false;
   c.drawImage(paperOf(W,H),0,0,W,H);
   const R=(col,x,y,w,h)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
@@ -792,13 +802,16 @@ function drawPlan(g){
   rows.forEach((row,r)=>row.forEach((nd,i)=>{
     const [x0,x1]=roomBox(g,row,i),y=yt(r),two=row.length>1,done=r<RUN.row&&RUN.picks[r]===i,skip=r<RUN.row&&!done,rm=roomOf(nd,r,done);
     if(done)[[0,6],[2,8],[4,10],[6,8],[8,6],[10,4],[12,2],[14,0]].forEach(([dx,dy])=>R(PL.ink,(two?x1-30:W-62)+dx,y+(two?8:26)+dy,4,4));
+    else if(rm.who&&!skip&&INKI[rm.fig])live.push([rm.fig,two?x1-16:W-46,y+RH-2]);
     else fig(rm.fig,two?x1-(rm.who?16:6):W-46,y+RH-2,skip?0.45:1);
     t.font='24px "Jacquard 12",Georgia,serif';t.fillStyle=skip?PL.wash:PL.ink;rm.name.forEach((s,j)=>t.fillText(s,x0+8,y+19+j*20))}));
   const id=t.getImageData(0,0,W,H),p=id.data;for(let i=3;i<p.length;i+=4)p[i]=p[i]>112?255:0;t.putImageData(id,0,0);
   // whoever still waits in ambush stands in the passage, in the way
-  for(const r in RUN.amb)if(!RUN.ambDone[r]&&+r>=RUN.row&&+r<n){const k=FOE_DEFS[RUN.amb[r]].art,f=INK[k];if(f)fig(k,M+(f[1]>>1),yt(+r)+RH-6)}
-  c.drawImage(tc,0,0);
+  for(const r in RUN.amb)if(!RUN.ambDone[r]&&+r>=RUN.row&&+r<n){const k=FOE_DEFS[RUN.amb[r]].art,f=INK[k];if(INKI[k])live.push([k,M+(INKI[k][1]>>1),yt(+r)+RH-6]);else if(f)fig(k,M+(f[1]>>1),yt(+r)+RH-6)}
+  c.drawImage(tc,0,0);return live;
 }
+// rivals who are still to come breathe on the plan: their idle clip in ink (art/ink-idle.png, INKI), as page elements over the canvas
+const idleFig=([k,right,bottom])=>{const [y,w,h]=INKI[k];return '<i class="inkf" style="left:'+(right-w)+'px;top:'+(bottom-h)+'px;width:'+w+'px;height:'+h+'px;--w:'+w+'px;background-position:0 '+(-y)+'px;animation-delay:'+(-Math.random()*1.36).toFixed(2)+'s"></i>'};
 const replan=()=>{if(screen==='map'&&RUN)drawPlan(planGeo());if(screen==='title')startHome()};
 inkImg.onload=replan;
 try{document.fonts.load('24px "Jacquard 12"').then(replan,()=>{})}catch(e){}
@@ -933,7 +946,7 @@ function showMap(){
   box.innerHTML='<div class="mapin" style="width:'+W+'px;height:'+H+'px">'+h+'</div>';
   if(amb)box.querySelector('.amb').textContent='Ambush: '+FOE_DEFS[amb].name+' blocks the way';
   box.querySelectorAll('.node.open').forEach(b=>b.onclick=()=>enterNode(+b.dataset.i));
-  drawPlan(g);
+  $('planCv').insertAdjacentHTML('afterend',drawPlan(g).map(idleFig).join(''));
   $('mapTitle').textContent='Glyphwick · Year '+RUN.year;
   $('mapStep').textContent='Step '+(RUN.row+1)+' of '+rows.length;
   $('mapHp').textContent=RUN.hp+' / '+RUN.maxHp;$('mapHpBar').style.width=(RUN.hp/RUN.maxHp*100)+'%';
@@ -984,7 +997,19 @@ function openBag(){
     try{el.querySelector('.px').animate([{transform:'translate('+dx+'px,'+dy+'px) scale(.3)',opacity:0},{opacity:1,offset:.12},{transform:'translate('+dx*0.35+'px,'+(dy*0.35-46)+'px) scale(1.15)',opacity:1,offset:.6},{transform:'translate(0,-5px) scale(1)',opacity:1,offset:.86},{transform:'none',opacity:1}],{duration:750,delay:t,fill:'backwards',easing:'ease-out'});
       el.querySelectorAll('b,span').forEach(x=>x.animate([{opacity:0},{opacity:1}],{duration:220,delay:t+640,fill:'backwards'}))}catch(e){}});
 }
-function closeBag(){$('bag').hidden=true}
+// closing plays the opening backwards: every ingredient jumps back into the bag, the flap shuts, the bag hops and the sheet sinks away
+let bagT=0;
+function closeBag(){
+  const b=$('bag'),bp=$('bagPic'),card=b.querySelector('.bagcard');if(b.hidden||b.classList.contains('shut'))return;
+  const done=()=>{clearTimeout(bagT);b.hidden=true;b.classList.remove('shut');card.classList.remove('shut');bp.classList.remove('close')};
+  if(calm){done();return}
+  bp.classList.remove('go','still');$('bagFx').innerHTML='';void bp.offsetWidth;bp.classList.add('close');b.classList.add('shut');card.classList.add('shut');
+  const m=bp.getBoundingClientRect(),mx=m.left+m.width/2,my=m.top+m.height*0.5,mats=[...b.querySelectorAll('.mat')];
+  mats.forEach((el,i)=>{const r=el.getBoundingClientRect(),dx=mx-(r.left+r.width/2),dy=my-(r.top+24),t=Math.min(i*40,160);
+    try{el.querySelector('.px').animate([{transform:'none',opacity:1},{transform:'translate('+dx*0.35+'px,'+(dy*0.35-40)+'px) scale(1.1)',opacity:1,offset:.45},{transform:'translate('+dx+'px,'+dy+'px) scale(.3)',opacity:0}],{duration:360,delay:t,fill:'forwards',easing:'ease-in'});
+      el.querySelectorAll('b,span').forEach(x=>x.animate([{opacity:1},{opacity:0}],{duration:120,fill:'forwards'}))}catch(e){}});
+  bagT=setTimeout(done,780);
+}
 $('bagBtn').onclick=openBag;$('bagClose').onclick=closeBag;$('bag').onclick=e=>{if(e.target===$('bag'))closeBag()};
 function enterNode(i){
   wake();RUN.cur=i;const n=RUN.rows[RUN.row][i],amb=ambushHere();

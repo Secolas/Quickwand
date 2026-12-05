@@ -75,6 +75,25 @@ Suggested build order: 4, 1, 5, 2, 3. The reasons are under each item.
 6. One animation per attack for the troll, the serpent and the Drake, as the Moon Wolf has.
 7. A chest opening animation.
 
+## D. Beasts on the map (his ideas, 2026-12-05)
+
+The ideas are free to use; two famous Harry Potter versions are not, so ours look and are named differently. Not built.
+
+### 1. A treasure that is a beast
+
+- **What the player sees:** a chest in the Vault, or a book in the Library, that wakes up when you try to open it. You have to beat it to get what it holds, and it holds more than a normal chest.
+- **Ours:** the **Snapjaw Chest** (a mimic, an old fantasy idea that belongs to no one): the lid is a mouth, it hops and bites. And the **Flutter Tome**: a spellbook that flaps its covers like wings and throws loose pages like blades. Not a furry book with eyes and a row of teeth that has to be strapped shut: that is the Harry Potter monster book.
+- **Rules (first guess):** about 1 chest in 5 is a Snapjaw (none in Year 1); drawing Unlock on it starts a short duel instead of opening it. Win and it drops 4 cards to pick from instead of 3, or a rare one. Lose and you lose only the chest, not the run. A Flutter Tome could sit in a Library room and drop a spell lesson (a free Spell class).
+- **To build:** two creatures in `FOE_DEFS` with their own attacks (bite, hop; page blades, flap), PixelLab art in Pip's style (about 20 generations each with idle, attacks and clips), the mimic chance in `chestNode()`, the bigger drop in `chestLoot()`, smoke checks.
+
+### 2. A thief beast that steals your money
+
+- **Needs money first:** the game has no coins yet. Coins would come from duels and chests and be spent in the shop (C, "A shop"). Until then it could steal an ingredient.
+- **Ours:** the **Glint Magpie**, a black and white bird that loves anything shiny (real magpies are known for it). Not the Niffler: no name like it, and not a small black furry digger with a duck bill and a belly pouch.
+- **What the player sees:** it swoops in on the map like an ambush, grabs part of your coins and flies off across the plan. You can chase it: a short duel where it keeps trying to escape (a timer), and a Spark or Frost that hits it makes it drop some coins. Catch it and you get your coins back plus what it stole from others.
+- **Rules (first guess):** steals 30% of your coins (at most 40); escapes after 12 seconds; every hit drops 5; beating it returns everything plus 10. Appears at most once a year, from Year 2.
+- **To build:** coins (`META.coins`, shown in the bag and on the map header), the shop, then the magpie (art about 20 generations, an escape timer in the duel, a coin drop effect).
+
 ## C. Later
 
 - Creatures class: a search for a familiar, one kept per run (owl shows the next spell, toad takes a hit, fox boosts fire).

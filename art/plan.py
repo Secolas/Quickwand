@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Pictures for the map screen, made from art that already exists (no PixelLab):
+   art/ink-idle.png  every rival's 5 idle frames in ink, one row each, for the figures that breathe on the plans (INKI line)
    art/ink.png   every rival's first frame and the room drawings as ink-and-wash figures for the paper plan
    art/bag.png   the satchel opening, 9 frames of 44 x 56, cut from art/raw/bag/open.png
    art/paper.png a seamless tile of the same worn paper, for every card and box (120 px, shown at 240 px: a 2 px grid)
@@ -40,11 +41,29 @@ def main():
     sheet.save(os.path.join(HERE, 'ink.png'))
     js = 'const INK=' + json.dumps(where, separators=(',', ':')) + ';'
     html, n = re.subn(r'const INK=\{.*?\};', lambda m: js, html, count=1); assert n == 1, 'no INK line in index.html'
+    html = idle(html)
     open(os.path.join(ROOT, 'index.html'), 'w').write(html)
     bag = Image.open(os.path.join(HERE, 'raw', 'bag', 'open.png')).convert('RGBA'); out = Image.new('RGBA', (44 * 9, 56), (0, 0, 0, 0))
     for i in range(9): out.paste(bag.crop((i * 64 + 10, 4, i * 64 + 54, 60)), (i * 44, 0))
     out.save(os.path.join(HERE, 'bag.png'))
     print('ink.png', sheet.size, len(where), 'figures · bag.png', out.size)
+
+def idle(html):
+    """each rival's idle clip (row 0, 5 frames) in ink, cut to one box that holds all five so they line up; one row per rival"""
+    rows = []
+    for k in json.load(open(os.path.join(HERE, 'meta.json'))):
+        sh = Image.open(os.path.join(HERE, k + '.png')).convert('RGBA'); fr = [sh.crop((i * 64, 0, i * 64 + 64, 64)) for i in range(5)]
+        bb = [f.getbbox() for f in fr]; box = (min(b[0] for b in bb), min(b[1] for b in bb), max(b[2] for b in bb), max(b[3] for b in bb))
+        rows.append((k, [inked(f.crop(box)) for f in fr]))
+    W = max(5 * f[0].width for _, f in rows); out = Image.new('RGBA', (W, sum(f[0].height + 2 for _, f in rows)), (0, 0, 0, 0)); where, y = {}, 0
+    for k, f in rows:
+        for i, im in enumerate(f): out.paste(im, (i * im.width, y))
+        where[k] = [y, f[0].width, f[0].height]; y += f[0].height + 2
+    out.save(os.path.join(HERE, 'ink-idle.png'))
+    js = 'const INKI=' + json.dumps(where, separators=(',', ':')) + ';'
+    if 'const INKI=' in html: html = re.sub(r'const INKI=\{.*?\};', lambda m: js, html, count=1)
+    else: html = html.replace('const INK=', js + '\nconst INK=', 1)
+    print('ink-idle.png', out.size); return html
 
 def paper_tile(n=120, seed=7):
     """value noise on lattices that wrap around, so the tile repeats without a seam; only the four light tans, so text stays readable"""

@@ -439,6 +439,12 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   await m.click('#msgBtn');
   const fold=await m.evaluate(()=>({scr:__qw.screen,card:!!document.querySelector('#letter .card.fold'),ids:document.querySelectorAll('#letter [id]').length,env:!!document.querySelector('#letter .env.close')}));
   ok(fold.scr==='map'&&fold.card&&fold.env&&fold.ids===0,'letter: going to the map folds the card back into the envelope '+JSON.stringify(fold));
+  await m.waitForTimeout(1000);
+  const idl=await m.evaluate(()=>{const f=[...document.querySelectorAll('#mapBox .inkf')];return {n:f.length,anim:f[0]&&getComputedStyle(f[0]).animationName}});
+  ok(idl.n>=3&&idl.anim==='inkidle','map: the rivals still to come breathe in ink '+JSON.stringify(idl));
+  await m.click('#bagBtn');await m.waitForTimeout(1900);await m.click('#bagClose');
+  ok(await m.evaluate(()=>document.getElementById('bag').classList.contains('shut')&&document.getElementById('bagPic').classList.contains('close')),'bag: closing plays the flap shutting');
+  await m.waitForTimeout(1000);ok(!(await m.isVisible('#bag')),'bag: then the sheet is gone');
   const n0=await m.evaluate(()=>document.querySelectorAll('#homeWalk .fp').length);await m.waitForTimeout(700);
   ok(await m.evaluate(n=>document.querySelectorAll('#homeWalk .fp').length<=n,n0),'home: nobody walks while the title is closed');
 
