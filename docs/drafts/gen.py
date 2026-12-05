@@ -19,6 +19,7 @@ body{margin:0}
 @keyframes qw-pa{0%{opacity:.9}50%{opacity:.15}100%{opacity:.9}}
 @keyframes qw-pb{0%{opacity:.15}50%{opacity:.9}100%{opacity:.15}}
 @keyframes qw-ring{0%{transform:scale(.6);opacity:.9}100%{transform:scale(2.1);opacity:0}}
+@keyframes qw-glow2{0%{box-shadow:0 0 0 0 rgba(91,63,209,.55)}100%{box-shadow:0 0 0 6px rgba(91,63,209,0)}}
 @keyframes qw-glow{0%{box-shadow:0 0 0 0 rgba(157,140,255,.55)}100%{box-shadow:0 0 0 7px rgba(157,140,255,0)}}
 @media (prefers-reduced-motion: reduce){*{animation:none!important}}
 """
@@ -161,10 +162,43 @@ def plan(skin):
     o.append(walker(S, 34, int(cy(2)) + 17, 'c_imp', 40, 36, 150, 9, 'Imp · ambush', -1))
     return ('<div style="position: relative; width: %dpx; height: %dpx; border-radius: 8px; background: %s; overflow: hidden">%s</div>' % (PW, PH, S['sheet'], '\n'.join(o)))
 
+# ---- the paper plan as pixel art (planpx.py draws the sheet; only your own steps are added here, and only they move) ----
+import planpx
+VIO, INKM = '#5b3fd1', '#6b5238'
+def foot_px(x, y, way, col, style=''):
+    """a blocky footprint on the 2 px grid: way is 'u', 'l' or 'r'"""
+    if way == 'u': parts = ((0, 0, 6, 6), (1, 8, 4, 4))
+    elif way == 'l': parts = ((0, 0, 6, 6), (8, 1, 4, 4))
+    else: parts = ((6, 0, 6, 6), (0, 1, 4, 4))
+    return '<div style="position: absolute; left: %dpx; top: %dpx; width: 12px; height: 12px; %s">%s</div>' % (x, y, style, ''.join(
+        '<div style="position: absolute; left: %dpx; top: %dpx; width: %dpx; height: %dpx; background: %s"></div>' % (a, b, c, d, col) for a, b, c, d in parts))
+def plan_px():
+    yt, o = planpx.yt, []
+    o.append(img('plan', 358, 644, 'Floor plan of Glyphwick on old paper', 'position: absolute; left: 0; top: 0;'))
+    here_y = yt(1) + 30
+    # walked: from the entrance up the passage, and into the classroom
+    y = 618; side = 1
+    while y > here_y + 16: o.append(foot_px(176 + 5 * side, y, 'u', INKM, 'opacity: .75;')); side = -side; y -= 14
+    for i, x in enumerate((132, 118)): o.append(foot_px(x, yt(1) + 28 + (5 if i % 2 else -5), 'l', INKM, 'opacity: .75;'))
+    # where you can walk now: up the passage, then through either door
+    steps = []; y = here_y - 20; side = 1
+    while y > yt(2) + 34: steps.append((176 + 5 * side, y, 'u')); side = -side; y -= 14
+    n = len(steps)
+    for i, x in enumerate((154, 140, 126)): steps.append((x, yt(2) + 28 + (5 if i % 2 else -5), 'l', n + i))
+    for i, x in enumerate((194, 208, 222)): steps.append((x, yt(2) + 28 + (5 if i % 2 else -5), 'r', n + i))
+    for i, st in enumerate(steps):
+        k = st[3] if len(st) > 3 else i
+        o.append(foot_px(st[0], st[1], st[2], VIO, 'animation: qw-step 4.2s linear %.2fs infinite both;' % (k * 0.32)))
+    for x0, lab in ((18, 'Practice yard'), (206, 'Vault')):
+        o.append('<button aria-label="%s, open" style="position: absolute; left: %dpx; top: %dpx; width: 134px; height: 70px; box-sizing: border-box; padding: 0; background: transparent; border: 2px solid %s; border-radius: 0; animation: qw-glow2 1.6s ease-out infinite"></button>' % (lab, x0, yt(2), VIO))
+    o.append('<div style="position: absolute; left: 173px; top: %dpx; width: 12px; height: 12px"><div style="position: absolute; left: -2px; top: -2px; width: 16px; height: 16px; box-sizing: border-box; border: 2px solid %s; animation: qw-ring 1.6s ease-out infinite"></div><div style="position: absolute; left: 0; top: 0; width: 12px; height: 12px; box-sizing: border-box; background: %s; border: 2px solid #eee0be"></div></div>' % (here_y, VIO, VIO))
+    o.append('<div style="position: absolute; left: 190px; top: %dpx; font: 700 12px %s; color: %s; background: #eee0be; padding: 0 3px">You</div>' % (here_y + 14, PIX, VIO))
+    return '<div style="position: relative; width: 358px; height: 644px; flex: none; border-radius: 6px; overflow: hidden">%s</div>' % '\n'.join(o)
+
 def phone(inner, pad='16px 16px 12px'):
     return '<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; background: %s; color: %s; font-family: Inter, sans-serif; display: flex; flex-direction: column; padding: %s; gap: 8px">%s</div>' % (BG, TEXT, pad, inner)
 
-def map_board(skin): return phone(header() + plan(skin) + bottom_bar())
+def map_board(skin): return phone(header() + (plan_px() if skin == 'paper' else plan(skin)) + bottom_bar())
 
 # ---- the bag opens: flap flips up, sparkles, ingredients fly out to their boxes ----
 MATLIST = [('water', 4, 'Spring water'), ('sunleaf', 2, 'Sunleaf'), ('moth', 3, 'Moth wing'), ('cinder', 1, 'Cinder salt'), ('sparkroot', 2, 'Sparkroot'), ('ironbark', 1, 'Ironbark')]
@@ -214,7 +248,7 @@ def bag_board_dc():
     sheet = bag_sheet('onClick="{{ toggle }}"').replace('<div style="flex: 1; min-height: 0; box-sizing: border-box;', '<div style="position: absolute; left: 0; top: 0; width: 358px; height: 644px; box-sizing: border-box;', 1)
     assert 'position: absolute; left: 0; top: 0; width: 358px; height: 644px' in sheet
     hint = '<div style="position: absolute; right: 0; top: -14px; font: 600 11px Inter, sans-serif; color: #12131a; background: %s; padding: 3px 8px; border-radius: 6px; display: {{ hintShow }}">Tap the bag</div>' % ACC
-    area = '<div style="position: relative; width: 358px; height: 644px; flex: none">%s%s<div style="display: {{ sheetShow }}">%s</div></div>' % (plan('night'), hint, sheet)
+    area = '<div style="position: relative; width: 358px; height: 644px; flex: none">%s%s<div style="display: {{ sheetShow }}">%s</div></div>' % (plan_px(), hint, sheet)
     return phone(header(False, 'onClick="{{ toggle }}"') + area + bottom_bar())
 BAG_SCRIPT = """class Component extends DCLogic {
   constructor(props) { super(props); this.state = { open: false }; }
@@ -251,8 +285,7 @@ def icon_board():
     return '<div style="width: 390px; height: 260px; box-sizing: border-box; background: %s; color: %s; font-family: Inter, sans-serif; display: flex; align-items: center; justify-content: center; gap: 36px">%s%s</div>' % (BG, TEXT, one('baga', 'A · with a handle'), one('bagb', 'B · with a strap'))
 
 BOARDS = [
-    ('PlanNight', 'Map · school plan, dark (recommended)', 844, lambda: map_board('night')),
-    ('PlanPaper', 'Map · school plan, on paper', 844, lambda: map_board('paper')),
+    ('PlanPaper', 'Map · paper plan in pixel art, your steps only', 844, lambda: map_board('paper')),
     ('Bag', 'The bag · tap it to open', 844, bag_board),
     ('DuelBoxes', 'Duel · little boxes', 844, duel_board),
 ]
