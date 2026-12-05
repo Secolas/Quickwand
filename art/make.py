@@ -76,9 +76,9 @@ C={
           'bite':dict(zoom=0.4,out_a='it thrusts its head straight at the camera with its jaws wide open, showing all its fangs very close to the viewer, then snaps its jaws shut hard, then pulls its head back'),
           'howl':dict(up_a='it lifts its head, points its muzzle straight up at the sky and takes a deep breath, its chest swelling, and stays in that pose',
                       out_a='it howls loudly with its muzzle pointing up and its mouth open, pale rings of sound spreading out from its mouth, then lowers its head again')}),
- 'drake':dict(kind='beast',size=(60,60),who='small red dragon, wings half spread, orange belly, two horns, smoke from the nostrils, sitting upright',
+ 'drake':dict(kind='beast',size=(60,60),who='fierce adult dragon, lean and muscular, dark crimson scales with a dull ember orange belly, narrow glowing yellow eyes, long sharp horns, jaws open in a snarl showing fangs, big tattered wings spread wide, crouching on four clawed legs ready to strike, menacing, dark muted colours, not cute',
    up_a='it rears up, spreads its wings wide and draws its head back, fire glowing in its open mouth',out_a='it thrusts its head forward at the camera and breathes a burst of bright fire straight toward the viewer, then closes its mouth',
-   sleep='it curls its tail around itself, lowers its head and falls asleep, a little smoke rising from its nostrils',beaten='it is defeated: it collapses on the ground with its wings limp, eyes shut',cheer='it wins: it spreads its wings and roars at the sky with a puff of fire'),
+   sleep='it folds its wings, lowers its head to the ground and falls asleep, eyes closed',beaten='it is defeated: it collapses on the ground with its wings limp, eyes shut',cheer='it wins: it spreads its wings and roars at the sky with a puff of fire'),
 }
 def prompt(id):
     c=C[id];return c['who']+', '+(c['hold']+', '+HUMAN if c['kind']!='beast' else BEAST)
