@@ -1,0 +1,33 @@
+# Quickwand art guide
+
+Status: **proposed on 2026-12-05, waiting for Laz's yes.** He asked for one reference style for the whole world ("like Balatro, Dave the Diver") and said Pip's art is the one he likes. Until he approves, only the Well Serpent has been redone this way.
+
+Proof picture: `docs/style/pip-style-proof.png` (today's three styles above, the same cast drawn from Pip below).
+
+## The reference
+
+**Pip** (`art/pip-base.png`, 32 x 48). Odile and Bram (`art/raw/odile/base.png`, `art/raw/bram/base.png`) are in the same look and are used as the second and third style pictures.
+
+## Rules read off Pip
+
+1. One dark outline, one pixel wide, around the whole figure. No outline in a second colour, no glow baked into the picture.
+2. Few flat colours: each material has a base tone, one shadow and at most one highlight. No dithering, no speckle noise, no gradients.
+3. Soft, slightly muted colours. Nothing neon except eyes and magic.
+4. Front view: the rival faces the player (his rule from the first day).
+5. Normal body proportions, no big heads on adults (his rule). Students may be a little rounder.
+6. One pixel size for everyone: characters are drawn at 32 x 48 (students), about 36 x 56 (adults) and up to 60 x 60 (large creatures), and all are shown at the same scale, so a pixel is the same size on every rival.
+7. The picture holds only the character. No scenery in the sprite (the old serpent had a well baked in, which is why it looked odd in front of a backdrop).
+8. Friendly storybook mood even for monsters: dangerous by shape and expression, not by gore or realistic texture.
+
+## How to make a new character in this style
+
+1. `python3 art/style.py <name> 60 3 "<what it is>"`: 16 candidates from PixelLab's style tool with Pip, Odile and Bram as the style (10 to 12 generations a call). The contact sheet is `art/raw/style/<name>.png`.
+2. Pick one, crop it to its outline, save it as `art/raw/<id>/base.png` (keep the old files in `art/raw/<id>_old/`).
+3. `python3 art/make.py anim <id>` (7 clips, 7 generations), look at every frame, set mouth or wand points in `art/raw/<id>/fix.json`.
+4. `python3 art/make.py build <id>` and `python3 art/install.py`.
+5. Both test suites, then show him a screenshot before and after.
+
+## Not decided yet
+
+- Backdrops and spell effects were not made from Pip. Whether the style tool can do a 384 x 192 room is untested.
+- The interface (fonts, frames) is not covered here; see item B5 in `docs/roadmap.md`.
