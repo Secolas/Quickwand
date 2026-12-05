@@ -384,7 +384,7 @@ const FOES={
   tail:{wind:1.5,travel:1.3,dmg:8,col:'#4f9a6c',core:'#d8ffe6',label:'TAIL LASH',volley:[0],gap:0,big:1.5,heavy:1,look:'swipe',tip:'Tail lash: Parry only blocks half. Stop it, or parry at the last moment.'},
   lunge:{wind:0.55,travel:0.85,dmg:4,col:'#c4c6d2',core:'#ffffff',label:'LUNGE',volley:[0],gap:0,look:'claw',tip:'Lunge: very fast. Parry as soon as you see it.'},
   howl:{wind:0.8,travel:1.0,dmg:2,col:'#8fd8ff',core:'#eaf8ff',label:'HOWL',volley:[-0.18,0,0.18],gap:0.3,look:'ring',tip:'Howl: three fast shots.'},
-  bite:{wind:1.3,travel:1.2,dmg:8,col:'#ff5a3d',core:'#ffd0a0',label:'BITE',volley:[0],gap:0,big:1.5,heavy:1,look:'claw',tip:'Bite: Parry only blocks half. Stop it, or parry at the last moment.'},
+  bite:{wind:1.3,travel:1.2,dmg:8,col:'#ff5a3d',core:'#ffd0a0',label:'BITE',volley:[0],gap:0,big:1.5,heavy:1,look:'fang',tip:'Bite: Parry only blocks half. Stop it, or parry at the last moment.'},
   breath:{wind:1.1,travel:1.1,dmg:2,col:'#ff8a3d',core:'#ffe1a0',label:'FIRE BREATH',volley:[-0.2,-0.1,0,0.1,0.2],gap:0.2,tip:'Fire breath: five shots in a row. Parry as the first one lands, or blow them away with Gust.'},
   wing:{wind:0.9,travel:1.0,dmg:3,col:'#c4c6d2',core:'#ffffff',label:'WING BEAT',volley:[0],gap:0,look:'ring',tip:'Wing beat: parry it.'},
   guard:{tip:'Shield: it blocks your spells for a moment. Storm breaks it, Unlock opens it.'},
@@ -967,8 +967,9 @@ function drawSprite(c,def,x,y,px,o){
 }
 // Rivals drawn by PixelLab instead of in code: one sheet per rival (art/<id>.png), 64 px frames, one row per clip (ROW).
 // g = the row of the ground under the feet, top = the highest row the body reaches while charging, box = the body in the first frame, tips = where the wand tip (or the mouth) is:
-// at rest, raised while charging, and pointed at you. Written by art/install.py from art/meta.json.
-const ART={pip:{g:63,top:2,box:[20,17,43,63],tips:{rest:[29,57],up:[22.5,4],out:[44,40]}},bram:{g:63,top:2,box:[16,16,44,63],tips:{rest:[32,45],up:[20.0,6],out:[32,39]}},odile:{g:63,top:4,box:[18,17,44,63],tips:{rest:[32,46],up:[21.5,7],out:[32,40]}},voss:{g:63,top:2,box:[19,13,45,63],tips:{rest:[32,44],up:[20.5,4],out:[32,38]}},kaja:{g:63,top:0,box:[16,17,48,63],tips:{rest:[32,46],up:[23.0,6],out:[31.2,31.3]}},idris:{g:64,top:4,box:[16,16,44,64],tips:{rest:[32,46],up:[20.5,9],out:[32,40]}},raider:{g:63,top:1,box:[16,12,47,63],tips:{rest:[32,43],up:[20.0,4],out:[32,37]}},vell:{g:64,top:0,box:[16,8,48,64],tips:{rest:[32,42],up:[27.5,4],out:[26.7,12.4]}},wren:{g:64,top:1,box:[16,8,49,64],tips:{rest:[32,42],up:[32.5,8],out:[32.0,17.1]}},sorrel:{g:63,top:2,box:[14,8,50,63],tips:{rest:[32,41],up:[24.2,6],out:[32,35]}},quill:{g:62,top:2,box:[15,13,48,62],tips:{rest:[32,43],up:[24.5,6],out:[32,37]}},ghost:{g:62,top:6,box:[16,6,48,59],tips:{rest:[32,38],up:[24.5,8],out:[31.5,35.2]}},vellk:{g:64,top:0,box:[15,8,48,64],tips:{rest:[32,42],up:[24.0,2],out:[30.3,21.9]}},imp:{g:60,top:7,box:[17,34,48,60],tips:{rest:[32,53],up:[30,22],out:[30.4,19.1]}},wisp:{g:64,top:7,box:[19,18,45,58],tips:{rest:[32,44],up:[32,30],out:[31,28]}},troll:{g:62,top:5,box:[5,6,59,62],tips:{rest:[32,40],up:[50,16],out:[32,44]}},serpent:{g:64,top:3,box:[8,4,56,64],tips:{rest:[32,40],up:[32,25],out:[27.4,29.8]}},wolf:{g:63,top:6,box:[8,17,59,63],tips:{rest:[32,46],up:[31,36],out:[31,38]}},drake:{g:61,top:3,box:[4,6,60,61],tips:{rest:[32,39],up:[32,26],out:[32,38]}}};
+// at rest, raised while charging, and pointed at you. moves = attacks with their own row (wind-up and strike), and zoom = how far
+// the rival also jumps at you on that strike. Written by art/install.py from art/meta.json.
+const ART={pip:{g:63,top:2,box:[20,17,43,63],tips:{rest:[29,57],up:[22.5,4],out:[44,40]}},bram:{g:63,top:2,box:[16,16,44,63],tips:{rest:[32,45],up:[20.0,6],out:[32,39]}},odile:{g:63,top:4,box:[18,17,44,63],tips:{rest:[32,46],up:[21.5,7],out:[32,40]}},voss:{g:63,top:2,box:[19,13,45,63],tips:{rest:[32,44],up:[20.5,4],out:[32,38]}},kaja:{g:63,top:0,box:[16,17,48,63],tips:{rest:[32,46],up:[23.0,6],out:[31.2,31.3]}},idris:{g:64,top:4,box:[16,16,44,64],tips:{rest:[32,46],up:[20.5,9],out:[32,40]}},raider:{g:63,top:1,box:[16,12,47,63],tips:{rest:[32,43],up:[20.0,4],out:[32,37]}},vell:{g:64,top:0,box:[16,8,48,64],tips:{rest:[32,42],up:[27.5,4],out:[26.7,12.4]}},wren:{g:64,top:1,box:[16,8,49,64],tips:{rest:[32,42],up:[32.5,8],out:[32.0,17.1]}},sorrel:{g:63,top:2,box:[14,8,50,63],tips:{rest:[32,41],up:[24.2,6],out:[32,35]}},quill:{g:62,top:2,box:[15,13,48,62],tips:{rest:[32,43],up:[24.5,6],out:[32,37]}},ghost:{g:62,top:6,box:[16,6,48,59],tips:{rest:[32,38],up:[24.5,8],out:[31.5,35.2]}},vellk:{g:64,top:0,box:[15,8,48,64],tips:{rest:[32,42],up:[24.0,2],out:[30.3,21.9]}},imp:{g:60,top:7,box:[17,34,48,60],tips:{rest:[32,53],up:[30,22],out:[30.4,19.1]}},wisp:{g:64,top:7,box:[19,18,45,58],tips:{rest:[32,44],up:[32,30],out:[31,28]}},troll:{g:62,top:5,box:[5,6,59,62],tips:{rest:[32,40],up:[50,16],out:[32,44]}},serpent:{g:64,top:3,box:[8,4,56,64],tips:{rest:[32,40],up:[32,25],out:[27.4,29.8]}},wolf:{g:63,top:6,box:[8,17,59,63],tips:{rest:[32,46],up:[31,36],out:[31,38]},moves:{lunge:{row:6,zoom:0.55},bite:{row:7,zoom:0.4},howl:{row:8}}},drake:{g:61,top:3,box:[4,6,60,61],tips:{rest:[32,39],up:[32,26],out:[32,38]}}};
 for(const k in ART){ART[k].img=new Image();ART[k].img.src='art/'+k+'.png'}
 const ROW={idle:0,cast:1,hurt:2,sleep:3,beaten:4,cheer:5};
 const artOf=d=>{const A=d.art&&ART[d.art];return A&&A.img.complete&&A.img.naturalWidth?A:null};
@@ -979,24 +980,27 @@ function artPose(e){
   if(S.phase==='end'&&e.hp<=0)return [ROW.beaten,Math.min(8,Math.floor(set('beaten')/0.11))];
   if(S.phase==='end'&&S.p.hp<=0){const t=set('cheer');return [ROW.cheer,t<0.3?Math.floor(t/0.1):3+Math.floor((t-0.3)/0.17)%2]}
   if(e.st==='frozen'){if(!e.asleep){e.anK='ice';return [ROW.idle,0]}const t=set('sleep');return [ROW.sleep,t<0.6?Math.floor(t/0.12):5+Math.floor((t-0.6)/0.5)%2]}
-  if(e.st==='wind'&&e.spell){const t=set('wind');return [ROW.cast,t<0.32?Math.floor(t/0.08):4+Math.floor((t-0.32)/0.2)%2]}
+  const A=e.def.art&&ART[e.def.art],mv=k=>A&&A.moves&&A.moves[k];
+  if(e.st==='wind'&&e.spell){const t=set('wind');e.anMove=e.spell;return [mv(e.spell)?mv(e.spell).row:ROW.cast,t<0.32?Math.floor(t/0.08):4+Math.floor((t-0.32)/0.2)%2]}
   if(e.flash>0.15&&e.anK==='hurt')e.anK='';
   if(e.flash>0||e.st==='stagger'||e.anK==='hurt'){const n=Math.floor(set('hurt')/0.08);if(e.st==='stagger')return [ROW.hurt,Math.min(3,n)];if(n<7)return [ROW.hurt,n];e.anK=''}
-  if(e.flick>0||e.anK==='out'){const t=set('out');if(t<0.5)return [ROW.cast,t<0.08?6:t<0.28?7:t<0.4?8:9];e.anK=''}
+  if(e.flick>0||e.anK==='out'){const t=set('out');if(t<0.5)return [mv(e.anMove)?mv(e.anMove).row:ROW.cast,t<0.08?6:t<0.28?7:t<0.4?8:9];e.anK=''}
   const t=set('idle')%1.36;return [ROW.idle,t<0.3?0:t<0.6?1:t<0.76?2:t<1.06?3:4];
 }
+// How far a creature is into its jump at you (0 to 1 and back), for an attack with zoom
+function artJump(e,A){const m=A.moves&&A.moves[e.anMove];if(e.anK!=='out'||!m||!m.zoom)return 0;const t=performance.now()/1000-e.anT;return t>=0.45?0:Math.sin(Math.PI*Math.pow(t/0.45,0.6))*m.zoom}
 // x = the middle, y = the ground under the feet
 function drawArt(c,A,row,fr,x,y,s,o){
   let src=A.img,sx=fr*64,sy=row*64;
   if(o.flash||o.frozen){const t=A.tmp||(A.tmp=document.createElement('canvas'));t.width=t.height=64;const g=t.getContext('2d');
     g.drawImage(A.img,sx,sy,64,64,0,0,64,64);g.globalCompositeOperation='source-atop';g.fillStyle=o.flash?'rgba(255,255,255,.9)':'rgba(159,217,245,.62)';g.fillRect(0,0,64,64);src=t;sx=sy=0}
-  const sm=c.imageSmoothingEnabled;c.imageSmoothingEnabled=false;c.drawImage(src,sx,sy,64,64,Math.round(x-32*s+(o.shk||0)),Math.round(y-A.g*s),64*s,64*s);c.imageSmoothingEnabled=sm;
+  const sm=c.imageSmoothingEnabled;c.imageSmoothingEnabled=false;c.drawImage(src,sx,sy,64,64,Math.round(x-32*s+(o.shk||0)),Math.round(y-A.g*s+(o.dy||0)),64*s,64*s);c.imageSmoothingEnabled=sm;
 }
 const PX=()=>Math.max(4,Math.floor(Math.min(W*0.5/16,H*0.3/22)));
 function foePos(){const px=PX();const w=16*px,h=22*px;return {x:Math.round(W/2-w/2),y:Math.round(H*0.47-h),w,h,px}}
 const foePose=()=>{const e=S.e;return {wk:e.st==='wind'&&e.spell?1-Math.max(0,e.t)/e.windMax:0,fl:e.flick>0?e.flick/0.22:0}};
 const tipPos=()=>{const f=foePos(),d0=S.e.def,ps=foePose(),A=artOf(d0);let t;
-  if(A){const e=S.e,s=artScale(f),T=A.tips,k=e.st==='wind'&&e.spell?Math.min(1,(e.windMax-Math.max(0,e.t))/0.32):0;t=ps.fl?T.out:[T.rest[0]+(T.up[0]-T.rest[0])*k,T.rest[1]+(T.up[1]-T.rest[1])*k];
+  if(A){const e=S.e,s=artScale(f),M=A.moves&&A.moves[e.st==='wind'?e.spell:e.anMove],T=M&&M.tips?Object.assign({},A.tips,M.tips):A.tips,k=e.st==='wind'&&e.spell?Math.min(1,(e.windMax-Math.max(0,e.t))/0.32):0;t=ps.fl?T.out:[T.rest[0]+(T.up[0]-T.rest[0])*k,T.rest[1]+(T.up[1]-T.rest[1])*k];
     return {x:f.x+f.w/2+(t[0]-32)*s,y:f.y+f.h+(t[1]-A.g)*s}}
   if(d0.tip)t=d0.tip;else if(wandOf(d0)){const ws=wandPts(d0,ps.wk,ps.fl),l=ws[ws.length-1];t=[l[0]+0.5,l[1]+0.5]}else t=[1.5,1.2+Math.round(ps.fl*1.4)-Math.round(ps.wk*2)];
   return {x:f.x+t[0]*f.px,y:f.y+t[1]*f.px}};
@@ -1231,7 +1235,7 @@ function label(text,col,y,size=26){text=noLig(text);ctx.font='700 '+size+"px 'Pi
 function drawFoe(){
   const e=S.e,f=foePos(),px=f.px,ps=foePose(),A=artOf(e.def),bob=A?0:ps.wk||ps.fl?Math.round((ps.fl*0.7-ps.wk*0.5)*px):e.st==='idle'?Math.round(Math.sin(S.clock*3)*px*0.25):0,top=A?Math.min(f.y-18,f.y+f.h+(A.tips.up[1]-A.g)*artScale(f)-30,f.y+f.h+(A.top-A.g)*artScale(f)-12):f.y-18;
   ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(f.x+f.w/2,f.y+f.h,f.w*0.45,px*1.2,0,0,TAU);ctx.fill();
-  if(A){const q=artPose(e);drawArt(ctx,A,q[0],q[1],f.x+f.w/2,f.y+f.h,artScale(f),{flash:e.flash>0,frozen:e.st==='frozen'&&!e.asleep,shk:e.flash>0?(Math.random()-0.5)*px:0})}
+  if(A){const q=artPose(e),j=artJump(e,A);drawArt(ctx,A,q[0],q[1],f.x+f.w/2,f.y+f.h,artScale(f)*(1+j),{dy:j*f.h*0.55,flash:e.flash>0,frozen:e.st==='frozen'&&!e.asleep,shk:e.flash>0?(Math.random()-0.5)*px:0})}
   else drawSprite(ctx,e.def,f.x,f.y,px,{flash:e.flash>0,frozen:e.st==='frozen'&&!e.asleep,bob,wk:ps.wk,fl:ps.fl,shk:e.flash>0?(Math.random()-0.5)*px:0});
   const tip=tipPos();
   if(e.st==='wind'&&e.spell){const F=FOES[e.spell],k=1-Math.max(0,e.t)/e.windMax;
@@ -1251,6 +1255,9 @@ function foeShot(s,x,y,r){
     ctx.fillStyle=s.core;ctx.beginPath();ctx.arc(x-r*0.25,y+r*0.2,r*0.22,0,TAU);ctx.fill()}
   else if(L==='claw'){ctx.globalAlpha=0.3;glow(x,y,r*0.9,s.col,s.col);ctx.globalAlpha=1;ctx.strokeStyle=s.core;ctx.lineWidth=Math.max(3,r*0.2);
     for(let i=-1;i<=1;i++){ctx.beginPath();ctx.moveTo(x+i*r*0.65+r*0.45,y-r*1.1);ctx.quadraticCurveTo(x+i*r*0.65+r*0.1,y,x+i*r*0.65-r*0.45,y+r*1.1);ctx.stroke()}}
+  else if(L==='fang'){ctx.globalAlpha=0.3;glow(x,y,r*0.9,s.col,s.col);ctx.globalAlpha=1;const gap=r*(0.18+0.3*Math.abs(Math.sin(s.t*9))),w=r*0.42;   // two rows of teeth that snap as they come
+    for(const d of [-1,1]){ctx.fillStyle=s.col;ctx.fillRect(x-w*2.2,y+d*(gap+r*0.75)-r*0.09,w*4.4,r*0.18);ctx.fillStyle=s.core;
+      for(let i=0;i<4;i++){const tx=x+(i-1.5)*w*1.1,big=i===0||i===3?1:0.72;ctx.beginPath();ctx.moveTo(tx-w*0.5,y+d*(gap+r*0.7));ctx.lineTo(tx+w*0.5,y+d*(gap+r*0.7));ctx.lineTo(tx,y+d*(gap+r*0.7-r*0.75*big));ctx.closePath();ctx.fill()}}}
   else if(L==='swipe'){ctx.globalAlpha=0.3;glow(x,y,r*0.9,s.col,s.col);ctx.globalAlpha=1;ctx.strokeStyle=s.col;ctx.lineWidth=Math.max(5,r*0.5);ctx.beginPath();ctx.arc(x,y+r*0.9,r*1.5,Math.PI*1.15,Math.PI*1.85);ctx.stroke();
     ctx.strokeStyle=s.core;ctx.lineWidth=Math.max(2,r*0.14);ctx.beginPath();ctx.arc(x,y+r*0.9,r*1.5,Math.PI*1.2,Math.PI*1.8);ctx.stroke()}
   else if(L==='ring'){ctx.strokeStyle=s.col;ctx.lineWidth=Math.max(2,r*0.12);for(let i=0;i<3;i++){ctx.globalAlpha=1-i*0.3;ctx.beginPath();ctx.arc(x,y,r*(0.45+i*0.38),0,TAU);ctx.stroke()}ctx.globalAlpha=1}

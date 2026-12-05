@@ -69,7 +69,13 @@ C={
    sleep='it falls asleep: its eyes close and its head sinks down and rests on the edge of the well',beaten='it is defeated: its eyes close, its whole body goes limp and it slumps down sideways until its head lies flat on the stone edge of the well, tongue hanging out',cheer='it wins: it rises tall, sways and hisses with its tongue flicking'),
  'wolf':dict(kind='beast',size=(60,48),who='huge grey wolf on four legs, snarling, glowing yellow eyes, silver fur, head lowered',
    up_a='it drops its chest almost to the ground and pulls back onto its hind legs like a spring, its jaws opening wide and its eyes blazing bright yellow, and stays in that pose',out_a='it leaps straight at the camera: its head and open jaws get much bigger and closer to the viewer with a big bright white flash, then it lands back in place',
-   sleep='it lies down, puts its head on its paws and falls asleep, eyes closed',beaten='it is defeated: it collapses onto its side and lies still, eyes shut',cheer='it wins: it throws its head back and howls'),
+   sleep='it lies down, puts its head on its paws and falls asleep, eyes closed',beaten='it is defeated: it collapses onto its side and lies still, eyes shut',cheer='it wins: it throws its head back and howls',
+   # one clip per attack (his question, 2026-12-05: "does the wolf jump to me scratching or bite?"). zoom = how much the game also grows it toward the player at the strike
+   moves={'lunge':dict(zoom=0.55,up_a='it crouches down low on all four legs and pulls its whole body back like a spring ready to pounce, front claws digging into the ground, eyes fixed on the viewer, and stays in that pose',
+                       out_a='it pounces straight at the camera: it leaps forward with both front paws stretched out toward the viewer, claws spread wide and slashing, then lands back in place on all four legs'),
+          'bite':dict(zoom=0.4,out_a='it thrusts its head straight at the camera with its jaws wide open, showing all its fangs very close to the viewer, then snaps its jaws shut hard, then pulls its head back'),
+          'howl':dict(up_a='it lifts its head, points its muzzle straight up at the sky and takes a deep breath, its chest swelling, and stays in that pose',
+                      out_a='it howls loudly with its muzzle pointing up and its mouth open, pale rings of sound spreading out from its mouth, then lowers its head again')}),
  'drake':dict(kind='beast',size=(60,60),who='small red dragon, wings half spread, orange belly, two horns, smoke from the nostrils, sitting upright',
    up_a='it rears up, spreads its wings wide and draws its head back, fire glowing in its open mouth',out_a='it thrusts its head forward at the camera and breathes a burst of bright fire straight toward the viewer, then closes its mouth',
    sleep='it curls its tail around itself, lowers its head and falls asleep, a little smoke rising from its nostrils',beaten='it is defeated: it collapses on the ground with its wings limp, eyes shut',cheer='it wins: it spreads its wings and roars at the sky with a puff of fire'),
@@ -88,7 +94,7 @@ def actions(id):
         out='front view, shoulders square to the camera the whole time, '+p+' never turns sideways: '+p+' thrusts the glowing top of the staff straight out at the camera and the ball of light flies at the viewer with a big bright white starburst flash, then '+p+' stands the staff back on the ground at '+P+' side'
     else:up=F+c['up_a'];out=F+c['out_a']
     hum=k!='beast'
-    return {
+    A={
      'raise':(up,6,None),'strike':(out,4,'raise'),
      'idle':(F+'idle loop: '+p+' breathes calmly, blinks once'+(', '+P+' cloak sways a little' if hum else ', and shifts a little'),4,'loop'),
      'hurt':(F+p+' is hit hard, flinches backwards, head jerks back, eyes squeezed shut, mouth open in pain, then steadies again',6,'loop'),
@@ -96,6 +102,10 @@ def actions(id):
      'beaten':(F+(c.get('beaten') or p+' is defeated, '+p+' drops to '+P+' knees, '+('lets '+P+' wand fall' if k=='wand' else 'leaning on '+P+' staff')+', lowers '+P+' head and looks sad'),8,None),
      'cheer':(F+(c.get('cheer') or (p+' wins, grins with joy and lifts '+P+' wand in triumph above '+P+' head' if k=='wand' else p+' wins: '+p+' laughs, throws '+P+' free arm up in the air and shakes '+P+' staff up and down in triumph, a bright spark on the top of the staff')),6,'loop'),
     }
+    for m,v in c.get('moves',{}).items():
+        if 'up_a' in v:A[m+'_raise']=(F+v['up_a'],6,None)
+        A[m+'_strike']=(F+v['out_a'],4,'raise:'+(m+'_raise' if 'up_a' in v else 'raise'))
+    return A
 def frames(path):
     s=Image.open(path).convert('RGBA');return [s.crop((i*64,0,i*64+64,64)) for i in range(s.width//64)]
 def sheet(fr):
@@ -114,13 +124,13 @@ def do_clip(id,name,seed=11):
     d=os.path.join(RAW,id);out=os.path.join(d,name+'.png')
     if os.path.exists(out):return
     action,n,mode=actions(id)[name];base=pad(id,Image.open(os.path.join(d,'base.png')).convert('RGBA'));first=base
-    if mode=='raise':first=frames(os.path.join(d,'raise.png'))[-1]
+    if mode and mode.startswith('raise'):first=frames(os.path.join(d,(mode.split(':')+['raise'])[1]+'.png'))[-1]
     body={'first_frame':enc(first),'action':action,'frame_count':n,'no_background':True,'seed':seed,'drift_threshold':0}
-    if mode in('loop','raise'):body['last_frame']=enc(base)
+    if mode=='loop' or (mode and mode.startswith('raise')):body['last_frame']=enc(base)
     r=wait(call('POST','/animate-with-text-v3',body));fr=[dec(b) for b in imgs(r.get('last_response',r),[])]
     sheet(fr).save(out);print('clip',id,name,len(fr),flush=True)
 def do_anim(id,clips,seed):
-    for n in ('raise','strike','idle','hurt','sleep','beaten','cheer'):
+    for n in ['raise','strike','idle','hurt','sleep','beaten','cheer']+sorted(k for k in actions(id) if '_' in k):   # x_raise sorts before x_strike
         if clips and n not in clips:continue
         try:do_clip(id,n,seed)
         except Exception as e:print('FAILED',id,n,str(e)[:300],flush=True)
@@ -138,8 +148,14 @@ def build(id):
     if cfg.get('idle_clear'):   # a stray mark above the head in the waiting clip
         top=rows['idle'][0].getbbox()[1]-1
         for f in rows['idle']:f.paste((0,0,0,0),(0,0,64,max(0,top)))
-    o=Image.new('RGBA',(640,384),(0,0,0,0))
-    for r,k in enumerate(('idle','cast','hurt','sleep','beaten','cheer')):o.paste(sheet(rows[k]),(0,64*r))
+    mv={};order=['idle','cast','hurt','sleep','beaten','cheer']
+    for m,v in C.get(id,{}).get('moves',{}).items():   # an attack with its own wind-up and strike: one more row
+        mc=cfg.get(m,{});mu=g(m+'_raise') if 'up_a' in v else up;ms=g(m+'_strike')
+        rows[m]=[mu[i] for i in mc.get('up',[0,1,2,4,5,6])]+[ms[i] for i in mc.get('out',[1,2,3,4])];mv[m]={'row':len(order)};order.append(m)
+        if v.get('zoom'):mv[m]['zoom']=v['zoom']
+        if mc.get('tips'):mv[m]['tips']=mc['tips']
+    o=Image.new('RGBA',(640,64*len(order)),(0,0,0,0))
+    for r,k in enumerate(order):o.paste(sheet(rows[k]),(0,64*r))
     hard(o);q=o.quantize(255,method=Image.Quantize.FASTOCTREE,dither=Image.Dither.NONE)   # 8-bit: about a third of the size
     q.save(os.path.join(HERE,id+'.png'),optimize=True)
     base=rows['idle'][0];bb=base.getbbox();hold=rows['cast'][5];hb=hold.getbbox()
@@ -147,7 +163,9 @@ def build(id):
     rel=rows['cast'][7];pts=[(x,y) for y in range(64) for x in range(64) if rel.getpixel((x,y))[3]>100 and min(rel.getpixel((x,y))[:3])>215 and not(base.getpixel((x,y))[3]>100 and min(base.getpixel((x,y))[:3])>215)]
     out=[round(sum(p[0] for p in pts)/len(pts)+0.5,1),round(sum(p[1] for p in pts)/len(pts)+0.5,1)] if len(pts)>=6 else [32,(bb[1]+bb[3])//2]
     m={'g':bb[3]+C.get(id,{}).get('up',0),'box':list(bb),'top':min(bb[1],hb[1],rows['cast'][4].getbbox()[1]),'tips':{'rest':[32,(bb[1]+bb[3])//2+6],'up':[round(upt[0],1),upt[1]],'out':out}}
-    m['tips'].update(cfg.get('tips',{}));return m
+    m['tips'].update(cfg.get('tips',{}))
+    if mv:m['moves']=mv;m['top']=min([m['top']]+[rows[k][f].getbbox()[1] for k in mv for f in (4,5)])
+    return m
 if __name__=='__main__':
     cmd=sys.argv[1];args=sys.argv[2:];opt={}
     while '--seeds' in args or '--clips' in args or '--seed' in args:

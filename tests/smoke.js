@@ -56,6 +56,11 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   ok(pose.art&&pose.idle===0&&pose.wind.join()==='1,0'&&pose.held[0]===1&&pose.held[1]>=4&&pose.held[1]<=5&&pose.out.join()==='1,6'&&pose.hurt===2&&pose.sleep===3&&pose.ice.join()==='0,0'&&pose.beaten===4&&pose.cheer===5,
     'Pip is animated: waits, raises and holds the wand, snaps it out, flinches, sleeps, kneels when beaten, cheers when he wins '+JSON.stringify(pose));
   ok(await E(()=>__qw.arts().length===Object.keys(__qw.FOE_DEFS).length&&Object.keys(__qw.FOE_DEFS).length===21),'every rival has its PixelLab sheet loaded: '+await E(()=>__qw.arts().length));
+  // the wolf has its own animation for each attack, and jumps at you for the lunge and the bite
+  const wolf=await E(()=>{const S=__qw.S,keep=S.e,st=S.phase;S.e={def:__qw.FOE_DEFS.wolf,hp:9,st:'wind',spell:'lunge',t:1,windMax:1,flash:0,flick:0};const r={};
+    for(const k of ['lunge','bite','howl']){S.e.st='wind';S.e.spell=k;S.e.anK='';r[k]=__qw.pose()[0];S.e.st='idle';S.e.spell=null;S.e.flick=0.22;r[k+'Out']=__qw.pose().join();S.e.flick=0;S.e.anK=''}
+    S.e=keep;S.phase=st;return r});
+  ok(wolf.lunge===6&&wolf.bite===7&&wolf.howl===8&&wolf.lungeOut==='6,6'&&wolf.biteOut==='7,6'&&wolf.howlOut==='8,6','the Moon Wolf winds up and strikes differently for Lunge, Bite and Howl '+JSON.stringify(wolf));
   await p.waitForTimeout(100);const mw=await E(()=>__qw.myWand());
   ok(mw.hudTop>300&&mw.ty<mw.hudTop-60&&mw.tx>206&&mw.tx<412&&mw.by>mw.hudTop,'your own wand shows above the spell buttons, on the right');
   await shape('up');ok(await E(()=>__qw.S.cast>0),'your wand flicks when you cast');await p.waitForFunction(()=>__qw.S.e.hp<__qw.S.e.def.hp,null,{timeout:3000});
