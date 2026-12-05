@@ -65,7 +65,7 @@ Suggested build order: 4, 1, 5, 2, 3. The reasons are under each item.
 
 ## B. Art, from the review of 2026-12-05
 
-**One reference style: Pip** (proposed 2026-12-05, waiting for his yes; rules in `docs/art-guide.md`, proof in `docs/style/pip-style-proof.png`). The Well Serpent is already redone this way. If he approves, redo in this order, about 200 generations in all: Imp, Wisp, Troll and Prof. Sorrel (candidates already made, in `art/raw/style/`), then the Moon Wolf with its three attacks, the Drake, and the other teachers (Vell, Wren, Quill, the Grey Duelist, the Raider King). Students stay as they are. Items 1 and 4 below are replaced by this.
+**One reference style: Pip** (rules in `docs/art-guide.md`). On trial: Year 1 (Troll, Imp, Prof. Vell) and the Well Serpent are redone, 2026-12-05. If he likes Year 1 on his phone, redo the rest, about 150 generations: Wisp and Prof. Sorrel (candidates already in `art/raw/style/`), the Moon Wolf with its three attacks, the Drake, and the other teachers (Wren, Quill, the Grey Duelist, the Raider King). Students stay. Then the backdrops and effects. Items 1 and 4 below are replaced by this.
 
 1. Redo the Cinder Imp and the Gloom Wisp to match the troll, the wolf and the new Drake (about 18 generations).
 2. Remake the 8 backdrops at half size so their pixels are the same size as the rivals' (16 generations).
