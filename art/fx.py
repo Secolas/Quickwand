@@ -1,0 +1,22 @@
+# Animated spell effects, made by PixelLab's effects tool (POST /v2/vfx, "lite", 1 generation each; prompts in CLAUDE.md).
+# Each effect is saved as raw/fx/<name>.png (a grid of 64 x 64 frames) + <name>.json (frame order, fps, loop).
+#   python3 fx.py     packs them into fx.png (one row per effect) and writes `const FX={...};` into ../index.html   (free)
+import os,json,re
+from PIL import Image
+HERE=os.path.dirname(os.path.abspath(__file__));RAW=os.path.join(HERE,'raw','fx')
+names=sorted(f[:-5] for f in os.listdir(RAW) if f.endswith('.json') and not f.endswith('.resp.json'))
+rows=[];meta={}
+for k in names:
+    j=json.load(open(os.path.join(RAW,k+'.json')));im=Image.open(os.path.join(RAW,k+'.png')).convert('RGBA')
+    fr=j['frames'] if isinstance(j['frames'],list) else list(j['frames'].values())
+    cells=[im.crop((f['frame']['x'],f['frame']['y'],f['frame']['x']+64,f['frame']['y']+64)) for f in fr]
+    r=json.load(open(os.path.join(RAW,k+'.resp.json')))
+    while len(cells)>1 and not r.get('loop') and cells[-1].getbbox() is None:cells.pop()   # an empty last frame is not needed
+    meta[k]={'row':len(rows),'n':len(cells),'fps':r.get('fps',12),'loop':1 if r.get('loop') else 0};rows.append(cells)
+W=max(len(c) for c in rows)*64;at=Image.new('RGBA',(W,len(rows)*64),(0,0,0,0))
+for y,c in enumerate(rows):
+    for x,f in enumerate(c):at.alpha_composite(f,(x*64,y*64))
+at.quantize(255,method=Image.Quantize.FASTOCTREE,dither=Image.Dither.NONE).save(os.path.join(HERE,'fx.png'),optimize=True)
+f=os.path.join(HERE,'..','index.html');h=open(f).read()
+h,n=re.subn(r'const FX=\{.*?\};',lambda m:'const FX='+json.dumps(meta,separators=(',',':'))+';',h,count=1);assert n==1
+open(f,'w').write(h);print(len(names),'effects',at.size,os.path.getsize(os.path.join(HERE,'fx.png')),'bytes')

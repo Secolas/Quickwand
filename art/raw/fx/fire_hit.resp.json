@@ -1,0 +1,42 @@
+{
+ "fps": 12,
+ "kind": "new",
+ "loop": false,
+ "name": "qw_fire_hit",
+ "files": {
+  "qw-fire-hit.gif": "https://api.pixellab.ai/mcp/pixel-tools/bb10cc85-9206-4e2f-bf0c-1191aa1bbac7/qw-fire-hit.gif",
+  "qw-fire-hit.png": "https://api.pixellab.ai/mcp/pixel-tools/bb10cc85-9206-4e2f-bf0c-1191aa1bbac7/qw-fire-hit.png",
+  "qw-fire-hit.json": "https://api.pixellab.ai/mcp/pixel-tools/bb10cc85-9206-4e2f-bf0c-1191aa1bbac7/qw-fire-hit.json"
+ },
+ "parts": [
+  "cartoon_boom",
+  "rest"
+ ],
+ "anchor": {
+  "x": 30,
+  "y": 37,
+  "kind": "origin"
+ },
+ "artist": "lite",
+ "canvas": {
+  "h": 64,
+  "w": 64
+ },
+ "frames": 10,
+ "message": "A one-shot fire explosion on a 64x64 canvas, 10 frames at 12 fps, with a few colours and hard pixel edges. It opens on a white-yellow flash, flames burst orange and red, embers fly out from the centre, then dark smoke breaks the fire up and fades. The last frame is empty, so it ends clean. The ember count and speed are the sliders to try if you want more or fewer sparks.",
+ "edit_url": "https://pixellab.ai/create-vfx?effect=80b6d535-a103-447b-ba6a-75362c763da6",
+ "effect_id": "80b6d535-a103-447b-ba6a-75362c763da6",
+ "gif_exact": true,
+ "result_id": "bb10cc85-9206-4e2f-bf0c-1191aa1bbac7",
+ "conversation": "Bhc-12Balo0csbm-rFnGCQ.f5ff8a68e50352dd8c10121f08f61c86685ef6266418a4d004abb48c531ab513",
+ "billing_usage": {
+  "usd": 0.0,
+  "type": "generations",
+  "generations": 1.0
+ },
+ "generation_id": "e5100d88-a498-4ea2-9f73-0505c8efb4ac",
+ "billing_charged": true,
+ "generation_mode": "vfx",
+ "pixel_tools_image": true,
+ "quoted_generations": 1
+}

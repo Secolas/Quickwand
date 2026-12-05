@@ -1,0 +1,39 @@
+{
+ "fps": 12,
+ "kind": "new",
+ "loop": true,
+ "name": "qw_fireball",
+ "files": {
+  "qw-fireball.gif": "https://api.pixellab.ai/mcp/pixel-tools/6905ea03-2349-4ec7-8ca0-5636aeed31fa/qw-fireball.gif",
+  "qw-fireball.png": "https://api.pixellab.ai/mcp/pixel-tools/6905ea03-2349-4ec7-8ca0-5636aeed31fa/qw-fireball.png",
+  "qw-fireball.json": "https://api.pixellab.ai/mcp/pixel-tools/6905ea03-2349-4ec7-8ca0-5636aeed31fa/qw-fireball.json"
+ },
+ "parts": [],
+ "anchor": {
+  "x": 32,
+  "y": 32,
+  "kind": "origin"
+ },
+ "artist": "lite",
+ "canvas": {
+  "h": 64,
+  "w": 64
+ },
+ "frames": 8,
+ "message": "A looping 8-frame fireball seen head-on, 64x64, in four fire colours (dark red, orange, yellow, pale cream) with hard pixel edges and a dark outline. Flames flicker around a round yellow core and a few small embers orbit it. For a stronger look, try the Embers count slider or the Flicker of the outer halo.",
+ "edit_url": "https://pixellab.ai/create-vfx?effect=d4958451-cff1-4b5e-835c-78e4f2b1c4d7",
+ "effect_id": "d4958451-cff1-4b5e-835c-78e4f2b1c4d7",
+ "gif_exact": true,
+ "result_id": "6905ea03-2349-4ec7-8ca0-5636aeed31fa",
+ "conversation": "qUerAKD9j7ljUi5TFHPphw.57e2f712a7f71a911aad452ca41c84f025b954c0259e02b60ad783713b028d15",
+ "billing_usage": {
+  "usd": 0.0,
+  "type": "generations",
+  "generations": 1.0
+ },
+ "generation_id": "da385d3b-d4aa-474b-ae70-31541b1a1703",
+ "billing_charged": true,
+ "generation_mode": "vfx",
+ "pixel_tools_image": true,
+ "quoted_generations": 1
+}
