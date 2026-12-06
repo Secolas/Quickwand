@@ -206,10 +206,12 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
 .tag{position:absolute;pointer-events:none;image-rendering:pixelated;transition:left .36s linear,top .36s linear}
 /* the letter: every menu comes out of an envelope and unfolds; going back folds it up and seals it again */
 #letter{position:fixed;inset:0;pointer-events:none;z-index:20;overflow:hidden}
-.env{position:absolute;width:150px;height:100px;margin:-50px 0 0 -75px;perspective:420px}
-.env svg{position:absolute;left:0;top:0;display:block;overflow:visible}
-.env .flap{transform-origin:50% 0}
-.env .seal{transform-box:fill-box;transform-origin:50% 50%}
+.env{position:absolute;width:152px;height:104px;margin:-52px 0 0 -76px;perspective:420px}
+.env i{position:absolute;left:0;top:0;width:152px;height:104px;background:url(art/env.png) 0 0/608px 104px no-repeat;image-rendering:pixelated}
+.env .flap{background:none;transform-origin:50% 12px;transform-style:preserve-3d}
+.env .ff{background-position:-152px 0;backface-visibility:hidden}
+.env .fb{background-position:-304px 0;backface-visibility:hidden;transform:rotateX(180deg);transform-origin:50% 50%}
+.env .seal{background-position:-456px 0;transform-origin:71px 60px}
 .env.open{animation:envOpen .78s ease-out both}
 .env.open .flap{animation:flapOpen .26s .14s ease-in forwards}
 .env.open .seal{animation:sealOff .14s forwards}
@@ -1023,9 +1025,9 @@ function startHome(){
 $('homeWalk').addEventListener('animationend',e=>{if(e.target.classList.contains('h'))e.target.remove()});
 
 // ---------- the letter: each menu comes out of an envelope and unfolds; going back folds it and seals it ----------
-const ENV_SVG='<svg width="150" height="100" shape-rendering="crispEdges"><rect width="150" height="100" fill="#e6d6b0"/><path d="M1 99L75 52L149 99" stroke="#3b2a1a" stroke-width="2" fill="none"/><rect width="150" height="2" fill="#3b2a1a"/><rect y="98" width="150" height="2" fill="#3b2a1a"/><rect width="2" height="100" fill="#3b2a1a"/><rect x="148" width="2" height="100" fill="#3b2a1a"/></svg>'
-  +'<svg class="flap" width="150" height="64" shape-rendering="crispEdges"><path d="M1 1H149L75 60Z" fill="#ddcba2" stroke="#3b2a1a" stroke-width="2"/>'
-  +'<g class="seal"><path d="M67 42h16v2h4v4h2v12h-2v4h-4v2h-16v-2h-4v-4h-2v-12h2v-4h4z" fill="#5a2e1e"/><path d="M74 46h2v6h6v2h-6v6h-2v-6h-6v-2h6z" fill="#e6c27a"/></g></svg>';
+// The envelope is pixel art since 2026-12-06 (art/env.png from envelope() in art/plan.py: body, flap, back of the flap, seal;
+// 76 x 52 each, shown at 2x). The flap swings up on its top edge (row 6) and shows its darker inside; the seal pops off first.
+const ENV_SVG='<i class="eb"></i><i class="flap"><i class="ff"></i><i class="fb"></i></i><i class="seal"></i>';
 let letT=0;
 function envAt(x,y,cls){const L=$('letter');L.querySelectorAll('.env').forEach(e=>e.remove());const e=document.createElement('div');e.className='env '+cls;e.style.left=Math.round(x)+'px';e.style.top=Math.round(y)+'px';e.innerHTML=ENV_SVG;L.appendChild(e);
   clearTimeout(letT);letT=setTimeout(()=>{L.innerHTML=''},1000)}

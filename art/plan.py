@@ -106,6 +106,41 @@ def book2():
         out.alpha_composite(f, (i * 64, 0))
     out.save(os.path.join(HERE, 'book.png')); print('book.png', N, 'frames of 64 x 64')
 
+def envelope():
+    """The letter's envelope in pixel art (his request, 2026-12-06: "I want to see the envelope in pixel art"; it was an SVG drawn
+    in code). raw/env/env_7.png is candidate 2 of 4 (PixelLab Pixen, seed 7), cut into four 76 x 52 cells of art/env.png:
+    the body with the inside showing where the flap was, the flap, the back of the flap (flipped and darker, so it reads as the
+    inside when the flap swings up) and the wax seal."""
+    from PIL import ImageOps
+    im = Image.open(os.path.join(HERE, 'raw', 'env', 'env_7.png')).convert('RGBA'); W, H = im.size; px = im.load()
+    A, B, C = (5, 6), (70, 6), (37, 31)                       # the flap: top corners and its tip under the seal
+    def inside(x, y):
+        def s(p, q, r): return (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])
+        d1, d2, d3 = s(A, B, (x, y)), s(B, C, (x, y)), s(C, A, (x, y))
+        return not ((d1 < 0 or d2 < 0 or d3 < 0) and (d1 > 0 or d2 > 0 or d3 > 0))
+    red = lambda x, y: px[x, y][0] > 80 and px[x, y][0] - px[x, y][1] > 45 and px[x, y][2] < 110
+    gold = lambda x, y: px[x, y][0] > 170 and px[x, y][1] > 120 and px[x, y][2] < 110
+    def seal(x, y):   # the wax and its star and drip, without the paper around it
+        if (x - 35.5) ** 2 + (y - 30) ** 2 <= 9.6 ** 2: return sum(px[x, y][:3]) < 470 or red(x, y) or gold(x, y)
+        return 36 <= x <= 45 and 35 <= y <= 42 and (red(x, y) or sum(px[x, y][:3]) < 330)
+    paper = (240, 222, 180, 255); inner = (201, 180, 136, 255)
+    body, flap, sl = im.copy(), Image.new('RGBA', (W, H)), Image.new('RGBA', (W, H)); bp, fp, sp = body.load(), flap.load(), sl.load()
+    for y in range(H):
+        for x in range(W):
+            if not px[x, y][3]: continue
+            if seal(x, y): sp[x, y] = px[x, y]; bp[x, y] = paper
+            if inside(x, y) and y > 4:
+                fp[x, y] = paper if seal(x, y) else px[x, y]
+                if 6 < y and 5 < x < 69: bp[x, y] = inner
+    back = ImageOps.flip(flap); bk = back.load()
+    for y in range(H):
+        for x in range(W):
+            r, g, b, a = bk[x, y]
+            if a: bk[x, y] = (int(r * .82), int(g * .8), int(b * .76), a)
+    out = Image.new('RGBA', (W * 4, H))
+    for i, c in enumerate([body, flap, back, sl]): out.alpha_composite(c, (i * W, 0))
+    out.save(os.path.join(HERE, 'env.png')); print('env.png 4 cells of', W, 'x', H)
+
 def paper_tile(n=120, seed=7):
     """value noise on lattices that wrap around, so the tile repeats without a seam; only the four light tans, so text stays readable"""
     import random
@@ -148,4 +183,4 @@ def shapes_ink():
     o = Image.new('RGBA', (W, H), INK + (0,)); o.putalpha(keep); o.save(os.path.join(HERE, 'shapes-ink.png'))
 
 if __name__ == '__main__':
-    main(); book2(); paper_tile(); shapes_ink(); print('paper.png, shapes-ink.png')
+    main(); book2(); envelope(); paper_tile(); shapes_ink(); print('paper.png, shapes-ink.png')
