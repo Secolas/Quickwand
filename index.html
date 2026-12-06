@@ -132,6 +132,21 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
 #bagBtn b{position:absolute;right:-8px;top:-8px;min-width:20px;height:20px;padding:0 5px;background:var(--ink);color:var(--cream);box-shadow:0 0 0 2px var(--cream);font-size:12px;line-height:20px;text-align:center}
 .mapbox{flex:1;min-height:0;overflow:auto;background:var(--deep)}
 .mapin{position:relative;margin:0 auto;overflow:hidden}
+/* the map unfolds in three and draws itself, on the first map of a year */
+.mapin.folding>:not(.fold3){visibility:hidden}
+.mapin.inking>:not(#planCv):not(.planblank):not(.fold3):not(.node):not(.inked){visibility:hidden}
+.mapin.inking>.node:not(.inked){opacity:0}
+.planblank{position:absolute;left:0;top:0;image-rendering:pixelated;pointer-events:none}
+.fold3{position:absolute;left:0;width:100%;z-index:6;display:flex;perspective:1400px;pointer-events:none;animation:foldIn .22s var(--d,0s) ease-out backwards}
+.fold3>*{flex:1;position:relative;height:100%}
+.fold3 canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
+.fold3 .lf{transform-style:preserve-3d}
+.fold3 .lf canvas{position:absolute;left:0;top:0;backface-visibility:hidden}
+.fold3 .lf .bk{transform:rotateY(180deg)}
+.fold3 .l{z-index:2;transform-origin:100% 50%;transform:rotateY(180deg);animation:leafOpen .46s calc(var(--d,0s) + .62s) ease-in-out forwards}
+.fold3 .r{z-index:3;transform-origin:0 50%;transform:rotateY(-180deg);animation:leafOpen .46s calc(var(--d,0s) + .26s) ease-in-out forwards}
+@keyframes leafOpen{to{transform:rotateY(0)}}
+@keyframes foldIn{from{opacity:0;transform:translateY(24px) scale(.9)}}
 #planCv{display:block;image-rendering:pixelated}
 .node{position:absolute;border:0;border-radius:0;background:transparent;padding:0}
 .node:active{transform:none}
@@ -1051,8 +1066,39 @@ function cardSnap(card){
 }
 document.addEventListener('animationend',e=>{if(e.animationName==='unfold'){e.target.classList.remove('unfold');e.target.style.transformOrigin=''}});
 
+// The map unfolds in three and draws itself (his request, 2026-12-06: "the map opens in 3, empty, then it starts showing
+// the layout, rooms, steps, names"). First map of a year only. The folded sheet drops in, the right leaf opens, then the
+// left; the paper is blank; ink spreads from the entrance in 4 px blocks with a darker wet edge, and each figure, banner,
+// footstep and You pops in when the ink reaches it. A tap anywhere on the map finishes it at once (and still works).
+let unfoldT=0,unfoldRaf=0,unfoldEnd=null;
+function unfoldMap(g,delay){
+  const box=$('mapBox'),mi=box.querySelector('.mapin'),cv=$('planCv');if(!mi||!cv)return;
+  const W=cv.width,H=cv.height,vh=Math.min(H,box.clientHeight),top=Math.max(0,Math.min(box.scrollTop,H-vh)),paper=paperOf(W,H);
+  const bl=document.createElement('canvas');bl.className='planblank';bl.width=W;bl.height=H;bl.style.width=W+'px';bl.style.height=H+'px';
+  const b=bl.getContext('2d');b.imageSmoothingEnabled=false;b.drawImage(paper,0,0,W,H);b.fillStyle='rgba(59,42,26,.16)';for(const x of [Math.round(W/3),Math.round(2*W/3)])b.fillRect(x-1,0,2,H);cv.after(bl);
+  const w3=Math.ceil(W/3),slice=(i,dark)=>{const c=document.createElement('canvas');c.width=w3;c.height=vh;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(paper,i*w3/2,top/2,w3/2,vh/2,0,0,w3,vh);
+    if(dark){x.fillStyle='rgba(59,42,26,.22)';x.fillRect(0,0,w3,vh)}x.fillStyle='rgba(59,42,26,.35)';x.fillRect(dark?0:i?0:w3-2,0,2,vh);if(!dark&&i===1)x.fillRect(w3-2,0,2,vh);return c};
+  const f=document.createElement('div');f.className='fold3';f.style.top=top+'px';f.style.height=vh+'px';f.style.setProperty('--d',delay/1000+'s');
+  const lf=(i,cls)=>{const d=document.createElement('div');d.className='lf '+cls;const fr=slice(i),bk=slice(i,1);fr.className='fr';bk.className='bk';d.append(fr,bk);return d};
+  f.append(lf(0,'l'),slice(1),lf(2,'r'));mi.appendChild(f);mi.classList.add('folding','inking');
+  // ink: 4 px blocks in the part you see, ordered by distance from the entrance plus a little noise
+  const ox=g.M,oy=g.bot+8,S=4,bs=[];let rmax=0;
+  for(let y=top-top%S;y<top+vh;y+=S)for(let x=0;x<W;x+=S){const h=Math.sin(x*12.9898+y*78.233)*43758.5453,d=Math.hypot(x+2-ox,y+2-oy)+(h-Math.floor(h))*22;bs.push([d,x,y]);if(d>rmax)rmax=d}
+  bs.sort((p,q)=>p[0]-q[0]);
+  const items=()=>[...mi.children].filter(e=>e!==cv&&e!==bl&&e!==f&&!e.classList.contains('inked'));
+  const pop=e=>{e.classList.add('inked');try{e.animate([{opacity:0,scale:'.5'},{opacity:1,scale:'1.12',offset:.6},{opacity:1,scale:'1'}],{duration:300,easing:'ease-out'})}catch(x){}};
+  let k=0,wet=0,t0=0;const DUR=1500;
+  const done=()=>{cancelAnimationFrame(unfoldRaf);clearTimeout(unfoldT);unfoldEnd=null;f.remove();bl.remove();mi.classList.remove('folding');items().forEach(e=>e.classList.add('inked'));mi.classList.remove('inking');box.removeEventListener('pointerdown',done)};
+  const frame=now=>{if(!t0)t0=now;const u=Math.min(1,(now-t0)/DUR),r=rmax*(u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2);
+    b.fillStyle='rgba(59,42,26,.2)';for(;wet<bs.length&&bs[wet][0]<=r+16;wet++)b.fillRect(bs[wet][1],bs[wet][2],S,S);
+    for(;k<bs.length&&bs[k][0]<=r;k++)b.clearRect(bs[k][1],bs[k][2],S,S);
+    for(const e of items()){const cx=e.offsetLeft+e.offsetWidth/2,cy=e.offsetTop+e.offsetHeight/2;if(cy<top-20||cy>top+vh+20)continue;if(Math.hypot(cx-ox,cy-oy)+10<=r)pop(e)}
+    if(u<1)unfoldRaf=requestAnimationFrame(frame);else done()};
+  unfoldEnd=done;box.addEventListener('pointerdown',done);
+  unfoldT=setTimeout(()=>{f.remove();mi.classList.remove('folding');unfoldRaf=requestAnimationFrame(frame)},delay+1100);
+}
 function showMap(){
-  show('map');
+  if(unfoldEnd)unfoldEnd();show('map');
   const g=planGeo(),rows=RUN.rows,{W,H,M,yt}=g,RH=PL.RH,box=$('mapBox'),amb=ambushHere();
   let h='<canvas id="planCv" aria-hidden="true"></canvas>';
   rows.forEach((row,r)=>row.forEach((n,i)=>{
@@ -1079,6 +1125,7 @@ function showMap(){
   $('mapHp').textContent=RUN.hp+' / '+RUN.maxHp;$('mapHpBar').style.width=(RUN.hp/RUN.maxHp*100)+'%';
   paintBoxes();paintBag();
   box.scrollTop=Math.max(0,T+RH/2-box.clientHeight/2);
+  if(!RUN.unfolded&&RUN.row===0){RUN.unfolded=1;save();if(!calm)unfoldMap(g,$('letter').querySelector('.card.fold')?860:0)}
 }
 // The little boxes under the map: the spells of the spellbook, room for three potions, and the map spells (Unlock; more later).
 // Map spells work outside duels only: they take no place in the spellbook and are not shown in a duel (his rule, 2026-12-05).
