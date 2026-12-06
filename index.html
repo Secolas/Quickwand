@@ -1100,7 +1100,7 @@ function unfoldMap(g,delay){
   const dAt=(x,y)=>dist[Math.max(0,Math.min(ch-1,y>>1))*cw+Math.max(0,Math.min(cw-1,x>>1))];
   const items=()=>[...mi.children].filter(e=>e!==cv&&e!==bl&&e!==f&&!e.classList.contains('inked'));
   const pop=e=>{e.classList.add('inked');try{e.animate([{opacity:0,scale:'.5'},{opacity:1,scale:'1.12',offset:.6},{opacity:1,scale:'1'}],{duration:300,easing:'ease-out'})}catch(x){}};
-  let k=0,wet=0,t0=0;const DUR=3000,WET=Math.max(8,dmax*0.04);
+  let k=0,wet=0,t0=0;const DUR=6000,WET=Math.max(8,dmax*0.04);
   const done=()=>{cancelAnimationFrame(unfoldRaf);clearTimeout(unfoldT);unfoldEnd=null;f.remove();bl.remove();mi.classList.remove('folding');items().forEach(e=>e.classList.add('inked'));mi.classList.remove('inking');box.removeEventListener('pointerdown',done)};
   const frame=now=>{if(!t0)t0=now;const u=Math.min(1,(now-t0)/DUR),r=(dmax+WET)*(u<.15?u*u/.3:u-.075)/.925;
     // the newest ink is still wet and pale; it darkens to full a moment later
