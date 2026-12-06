@@ -606,9 +606,9 @@ const FOE_DEFS={
     p1:{fire:3,hail:2,curse:2,guard:1},p2:{fire:2,hail:3,curse:2,meteor:2,guard:1},intro:'"The last exam of the year. Do not hold back."',win:'"Remarkable. The year is yours."'},
   raider:{name:'Masked Raider',art:'raider',short:'Raider',wand:[3,'#5a4444','A stolen wand, cracked and taped'],role:'Ambush · thief',hp:18,speed:1,pow:1,student:1,pal:{h:'#3a2326',H:'#d85a5a',r:'#241a1c',R:'#3a2a2d',k:'#d85a5a',f:'#2b2b33'},
     p1:{fire:2,twin:2,guard:1},p2:{twin:3,curse:1,guard:1},intro:'"Hand over the spellbook, kid, and nobody gets hexed."',win:'The raider drops a bag and runs for the gate.'},
-  imp:{name:'Cinder Imp',art:'imp',weak:'ice',resist:'fire',role:'Ambush · creature',hp:12,speed:1.15,pow:0.75,spr:'imp',tip:[7.5,9.5],pal:{c:'#a8442e',C:'#d0714a',w:'#5a2a22',t:'#f2e6d0',e:'#ffe08a',H:'#ff8a3d'},
+  imp:{name:'Cinder Imp',art:'imp',short:'Imp',weak:'ice',resist:'fire',role:'Ambush · creature',hp:12,speed:1.15,pow:0.75,spr:'imp',tip:[7.5,9.5],pal:{c:'#a8442e',C:'#d0714a',w:'#5a2a22',t:'#f2e6d0',e:'#ffe08a',H:'#ff8a3d'},
     p1:{fire:2,twin:2},p2:{twin:3,fire:1},intro:'It drops from the rafters, hissing and spitting sparks.',win:'The imp squeals and scurries into a vent.'},
-  wisp:{name:'Gloom Wisp',art:'wisp',weak:'storm',resist:'ice',role:'Ambush · creature',hp:14,speed:0.9,pow:1,spr:'wisp',tip:[8,10.5],pal:{g:'#8fb8d8',G:'#c4def0',m:'#12131a',e:'#12131a',H:'#b07cff'},
+  wisp:{name:'Gloom Wisp',art:'wisp',short:'Wisp',weak:'storm',resist:'ice',role:'Ambush · creature',hp:14,speed:0.9,pow:1,spr:'wisp',tip:[8,10.5],pal:{g:'#8fb8d8',G:'#c4def0',m:'#12131a',e:'#12131a',H:'#b07cff'},
     p1:{curse:2,hail:2},p2:{curse:2,hail:3},intro:'A cold light drifts out of the wall and turns to face you.',win:'The wisp fades with a long sigh.'}
 };
 Object.assign(FOE_DEFS,{
@@ -879,13 +879,15 @@ function drawPlan(g){
     else if(rm.who&&!skip&&INKI[rm.fig])live.push([rm.fig,two?x1-16:W-46,y+RH-2]);
     else fig(rm.fig,two?x1-(rm.who?16:6):W-46,y+RH-2,skip?0.45:1);
     let lines=rm.name;t.font='24px "Jacquard 12",Georgia,serif';
-    if(!done&&!skip&&rm.who){const f=INKI[rm.fig]||INK[rm.fig],right=two?x1-16:W-46;if(f){const tg={name:rm.tag,cx:right-f[1]/2,top:y+RH-2-f[2],x0,x1,y};live.tags.push(tg);
+    if(!done&&!skip&&rm.who){const f=INKI[rm.fig]||INK[rm.fig],right=two?x1-16:W-46;if(f){const tg={name:rm.tag,cx:right-f[1]/2,top:y+RH-2-f[2],fh:f[2],x0,x1,y:y+3};live.tags.push(tg);
       // a narrow side room keeps only the last word of its name when the first line would run into the banner
       if(lines.length>1&&x0+8+t.measureText(lines[0]).width+3>tagX(tg,tagW(tg.name)))lines=[lines[lines.length-1]]}}
     t.fillStyle=skip?PL.wash:PL.ink;lines.forEach((s,j)=>t.fillText(s,x0+8,y+19+j*20))}));
   const id=t.getImageData(0,0,W,H),p=id.data;for(let i=3;i<p.length;i+=4)p[i]=p[i]>112?255:0;t.putImageData(id,0,0);
   // whoever still waits in ambush stands in the passage, in the way
-  for(const r in RUN.amb)if(!RUN.ambDone[r]&&+r>=RUN.row&&+r<n){const k=FOE_DEFS[RUN.amb[r]].art,f=INK[k];if(INKI[k])live.push([k,M+(INKI[k][1]>>1),yt(+r)+RH-6]);else if(f)fig(k,M+(f[1]>>1),yt(+r)+RH-6)}
+  for(const r in RUN.amb)if(!RUN.ambDone[r]&&+r>=RUN.row&&+r<n){const d=FOE_DEFS[RUN.amb[r]],k=d.art,f=INK[k],q=INKI[k]||f;if(INKI[k])live.push([k,M+(INKI[k][1]>>1),yt(+r)+RH-6]);else if(f)fig(k,M+(f[1]>>1),yt(+r)+RH-6);
+    // its banner may rise over the open gap in the wall above the passage
+    if(q)live.tags.push({name:d.short||d.name.split(' ')[0],cx:M,top:yt(+r)+RH-6-q[2],fh:q[2],x0:M-34,x1:M+34,y:yt(+r)-WL-10,amb:1})}
   c.drawImage(tc,0,0);return live;
 }
 // Name banners (his request, 2026-12-06: names above the characters, "curved label above the head so it can fit"):
@@ -912,7 +914,9 @@ function nameTag(txt){
 function putTags(){
   const box=document.querySelector('#mapBox .mapin');if(!box)return;box.querySelectorAll('.ntag').forEach(n=>n.remove());
   for(const t of planTags){const el=nameTag(t.name),w=el.width,h=el.height;
-    el.style.left=tagX(t,w)+'px';el.style.top=Math.max(t.y+3,t.top-h+6)+'px';box.appendChild(el)}
+    // above the head, or across the middle of the body when a tall one (troll, drake) leaves no room above it
+    const up=t.top-h+6,body=up<t.y-16;if(body)el.classList.add('mid');if(t.amb)el.dataset.amb=1;
+    el.style.left=tagX(t,w)+'px';el.style.top=(body?t.top+Math.round(t.fh/2)-8:Math.max(t.y,up))+'px';box.appendChild(el)}
 }
 // rivals who are still to come breathe on the plan: their idle clip in ink (art/ink-idle.png, INKI), as page elements over the canvas
 const idleFig=([k,right,bottom])=>{const [y,w,h]=INKI[k];return '<i class="inkf" style="left:'+(right-w)+'px;top:'+(bottom-h)+'px;width:'+w+'px;height:'+h+'px;--w:'+w+'px;background-position:0 '+(-y)+'px;animation-delay:'+(-Math.random()*1.36).toFixed(2)+'s"></i>'};

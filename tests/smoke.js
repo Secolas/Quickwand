@@ -108,12 +108,13 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   ok(await E(()=>document.querySelectorAll('#bookList .bk .duo').length===__qw.RUN.book.length&&document.querySelectorAll('#matList .px').length>0),'the spellbook boxes and the ingredients show their pictures');
   const pl1=await E(()=>Object.assign(__qw.plan(),{col:getComputedStyle(document.querySelector('#mapBox .fp:not(.go) i')).backgroundColor,subs:[...document.querySelectorAll('#mapBox .sub')].map(e=>e.textContent)}));
   ok(pl1.walked>0&&pl1.go>0&&pl1.col==='rgb(125, 122, 116)'&&pl1.subs[0]==='Pip, beaten','after a duel the steps you took are grey, and the room says who was beaten '+JSON.stringify(pl1.subs.slice(0,2)));
-  const tg=await E(()=>{const box=document.querySelector('#mapBox .mapin'),t=[...box.querySelectorAll('.ntag')].map(e=>({n:e.dataset.name,x:e.offsetLeft,y:e.offsetTop,w:e.width,h:e.height})),
+  const tg=await E(()=>{const box=document.querySelector('#mapBox .mapin'),t=[...box.querySelectorAll('.ntag')].map(e=>({n:e.dataset.name,amb:!!e.dataset.amb,mid:e.classList.contains('mid'),x:e.offsetLeft,y:e.offsetTop,w:e.width,h:e.height})),
     nodes=[...box.querySelectorAll('.node')].map(n=>({x:n.offsetLeft,y:n.offsetTop,w:n.offsetWidth,h:n.offsetHeight})),rows=__qw.RUN.rows,row=__qw.RUN.row,
-    want=rows.slice(row).flat().filter(n=>n.foe).map(n=>__qw.FOE_DEFS[n.foe].short||__qw.FOE_DEFS[n.foe].name.split(' ')[0]);
-    const inside=t.every(a=>nodes.some(r=>a.x>=r.x&&a.x+a.w<=r.x+r.w&&a.y>=r.y&&a.y+a.h<=r.y+r.h)),apart=t.every((a,i)=>t.every((q,j)=>i>=j||!(a.x<q.x+q.w&&q.x<a.x+a.w&&a.y<q.y+q.h&&q.y<a.y+a.h)));
-    return {names:t.map(a=>a.n).sort().join(','),want:want.sort().join(','),inside,apart,subs:[...box.querySelectorAll('.sub')].map(e=>e.textContent)}});
-  ok(tg.names===tg.want&&tg.inside&&tg.apart&&!tg.subs.some(x=>tg.want.split(',').includes(x)),'every rival still to come has a curved name banner above the head, inside its room, none touching '+tg.names);
+    nm=k=>__qw.FOE_DEFS[k].short||__qw.FOE_DEFS[k].name.split(' ')[0],
+    want=rows.slice(row).flat().filter(n=>n.foe).map(n=>nm(n.foe)).concat(Object.keys(__qw.RUN.amb).filter(r=>!__qw.RUN.ambDone[r]&&+r>=row).map(r=>nm(__qw.RUN.amb[r])));
+    const inside=t.every(a=>a.amb||nodes.some(r=>a.x>=r.x&&a.x+a.w<=r.x+r.w&&a.y>=r.y&&a.y+a.h<=r.y+r.h)),apart=t.every((a,i)=>t.every((q,j)=>i>=j||!(a.x<q.x+q.w&&q.x<a.x+a.w&&a.y<q.y+q.h&&q.y<a.y+a.h)));
+    return {names:t.map(a=>a.n).sort().join(','),want:want.sort().join(','),inside,apart,troll:t.filter(a=>a.n==='Troll').every(a=>a.mid),amb:t.filter(a=>a.amb).length,subs:[...box.querySelectorAll('.sub')].map(e=>e.textContent)}});
+  ok(tg.names===tg.want&&tg.inside&&tg.apart&&tg.troll&&!tg.subs.some(x=>tg.want.split(',').includes(x)),'every rival still to come, ambushers too, has a curved name banner (the troll across its middle), inside its room, none touching '+tg.names+' · '+tg.amb+' in the passage');
   ok(await E(()=>__qw.RUN.rows.flat().filter(n=>n.chest||n.t==='chest').length===0),'Year 1 has no chests, and rivals never drop one');
   ok(await E(()=>__qw.RUN.maxHp===24&&__qw.RUN.hp===24&&__qw.RUN.row===1),'max health is unchanged (no heart reward any more) and the map moves on');
 
