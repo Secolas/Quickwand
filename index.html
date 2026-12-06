@@ -168,13 +168,17 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
 #bag{position:fixed;inset:0;z-index:5;background:rgba(20,13,8,.72);display:flex;align-items:flex-end;justify-content:center}
 .bagcard{width:100%;max-width:440px;max-height:94%;overflow:auto;padding:4px 6px calc(env(safe-area-inset-bottom,0px) + 6px);display:flex;flex-direction:column;gap:10px;animation:rise .22s ease-out}
 @keyframes rise{from{transform:translateY(40px);opacity:0}}
-.bagstage{position:relative;height:122px;display:flex;align-items:flex-end;justify-content:center}
-.bagpic.big{width:88px;height:112px;background-size:792px 112px;transform-origin:50% 100%}
-.bagpic.big.still{background-position:-704px 0}
+#bag .bagcard,#book .bagcard{height:min(92%,680px);overflow:hidden;gap:8px}
+.sbody{flex:1;min-height:0;overflow:auto;margin:0 -6px;padding:0 6px 4px}
+.sbody h3{margin:12px 0 6px}.sbody>h3:first-child{margin-top:0}
+.sinfo{flex:none;min-height:36px;margin:0;font-size:13px;line-height:18px;color:var(--ink)}
+.bagstage{position:relative;flex:none;height:158px;display:flex;align-items:flex-end;justify-content:center}
+.bagpic.big{width:132px;height:156px;background-size:1188px 168px;background-position:0 -6px;transform-origin:50% 100%}
+.bagpic.big.still{background-position:-1056px -6px}
 .bagpic.big.go{animation:baghop .7s ease-out,bagopen .5s steps(8) .28s forwards}
-@keyframes bagopen{to{background-position:-704px 0}}
+@keyframes bagopen{from{background-position:0 -6px}to{background-position:-1056px -6px}}
 @keyframes baghop{0%{transform:none}18%{transform:scale(1.08,.9)}40%{transform:translateY(-10px) scale(.96,1.05)}62%{transform:none}74%{transform:scale(1.04,.96)}100%{transform:none}}
-#bagFx{position:absolute;left:50%;top:56px;width:0;height:0}
+#bagFx{position:absolute;left:50%;top:52px;width:0;height:0}
 #bagFx i{position:absolute;left:-3px;top:-3px;width:6px;height:6px;background:#c8962e;opacity:0;animation:spk .8s ease-out both}
 @keyframes spk{0%{transform:translate(0,0) rotate(45deg) scale(.4);opacity:0}15%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(45deg);opacity:0}}
 .matgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
@@ -183,7 +187,6 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
 .mat b{position:absolute;right:5px;top:3px;font-size:13px;color:var(--ink)}
 .mat span{text-align:center}
 .mat.on{border-image:var(--box-blk) 2;box-shadow:inset 0 0 0 2px var(--blk)}
-#bagInfo{min-height:36px;font-size:13px;line-height:18px;color:var(--ink)}
 #wandList,#boonList{font-size:13px;color:var(--ink2)}
 @media(min-width:900px){
   .mapgrid{flex-direction:row;gap:28px}
@@ -241,8 +244,8 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
 @keyframes sink{to{transform:translateY(60px);opacity:0}}
 #bag.shut{animation:dimout .26s .5s forwards}
 @keyframes dimout{to{background:rgba(20,13,8,0)}}
-.bagpic.big.close{background-position:-704px 0;animation:bagshut .4s steps(8) .16s forwards,baghop .6s ease-out .1s}
-@keyframes bagshut{to{background-position:0 0}}
+.bagpic.big.close{background-position:-1056px -6px;animation:bagshut .4s steps(8) .16s forwards,baghop .6s ease-out .1s}
+@keyframes bagshut{from{background-position:-1056px -6px}to{background-position:0 -6px}}
 @media(prefers-reduced-motion:reduce){.inkf,.bagcard.shut,#bag.shut,.bagpic.big.close{animation:none}}
 .types{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;color:var(--ink2)}
 .tyk{font-weight:700;color:var(--ink)}.tyk+.ty{margin-left:-2px}.tym{font-weight:700;color:var(--ink);margin-right:8px}
@@ -263,7 +266,7 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
 .maphead #bookBtn,.maphead #bagBtn{height:56px}
 .maphead #mapMenuBtn{flex:none;width:40px;height:56px;padding:0;display:grid;place-items:center;border-image:var(--box-ink) 2}
 #pause .card{display:flex;flex-direction:column;gap:10px}#pause .card .small{margin:0;text-align:center}
-.tomestage{height:158px;display:flex;align-items:flex-end;justify-content:center}
+.tomestage{flex:none;height:158px;display:flex;align-items:flex-end;justify-content:center}
 .bookpic.big{position:relative;width:192px;height:153px;background-size:1728px 192px;background-position:0 -15px;transform-origin:50% 100%}
 .bookpic.big.still{background-position:-1536px -15px}
 .bookpic.big.open{animation:baghop .7s ease-out,bookopen .56s steps(8) .2s forwards}
@@ -275,14 +278,12 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
 #book.go #bookBody .matgrid>*,#book.go #bookBody .rcps>*{animation:popIn .28s backwards;animation-delay:calc(.5s + var(--i,0)*18ms)}
 #book.shut #bookBody{transition:opacity .15s;opacity:0}
 @keyframes popIn{from{opacity:0;transform:translateY(6px) scale(.9)}}
-#bookBody h3{margin:10px 0 6px}
 .mat.none{opacity:.5}.mat .pxbox .pxi{fill:var(--ink3)}.mat.on2{border-image:var(--box-blk) 2;box-shadow:inset 0 0 0 2px var(--blk)}
 .mat .duo .sh{width:32px;height:32px}
 .rcps{display:flex;flex-direction:column;gap:6px}
 .rcp{display:flex;align-items:center;gap:6px;padding:6px 8px;color:var(--ink);text-align:left;font-size:13px}
 .rcp .rn{flex:1;font-weight:700}.rcp .eq{color:var(--ink3);font-weight:700}.rcp .px{--s:28px;width:28px;height:28px}
 .rcp.off{opacity:.55}.rcp .yr2{font-size:11px;color:var(--ink3);margin-left:4px;white-space:nowrap}
-#bookInfo{position:sticky;bottom:0;min-height:36px;margin:0;padding:6px 0;font-size:13px;line-height:18px;color:var(--ink);background:url(art/paper.png) 0 0/240px}
 #chTop h3{margin:0 0 6px;font-size:12px;color:var(--ink3)}
 .slotrow{display:flex;gap:8px;margin-bottom:12px}
 .slotrow .bx{--b:auto;width:72px;height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--ink);background:var(--paper2);border-image:var(--box-blk) 2;box-shadow:inset 0 0 0 2px var(--blk);font-size:12px}
@@ -388,18 +389,18 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
     <div id="book" hidden>
       <div class="bagcard bookcard" role="dialog" aria-label="Your spellbook">
         <div class="tomestage"><span class="bookpic big" id="tome"><canvas id="tomeInk" width="64" height="64" aria-hidden="true"></canvas></span></div>
-        <div id="bookBody"></div>
-        <p id="bookInfo"></p>
+        <div class="sbody" id="bookBody"></div>
+        <p class="sinfo" id="bookInfo"></p>
         <button class="ghost" id="bookClose">Close the book</button>
       </div>
     </div>
     <div id="bag" hidden>
       <div class="bagcard" role="dialog" aria-label="Your bag">
         <div class="bagstage"><span class="bagpic big" id="bagPic"></span><div id="bagFx"></div></div>
-        <div><h3>Ingredients</h3><div class="matgrid" id="matList"></div></div>
-        <p id="bagInfo"></p>
-        <div><h3>Your wand</h3><div id="wandList"></div></div>
-        <div id="boonBox" hidden><h3 id="boonH">Treasure</h3><div id="boonList"></div></div>
+        <div class="sbody" id="bagBody"><h3>Ingredients</h3><div class="matgrid" id="matList"></div>
+        <h3>Your wand</h3><div id="wandList"></div>
+        <div id="boonBox" hidden><h3 id="boonH">Treasure</h3><div id="boonList"></div></div></div>
+        <p class="sinfo" id="bagInfo"></p>
         <button class="ghost" id="bagClose">Close the bag</button>
       </div>
     </div>
@@ -1197,7 +1198,7 @@ function openBook(){
 function resetBook(){clearTimeout(bookT);clearInk();const b=$('book');b.hidden=true;b.classList.remove('shut','go');b.querySelector('.bagcard').classList.remove('shut');$('tome').classList.remove('open','close')}
 function closeBook(){
   const b=$('book');if(b.hidden||b.classList.contains('shut'))return;if(calm){resetBook();return}
-  b.classList.remove('go');b.querySelector('.bagcard').scrollTop=0;clearInk();const t=$('tome');t.classList.remove('open');void t.offsetWidth;t.classList.add('close');b.classList.add('shut');b.querySelector('.bagcard').classList.add('shut');
+  b.classList.remove('go');$('bookBody').scrollTop=0;clearInk();const t=$('tome');t.classList.remove('open');void t.offsetWidth;t.classList.add('close');b.classList.add('shut');b.querySelector('.bagcard').classList.add('shut');
   bookT=setTimeout(resetBook,780);
 }
 $('bookBtn').onclick=openBook;$('bookClose').onclick=closeBook;$('book').onclick=e=>{if(e.target===$('book'))closeBook()};
