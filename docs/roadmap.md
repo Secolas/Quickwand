@@ -111,6 +111,7 @@ His words: "change roguelike to maze, many ways to arrive or find the final boss
   - **Unlock** (already in the game): locked doors as well as chests.
   - **Secret doors:** a crack in a wall that only shows when you tap near it, or a new map spell (working name **Reveal**, from a later year) that shows every secret door in view. Secret doors lead to shortcuts, treasure rooms or a hidden way to the boss.
   - Other ideas to pick from later: a flooded cellar that needs Frost to walk on, cobwebs that need Ember, a wind tunnel that needs Gust.
+- **Dark rooms and Glow** (his idea, 2026-12-06; he named the famous light spell, so ours is **Glow**, working name, a map spell like Unlock that takes no spellbook place). A room you have not entered shows only its outline and a question mark: you do not know if a rival, a beast, a chest (or a Snapjaw Chest, D1), a shop or nothing waits inside. Drawing Glow (shape to choose: maybe a small spiral outward, or a tap-and-hold that grows a circle) on a room next to you lights it from the doorway: its ink figure and name banner appear (the same pop-in as the map reveal), and for a rival their moves and type badges, so you can decide to go in, prepare your spellbook, or take another corridor. Rules to decide: a cooldown in rooms walked (for example once every 3 rooms) or a few uses a year, so it stays a choice; lit rooms stay lit; Year 1 starts with it or it is taught in Year 1's Spell class as the first map spell; whether it also shows a secret door's crack in the lit room (then Reveal may not be needed).
 - **Shops:** a small shop room (a stall in the Great Hall, a cupboard behind the Potions Cellar) selling ingredients, potions, a treasure or a wand. Needs coins (see D2): coins from duels, chests and secret rooms.
 
 ### Rules to decide (first guesses)
@@ -125,7 +126,7 @@ His words: "change roguelike to maze, many ways to arrive or find the final boss
 1. A maze generator: rooms on a grid with corridors, a guaranteed path to the boss, side loops, dead ends with treasure, places for locked, blocked and secret doors that the player's spells can open.
 2. The bigger plan: draw any size of maze with the current ink style, a canvas you can drag and pinch (with the minimap idea from Pixeleon), and tap-to-walk with path finding along corridors.
 3. Saving the whole maze state in the run (`RUN`), and Continue.
-4. Obstacles and Lift (spell, shape in `recognize()` with strokes in `tests/rec.js`, Spell class teaches it), locked doors with Unlock, secret doors and Reveal.
+4. Dark rooms and Glow; obstacles and Lift (spell, shape in `recognize()` with strokes in `tests/rec.js`, Spell class teaches it), locked doors with Unlock, secret doors and Reveal.
 5. Coins and shops.
 6. The candle, then balancing by play.
 
