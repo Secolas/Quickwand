@@ -1103,17 +1103,28 @@ function unfoldMap(g,delay){
   cells.sort((p,q)=>dist[p]-dist[q]);
   const dAt=(x,y)=>dist[Math.max(0,Math.min(ch-1,y>>1))*cw+Math.max(0,Math.min(cw-1,x>>1))];
   const items=()=>[...mi.children].filter(e=>e!==cv&&e!==bl&&e!==f&&!e.classList.contains('inked'));
-  const pop=e=>{e.classList.add('inked');try{e.animate([{opacity:0,scale:'.5'},{opacity:1,scale:'1.12',offset:.6},{opacity:1,scale:'1'}],{duration:300,easing:'ease-out'})}catch(x){}};
+  // each figure, banner, label, footstep and room outline is inked like the lines: wiped in from the side the ink reaches
+  // first, at the ink's own pace (his note, 2026-12-06: "the box and the names pop instead of spreading"). Every item gets
+  // the ink's cost at its four sides; the wipe runs from the cheaper side to the dearer one as the ink front passes.
+  const wipe=new Map(),side=e=>{const L=e.offsetLeft,T=e.offsetTop,w=e.offsetWidth,h=e.offsetHeight,R=L+w-1,B=T+h-1,
+      m=(x0,y0,x1,y1)=>{let v=1e9;for(let i=0;i<=4;i++)v=Math.min(v,dAt(Math.round(x0+(x1-x0)*i/4),Math.round(y0+(y1-y0)*i/4)));return v},
+      dl=m(L,T,L,B),dr=m(R,T,R,B),dt=m(L,T,R,T),db=m(L,B,R,B),hz=Math.abs(dl-dr)>=Math.abs(dt-db);
+    let a=hz?Math.min(dl,dr):Math.min(dt,db),z=hz?Math.max(dl,dr):Math.max(dt,db);if(z-a<WET)z=a+WET;
+    return {L,T,w,h,a,z,d:hz?(dl<=dr?'l':'r'):(dt<=db?'t':'b')}};
+  const reveal=(e,f)=>{let q=wipe.get(e);if(!q){q=side(e);wipe.set(e,q)}if(q.B===0)return;if(q.T+q.h<top-20||q.T>top+vh+40)return;
+    const p=Math.max(0,Math.min(1,(f-q.a)/(q.z-q.a)));if(p<=0)return;e.classList.add('inked');
+    if(p>=1){e.style.clipPath='';wipe.set(e,{...q,B:0});return}
+    const o=-60,cut=Math.round((1-p)*(q.d==='l'||q.d==='r'?q.w:q.h));
+    e.style.clipPath='inset('+(q.d==='b'?cut:o)+'px '+(q.d==='l'?cut:o)+'px '+(q.d==='t'?cut:o)+'px '+(q.d==='r'?cut:o)+'px)'};
   let k=0,wet=0,t0=0;const DUR=6000,WET=Math.max(8,dmax*0.04);
-  const done=()=>{cancelAnimationFrame(unfoldRaf);clearTimeout(unfoldT);unfoldEnd=null;f.remove();bl.remove();mi.classList.remove('folding');items().forEach(e=>e.classList.add('inked'));mi.classList.remove('inking');box.removeEventListener('pointerdown',done)};
+  const done=()=>{cancelAnimationFrame(unfoldRaf);clearTimeout(unfoldT);unfoldEnd=null;f.remove();bl.remove();mi.classList.remove('folding');items().forEach(e=>{e.classList.add('inked');if(e.matches('.node.open'))try{e.animate([{opacity:0},{opacity:1}],{duration:500,easing:'ease-out'})}catch(x){}});wipe.forEach((q,e)=>e.style.clipPath='');mi.classList.remove('inking');box.removeEventListener('pointerdown',done)};
   const frame=now=>{if(!t0)t0=now;const u=Math.min(1,(now-t0)/DUR),r=(dmax+WET)*(u<.15?u*u/.3:u-.075)/.925;
     // the newest ink is still wet and pale; it darkens to full a moment later
     b.save();b.globalCompositeOperation='destination-out';b.globalAlpha=.55;
     for(;wet<cells.length&&dist[cells[wet]]<=r;wet++){const c=cells[wet];b.fillRect(c%cw*2,(c/cw|0)*2,2,2)}b.restore();
     for(;k<cells.length&&dist[cells[k]]<=r-WET;k++){const c=cells[k];b.clearRect(c%cw*2,(c/cw|0)*2,2,2)}
-    for(const e of items()){const L=e.offsetLeft,T=e.offsetTop,R=L+e.offsetWidth,B=T+e.offsetHeight-2;if(B<top-20||B>top+vh+40)continue;
-      // a room's outline waits until the ink has gone round all four corners of the room; the rest when it reaches their feet
-      if((e.classList.contains('node')?Math.max(dAt(L+2,T+2),dAt(R-2,T+2),dAt(L+2,B),dAt(R-2,B)):dAt((L+R)/2,B))<=r-WET)pop(e)}
+    // the open room's frame is not ink but the "you can go here" mark: it fades in once the plan is drawn
+    for(const e of mi.children)if(e!==cv&&e!==bl&&e!==f&&!e.classList.contains('node'))reveal(e,r-WET/2);
     if(u<1)unfoldRaf=requestAnimationFrame(frame);else{bl.style.transition='opacity .3s';bl.style.opacity=0;unfoldT=setTimeout(done,300)}};
   unfoldEnd=done;box.addEventListener('pointerdown',done);
   unfoldT=setTimeout(()=>{f.remove();mi.classList.remove('folding');unfoldRaf=requestAnimationFrame(frame)},delay+1100);
