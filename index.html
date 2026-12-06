@@ -303,6 +303,16 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
 .rcp.off{opacity:.55}.rcp .yr2{font-size:11px;color:var(--ink3);margin-left:4px;white-space:nowrap}
 #chTop h3{margin:0 0 6px;font-size:12px;color:var(--ink3)}
 .slotrow{display:flex;gap:8px;margin-bottom:12px}
+/* the test lab (his request, 2026-12-06: "a test lab to try all spells, potions, versus characters, without the map") */
+#practice h3{margin:4px 0 -6px;font-size:12px;color:var(--ink3)}
+#practice .matgrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(min-width:640px){#practice .matgrid{grid-template-columns:repeat(7,minmax(0,1fr))}}
+#practice .mat.on2 span{color:var(--ink)}
+#practice .foes .mat{justify-content:flex-end;min-height:96px}
+.inkp{display:block;background:url(art/ink.png) no-repeat;image-rendering:pixelated}
+#prRules{grid-template-columns:repeat(2,minmax(0,1fr))}
+#prRules .mat{flex-direction:row;justify-content:center;gap:6px;padding:10px 4px;font-size:13px}
+#prInfo{min-height:36px;margin:0}
 .slotrow .bx{--b:auto;width:72px;height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--ink);background:var(--paper2);border-image:var(--box-blk) 2;box-shadow:inset 0 0 0 2px var(--blk);font-size:12px}
 .slotrow .bx.none{background:transparent;border:2px dashed var(--ink3);border-image:none;box-shadow:none}
 .cards.tiles{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
@@ -351,6 +361,7 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
       <button class="big" id="newBtn">Start Year 1</button>
       <button class="ghost" id="contBtn" hidden>Continue</button>
       <button class="ghost" id="helpBtn">How to duel</button>
+      <button class="ghost" id="labBtn">Test lab</button>
       <div class="keys">Mouse: hold the button and draw. Space: hold to drink. 1 2 3: pick a potion. Esc: pause.</div>
     </div>
   </section>
@@ -474,6 +485,21 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
       </div>
       <button class="big" id="againBtn">Try again</button>
       <button class="ghost" id="homeBtn">Title</button>
+    </div>
+  </section>
+
+  <section class="scr dim" id="practice" hidden>
+    <div class="card wide">
+      <h1>Test lab</h1>
+      <p class="small">Duel anyone with any spells, potions and wand. Nothing here changes your year, ingredients or wand.</p>
+      <h3>Rival</h3><div class="matgrid foes" id="prFoes"></div>
+      <h3 id="prSpH">Spells</h3><div class="matgrid" id="prSpells"></div>
+      <h3 id="prPoH">Potions</h3><div class="matgrid" id="prPots"></div>
+      <h3>Wand</h3><div class="matgrid" id="prWands"></div>
+      <h3>Rules</h3><div class="matgrid" id="prRules"></div>
+      <p class="small" id="prInfo"></p>
+      <button class="big" id="prGo">Duel</button>
+      <button class="ghost" id="prBack">Back to the title</button>
     </div>
   </section>
 
@@ -735,7 +761,7 @@ const WANDS={
   rowan:{col:['#b87440','#6e4426','#ffd0a0'],name:'Rowan wand',desc:'Kind: Mend and healing potions heal 2 more.'},
   storm:{col:['#8fd8ff','#4f8fc0','#ffffff'],name:'Stormglass wand',desc:'Rare. Every spell is ready 20% sooner.'}
 };
-const myWand=()=>WANDS[META.wand]?META.wand:'ash',wandIs=k=>myWand()===k;
+const myWand=()=>RUN&&RUN.lab?RUN.wand:WANDS[META.wand]?META.wand:'ash',wandIs=k=>myWand()===k;
 function findableWand(){const pool=Object.keys(WANDS).filter(k=>k!=='ash'&&k!=='storm'&&!wandIs(k));if(!wandIs('storm')&&Math.random()<0.15)return 'storm';return pool[Math.floor(Math.random()*pool.length)]}
 // Treasures from chests. They last for the rest of the year. `need` = only offered when that spell is in the spellbook.
 const BOONS={
@@ -820,13 +846,13 @@ function startYear(y){
 // 1 or 2 of the choice rows are blocked by an ambush: a raider or a creature
 function ambushPlan(pool){const rows=shuffle([2,4,6]).slice(0,Math.random()<0.5?1:2),foes=shuffle(pool),o={};rows.forEach((r,i)=>o[r]=foes[i]);return o}
 const ambushHere=()=>RUN.amb&&RUN.amb[RUN.row]&&!RUN.ambDone[RUN.row]?RUN.amb[RUN.row]:null;
-function save(){try{localStorage.setItem('quickwand.run',JSON.stringify(RUN))}catch(e){}}
+function save(){if(RUN&&RUN.lab)return;try{localStorage.setItem('quickwand.run',JSON.stringify(RUN))}catch(e){}}
 function loadRun(){try{const r=JSON.parse(localStorage.getItem('quickwand.run'));if(r&&r.rows&&r.book&&r.year&&r.slots&&r.row<r.rows.length){r.book=duelOnly(r.book);return r}}catch(e){}return null}
 function clearRun(){try{localStorage.removeItem('quickwand.run')}catch(e){}}
 const unknown=()=>{const pool=[];for(let i=0;i<RUN.year;i++)pool.push(...YEARS[i].pool);return pool.filter(id=>!META.known.includes(id)&&!RUN.book.includes(id))};
 
 // ---------- screens ----------
-const SCREENS=['title','help','map','intro','choice','lab','msg','end','pause'];
+const SCREENS=['title','help','map','intro','choice','lab','msg','end','pause','practice'];
 function show(id){
   const prev=screen,move=prev!==id&&!calm,oc=move&&SCREENS.includes(prev)?$(prev).querySelector(':scope > .card'):null,snap=oc&&!$(prev).hidden?cardSnap(oc):null;
   screen=id;if(!$('bag').hidden||$('bag').classList.contains('shut')){clearTimeout(bagT);$('bag').classList.remove('shut');$('bag').querySelector('.bagcard').classList.remove('shut');$('bagPic').classList.remove('close')}$('bag').hidden=true;if(typeof resetBook==='function'&&$('book'))resetBook();for(const s of SCREENS)$(s).hidden=s!==id;$('hud').hidden=id!=='duel';if(id!=='duel')$('drink').hidden=true;
@@ -1717,10 +1743,13 @@ function renderHud(){
   $('pots').querySelectorAll('.pot').forEach(b=>b.onclick=()=>openPotion(+b.dataset.i));
 }
 function endDuel(win){
-  if(S.phase==='end')return;S.phase='end';S.drink=null;$('drink').hidden=true;const foe=S.foe;
-  if(win){S.got=dropMats(foe,!S.ambush&&RUN.rows[RUN.row][RUN.cur].t==='boss');RUN.stats.duels++;RUN.hp=Math.min(RUN.maxHp,Math.max(1,S.p.hp)+REST);float('You win!',W/2,H*0.6,'#f0d9a0',40);sfx.good()}
+  if(S.phase==='end')return;
+  if(!win&&RUN.lab&&RUN.endless){S.p.hp=S.p.max;float('Endless health',W/2,H*0.6,'#f0d9a0',26);return}
+  S.phase='end';S.drink=null;$('drink').hidden=true;const foe=S.foe;
+  if(win&&RUN.lab){RUN.stats.duels++;float('You win!',W/2,H*0.6,'#f0d9a0',40);sfx.good()}
+  else if(win){S.got=dropMats(foe,!S.ambush&&RUN.rows[RUN.row][RUN.cur].t==='boss');RUN.stats.duels++;RUN.hp=Math.min(RUN.maxHp,Math.max(1,S.p.hp)+REST);float('You win!',W/2,H*0.6,'#f0d9a0',40);sfx.good()}
   else float('Defeated',W/2,H*0.6,'#ff8a8a',40);
-  setTimeout(()=>{if(!win)endRun(false);else if(S.ambush)ambushWon(foe);else rewardScreen(foe)},1300);
+  setTimeout(()=>{if(RUN.lab){labOpen2(win?'You beat '+S.e.def.name+'.':S.e.def.name+' won. Try again?');return}if(!win)endRun(false);else if(S.ambush)ambushWon(foe);else rewardScreen(foe)},1300);
 }
 function float(text,x,y,col='#f4ead2',size=22){S.floats.push({text,x,y,col,size,t:1.1})}
 function sparkle(x,y,col,n=7){for(let i=0;i<n;i++){const a=Math.random()*TAU,r=14+Math.random()*34,v=40+Math.random()*60;S.parts.push({x:x+Math.cos(a)*r,y:y+Math.sin(a)*r*1.3,vx:Math.cos(a)*v,vy:Math.sin(a)*v-30,t:0.35+Math.random()*0.35,col:i%2?col:'#fff4dc',s:3,star:1,ph:Math.random()*6})}}
@@ -1738,7 +1767,7 @@ const COMBOS={
 };
 function combo(k){const C=COMBOS[k],f=foePos(),cx=f.x+f.w/2;META.combos=META.combos||[];const fresh=!META.combos.includes(k);
   float(C.name+'!',cx,f.y-62,C.col,30);sparkle(cx,f.y+f.h*0.45,C.col,14);sfx.perfect();buzz(40);
-  if(fresh){META.combos.push(k);saveMeta();float('New combo',cx,f.y-92,'#f0d9a0',18)}}
+  if(fresh&&!RUN.lab){META.combos.push(k);saveMeta();float('New combo',cx,f.y-92,'#f0d9a0',18)}}
 function castPlayer(id){
   const sp=SPELLS[id],imp=impact();
   if(S.cds[id]>0){float(sp.name+' not ready',W/2,H*0.62,'#c2ab84',18);sfx.fizzle();return false}
@@ -1761,6 +1790,7 @@ function enemyAI(dt){
   if(e.st==='frozen'){e.frozen-=dt;if(e.frozen<=0){e.st='idle';e.t=0.5;e.asleep=false}return}
   if(e.st==='guard'){e.guard-=dt;if(e.guard<=0){e.st='idle';e.t=0.6}return}
   if(e.st==='parry'){e.par-=dt;if(e.par<=0){e.st='idle';e.t=0.45}return}
+  if(RUN.lab&&RUN.still&&e.st==='idle'){e.t=1;return}
   e.t-=dt;
   if(e.st==='stagger'){if(e.t<=0){e.st='idle';e.t=0.5}return}
   const p2=e.hp<d.hp/2,sp=d.speed*(p2?1.15:1);
@@ -1784,7 +1814,7 @@ const FOE_PARRY={odile:.3,voss:.35,sorrel:.3,vell:.35,vellx:.4,wren:.4,kaja:.35,
 for(const k in FOE_PARRY)if(FOE_DEFS[k])FOE_DEFS[k].par=FOE_PARRY[k];
 const PARRYABLE=s=>s.k!=='storm'&&s.k!=='hex'&&s.k!=='flask'&&!s.riposte;
 function foeParry(){
-  const e=S.e,d=e.def;if(!d.par)return;
+  const e=S.e,d=e.def;if(!d.par||RUN.lab&&RUN.still)return;
   for(const s of S.shots){if(s.own!=='me'||s.pd||s.t<s.travel*0.5)continue;s.pd=1;
     if(e.st!=='idle'||!PARRYABLE(s)||S.clock<(e.parNext||0))continue;
     if(Math.random()<d.par*Math.pow(0.55,s.rally||0)){e.st='parry';e.parMax=e.par=s.travel-s.t+0.25;e.parPerf=Math.random()<0.5;e.parNext=S.clock+2.4;sfx.charge()}}
@@ -1878,17 +1908,59 @@ function usePotion(){
   else if(p.k==='quick'){S.p.quick=POTIONS.quick.amt[p.q];float('Quick!',W/2,H*0.7,'#fff1a8',28);burst(W/2,H*0.78,'#fff1a8',20,180)}
   else{S.p.bark=POTIONS.bark.amt[p.q];float('Ironbark',W/2,H*0.7,'#8fd3a8',28);burst(W/2,H*0.78,'#8fd3a8',20,180)}
 }
+// ---------- the test lab ----------
+// (his request, 2026-12-06: "a test lab so I can try all spells, potions, versus characters, without the map"). Any rival,
+// up to 4 duel spells, 3 potions (Good), any wand, endless health and a rival that stands still. It runs on a RUN with
+// lab:1 that is never saved: no ingredients, combos, wands or year progress change. Picks are kept in quickwand.lab.
+const LAB_FOES=['pip','bram','odile','voss','kaja','idris','odilex','raider','imp','wisp','troll','serpent','wolf','drake','sorrel','vellx','quill','wren','ghost','vellk'];
+let PR=null;
+function labLoad(){let o={};try{o=JSON.parse(localStorage.getItem('quickwand.lab'))||{}}catch(e){}
+  const sp=Object.keys(SPELLS).filter(id=>!SPELLS[id].util);
+  return {foe:LAB_FOES.includes(o.foe)?o.foe:'pip',book:(o.book||['spark','parry','frost','storm']).filter(id=>sp.includes(id)).slice(0,4),
+    pots:(o.pots||['heal','sleep','fire']).filter(k=>POTIONS[k]).slice(0,3),wand:WANDS[o.wand]?o.wand:'ash',endless:!!o.endless,still:!!o.still}}
+function labSave(){try{localStorage.setItem('quickwand.lab',JSON.stringify(PR))}catch(e){}}
+const foeYear=foe=>{const i=YEARS.findIndex(Y=>Y.boss===foe||Y.duels.some(d=>d[0]===foe)||Y.amb.includes(foe)||Y.spar===foe);return i<0?1:i+1};
+function labOpen2(note){wake();if(!PR)PR=labLoad();RUN=null;paintLab(note||'');show('practice')}
+function paintLab(note){
+  const sp=Object.keys(SPELLS).filter(id=>!SPELLS[id].util),tile=(on,attr,inner,label)=>'<button class="mat'+(on?' on2':'')+'" '+attr+' aria-pressed="'+on+'">'+inner+'<span>'+label+'</span></button>';
+  $('prFoes').innerHTML=LAB_FOES.map(k=>{const d=FOE_DEFS[k],g=INK[d.art]||[0,0,0],sh=d.short||d.name.replace(/^The /,'').split(',')[0];
+    return tile(PR.foe===k,'data-f="'+k+'"','<i class="inkp" style="width:'+g[1]+'px;height:'+g[2]+'px;background-position:-'+g[0]+'px 0"></i>',sh+(k==='odilex'?' (final)':k==='vellx'?' (boss)':k==='vellk'?' (King)':''))}).join('');
+  $('prSpH').textContent='Spells · '+PR.book.length+' of 4';
+  $('prSpells').innerHTML=sp.map(id=>tile(PR.book.includes(id),'data-s="'+id+'"',duo(id),SPELLS[id].name)).join('');
+  $('prPoH').textContent='Potions · '+PR.pots.length+' of 3 · tap to add, the number to take out';
+  $('prPots').innerHTML=Object.keys(POTIONS).map(k=>{const n=PR.pots.filter(x=>x===k).length;return '<button class="mat'+(n?' on2':'')+'" data-p="'+k+'">'+pic(k)+(n?'<b data-x="'+k+'">'+n+'</b>':'')+'<span>'+POTIONS[k].short+'</span></button>'}).join('');
+  $('prWands').innerHTML=Object.keys(WANDS).map(k=>tile(PR.wand===k,'data-w="'+k+'"',pic('w_'+k),WANDS[k].name.replace(/ wand$/,''))).join('');
+  $('prRules').innerHTML=tile(PR.endless,'data-r="endless"','',PR.endless?'Endless health: on':'Endless health: off')+tile(PR.still,'data-r="still"','',PR.still?'Rival stands still':'Rival fights');
+  const d=FOE_DEFS[PR.foe];$('prGo').textContent=PR.book.length?'Duel '+(d.short||d.name.split(',')[0]):'Pick at least 1 spell';$('prGo').disabled=!PR.book.length;
+  $('prInfo').textContent=note;
+  const tell=t=>{$('prInfo').textContent=t};
+  $('prFoes').querySelectorAll('.mat').forEach(b=>b.onclick=()=>{PR.foe=b.dataset.f;labSave();const d=FOE_DEFS[PR.foe];paintLab(d.name+' · '+d.role+' · '+d.hp+' health'+(d.weak?' · weak to '+EL[d.weak]:'')+(d.resist?' · resists '+EL[d.resist]:'')+(d.par?' · parries':''))});
+  $('prSpells').querySelectorAll('.mat').forEach(b=>b.onclick=()=>{const id=b.dataset.s,s=SPELLS[id];let t=s.name+': '+s.desc+' '+s.how+', wait '+cdOf(id)+' s.';
+    if(PR.book.includes(id))PR.book=PR.book.filter(x=>x!==id);else if(PR.book.length<4)PR.book.push(id);else t='Your spellbook holds 4. Tap one to take it out first.';labSave();paintLab(t)});
+  $('prPots').querySelectorAll('.mat').forEach(b=>b.onclick=ev=>{const k=b.dataset.p;let t=POTIONS[k].name+' (good): '+POTIONS[k].desc(1);
+    if(ev.target.closest('b[data-x]')){PR.pots.splice(PR.pots.lastIndexOf(k),1)}else if(PR.pots.length<3)PR.pots.push(k);else t='You carry 3 potions. Tap a number to take one out.';labSave();paintLab(t)});
+  $('prWands').querySelectorAll('.mat').forEach(b=>b.onclick=()=>{PR.wand=b.dataset.w;labSave();paintLab(WANDS[PR.wand].name+': '+WANDS[PR.wand].desc)});
+  $('prRules').querySelectorAll('.mat').forEach(b=>b.onclick=()=>{const r=b.dataset.r;PR[r]=!PR[r];labSave();paintLab(r==='endless'?(PR.endless?'You cannot lose: your health fills up again at 0.':'You can lose.'):(PR.still?'The rival does not cast or parry, so you can try every spell in peace.':'The rival fights back.'))});
+}
+function labDuel(){
+  if(!PR.book.length)return;const y=foeYear(PR.foe),hp=YEARS[y-1].hp;
+  RUN={lab:1,year:y,slots:4,rows:[[{t:'duel',foe:PR.foe}]],row:0,cur:0,picks:[],amb:{},ambDone:{},hp,maxHp:hp,book:PR.book.slice(),potions:PR.pots.map(k=>({k,q:1})),boons:[],stats:{duels:0,perfect:0,inter:0},
+    wand:PR.wand,endless:PR.endless,still:PR.still};
+  startDuel(PR.foe);
+}
+$('labBtn').onclick=()=>labOpen2();$('prGo').onclick=labDuel;$('prBack').onclick=()=>{RUN=null;goTitle()};
 // The pause card is also the map's menu (his request, 2026-12-06: "I need to be able to reset the run"): Resume, Restart this
 // year (a second tap within 3 s confirms; the run is thrown away, spells learned stay), and Title (the run stays saved).
 let pauseFrom='duel',resetT=0;
 function pauseCard(from){pauseFrom=from;clearTimeout(resetT);$('restartBtn').textContent='Restart Year '+RUN.year;delete $('restartBtn').dataset.arm;
-  $('pauseT').textContent=from==='map'?'Menu':'Paused';$('pauseNote').textContent=from==='map'?'Your run is saved. Restarting keeps the spells you learned.':'Leaving keeps the run as it was before this duel.';show('pause')}
+  $('restartBtn').hidden=!!RUN.lab;$('quitBtn').textContent=RUN.lab?'Back to the lab':'Title';
+  $('pauseT').textContent=from==='map'?'Menu':'Paused';$('pauseNote').textContent=RUN.lab?'Test lab: nothing is saved.':from==='map'?'Your run is saved. Restarting keeps the spells you learned.':'Leaving keeps the run as it was before this duel.';show('pause')}
 function setPause(on){if(screen!=='duel'&&screen!=='pause')return;if(pauseFrom==='map'&&screen==='pause'){if(!on)showMap();return}if(S.phase==='end')return;S.paused=on;S.stroke=null;holding=false;if(on)pauseCard('duel');else show('duel')}
 $('pauseBtn').onclick=()=>setPause(true);$('resumeBtn').onclick=()=>setPause(false);
 $('mapMenuBtn').onclick=()=>{if(screen==='map'&&RUN)pauseCard('map')};
 $('restartBtn').onclick=()=>{const b=$('restartBtn');if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Tap again to restart Year '+RUN.year;clearTimeout(resetT);resetT=setTimeout(()=>{delete b.dataset.arm;b.textContent='Restart Year '+RUN.year},3000);return}
   clearTimeout(resetT);delete b.dataset.arm;const y=RUN.year;if(S)S.paused=true;clearRun();RUN=null;startYear(y)};
-$('quitBtn').onclick=()=>{clearTimeout(resetT);if(S&&pauseFrom==='duel')S.paused=true;goTitle()};
+$('quitBtn').onclick=()=>{clearTimeout(resetT);if(S&&pauseFrom==='duel')S.paused=true;if(RUN&&RUN.lab)labOpen2();else goTitle()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&screen==='duel'&&S.phase==='fight')setPause(true)});
 document.addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey)return;

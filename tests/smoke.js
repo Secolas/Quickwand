@@ -506,6 +506,28 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   if(await m.evaluate(()=>__qw.screen==='map')){await m.click('#mapMenuBtn');await m.waitForTimeout(900);await m.click('#quitBtn');await m.waitForTimeout(900);
     ok(await m.evaluate(()=>__qw.screen==='title'&&!document.getElementById('contBtn').hidden),'menu: Title goes to the title and the run can be continued')}
 
+  // the test lab: any rival, spells, potions and wand, with nothing saved
+  const L=await (await b.newContext({viewport:{width:412,height:800},reducedMotion:'reduce'})).newPage();watch(L);await L.goto(URL);await L.waitForTimeout(600);
+  const before=await L.evaluate(()=>JSON.stringify([__qw.META.mats,__qw.META.wand,__qw.META.known,localStorage.getItem('quickwand.run')]));
+  await L.click('#labBtn');await L.waitForTimeout(300);
+  ok(await L.evaluate(()=>__qw.screen==='practice'&&document.querySelectorAll('#prFoes .mat').length===20&&document.querySelectorAll('#prSpells .mat').length===9),'lab: the test lab lists 20 rivals and all 9 duel spells');
+  await L.click('#prFoes [data-f="imp"]');await L.click('#prSpells [data-s="storm"]');await L.click('#prSpells [data-s="ember"]');
+  await L.click('#prPots [data-p="fire"] b');await L.click('#prPots [data-p="quick"]');await L.click('#prWands [data-w="yew"]');await L.click('#prRules [data-r="endless"]');
+  ok((await L.textContent('#prGo'))==='Duel Imp','lab: the button names the rival');
+  await L.click('#prGo');await L.waitForFunction(()=>__qw.S.phase==='fight',null,{timeout:8000});
+  const lr=await L.evaluate(()=>({foe:__qw.S.foe,lab:__qw.RUN.lab,book:__qw.RUN.book,pots:__qw.RUN.potions.map(q=>q.k),wand:__qw.myWand().k||null,yew:__qw.RUN.wand,bg:__qw.S.bg}));
+  ok(lr.foe==='imp'&&lr.lab===1&&lr.book.join()==='spark,parry,frost,ember'&&lr.pots.join()==='heal,sleep,quick'&&lr.yew==='yew','lab: the duel uses the picks '+JSON.stringify(lr));
+  await L.evaluate(()=>{__qw.S.p.hp=1});
+  await L.waitForFunction(()=>__qw.S.p.hp===__qw.S.p.max,null,{timeout:20000}).catch(()=>{});
+  ok(await L.evaluate(()=>__qw.screen==='duel'&&__qw.S.phase==='fight'&&__qw.S.p.hp===__qw.S.p.max),'lab: with endless health a hit at 1 health fills it up again');
+  await L.evaluate(()=>{__qw.RUN.still=true;__qw.S.e.st='idle';__qw.S.e.spell=null;__qw.S.shots.length=0});await L.waitForTimeout(2500);
+  ok(await L.evaluate(()=>__qw.S.e.st==='idle'&&!__qw.S.shots.some(s=>s.own==='foe')),'lab: a rival that stands still casts nothing');
+  await L.evaluate(()=>{__qw.S.e.hp=1});
+  const sp=await L.evaluate(()=>__qw.shapePts('up'));await L.mouse.move(106+sp[0][0]*200,420+sp[0][1]*200);await L.mouse.down();for(const q of sp.slice(1))await L.mouse.move(106+q[0]*200,420+q[1]*200,{steps:3});await L.mouse.up();
+  await L.waitForFunction(()=>__qw.screen==='practice',null,{timeout:8000}).catch(()=>{});
+  ok(await L.evaluate(()=>__qw.screen==='practice'&&/You beat/.test(document.getElementById('prInfo').textContent)),'lab: winning goes back to the lab');
+  ok(before===await L.evaluate(()=>JSON.stringify([__qw.META.mats,__qw.META.wand,__qw.META.known,localStorage.getItem('quickwand.run')])),'lab: ingredients, wand, spells and the saved run are untouched');
+
   ok(errs.length===0,'no page errors '+JSON.stringify(errs));
   ok(reqs.length===0,'no outside requests except fonts '+JSON.stringify(reqs));
   await b.close();
