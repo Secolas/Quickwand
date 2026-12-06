@@ -2,6 +2,7 @@
 """Pictures for the map screen, made from art that already exists (no PixelLab):
    art/ink-idle.png  every rival's 5 idle frames in ink, one row each, for the figures that breathe on the plans (INKI line)
    art/ink.png   every rival's first frame and the room drawings as ink-and-wash figures for the paper plan
+   art/book.png  the spellbook opening, 9 frames cut to one box from art/raw/book/open_seed3.png (book: candidate 2, seed 7)
    art/bag.png   the satchel opening, 9 frames of 44 x 56, cut from art/raw/bag/open.png
    art/paper.png a seamless tile of the same worn paper, for every card and box (120 px, shown at 240 px: a 2 px grid)
    art/shapes-ink.png  the spell strokes of art/shapes.png in ink, for paper
@@ -65,6 +66,13 @@ def idle(html):
     else: html = html.replace('const INK=', js + '\nconst INK=', 1)
     print('ink-idle.png', out.size); return html
 
+def book():
+    sh = Image.open(os.path.join(HERE, 'raw', 'book', 'open_seed3.png')).convert('RGBA'); fr = [sh.crop((i * 64, 0, i * 64 + 64, 64)) for i in range(sh.width // 64)]
+    bb = [f.getbbox() for f in fr]; box = (min(b[0] for b in bb), min(b[1] for b in bb), max(b[2] for b in bb), max(b[3] for b in bb))
+    w, h = box[2] - box[0], box[3] - box[1]; o = Image.new('RGBA', (w * len(fr), h), (0, 0, 0, 0))
+    for i, f in enumerate(fr): o.paste(f.crop(box), (i * w, 0))
+    o.save(os.path.join(HERE, 'book.png')); print('book.png', len(fr), 'frames of', w, 'x', h)
+
 def paper_tile(n=120, seed=7):
     """value noise on lattices that wrap around, so the tile repeats without a seam; only the four light tans, so text stays readable"""
     import random
@@ -107,4 +115,4 @@ def shapes_ink():
     o = Image.new('RGBA', (W, H), INK + (0,)); o.putalpha(keep); o.save(os.path.join(HERE, 'shapes-ink.png'))
 
 if __name__ == '__main__':
-    main(); paper_tile(); shapes_ink(); print('paper.png, shapes-ink.png')
+    main(); book(); paper_tile(); shapes_ink(); print('paper.png, shapes-ink.png')
