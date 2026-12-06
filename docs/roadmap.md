@@ -2,7 +2,7 @@
 
 What is planned and not built yet. Nothing here is in the game. Numbers are first guesses to tune by playing.
 
-Last updated 2026-12-05.
+Last updated 2026-12-06.
 
 ## A. New duel mechanics
 
@@ -43,6 +43,8 @@ Suggested build order: 4, 1, 5, 2, 3. The reasons are under each item.
 - **Why last:** it is only worth a spellbook slot once rivals have effects to clean off, and that changes the balance of every year.
 
 ### 4. Combo: Frost, then Storm (Shatter)
+
+**Built 2026-12-06**, with three more combos (Wildfire, Riposte, Deep freeze); see Combos in `CLAUDE.md`. The text below is the original plan.
 
 - **What the player sees:** Storm on a frozen rival shatters the ice: "Shattered!", a bigger hit, and the freeze ends.
 - **Rules (first guess):** Storm does +4 damage to a frozen rival and ends the freeze. Not on a rival who is only asleep.
@@ -94,10 +96,49 @@ The ideas are free to use; two famous Harry Potter versions are not, so ours loo
 - **Rules (first guess):** steals 30% of your coins (at most 40); escapes after 12 seconds; every hit drops 5; beating it returns everything plus 10. Appears at most once a year, from Year 2.
 - **To build:** coins (`META.coins`, shown in the bag and on the map header), the shop, then the magpie (art about 20 generations, an escape timer in the duel, a coin drop effect).
 
+## E. The map becomes a maze (his idea, 2026-12-06)
+
+His words: "change roguelike to maze, many ways to arrive or find the final boss, obstacles which need a lifting spell, shops, secret doors, you can go back to try another path. The map gets bigger, you can expand, drag it and click where to go." It would replace the rows of rooms (pick one of two, always upward) used today.
+
+### What the player sees
+
+- **A bigger school plan for each year**, larger than the screen. Drag to move around it, pinch to zoom (like the Find scenes in Pixeleon). Tap a room you can reach and your footsteps walk there along the corridors.
+- **Many ways to the boss.** The boss room is at the far end; several corridors lead to it, some short and guarded by strong rivals, some long and quieter.
+- **You can go back.** Rooms you have cleared stay open; walk back to try another corridor, visit a shop again, or reach a door you could not open before.
+- **Only what you have seen is drawn.** The plan starts with the entrance and the rooms next to it; each new room you reach draws itself in ink (the reveal built on 2026-12-06), so exploring feels like drawing the map.
+- **Obstacles that need a spell:**
+  - **Lift** (our own spell, not the famous feather one; working name, shape to choose, maybe a loop that rises): lifts a fallen statue, a stuck portcullis or a heavy crate out of a corridor.
+  - **Unlock** (already in the game): locked doors as well as chests.
+  - **Secret doors:** a crack in a wall that only shows when you tap near it, or a new map spell (working name **Reveal**, from a later year) that shows every secret door in view. Secret doors lead to shortcuts, treasure rooms or a hidden way to the boss.
+  - Other ideas to pick from later: a flooded cellar that needs Frost to walk on, cobwebs that need Ember, a wind tunnel that needs Gust.
+- **Shops:** a small shop room (a stall in the Great Hall, a cupboard behind the Potions Cellar) selling ingredients, potions, a treasure or a wand. Needs coins (see D2): coins from duels, chests and secret rooms.
+
+### Rules to decide (first guesses)
+
+- **Something has to cost when you wander**, or the run has no tension. Suggested: a candle for the year (shown in the header) that burns one notch for each room you walk to; when it runs out the boss comes to find you. Going back costs candle too, so you choose.
+- Rivals stay beaten; dorm rooms rest you once each; shops restock once a year.
+- Each year's maze is made from a seed (the same for everyone on a given year, or new each run: to decide).
+- Size: about 20 to 30 rooms a year, growing with the years; Year 1 smaller as the lesson.
+
+### To build (in order)
+
+1. A maze generator: rooms on a grid with corridors, a guaranteed path to the boss, side loops, dead ends with treasure, places for locked, blocked and secret doors that the player's spells can open.
+2. The bigger plan: draw any size of maze with the current ink style, a canvas you can drag and pinch (with the minimap idea from Pixeleon), and tap-to-walk with path finding along corridors.
+3. Saving the whole maze state in the run (`RUN`), and Continue.
+4. Obstacles and Lift (spell, shape in `recognize()` with strokes in `tests/rec.js`, Spell class teaches it), locked doors with Unlock, secret doors and Reveal.
+5. Coins and shops.
+6. The candle, then balancing by play.
+
+### Notes
+
+- It is a big change: the rows code (`newRun()`, `showMap()`, `drawPlan()`, ambushes, the step count) would be rewritten. A first version could keep today's rooms and duels and only change how you move between them.
+- The famous school map and its footsteps stay borrowed only as an idea: no names, script or wording from it.
+- Open: whether bosses can also wander; whether a year can be left early; how the step counter on the header becomes the candle.
+
 ## C. Later
 
 - Creatures class: a search for a familiar, one kept per run (owl shows the next spell, toad takes a hit, fox boosts fire).
 - The full potion patterns: tilt to pour, blow to cool.
 - Swing and voice casting.
-- A shop.
+- A shop (now part of E, the maze).
 - Mockups: https://claude.ai/artifact/2jPrxU8SJXgmdFWYKeHKWP
