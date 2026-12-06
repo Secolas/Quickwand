@@ -423,9 +423,9 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   // the home plan with wandering footsteps, and the letter that opens and folds between menus (motion on)
   const m=await (await b.newContext({viewport:{width:412,height:800}})).newPage();watch(m);await m.goto(URL);
   await m.waitForTimeout(1500);
-  const home=await m.evaluate(()=>({w:document.getElementById('homeCv').width,tags:[...document.querySelectorAll('#homeWalk .tag')].map(t=>t.textContent),fp:document.querySelectorAll('#homeWalk .fp').length}));
+  const home=await m.evaluate(()=>({w:document.getElementById('homeCv').width,tags:[...document.querySelectorAll('#homeWalk canvas.tag')].map(t=>t.dataset.name),fp:document.querySelectorAll('#homeWalk .fp').length}));
   ok(home.w>=400,'home: the school plan is drawn behind the title ('+home.w+' px)');
-  ok(home.tags.length>=5&&home.tags.includes('Pip'),'home: named footsteps walk the plan '+JSON.stringify(home.tags));
+  ok(home.tags.length>=5&&home.tags.includes('Pip'),'home: footsteps walk the plan under curved name banners '+JSON.stringify(home.tags));
   ok(home.fp>=10,'home: footprints appear as they walk ('+home.fp+')');
   await m.click('#helpBtn');
   ok(await m.evaluate(()=>document.querySelector('#help .card').classList.contains('unfold')&&!!document.querySelector('#letter .env.open')),'letter: a menu comes out of the envelope and unfolds');

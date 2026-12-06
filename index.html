@@ -199,7 +199,7 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
 .fp.h i{background:var(--blk)}
 .fp.h{animation:fpfade 3.6s linear forwards}
 @keyframes fpfade{0%{opacity:0}5%{opacity:1}50%{opacity:1}100%{opacity:0}}
-.tag{position:absolute;font:700 11px/14px 'Pixelify Sans',system-ui,sans-serif;color:var(--cream);background:var(--blk);padding:0 4px;white-space:nowrap;transition:left .36s linear,top .36s linear}
+.tag{position:absolute;pointer-events:none;image-rendering:pixelated;transition:left .36s linear,top .36s linear}
 /* the letter: every menu comes out of an envelope and unfolds; going back folds it up and seals it again */
 #letter{position:fixed;inset:0;pointer-events:none;z-index:20;overflow:hidden}
 .env{position:absolute;width:150px;height:100px;margin:-50px 0 0 -75px;perspective:420px}
@@ -922,7 +922,7 @@ function putTags(){
 const idleFig=([k,right,bottom])=>{const [y,w,h]=INKI[k];return '<i class="inkf" style="left:'+(right-w)+'px;top:'+(bottom-h)+'px;width:'+w+'px;height:'+h+'px;--w:'+w+'px;background-position:0 '+(-y)+'px;animation-delay:'+(-Math.random()*1.36).toFixed(2)+'s"></i>'};
 const replan=()=>{if(screen==='map'&&RUN){planTags=drawPlan(planGeo()).tags;putTags()}if(screen==='title')startHome()};
 inkImg.onload=replan;
-try{document.fonts.load(TAG_F).then(()=>{if(screen==='map')replan()},()=>{})}catch(e){}
+try{document.fonts.load(TAG_F).then(replan,()=>{})}catch(e){}
 try{document.fonts.load('24px "Jacquard 12"').then(replan,()=>{})}catch(e){}
 window.addEventListener('resize',()=>{if(screen==='title'&&HOME.g&&(HOME.g.W!==($('title').clientWidth>>1<<1)||HOME.g.H!==($('title').clientHeight>>1<<1)))startHome();const cvs=$('planCv');if(screen==='map'&&RUN&&cvs&&cvs.width!==planGeo().W)showMap()});
 function foot(x,y,way,k){
@@ -992,17 +992,19 @@ function homeStep(w,now){
   let way;if(dx){const m=Math.sign(dx)*Math.min(14,Math.abs(dx));w.x+=m;way=dx>0?'r':'l'}else{const m=Math.sign(dy)*Math.min(14,Math.abs(dy));w.y+=m;way=dy>0?'d':'u'}
   w.side=-w.side;const px=w.x-6+(way==='u'||way==='d'?4*w.side:0),py=w.y-6+(way==='l'||way==='r'?4*w.side:0);
   $('homeWalk').insertAdjacentHTML('afterbegin',foot(px,py,way).replace('class="fp"','class="fp h"'));
-  w.tag.style.left=(w.x+8)+'px';w.tag.style.top=(w.y-22)+'px';
+  tagAt(w);
   w.next=now+330+Math.random()*120;
 }
 function homeTick(){if(screen!=='title'){stopHome();return}if(document.hidden)return;const now=performance.now();HOME.walkers.forEach(w=>homeStep(w,now))}
+// each walker carries the same curved name banner as the map (his request, 2026-12-06), centred over its steps and kept on screen
+function tagAt(w){const t=w.tag,W=HOME.g.W;t.style.left=Math.max(12,Math.min(W-t.width-12,w.x-(t.width>>1)))+'px';t.style.top=Math.max(12,w.y-t.height-8)+'px'}
 function stopHome(){clearInterval(HOME.timer);HOME.timer=0}
 function startHome(){
   stopHome();if(screen!=='title')return;
   const g=HOME.g=homeGeo();drawHome(g);const N=HOME.nodes=homeGraph(g),box=$('homeWalk');box.innerHTML='';
   const starts=shuffle(N.map((_,i)=>i).filter(i=>!N[i].room));
-  HOME.walkers=HOME_WHO.map((name,i)=>{const at=starts[i%starts.length],tag=document.createElement('div');tag.className='tag';tag.textContent=name;box.appendChild(tag);
-    const w={name,tag,at,to:N[at].nb[0],x:N[at].x,y:N[at].y,side:1,next:performance.now()+i*170};tag.style.left=(w.x+8)+'px';tag.style.top=(w.y-22)+'px';return w});
+  HOME.walkers=HOME_WHO.map((name,i)=>{const at=starts[i%starts.length],tag=nameTag(name);tag.className='tag';box.appendChild(tag);
+    const w={name,tag,at,to:N[at].nb[0],x:N[at].x,y:N[at].y,side:1,next:performance.now()+i*170};tagAt(w);return w});
   if(!calm)HOME.timer=setInterval(homeTick,60);
   else HOME.walkers.forEach(w=>box.insertAdjacentHTML('afterbegin',foot(w.x-6,w.y-6,'u').replace('class="fp"','class="fp h still"')));
 }
