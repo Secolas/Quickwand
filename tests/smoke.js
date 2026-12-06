@@ -452,6 +452,19 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   await m.waitForTimeout(1000);ok(!(await m.isVisible('#book')),'book: then it is gone');
   const n0=await m.evaluate(()=>document.querySelectorAll('#homeWalk .fp').length);await m.waitForTimeout(700);
   ok(await m.evaluate(n=>document.querySelectorAll('#homeWalk .fp').length<=n,n0),'home: nobody walks while the title is closed');
+  // the map's menu: resume, restart the year (two taps), title
+  const r0=await m.evaluate(()=>({y:__qw.RUN.year,row:__qw.RUN.row,known:__qw.META.known.length}));
+  await m.click('#mapMenuBtn');await m.waitForTimeout(900);
+  ok(await m.evaluate(()=>__qw.screen==='pause'&&document.getElementById('pauseT').textContent==='Menu'&&document.getElementById('restartBtn').textContent==='Restart Year '+__qw.RUN.year),'menu: the map has a menu with Restart this year');
+  await m.click('#resumeBtn');await m.waitForTimeout(900);ok(await m.evaluate(()=>__qw.screen==='map'),'menu: Resume goes back to the map');
+  await m.click('#mapMenuBtn');await m.waitForTimeout(900);await m.click('#restartBtn');
+  ok(await m.evaluate(()=>__qw.screen==='pause'&&/Tap again/.test(document.getElementById('restartBtn').textContent)),'menu: the first tap on Restart only asks again');
+  await m.click('#restartBtn');await m.waitForTimeout(900);
+  const r1=await m.evaluate(()=>({s:__qw.screen,y:__qw.RUN&&__qw.RUN.year,row:__qw.RUN&&__qw.RUN.row,known:__qw.META.known.length}));
+  ok(r1.s!=='pause'&&r1.y===r0.y&&r1.row===0&&r1.known===r0.known,'menu: the second tap starts the year again from step 1 and keeps the spells '+JSON.stringify([r0,r1]));
+  for(let k=0;k<3&&await m.evaluate(()=>__qw.screen!=='map');k++){const sc=await m.evaluate(()=>__qw.screen);await m.click(sc==='choice'?'#chSkip':'#msgBtn').catch(()=>{});await m.waitForTimeout(900)}
+  if(await m.evaluate(()=>__qw.screen==='map')){await m.click('#mapMenuBtn');await m.waitForTimeout(900);await m.click('#quitBtn');await m.waitForTimeout(900);
+    ok(await m.evaluate(()=>__qw.screen==='title'&&!document.getElementById('contBtn').hidden),'menu: Title goes to the title and the run can be continued')}
 
   ok(errs.length===0,'no page errors '+JSON.stringify(errs));
   ok(reqs.length===0,'no outside requests except fonts '+JSON.stringify(reqs));

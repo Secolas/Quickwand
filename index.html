@@ -255,6 +255,8 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
 .maphead #bookBtn{position:relative;flex:none;width:58px;height:52px;padding:0;display:grid;place-items:center;border-image:var(--box-ink) 2}
 .bookpic{display:block;width:49px;height:50px;background:url(art/book.png) 0 0 no-repeat;image-rendering:pixelated}
 .maphead #bookBtn,.maphead #bagBtn{height:56px}
+.maphead #mapMenuBtn{flex:none;width:40px;height:56px;padding:0;display:grid;place-items:center;border-image:var(--box-ink) 2}
+#pause .card{display:flex;flex-direction:column;gap:10px}#pause .card .small{margin:0;text-align:center}
 .tomestage{height:108px;display:flex;align-items:flex-end;justify-content:center}
 .bookpic.big{width:98px;height:100px;background-size:882px 100px;transform-origin:50% 100%}
 .bookpic.big.still{background-position:-784px 0}
@@ -360,6 +362,7 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
             <h2 id="mapTitle">Glyphwick · Year 1</h2>
             <div class="row" style="margin-top:4px"><span class="small">Health <span id="mapHp"></span></span><span class="small" id="mapStep" style="white-space:nowrap"></span></div><div class="bar" style="margin-top:6px"><i id="mapHpBar"></i></div>
           </div>
+          <button id="mapMenuBtn" class="pbox" aria-label="Menu: restart the year or go to the title"><svg width="20" height="18" shape-rendering="crispEdges"><rect y="1" width="20" height="3" fill="#3b2a1a"/><rect y="8" width="20" height="3" fill="#3b2a1a"/><rect y="15" width="20" height="3" fill="#3b2a1a"/></svg></button>
           <button id="bookBtn" class="pbox" aria-label="Open your spellbook"><span class="bookpic"></span></button>
           <button id="bagBtn" class="pbox" aria-label="Open your bag"><span class="bagpic"></span><b id="bagN"></b></button>
         </div>
@@ -449,8 +452,11 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
 
   <section class="scr dim" id="pause" hidden>
     <div class="card">
-      <h1>Paused</h1>
+      <h1 id="pauseT">Paused</h1>
       <button class="big" id="resumeBtn">Resume</button>
+      <button class="ghost" id="restartBtn">Restart this year</button>
+      <button class="ghost" id="quitBtn">Title</button>
+      <p class="small" id="pauseNote">Your run is saved. Continue it from the title.</p>
     </div>
   </section>
 </div>
@@ -1707,8 +1713,17 @@ function usePotion(){
   else if(p.k==='quick'){S.p.quick=POTIONS.quick.amt[p.q];float('Quick!',W/2,H*0.7,'#fff1a8',28);burst(W/2,H*0.78,'#fff1a8',20,180)}
   else{S.p.bark=POTIONS.bark.amt[p.q];float('Ironbark',W/2,H*0.7,'#8fd3a8',28);burst(W/2,H*0.78,'#8fd3a8',20,180)}
 }
-function setPause(on){if(screen!=='duel'&&screen!=='pause')return;if(S.phase==='end')return;S.paused=on;S.stroke=null;holding=false;show(on?'pause':'duel')}
+// The pause card is also the map's menu (his request, 2026-12-06: "I need to be able to reset the run"): Resume, Restart this
+// year (a second tap within 3 s confirms; the run is thrown away, spells learned stay), and Title (the run stays saved).
+let pauseFrom='duel',resetT=0;
+function pauseCard(from){pauseFrom=from;clearTimeout(resetT);$('restartBtn').textContent='Restart Year '+RUN.year;delete $('restartBtn').dataset.arm;
+  $('pauseT').textContent=from==='map'?'Menu':'Paused';$('pauseNote').textContent=from==='map'?'Your run is saved. Restarting keeps the spells you learned.':'Leaving keeps the run as it was before this duel.';show('pause')}
+function setPause(on){if(screen!=='duel'&&screen!=='pause')return;if(pauseFrom==='map'&&screen==='pause'){if(!on)showMap();return}if(S.phase==='end')return;S.paused=on;S.stroke=null;holding=false;if(on)pauseCard('duel');else show('duel')}
 $('pauseBtn').onclick=()=>setPause(true);$('resumeBtn').onclick=()=>setPause(false);
+$('mapMenuBtn').onclick=()=>{if(screen==='map'&&RUN)pauseCard('map')};
+$('restartBtn').onclick=()=>{const b=$('restartBtn');if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Tap again to restart Year '+RUN.year;clearTimeout(resetT);resetT=setTimeout(()=>{delete b.dataset.arm;b.textContent='Restart Year '+RUN.year},3000);return}
+  clearTimeout(resetT);delete b.dataset.arm;const y=RUN.year;if(S)S.paused=true;clearRun();RUN=null;startYear(y)};
+$('quitBtn').onclick=()=>{clearTimeout(resetT);if(S&&pauseFrom==='duel')S.paused=true;goTitle()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&screen==='duel'&&S.phase==='fight')setPause(true)});
 document.addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey)return;
