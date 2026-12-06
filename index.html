@@ -135,7 +135,7 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
 /* the map unfolds in three and draws itself, on the first map of a year */
 .mapin.folding>:not(.fold3){visibility:hidden}
 .mapin.inking>:not(#planCv):not(.planblank):not(.fold3):not(.node):not(.inked){visibility:hidden}
-.mapin.inking>.node:not(.inked){opacity:0}
+.mapin.inking>.node:not(.inked){border-color:transparent;animation:none}
 .planblank{position:absolute;left:0;top:0;image-rendering:pixelated;pointer-events:none}
 .fold3{position:absolute;left:0;width:100%;z-index:6;display:flex;perspective:1400px;pointer-events:none;animation:foldIn .22s var(--d,0s) ease-out backwards}
 .fold3>*{flex:1;position:relative;height:100%}
@@ -279,8 +279,8 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
 .maphead #bookBtn{position:relative;flex:none;width:58px;height:52px;padding:0;display:grid;place-items:center;border-image:var(--box-ink) 2}
 .bookpic{display:block;width:32px;height:44px;background:url(art/book.png) -32px -12px no-repeat;image-rendering:pixelated}
 .maphead #bookBtn,.maphead #bagBtn,.maphead #mapMenuBtn{width:40px;height:40px}
-.maphead #bookBtn .bookpic,.maphead #bagBtn .bagpic{transform:scale(.75)}
-@media(min-width:900px){.maphead #bookBtn,.maphead #bagBtn,.maphead #mapMenuBtn{width:44px;height:44px}.maphead #bookBtn .bookpic,.maphead #bagBtn .bagpic{transform:scale(.8)}}
+.maphead #bookBtn .bookpic,.maphead #bagBtn .bagpic{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.75)}
+@media(min-width:900px){.maphead #bookBtn,.maphead #bagBtn,.maphead #mapMenuBtn{width:44px;height:44px}.maphead #bookBtn .bookpic,.maphead #bagBtn .bagpic{transform:translate(-50%,-50%) scale(.8)}}
 .maphead #mapMenuBtn{flex:none;padding:0;display:grid;place-items:center;border-image:var(--box-ink) 2}
 #pause .card{display:flex;flex-direction:column;gap:10px}#pause .card .small{margin:0;text-align:center}
 .tomestage{flex:none;height:158px;display:flex;align-items:flex-end;justify-content:center}
@@ -1083,19 +1083,34 @@ function unfoldMap(g,delay){
   const f=document.createElement('div');f.className='fold3';f.style.top=top+'px';f.style.height=vh+'px';f.style.setProperty('--d',delay/1000+'s');
   const lf=(i,cls)=>{const d=document.createElement('div');d.className='lf '+cls;const fr=slice(i),bk=slice(i,1);fr.className='fr';bk.className='bk';d.append(fr,bk);return d};
   f.append(lf(0,'l'),slice(1),lf(2,'r'));mi.appendChild(f);mi.classList.add('folding','inking');
-  // ink: 4 px blocks in the part you see, ordered by distance from the entrance plus a little noise
-  const ox=g.M,oy=g.bot+8,S=4,bs=[];let rmax=0;
-  for(let y=top-top%S;y<top+vh;y+=S)for(let x=0;x<W;x+=S){const h=Math.sin(x*12.9898+y*78.233)*43758.5453,d=Math.hypot(x+2-ox,y+2-oy)+(h-Math.floor(h))*22;bs.push([d,x,y]);if(d>rmax)rmax=d}
-  bs.sort((p,q)=>p[0]-q[0]);
+  // ink: only the ink appears, in 2 px cells (the paper's own grain), and it flows. Every cell gets a cost from the entrance
+  // (Dijkstra: 1 along ink, 4 across bare paper), so the walls fill in along their lines and each name or drawing is
+  // inked from the side the ink reaches first (his note, 2026-12-06: "it showed a box; the spreading should be the ink drawing").
+  const cw=W+1>>1,ch=H+1>>1,N=cw*ch,ink=new Uint8Array(N);let mode='lines';
+  try{const P=cv.getContext('2d').getImageData(0,0,W,H).data,Q=b.getImageData(0,0,W,H).data;
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){const o=(y*W+x)*4;if(Math.abs(P[o]-Q[o])+Math.abs(P[o+1]-Q[o+1])+Math.abs(P[o+2]-Q[o+2])>24)ink[(y>>1)*cw+(x>>1)]=1}}
+  catch(e){ink.fill(1);mode='area'}   // a canvas that cannot be read (a file:// page): the ink spreads as an area instead
+  bl.dataset.mode=mode;
+  const dist=new Int32Array(N).fill(1e9),bk=[],o0=Math.min(ch-1,(g.bot+6)>>1)*cw+Math.min(cw-1,g.M>>1);dist[o0]=0;bk[0]=[o0];
+  for(let d=0;d<bk.length;d++){const q=bk[d];if(!q)continue;for(const c of q){if(dist[c]!==d)continue;const x=c%cw,y=(c-x)/cw;
+    for(const n of [x>0?c-1:-1,x<cw-1?c+1:-1,y>0?c-cw:-1,y<ch-1?c+cw:-1]){if(n<0)continue;const nd=d+(ink[n]?1:4);if(nd<dist[n]){dist[n]=nd;(bk[nd]||(bk[nd]=[])).push(n)}}}}
+  const cells=[];let dmax=1;
+  for(let y=top>>1;y<Math.min(ch,top+vh+1>>1);y++)for(let x=0;x<cw;x++){const c=y*cw+x;if(ink[c]){cells.push(c);if(dist[c]>dmax)dmax=dist[c]}}
+  cells.sort((p,q)=>dist[p]-dist[q]);
+  const dAt=(x,y)=>dist[Math.max(0,Math.min(ch-1,y>>1))*cw+Math.max(0,Math.min(cw-1,x>>1))];
   const items=()=>[...mi.children].filter(e=>e!==cv&&e!==bl&&e!==f&&!e.classList.contains('inked'));
   const pop=e=>{e.classList.add('inked');try{e.animate([{opacity:0,scale:'.5'},{opacity:1,scale:'1.12',offset:.6},{opacity:1,scale:'1'}],{duration:300,easing:'ease-out'})}catch(x){}};
-  let k=0,wet=0,t0=0;const DUR=3000;
+  let k=0,wet=0,t0=0;const DUR=3000,WET=Math.max(8,dmax*0.04);
   const done=()=>{cancelAnimationFrame(unfoldRaf);clearTimeout(unfoldT);unfoldEnd=null;f.remove();bl.remove();mi.classList.remove('folding');items().forEach(e=>e.classList.add('inked'));mi.classList.remove('inking');box.removeEventListener('pointerdown',done)};
-  const frame=now=>{if(!t0)t0=now;const u=Math.min(1,(now-t0)/DUR),r=rmax*(u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2);
-    b.fillStyle='rgba(59,42,26,.2)';for(;wet<bs.length&&bs[wet][0]<=r+16;wet++)b.fillRect(bs[wet][1],bs[wet][2],S,S);
-    for(;k<bs.length&&bs[k][0]<=r;k++)b.clearRect(bs[k][1],bs[k][2],S,S);
-    for(const e of items()){const cx=e.offsetLeft+e.offsetWidth/2,cy=e.offsetTop+e.offsetHeight/2;if(cy<top-20||cy>top+vh+20)continue;if(Math.hypot(cx-ox,cy-oy)+10<=r)pop(e)}
-    if(u<1)unfoldRaf=requestAnimationFrame(frame);else done()};
+  const frame=now=>{if(!t0)t0=now;const u=Math.min(1,(now-t0)/DUR),r=(dmax+WET)*(u<.15?u*u/.3:u-.075)/.925;
+    // the newest ink is still wet and pale; it darkens to full a moment later
+    b.save();b.globalCompositeOperation='destination-out';b.globalAlpha=.55;
+    for(;wet<cells.length&&dist[cells[wet]]<=r;wet++){const c=cells[wet];b.fillRect(c%cw*2,(c/cw|0)*2,2,2)}b.restore();
+    for(;k<cells.length&&dist[cells[k]]<=r-WET;k++){const c=cells[k];b.clearRect(c%cw*2,(c/cw|0)*2,2,2)}
+    for(const e of items()){const L=e.offsetLeft,T=e.offsetTop,R=L+e.offsetWidth,B=T+e.offsetHeight-2;if(B<top-20||B>top+vh+40)continue;
+      // a room's outline waits until the ink has gone round all four corners of the room; the rest when it reaches their feet
+      if((e.classList.contains('node')?Math.max(dAt(L+2,T+2),dAt(R-2,T+2),dAt(L+2,B),dAt(R-2,B)):dAt((L+R)/2,B))<=r-WET)pop(e)}
+    if(u<1)unfoldRaf=requestAnimationFrame(frame);else{bl.style.transition='opacity .3s';bl.style.opacity=0;unfoldT=setTimeout(done,300)}};
   unfoldEnd=done;box.addEventListener('pointerdown',done);
   unfoldT=setTimeout(()=>{f.remove();mi.classList.remove('folding');unfoldRaf=requestAnimationFrame(frame)},delay+1100);
 }

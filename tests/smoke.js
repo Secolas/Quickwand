@@ -4,7 +4,7 @@ const path=require('path');
 const URL='file://'+path.join(__dirname,'..','index.html');
 let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
 (async()=>{
-  const b=await chromium.launch();
+  const b=await chromium.launch({args:['--allow-file-access-from-files']});   // lets the map's ink reveal read its canvas over file://
   const errs=[],reqs=[];
   const watch=p=>{p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
     p.on('request',r=>{const u=r.url();if(!u.startsWith('file:')&&!u.includes('fonts.g'))reqs.push(u)})};
@@ -438,8 +438,8 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   const fold=await m.evaluate(()=>({scr:__qw.screen,card:!!document.querySelector('#letter .card.fold'),ids:document.querySelectorAll('#letter [id]').length,env:!!document.querySelector('#letter .env.close')}));
   ok(fold.scr==='map'&&fold.card&&fold.env&&fold.ids===0,'letter: going to the map folds the card back into the envelope '+JSON.stringify(fold));
   await m.waitForTimeout(1000);
-  const uf=await m.evaluate(()=>({leaves:document.querySelectorAll('#mapBox .fold3 .lf').length,blank:!!document.querySelector('#mapBox .planblank'),inking:document.querySelector('#mapBox .mapin').classList.contains('inking'),flag:__qw.RUN.unfolded}));
-  ok(uf.leaves===2&&uf.blank&&uf.inking&&uf.flag===1,'map: the first map of a year unfolds in three over blank paper '+JSON.stringify(uf));
+  const uf=await m.evaluate(()=>({leaves:document.querySelectorAll('#mapBox .fold3 .lf').length,blank:!!document.querySelector('#mapBox .planblank'),mode:(document.querySelector('#mapBox .planblank')||{dataset:{}}).dataset.mode,inking:document.querySelector('#mapBox .mapin').classList.contains('inking'),flag:__qw.RUN.unfolded}));
+  ok(uf.leaves===2&&uf.blank&&uf.mode==='lines'&&uf.inking&&uf.flag===1,'map: the first map of a year unfolds in three over blank paper '+JSON.stringify(uf));
   await m.waitForTimeout(4400);
   const uf2=await m.evaluate(()=>{const mi=document.querySelector('#mapBox .mapin');return {fold:!!mi.querySelector('.fold3'),blank:!!mi.querySelector('.planblank'),cls:mi.className,hidden:[...mi.children].filter(e=>getComputedStyle(e).visibility==='hidden'||e.matches('.node')&&getComputedStyle(e).opacity==='0').length,tags:mi.querySelectorAll('.ntag').length}});
   ok(!uf2.fold&&!uf2.blank&&uf2.cls==='mapin'&&uf2.hidden===0&&uf2.tags>=3,'map: then the ink has drawn the rooms, names and steps '+JSON.stringify(uf2));
