@@ -228,6 +228,7 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
 @keyframes crease{0%,55%{opacity:1}100%{opacity:0}}
 .fp.h.still{animation:none;opacity:1}
 @media(prefers-reduced-motion:reduce){.card.unfold,.card.fold,.env{animation:none!important}}
+.ntag{position:absolute;z-index:3;pointer-events:none;image-rendering:pixelated}
 .inkf{position:absolute;pointer-events:none;background:url(art/ink-idle.png) no-repeat;image-rendering:pixelated;animation:inkidle 1.36s step-end infinite}
 @keyframes inkidle{0%{background-position-x:0}22%{background-position-x:calc(var(--w)*-1)}44%{background-position-x:calc(var(--w)*-2)}56%{background-position-x:calc(var(--w)*-3)}78%{background-position-x:calc(var(--w)*-4)}}
 .bagcard.shut{animation:sink .26s .5s ease-in forwards}
@@ -826,8 +827,8 @@ const BOSS_ROOM={cellar:['The Cellars'],well:['Old Well','Courtyard'],forest:['F
 const knowsUnlock=()=>META.known.includes('unlock');
 function roomOf(n,r,done){
   const d=n.foe&&FOE_DEFS[n.foe],who=d&&(d.short||d.name.split(' ')[0]);
-  if(n.t==='boss')return {name:BOSS_ROOM[YEAR_BG[RUN.year-1]]||['Great Hall'],sub:d.name,fig:d.art,who:1};
-  if(n.t==='duel')return {name:n.spar?['Practice','Yard']:HALLS[r]||['Great Hall'],sub:who+(done?', beaten':''),fig:d.art,who:1};
+  if(n.t==='boss')return {name:BOSS_ROOM[YEAR_BG[RUN.year-1]]||['Great Hall'],sub:d.name,fig:d.art,who:1,tag:who};
+  if(n.t==='duel')return {name:n.spar?['Practice','Yard']:HALLS[r]||['Great Hall'],sub:who+(done?', beaten':''),fig:d.art,who:1,tag:who};
   if(n.t==='spell')return {name:['Spell','Classroom'],sub:'Class',fig:'n_spell'};
   if(n.t==='potion')return {name:['Potions','Cellar'],sub:'Class',fig:'n_potion'};
   if(n.t==='chest')return {name:['Vault'],sub:knowsUnlock()?'Locked chest':'Needs Unlock',fig:'chest'};
@@ -852,7 +853,7 @@ function paperOf(W,H){   // worn paper: three layers of soft noise cut into six 
   x.putImageData(im,0,0);return paperCv=c;
 }
 function drawPlan(g){
-  const cvs=$('planCv'),live=[];if(!cvs)return live;const c=cvs.getContext('2d'),{W,H,M,yt,top,bot,n}=g,{RH,WL}=PL,rows=RUN.rows;
+  const cvs=$('planCv'),live=[];live.tags=[];if(!cvs)return live;const c=cvs.getContext('2d'),{W,H,M,yt,top,bot,n}=g,{RH,WL}=PL,rows=RUN.rows;
   cvs.width=W;cvs.height=H;cvs.style.width=W+'px';cvs.style.height=H+'px';c.imageSmoothingEnabled=false;
   c.drawImage(paperOf(W,H),0,0,W,H);
   const R=(col,x,y,w,h)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
@@ -877,16 +878,47 @@ function drawPlan(g){
     if(done)[[0,6],[2,8],[4,10],[6,8],[8,6],[10,4],[12,2],[14,0]].forEach(([dx,dy])=>R(PL.ink,(two?x1-30:W-62)+dx,y+(two?8:26)+dy,4,4));
     else if(rm.who&&!skip&&INKI[rm.fig])live.push([rm.fig,two?x1-16:W-46,y+RH-2]);
     else fig(rm.fig,two?x1-(rm.who?16:6):W-46,y+RH-2,skip?0.45:1);
-    t.font='24px "Jacquard 12",Georgia,serif';t.fillStyle=skip?PL.wash:PL.ink;rm.name.forEach((s,j)=>t.fillText(s,x0+8,y+19+j*20))}));
+    let lines=rm.name;t.font='24px "Jacquard 12",Georgia,serif';
+    if(!done&&!skip&&rm.who){const f=INKI[rm.fig]||INK[rm.fig],right=two?x1-16:W-46;if(f){const tg={name:rm.tag,cx:right-f[1]/2,top:y+RH-2-f[2],x0,x1,y};live.tags.push(tg);
+      // a narrow side room keeps only the last word of its name when the first line would run into the banner
+      if(lines.length>1&&x0+8+t.measureText(lines[0]).width+3>tagX(tg,tagW(tg.name)))lines=[lines[lines.length-1]]}}
+    t.fillStyle=skip?PL.wash:PL.ink;lines.forEach((s,j)=>t.fillText(s,x0+8,y+19+j*20))}));
   const id=t.getImageData(0,0,W,H),p=id.data;for(let i=3;i<p.length;i+=4)p[i]=p[i]>112?255:0;t.putImageData(id,0,0);
   // whoever still waits in ambush stands in the passage, in the way
   for(const r in RUN.amb)if(!RUN.ambDone[r]&&+r>=RUN.row&&+r<n){const k=FOE_DEFS[RUN.amb[r]].art,f=INK[k];if(INKI[k])live.push([k,M+(INKI[k][1]>>1),yt(+r)+RH-6]);else if(f)fig(k,M+(f[1]>>1),yt(+r)+RH-6)}
   c.drawImage(tc,0,0);return live;
 }
+// Name banners (his request, 2026-12-06: names above the characters, "curved label above the head so it can fit"):
+// a small ribbon in Pixelify Sans with folded ends, bent into an arch column by column on a 1 px grid. Only the idea of a
+// name on a ribbon is borrowed; no flowing scroll or script. Drawn on a canvas so the letters are cut to hard pixels.
+let planTags=[];
+const TAG_F='500 11px "Pixelify Sans",system-ui,sans-serif',tagCtx=document.createElement('canvas').getContext('2d');
+const tagTw=txt=>{tagCtx.font=TAG_F;return Math.ceil(tagCtx.measureText(txt).width)},tagW=txt=>tagTw(txt)+20;
+const tagX=(t,w)=>Math.max(t.x0+4,Math.min(t.x1-w-4,Math.round(t.cx-w/2)));
+function nameTag(txt){
+  const F=TAG_F,tw=tagTw(txt),pad=4,bw=tw+pad*2+2,H=14,T=6,W=bw+T*2-2,D=Math.min(6,2+Math.round(bw/16))+6;
+  const g=document.createElement('canvas');g.width=W;g.height=H+4;const c=g.getContext('2d'),R=(col,x,y,w,h)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
+  for(const side of [0,1]){const x0=side?W-T-1:0;R(PL.ink,x0,4,T+1,H);R('#c4b086',x0+1,5,T-1,H-2);
+    for(let i=0;i<4;i++){const x=side?W-4+i:0;c.clearRect(x,4+H/2-1-i,4-i,1);c.clearRect(x,4+H/2-1+i,4-i,1)}}
+  R(PL.ink,T-2,H,3,4);R(PL.ink,W-T-1,H,3,4);
+  const bx=T-1;R(PL.ink,bx,0,bw,H);R(PL.paper[0],bx+1,1,bw-2,H-2);R(PL.pale,bx+1,H-3,bw-2,1);
+  const t=document.createElement('canvas');t.width=tw+2;t.height=H;const tc=t.getContext('2d');tc.font=F;tc.fillStyle='#000';tc.fillText(txt,1,10);
+  const a=tc.getImageData(0,0,t.width,H).data;c.fillStyle=PL.ink;
+  for(let y=0;y<H;y++)for(let x=0;x<t.width;x++)if(a[(y*t.width+x)*4+3]>110)c.fillRect(bx+pad+x,y,1,1);
+  const out=document.createElement('canvas');out.width=W;out.height=H+4+D;const oc=out.getContext('2d');
+  for(let x=0;x<W;x++)oc.drawImage(g,x,0,1,H+4,x,Math.round(D*Math.pow(2*(x+.5)/W-1,2)),1,H+4);
+  out.className='ntag';out.setAttribute('aria-hidden','true');out.dataset.name=txt;return out;
+}
+function putTags(){
+  const box=document.querySelector('#mapBox .mapin');if(!box)return;box.querySelectorAll('.ntag').forEach(n=>n.remove());
+  for(const t of planTags){const el=nameTag(t.name),w=el.width,h=el.height;
+    el.style.left=tagX(t,w)+'px';el.style.top=Math.max(t.y+3,t.top-h+6)+'px';box.appendChild(el)}
+}
 // rivals who are still to come breathe on the plan: their idle clip in ink (art/ink-idle.png, INKI), as page elements over the canvas
 const idleFig=([k,right,bottom])=>{const [y,w,h]=INKI[k];return '<i class="inkf" style="left:'+(right-w)+'px;top:'+(bottom-h)+'px;width:'+w+'px;height:'+h+'px;--w:'+w+'px;background-position:0 '+(-y)+'px;animation-delay:'+(-Math.random()*1.36).toFixed(2)+'s"></i>'};
-const replan=()=>{if(screen==='map'&&RUN)drawPlan(planGeo());if(screen==='title')startHome()};
+const replan=()=>{if(screen==='map'&&RUN){planTags=drawPlan(planGeo()).tags;putTags()}if(screen==='title')startHome()};
 inkImg.onload=replan;
+try{document.fonts.load(TAG_F).then(()=>{if(screen==='map')replan()},()=>{})}catch(e){}
 try{document.fonts.load('24px "Jacquard 12"').then(replan,()=>{})}catch(e){}
 window.addEventListener('resize',()=>{if(screen==='title'&&HOME.g&&(HOME.g.W!==($('title').clientWidth>>1<<1)||HOME.g.H!==($('title').clientHeight>>1<<1)))startHome();const cvs=$('planCv');if(screen==='map'&&RUN&&cvs&&cvs.width!==planGeo().W)showMap()});
 function foot(x,y,way,k){
@@ -1006,7 +1038,8 @@ function showMap(){
     const [x0,x1]=roomBox(g,row,i),done=r<RUN.row&&RUN.picks[r]===i,open=r===RUN.row,type=n.t,rm=roomOf(n,r,done);
     const label=type==='duel'||type==='boss'?(FOE_DEFS[n.foe].short||FOE_DEFS[n.foe].name.split(' ')[0]):type==='spell'?'Spell class':type==='potion'?'Potions class':type==='chest'?(knowsUnlock()?'Chest':'Chest · needs Unlock'):'Dorm';
     const aria=(type==='duel'||type==='boss'?'Duel: '+FOE_DEFS[n.foe].name:label)+(done?', done':open?', open':', locked');
-    h+='<button class="node'+(type==='boss'?' boss':'')+(done?' done':open?' open':'')+'" data-i="'+i+'" data-t="'+type+'" style="left:'+x0+'px;top:'+yt(r)+'px;width:'+(x1-x0)+'px;height:'+RH+'px" aria-label="'+aria+'"'+(open?'':' disabled')+'></button><div class="sub'+(r<RUN.row&&!done?' off':'')+'" style="left:'+(x0+8)+'px;top:'+(yt(r)+(row.length>1&&rm.name.length<2?24:50))+'px">'+rm.sub+'</div>'}));
+    const tagged=rm.who&&r>=RUN.row;
+    h+='<button class="node'+(type==='boss'?' boss':'')+(done?' done':open?' open':'')+'" data-i="'+i+'" data-t="'+type+'" style="left:'+x0+'px;top:'+yt(r)+'px;width:'+(x1-x0)+'px;height:'+RH+'px" aria-label="'+aria+'"'+(open?'':' disabled')+'></button>'+(tagged?'':'<div class="sub'+(r<RUN.row&&!done?' off':'')+'" style="left:'+(x0+8)+'px;top:'+(yt(r)+(row.length>1&&rm.name.length<2?24:50))+'px">'+rm.sub+'</div>')}));
   // you stand in the passage beside the last room you were in (at the entrance before the first)
   const here=RUN.row?yt(RUN.row-1)+30:g.bot-2,T=yt(RUN.row);let side=1;
   for(let y=g.bot-6;y>here+14;y-=14){h+=foot(M-6+5*side,y,'u');side=-side}
@@ -1019,7 +1052,7 @@ function showMap(){
   box.innerHTML='<div class="mapin" style="width:'+W+'px;height:'+H+'px">'+h+'</div>';
   if(amb)box.querySelector('.amb').textContent='Ambush: '+FOE_DEFS[amb].name+' blocks the way';
   box.querySelectorAll('.node.open').forEach(b=>b.onclick=()=>enterNode(+b.dataset.i));
-  $('planCv').insertAdjacentHTML('afterend',drawPlan(g).map(idleFig).join(''));
+  const live=drawPlan(g);$('planCv').insertAdjacentHTML('afterend',live.map(idleFig).join(''));planTags=live.tags;putTags();
   $('mapTitle').textContent='Glyphwick · Year '+RUN.year;
   $('mapStep').textContent='Step '+(RUN.row+1)+' of '+rows.length;
   $('mapHp').textContent=RUN.hp+' / '+RUN.maxHp;$('mapHpBar').style.width=(RUN.hp/RUN.maxHp*100)+'%';
