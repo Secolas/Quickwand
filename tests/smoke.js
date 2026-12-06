@@ -528,6 +528,28 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   ok(await L.evaluate(()=>__qw.screen==='practice'&&/You beat/.test(document.getElementById('prInfo').textContent)),'lab: winning goes back to the lab');
   ok(before===await L.evaluate(()=>JSON.stringify([__qw.META.mats,__qw.META.wand,__qw.META.known,localStorage.getItem('quickwand.run')])),'lab: ingredients, wand, spells and the saved run are untouched');
 
+  // battle rules against a parry-only player (his note, 2026-12-06: "if I use only parry I can win easily"; "rivals can use potions")
+  const br=await L.evaluate(()=>{const Q=__qw.sim,o=Q.load();o.foe='odile';o.endless=true;o.still=false;Q.set(o);Q.duel();const S=__qw.S,e=S.e,r={};S.phase='fight';
+    const run=(n,f)=>{for(let i=0;i<n&&!(f&&f());i++)Q.update(1/60)};
+    // a perfect parry sends a fireball back at its own strength, not 1.5 times
+    S.shots.push({own:'foe',k:'fire',t:0.95,travel:1,dmg:4,col:'#f80',core:'#fff',dx:0,big:1,curse:0,heavy:false});S.p.shieldAt=S.clock;e.st='frozen';e.frozen=9;
+    run(10);const back=S.shots.find(s=>s.own==='me'&&s.k==='reflect');r.reflect=back&&back.dmg;
+    // a heavy blow parried perfectly is stopped, not sent back
+    S.shots.length=0;S.shots.push({own:'foe',k:'meteor',t:0.95,travel:1,dmg:8,col:'#f80',core:'#fff',dx:0,big:1,curse:0,heavy:true});S.p.shieldAt=S.clock;const hp0=S.p.hp;
+    run(10);r.heavy=!S.shots.some(s=>s.own==='me'&&s.k==='reflect')&&S.p.hp===hp0;
+    // three parries in a row: the next attack is spread too wide for one parry
+    S.shots.length=0;e.st='idle';e.frozen=0;e.t=0;e.read=3;run(2);r.read=e.st==='wind'&&e.spell==='twin'&&e.wide;
+    // badly hurt, the rival drinks a healing potion
+    e.st='idle';e.spell=null;e.wide=false;e.t=0;e.hp=4;e.pots=1;run(240,()=>e.st==='drink');r.drinks=e.st==='drink';S.shots.length=0;S.pend.length=0;run(120,()=>e.st!=='drink');r.healed=e.hp>4&&e.pots===0;
+    // a hit while drinking spills it
+    e.st='drink';e.t=e.drinkMax=1.3;e.pots=1;S.cds.spark=0;Q.cast('spark');run(120,()=>e.st!=='drink');r.spilt=e.spilt===1&&e.pots===0;
+    return r});
+  ok(br.reflect===4,'battle: a perfect parry sends a spell back at its own strength '+JSON.stringify(br));
+  ok(br.heavy,'battle: a heavy blow parried perfectly is stopped, not sent back');
+  ok(br.read,'battle: after three parries in a row the rival spreads its next volley wider than one parry');
+  ok(br.drinks&&br.healed,'battle: a badly hurt rival drinks a healing potion and gets health back');
+  ok(br.spilt,'battle: a hit while the rival drinks spills the potion');
+
   ok(errs.length===0,'no page errors '+JSON.stringify(errs));
   ok(reqs.length===0,'no outside requests except fonts '+JSON.stringify(reqs));
   await b.close();
