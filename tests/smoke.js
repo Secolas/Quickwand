@@ -440,7 +440,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   await m.waitForTimeout(1000);
   const uf=await m.evaluate(()=>({leaves:document.querySelectorAll('#mapBox .fold3 .lf').length,blank:!!document.querySelector('#mapBox .planblank'),inking:document.querySelector('#mapBox .mapin').classList.contains('inking'),flag:__qw.RUN.unfolded}));
   ok(uf.leaves===2&&uf.blank&&uf.inking&&uf.flag===1,'map: the first map of a year unfolds in three over blank paper '+JSON.stringify(uf));
-  await m.waitForTimeout(2900);
+  await m.waitForTimeout(4400);
   const uf2=await m.evaluate(()=>{const mi=document.querySelector('#mapBox .mapin');return {fold:!!mi.querySelector('.fold3'),blank:!!mi.querySelector('.planblank'),cls:mi.className,hidden:[...mi.children].filter(e=>getComputedStyle(e).visibility==='hidden'||e.matches('.node')&&getComputedStyle(e).opacity==='0').length,tags:mi.querySelectorAll('.ntag').length}});
   ok(!uf2.fold&&!uf2.blank&&uf2.cls==='mapin'&&uf2.hidden===0&&uf2.tags>=3,'map: then the ink has drawn the rooms, names and steps '+JSON.stringify(uf2));
   await m.waitForTimeout(1000);

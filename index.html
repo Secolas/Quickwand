@@ -278,8 +278,10 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
 .maphead{gap:8px}.maphead h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .maphead #bookBtn{position:relative;flex:none;width:58px;height:52px;padding:0;display:grid;place-items:center;border-image:var(--box-ink) 2}
 .bookpic{display:block;width:32px;height:44px;background:url(art/book.png) -32px -12px no-repeat;image-rendering:pixelated}
-.maphead #bookBtn,.maphead #bagBtn{height:56px}
-.maphead #mapMenuBtn{flex:none;width:40px;height:56px;padding:0;display:grid;place-items:center;border-image:var(--box-ink) 2}
+.maphead #bookBtn,.maphead #bagBtn,.maphead #mapMenuBtn{width:40px;height:40px}
+.maphead #bookBtn .bookpic,.maphead #bagBtn .bagpic{transform:scale(.75)}
+@media(min-width:900px){.maphead #bookBtn,.maphead #bagBtn,.maphead #mapMenuBtn{width:44px;height:44px}.maphead #bookBtn .bookpic,.maphead #bagBtn .bagpic{transform:scale(.8)}}
+.maphead #mapMenuBtn{flex:none;padding:0;display:grid;place-items:center;border-image:var(--box-ink) 2}
 #pause .card{display:flex;flex-direction:column;gap:10px}#pause .card .small{margin:0;text-align:center}
 .tomestage{flex:none;height:158px;display:flex;align-items:flex-end;justify-content:center}
 .bookpic.big{position:relative;width:192px;height:153px;background-size:1728px 192px;background-position:0 -15px;transform-origin:50% 100%}
@@ -1087,7 +1089,7 @@ function unfoldMap(g,delay){
   bs.sort((p,q)=>p[0]-q[0]);
   const items=()=>[...mi.children].filter(e=>e!==cv&&e!==bl&&e!==f&&!e.classList.contains('inked'));
   const pop=e=>{e.classList.add('inked');try{e.animate([{opacity:0,scale:'.5'},{opacity:1,scale:'1.12',offset:.6},{opacity:1,scale:'1'}],{duration:300,easing:'ease-out'})}catch(x){}};
-  let k=0,wet=0,t0=0;const DUR=1500;
+  let k=0,wet=0,t0=0;const DUR=3000;
   const done=()=>{cancelAnimationFrame(unfoldRaf);clearTimeout(unfoldT);unfoldEnd=null;f.remove();bl.remove();mi.classList.remove('folding');items().forEach(e=>e.classList.add('inked'));mi.classList.remove('inking');box.removeEventListener('pointerdown',done)};
   const frame=now=>{if(!t0)t0=now;const u=Math.min(1,(now-t0)/DUR),r=rmax*(u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2);
     b.fillStyle='rgba(59,42,26,.2)';for(;wet<bs.length&&bs[wet][0]<=r+16;wet++)b.fillRect(bs[wet][1],bs[wet][2],S,S);
