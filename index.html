@@ -9,14 +9,18 @@
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
 <style>
 @font-face{font-family:'Jacquard 12';src:url(art/fonts/jacquard12.woff2) format('woff2');font-display:swap}
+/* Pixelify Sans draws 5 like S and 2 like 8 at small sizes (his note, 2026-12-06): clear digits on its own grid, put first in
+   every font list as 'QW Digits' for 0-9 only (art/digits.py); every other character falls through to Pixelify Sans. */
+@font-face{font-family:'QW Digits';src:url(art/fonts/digits.woff2) format('woff2');font-weight:100 599;unicode-range:U+0030-0039}
+@font-face{font-family:'QW Digits';src:url(art/fonts/digits-bold.woff2) format('woff2');font-weight:600 900;unicode-range:U+0030-0039}
 /* One look for everything, taken from the map (his request, 2026-12-05): worn paper, brown ink, hatched ink frames, Jacquard 12 for
    names and titles, Pixelify Sans for the rest. No blue or violet anywhere in the interface. */
 :root{color-scheme:dark;--bg:#1a120b;--deep:#120c07;--slate:#2a1f14;--cream:#eee0be;--cream2:#d4c198;--cream3:#a08660;--ink:#3b2a1a;--ink2:#5a4430;--ink3:#7a6142;--blk:#17120d;--paper2:#e1cfa5;
   --card:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='14' height='14' fill='%233b2a1a'/%3E%3Crect x='2' y='2' width='10' height='10' fill='%23d4c198'/%3E%3Crect x='4' y='4' width='2' height='2' fill='%236b5238'/%3E%3Crect x='8' y='8' width='2' height='2' fill='%236b5238'/%3E%3Crect x='26' y='0' width='14' height='14' fill='%233b2a1a'/%3E%3Crect x='28' y='2' width='10' height='10' fill='%23d4c198'/%3E%3Crect x='30' y='4' width='2' height='2' fill='%236b5238'/%3E%3Crect x='34' y='8' width='2' height='2' fill='%236b5238'/%3E%3Crect x='0' y='26' width='14' height='14' fill='%233b2a1a'/%3E%3Crect x='2' y='28' width='10' height='10' fill='%23d4c198'/%3E%3Crect x='4' y='30' width='2' height='2' fill='%236b5238'/%3E%3Crect x='8' y='34' width='2' height='2' fill='%236b5238'/%3E%3Crect x='26' y='26' width='14' height='14' fill='%233b2a1a'/%3E%3Crect x='28' y='28' width='10' height='10' fill='%23d4c198'/%3E%3Crect x='30' y='30' width='2' height='2' fill='%236b5238'/%3E%3Crect x='34' y='34' width='2' height='2' fill='%236b5238'/%3E%3Crect x='14' y='6' width='6' height='8' fill='%23d4c198'/%3E%3Crect x='14' y='6' width='6' height='2' fill='%233b2a1a'/%3E%3Crect x='14' y='12' width='6' height='2' fill='%233b2a1a'/%3E%3Crect x='14' y='8' width='2' height='2' fill='%236b5238'/%3E%3Crect x='16' y='10' width='2' height='2' fill='%236b5238'/%3E%3Crect x='14' y='26' width='6' height='8' fill='%23d4c198'/%3E%3Crect x='14' y='26' width='6' height='2' fill='%233b2a1a'/%3E%3Crect x='14' y='32' width='6' height='2' fill='%233b2a1a'/%3E%3Crect x='14' y='28' width='2' height='2' fill='%236b5238'/%3E%3Crect x='16' y='30' width='2' height='2' fill='%236b5238'/%3E%3Crect x='20' y='6' width='6' height='8' fill='%23d4c198'/%3E%3Crect x='20' y='6' width='6' height='2' fill='%233b2a1a'/%3E%3Crect x='20' y='12' width='6' height='2' fill='%233b2a1a'/%3E%3Crect x='20' y='8' width='2' height='2' fill='%236b5238'/%3E%3Crect x='22' y='10' width='2' height='2' fill='%236b5238'/%3E%3Crect x='20' y='26' width='6' height='8' fill='%23d4c198'/%3E%3Crect x='20' y='26' width='6' height='2' fill='%233b2a1a'/%3E%3Crect x='20' y='32' width='6' height='2' fill='%233b2a1a'/%3E%3Crect x='20' y='28' width='2' height='2' fill='%236b5238'/%3E%3Crect x='22' y='30' width='2' height='2' fill='%236b5238'/%3E%3Crect x='6' y='14' width='8' height='6' fill='%23d4c198'/%3E%3Crect x='6' y='14' width='2' height='6' fill='%233b2a1a'/%3E%3Crect x='12' y='14' width='2' height='6' fill='%233b2a1a'/%3E%3Crect x='8' y='14' width='2' height='2' fill='%236b5238'/%3E%3Crect x='10' y='16' width='2' height='2' fill='%236b5238'/%3E%3Crect x='26' y='14' width='8' height='6' fill='%23d4c198'/%3E%3Crect x='26' y='14' width='2' height='6' fill='%233b2a1a'/%3E%3Crect x='32' y='14' width='2' height='6' fill='%233b2a1a'/%3E%3Crect x='28' y='14' width='2' height='2' fill='%236b5238'/%3E%3Crect x='30' y='16' width='2' height='2' fill='%236b5238'/%3E%3Crect x='6' y='20' width='8' height='6' fill='%23d4c198'/%3E%3Crect x='6' y='20' width='2' height='6' fill='%233b2a1a'/%3E%3Crect x='12' y='20' width='2' height='6' fill='%233b2a1a'/%3E%3Crect x='8' y='20' width='2' height='2' fill='%236b5238'/%3E%3Crect x='10' y='22' width='2' height='2' fill='%236b5238'/%3E%3Crect x='26' y='20' width='8' height='6' fill='%23d4c198'/%3E%3Crect x='26' y='20' width='2' height='6' fill='%233b2a1a'/%3E%3Crect x='32' y='20' width='2' height='6' fill='%233b2a1a'/%3E%3Crect x='28' y='20' width='2' height='2' fill='%236b5238'/%3E%3Crect x='30' y='22' width='2' height='2' fill='%236b5238'/%3E%3C/svg%3E");--box:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6' shape-rendering='crispEdges'%3E%3Crect x='2' y='0' width='2' height='2' fill='%23a08660'/%3E%3Crect x='2' y='4' width='2' height='2' fill='%23a08660'/%3E%3Crect x='0' y='2' width='2' height='2' fill='%23a08660'/%3E%3Crect x='4' y='2' width='2' height='2' fill='%23a08660'/%3E%3C/svg%3E");--box-ink:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6' shape-rendering='crispEdges'%3E%3Crect x='2' y='0' width='2' height='2' fill='%233b2a1a'/%3E%3Crect x='2' y='4' width='2' height='2' fill='%233b2a1a'/%3E%3Crect x='0' y='2' width='2' height='2' fill='%233b2a1a'/%3E%3Crect x='4' y='2' width='2' height='2' fill='%233b2a1a'/%3E%3C/svg%3E");--box-blk:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6' shape-rendering='crispEdges'%3E%3Crect x='2' y='0' width='2' height='2' fill='%2317120d'/%3E%3Crect x='2' y='4' width='2' height='2' fill='%2317120d'/%3E%3Crect x='0' y='2' width='2' height='2' fill='%2317120d'/%3E%3Crect x='4' y='2' width='2' height='2' fill='%2317120d'/%3E%3C/svg%3E");--box-dim:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6' shape-rendering='crispEdges'%3E%3Crect x='2' y='0' width='2' height='2' fill='rgba%2859%2C42%2C26%2C.35%29'/%3E%3Crect x='2' y='4' width='2' height='2' fill='rgba%2859%2C42%2C26%2C.35%29'/%3E%3Crect x='0' y='2' width='2' height='2' fill='rgba%2859%2C42%2C26%2C.35%29'/%3E%3Crect x='4' y='2' width='2' height='2' fill='rgba%2859%2C42%2C26%2C.35%29'/%3E%3C/svg%3E");--box-cream:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6' shape-rendering='crispEdges'%3E%3Crect x='2' y='0' width='2' height='2' fill='rgba%28238%2C224%2C190%2C.4%29'/%3E%3Crect x='2' y='4' width='2' height='2' fill='rgba%28238%2C224%2C190%2C.4%29'/%3E%3Crect x='0' y='2' width='2' height='2' fill='rgba%28238%2C224%2C190%2C.4%29'/%3E%3Crect x='4' y='2' width='2' height='2' fill='rgba%28238%2C224%2C190%2C.4%29'/%3E%3C/svg%3E")}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-html{font-variant-ligatures:none}
-html,body{height:100%;margin:0;background:var(--bg);color:var(--cream);font:500 15px/1.35 'Pixelify Sans',system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+*{font-variant-ligatures:none!important} /* the font shorthand turns them back on; Pixelify's fi looks like an A */
+html,body{height:100%;margin:0;background:var(--bg);color:var(--cream);font:500 15px/1.35 'QW Digits','Pixelify Sans',system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
 #app{position:fixed;inset:0}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
 svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -110,7 +114,7 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
 .g b{display:block;font-size:14px}.g span{font-size:12px;color:var(--ink3);display:block}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
 .stats div{background:var(--paper2);padding:8px 4px}
-.stats b{display:block;font:700 24px 'Pixelify Sans',system-ui,sans-serif}
+.stats b{display:block;font:700 24px 'QW Digits','Pixelify Sans',system-ui,sans-serif}
 .stats span{font-size:12px;color:var(--ink3)}
 #portrait{width:128px;height:176px;align-self:center;image-rendering:pixelated}
 #mini{width:100%;max-width:400px;aspect-ratio:1;background:var(--slate);border:2px solid transparent;border-image:var(--box-blk) 2;touch-action:none;display:block;margin:0 auto;cursor:crosshair}
@@ -143,9 +147,9 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
 .you{position:absolute;width:12px;height:12px;background:var(--blk);border:2px solid var(--cream);pointer-events:none}
 .you::before{content:'';position:absolute;inset:-6px;border:2px solid var(--blk);animation:ring 1.6s ease-out infinite}
 @keyframes ring{0%{transform:scale(.6);opacity:1}100%{transform:scale(1.5);opacity:0}}
-.sub{position:absolute;font:500 12px/14px 'Pixelify Sans',system-ui,sans-serif;color:var(--ink2);white-space:nowrap;pointer-events:none}
+.sub{position:absolute;font:500 12px/14px 'QW Digits','Pixelify Sans',system-ui,sans-serif;color:var(--ink2);white-space:nowrap;pointer-events:none}
 .sub.off{color:var(--cream3)}
-.youl,.amb{position:absolute;transform:translateX(-50%);font:700 12px/16px 'Pixelify Sans',system-ui,sans-serif;white-space:nowrap;pointer-events:none}
+.youl,.amb{position:absolute;transform:translateX(-50%);font:700 12px/16px 'QW Digits','Pixelify Sans',system-ui,sans-serif;white-space:nowrap;pointer-events:none}
 .youl{color:var(--blk);background:var(--cream);padding:0 4px}
 .amb{left:50%;color:var(--cream);background:var(--blk);padding:1px 8px}
 .side{display:flex;flex-direction:column;gap:6px}
@@ -240,7 +244,7 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
 @media(prefers-reduced-motion:reduce){.inkf,.bagcard.shut,#bag.shut,.bagpic.big.close{animation:none}}
 .types{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;color:var(--ink2)}
 .tyk{font-weight:700;color:var(--ink)}.tyk+.ty{margin-left:-2px}.tym{font-weight:700;color:var(--ink);margin-right:8px}
-.ty{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 9px 0 7px;color:#fff4dc;font:700 13px/1 'Pixelify Sans',system-ui,sans-serif;border:2px solid transparent;border-image:var(--box-blk) 2;background-clip:padding-box}
+.ty{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 9px 0 7px;color:#fff4dc;font:700 13px/1 'QW Digits','Pixelify Sans',system-ui,sans-serif;border:2px solid transparent;border-image:var(--box-blk) 2;background-clip:padding-box}
 .ty .pxi{fill:currentColor;flex:none}
 .ty.fire{background:#b4502a}.ty.ice{background:#3f86b4}.ty.storm{background:#b8861a}
 #eFx{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
@@ -900,7 +904,7 @@ function drawPlan(g){
 // a small ribbon in Pixelify Sans with folded ends, bent into an arch column by column on a 1 px grid. Only the idea of a
 // name on a ribbon is borrowed; no flowing scroll or script. Drawn on a canvas so the letters are cut to hard pixels.
 let planTags=[];
-const TAG_F='500 11px "Pixelify Sans",system-ui,sans-serif',tagCtx=document.createElement('canvas').getContext('2d');
+const TAG_F='500 11px "QW Digits","Pixelify Sans",system-ui,sans-serif',tagCtx=document.createElement('canvas').getContext('2d');
 const tagTw=txt=>{tagCtx.font=TAG_F;return Math.ceil(tagCtx.measureText(txt).width)},tagW=txt=>tagTw(txt)+20;
 const tagX=(t,w)=>Math.max(t.x0+4,Math.min(t.x1-w-4,Math.round(t.cx-w/2)));
 function nameTag(txt){
@@ -928,6 +932,7 @@ function putTags(){
 const idleFig=([k,right,bottom])=>{const [y,w,h]=INKI[k];return '<i class="inkf" style="left:'+(right-w)+'px;top:'+(bottom-h)+'px;width:'+w+'px;height:'+h+'px;--w:'+w+'px;background-position:0 '+(-y)+'px;animation-delay:'+(-Math.random()*1.36).toFixed(2)+'s"></i>'};
 const replan=()=>{if(screen==='map'&&RUN){planTags=drawPlan(planGeo()).tags;putTags()}if(screen==='title')startHome()};
 inkImg.onload=replan;
+try{for(const w of [500,700])document.fonts.load(w+' 12px "QW Digits"','0123456789')}catch(e){}
 try{document.fonts.load(TAG_F).then(replan,()=>{})}catch(e){}
 try{document.fonts.load('24px "Jacquard 12"').then(replan,()=>{})}catch(e){}
 window.addEventListener('resize',()=>{if(screen==='title'&&HOME.g&&(HOME.g.W!==($('title').clientWidth>>1<<1)||HOME.g.H!==($('title').clientHeight>>1<<1)))startHome();const cvs=$('planCv');if(screen==='map'&&RUN&&cvs&&cvs.width!==planGeo().W)showMap()});
@@ -1397,7 +1402,7 @@ function labDraw(){
     mx.fillStyle=shown?(LAB.ok?'rgba(240,217,160,.45)':'rgba(194,171,132,.3)'):'rgba(255,255,255,.2)';mx.fillRect(gx,ty-gh*0.07,gw,gh*0.14);
     mx.fillStyle='#f4ead2';mx.fillRect(gx-14,ty-1,gw+28,2);
     mx.strokeStyle='#8a7558';mx.lineWidth=3;mx.beginPath();mx.moveTo(gx,gy);mx.lineTo(gx,gy+gh);mx.lineTo(gx+gw,gy+gh);mx.lineTo(gx+gw,gy);mx.stroke();
-    mx.font="700 12px 'Pixelify Sans',sans-serif";mx.textAlign='left';mx.fillStyle='#c2ab84';mx.fillText('Line',gx+gw+18,ty+4);
+    mx.font="700 12px 'QW Digits','Pixelify Sans',sans-serif";mx.textAlign='left';mx.fillStyle='#c2ab84';mx.fillText('Line',gx+gw+18,ty+4);
     qbar(w,h,LAB.good/3,2/3);
   } else if(LAB.mode==='heat'){
     const tx=w/2-20,tw=40,ty=h*0.08,th=h*0.6,pc=POTIONS[LAB.kind].col,ny=ty+th*(1-LAB.heat),zy=ty+th*(1-LAB.zone),inz=Math.abs(LAB.heat-LAB.zone)<=0.12;
@@ -1435,7 +1440,7 @@ function qbar(w,h,k,good){
   const bw=w*0.7,bx=(w-bw)/2,by=h-22;k=Math.max(0,Math.min(1,k));
   mx.fillStyle='#3a2c1e';mx.fillRect(bx,by,bw,10);mx.fillStyle='#f0d9a0';mx.fillRect(bx,by,bw*k,10);
   mx.fillStyle='#f4ead2';mx.fillRect(bx+bw*good-1,by-4,2,18);mx.fillRect(bx+bw-2,by-4,2,18);
-  mx.font="700 12px 'Pixelify Sans',sans-serif";mx.textAlign='center';mx.fillStyle='#c2ab84';mx.fillText('Good',bx+bw*good,by-8);mx.fillText('Perfect',bx+bw-16,by-8);
+  mx.font="700 12px 'QW Digits','Pixelify Sans',sans-serif";mx.textAlign='center';mx.fillStyle='#c2ab84';mx.fillText('Good',bx+bw*good,by-8);mx.fillText('Perfect',bx+bw-16,by-8);
 }
 
 // ---------- duel ----------
@@ -1813,7 +1818,7 @@ function drawArenaPlain(){
 }
 // The pixel font joins f+i and f+l into a glyph that reads as another letter; a zero-width non-joiner keeps them apart on the canvas.
 const noLig=t=>String(t).replace(/f(?=[il])/g,'f\u200c');
-function label(text,col,y,size=26){text=noLig(text);ctx.font='700 '+size+"px 'Pixelify Sans',sans-serif";ctx.textAlign='center';ctx.fillStyle=col;ctx.fillText(text,W/2,y)}
+function label(text,col,y,size=26){text=noLig(text);ctx.font='700 '+size+"px 'QW Digits','Pixelify Sans',sans-serif";ctx.textAlign='center';ctx.fillStyle=col;ctx.fillText(text,W/2,y)}
 function drawFoe(){
   const e=S.e,f=foePos(),px=f.px,ps=foePose(),A=artOf(e.def),bob=A?0:ps.wk||ps.fl?Math.round((ps.fl*0.7-ps.wk*0.5)*px):e.st==='idle'?Math.round(Math.sin(S.clock*3)*px*0.25):0,top=A?Math.min(f.y-18,f.y+f.h+(A.tips.up[1]-A.g)*artScale(f)-30,f.y+f.h+(A.top-A.g)*artScale(f)-12):f.y-18;
   ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(f.x+f.w/2,f.y+f.h,f.w*0.45,px*1.2,0,0,TAU);ctx.fill();
@@ -1867,7 +1872,7 @@ function drawShots(){
       ctx.strokeStyle=s.col;ctx.globalAlpha=0.35+0.5*z;ctx.lineWidth=2;ctx.beginPath();ctx.arc(ix,imp.y,r+12+(1-z)*90,0,TAU);ctx.stroke();ctx.globalAlpha=1;
       for(let i=1;i<=4;i++){const zz=Math.max(0,z-i*0.05),e2=zz*zz*(0.6+0.4*zz);ctx.globalAlpha=0.18;glow(lerp(tip.x,ix,e2),lerp(tip.y,imp.y,e2),(6+R*e2)*0.7,s.col,s.col);ctx.globalAlpha=1}
       foeShot(s,x,y,r);trail(s,x,y,r,-40);
-      if(s.glyph){ctx.font='700 '+Math.round(10+r*0.4)+"px 'Pixelify Sans',sans-serif";ctx.textAlign='center';ctx.fillStyle='#ffffff';ctx.fillText(s.glyph,x,y+r*0.15)}
+      if(s.glyph){ctx.font='700 '+Math.round(10+r*0.4)+"px 'QW Digits','Pixelify Sans',sans-serif";ctx.textAlign='center';ctx.fillStyle='#ffffff';ctx.fillText(s.glyph,x,y+r*0.15)}
     } else {
       const x=lerp(me.x,tgt.x,z),y=lerp(me.y,tgt.y,z),r=lerp(26,8,z);
       if(s.k==='storm'){for(const [lw,c] of [[9,s.col],[3,'#ffffff']]){ctx.strokeStyle=c;ctx.lineWidth=lw;ctx.lineJoin='miter';ctx.beginPath();ctx.moveTo(me.x,me.y);for(let i=1;i<=6;i++){const t=Math.min(z,i/6);ctx.lineTo(lerp(me.x,tgt.x,t)+(i%2?18:-18)*(t<z?1:0),lerp(me.y,tgt.y,t))}ctx.stroke()}}
@@ -1890,7 +1895,7 @@ function drawGhost(){
   ctx.setLineDash([8,10]);ctx.strokeStyle='rgba(255,244,220,'+al*0.8+')';ctx.lineWidth=6;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();
   pts.forEach((p,i)=>i?ctx.lineTo(x0+p[0]*s,y0+p[1]*s):ctx.moveTo(x0+p[0]*s,y0+p[1]*s));ctx.stroke();ctx.setLineDash([]);
   ctx.fillStyle='rgba(240,217,160,'+al+')';ctx.beginPath();ctx.arc(x0+pts[0][0]*s,y0+pts[0][1]*s,8,0,TAU);ctx.fill();
-  ctx.font="700 18px 'Pixelify Sans',sans-serif";ctx.textAlign='center';ctx.fillStyle='rgba(255,244,220,'+al*0.9+')';ctx.fillText(sp.name+': '+sp.how,W/2,y0-14);
+  ctx.font="700 18px 'QW Digits','Pixelify Sans',sans-serif";ctx.textAlign='center';ctx.fillStyle='rgba(255,244,220,'+al*0.9+')';ctx.fillText(sp.name+': '+sp.how,W/2,y0-14);
 }
 function drawStroke(pts,col,alpha,width){
   if(!pts||pts.length<2)return;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=col;
@@ -1905,10 +1910,10 @@ function draw(){
   if(S.trail)drawStroke(S.trail.pts,S.trail.col,S.trail.t/0.45,6);
   if(S.stroke)drawStroke(S.stroke,'#fff4dc',1,6);
   ctx.restore();
-  for(const f of S.floats){ctx.globalAlpha=Math.min(1,f.t*2);ctx.font='700 '+f.size+"px 'Pixelify Sans',sans-serif";ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#140d08';ctx.strokeText(noLig(f.text),f.x,f.y);ctx.fillStyle=f.col;ctx.fillText(noLig(f.text),f.x,f.y)}ctx.globalAlpha=1;
+  for(const f of S.floats){ctx.globalAlpha=Math.min(1,f.t*2);ctx.font='700 '+f.size+"px 'QW Digits','Pixelify Sans',sans-serif";ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#140d08';ctx.strokeText(noLig(f.text),f.x,f.y);ctx.fillStyle=f.col;ctx.fillText(noLig(f.text),f.x,f.y)}ctx.globalAlpha=1;
   if(S.red>0){const g=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*0.3,W/2,H/2,Math.max(W,H)*0.7);g.addColorStop(0,'rgba(255,60,60,0)');g.addColorStop(1,'rgba(255,60,60,'+S.red+')');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
   if(S.p.sleep>0){ctx.fillStyle='rgba(20,12,40,.55)';ctx.fillRect(0,H*0.5,W,H*0.5);label((S.p.zz||'Zzz')+' '+S.p.sleep.toFixed(1),'#b07cff',H*0.62,32)}
-  if(S.phase==='count'){const n=Math.ceil(S.count-0.2),t=n>0?String(n):'DUEL!';ctx.font="700 96px 'Pixelify Sans',sans-serif";ctx.textAlign='center';ctx.lineWidth=8;ctx.strokeStyle='#140d08';ctx.strokeText(t,W/2,H*0.62);ctx.fillStyle='#f0d9a0';ctx.fillText(t,W/2,H*0.62)}
+  if(S.phase==='count'){const n=Math.ceil(S.count-0.2),t=n>0?String(n):'DUEL!';ctx.font="700 96px 'QW Digits','Pixelify Sans',sans-serif";ctx.textAlign='center';ctx.lineWidth=8;ctx.strokeStyle='#140d08';ctx.strokeText(t,W/2,H*0.62);ctx.fillStyle='#f0d9a0';ctx.fillText(t,W/2,H*0.62)}
 }
 function hud(){
   if(screen!=='duel')return;const e=S.e;hudTop=document.querySelector('#hud .bot').getBoundingClientRect().top;
