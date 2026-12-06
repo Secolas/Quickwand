@@ -70,7 +70,8 @@ def book():
     sh = Image.open(os.path.join(HERE, 'raw', 'book', 'open_seed3.png')).convert('RGBA'); fr = [sh.crop((i * 64, 0, i * 64 + 64, 64)) for i in range(sh.width // 64)]
     bb = [f.getbbox() for f in fr]; box = (min(b[0] for b in bb), min(b[1] for b in bb), max(b[2] for b in bb), max(b[3] for b in bb))
     w, h = box[2] - box[0], box[3] - box[1]; o = Image.new('RGBA', (w * len(fr), h), (0, 0, 0, 0))
-    for i, f in enumerate(fr): o.paste(f.crop(box), (i * w, 0))
+    from PIL import ImageOps   # mirrored: the clip opened the cover to the right; a book opens to the left (his note, 2026-12-06)
+    for i, f in enumerate(fr): o.paste(ImageOps.mirror(f.crop(box)), (i * w, 0))
     o.save(os.path.join(HERE, 'book.png')); print('book.png', len(fr), 'frames of', w, 'x', h)
 
 def paper_tile(n=120, seed=7):
