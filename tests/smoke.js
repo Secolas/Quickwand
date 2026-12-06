@@ -18,7 +18,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   // after a boss: what it drops (ingredients, no chest), then the end screen
   const bossEnd=async()=>{await scr('choice');const r={loot:await p.locator('#chCards [data-kind=loot]').count(),chest:await p.locator('#chCards [data-kind=boon], #chCards [data-kind=wand]').count(),skip:await p.textContent('#chSkip')};
     await p.click('#chSkip');await scr('end');return r};
-  const win=async()=>{await E(()=>{const S=__qw.S;S.e.hp=1;S.e.st='idle';S.e.t=9;S.shots=[];S.pend=[];for(const k in S.cds)S.cds[k]=0;S.p.sleep=0});
+  const win=async()=>{await E(()=>{const S=__qw.S;S.e.def.par=0;S.e.hp=1;S.e.st='idle';S.e.t=9;S.shots=[];S.pend=[];for(const k in S.cds)S.cds[k]=0;S.p.sleep=0});
     const id=await E(()=>__qw.RUN.book.find(k=>__qw.SPELLS[k].dmg>0));await shape(await E(i=>__qw.SPELLS[i].shape,id))};
 
   ok(await p.isVisible('#title')&&!(await p.isVisible('#contBtn')),'title shows, with no Continue on a fresh start');
@@ -185,7 +185,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   ok(await E(()=>!!__qw.RUN.ambDone[__qw.RUN.row]),'then the run carries on to the node that was picked');
 
   await E(()=>{__qw.RUN.book=['gust','mirror','ember','hex'];__qw.open('duel','vell')});await scr('intro');await p.click('#inGo');await fight();
-  await E(()=>{const S=__qw.S;S.p.hp=S.p.max=999;S.e.st='idle';S.e.t=30}); // he waits while the spells are tried
+  await E(()=>{const S=__qw.S;S.p.hp=S.p.max=999;S.e.st='idle';S.e.t=30;S.e.def.par=0}); // he waits while the spells are tried
   await shape('caret');await p.waitForFunction(()=>__qw.S.e.burn>0,null,{timeout:3000});ok(true,'a peak casts Ember and sets him on fire');
   await shape('spiral',{x:106,y:420,s:200},1);await p.waitForFunction(()=>__qw.S.e.slow>0,null,{timeout:3000});ok(true,'a spiral casts Hex and slows him');
   await shape('tri');ok(await E(()=>__qw.S.p.wardUntil>__qw.S.clock),'a triangle raises the Mirror');
@@ -250,6 +250,34 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   await p.screenshot({path:path.join(__dirname,'shot-phone-weak2.png')});
   await E(()=>__qw.open('duel','pip'));await scr('intro');
   ok(!(await p.isVisible('#inTypes'))&&await p.locator('#inMoves li .px').count()>=1,'students and teachers have no weakness, and their spells show pictures');
+  ok(await E(()=>!document.querySelector('#inMoves li [data-k]')&&![...document.querySelectorAll('#inMoves b')].some(b=>b.textContent==='Parry')&&!__qw.FOE_DEFS.pip.par&&!__qw.FOE_DEFS.troll.par),'Pip and the creatures never parry');
+  // stronger rivals parry: a circle with the wand; a perfect one sends the spell back
+  await E(()=>{__qw.RUN.book=['spark','parry','storm'];__qw.open('duel','odile')});await scr('intro');
+  ok([...await p.locator('#inMoves b').allTextContents()].includes('Parry'),'Odile shows Parry among her moves');
+  await p.click('#inGo');await fight();
+  await E(()=>{const e=__qw.S.e;e.def.par=1;e.st='idle';e.t=99;e.parNext=0;__qw.S.shots=[];__qw.S.pend=[]});
+  await shape('up');await p.waitForFunction(()=>__qw.S.e.st==='parry',null,{timeout:3000});
+  await E(()=>{__qw.S.e.parPerf=false});const php0=await E(()=>__qw.S.e.hp);
+  await p.waitForFunction(()=>__qw.S.e.st!=='parry',null,{timeout:3000});
+  ok(await E(h=>__qw.S.e.hp===h&&__qw.S.floats.some(f=>f.text==='Parried'),php0),'Odile parries a Spark: a circle with her wand, no damage');
+  await E(()=>{const e=__qw.S.e;e.st='idle';e.t=99;e.parNext=0;__qw.S.cds.spark=0});
+  await shape('up');await p.waitForFunction(()=>__qw.S.e.st==='parry',null,{timeout:3000});
+  await E(()=>{__qw.S.e.parPerf=true});
+  await p.waitForFunction(()=>__qw.S.shots.some(s=>s.own==='foe'&&s.k==='back'&&s.rally===1),null,{timeout:3000});
+  ok(true,'a perfect parry sends the spell back at you (rally 1)');
+  await E(()=>{const e=__qw.S.e;__qw.S.shots=[];e.st='idle';e.t=99;e.parNext=0;__qw.S.cds.storm=0});const php1=await E(()=>__qw.S.e.hp);
+  await shape('zig');await p.waitForFunction(h=>__qw.S.e.hp<h,php1,{timeout:3000});
+  ok(await E(()=>__qw.S.e.st!=='parry'),'Storm is too strong to parry');
+  // combos: two spells one after the other
+  await E(()=>{const S=__qw.S,e=S.e;e.def.par=0;__qw.RUN.book=['frost','storm','hex','parry'];S.shots=[];S.pend=[];for(const k in S.cds)S.cds[k]=0;e.hp=e.def.hp=200;e.st='idle';e.t=99;__qw.META.combos=[]});
+  await shape('v');await p.waitForFunction(()=>__qw.S.e.st==='frozen',null,{timeout:3000});
+  const sh0=await E(()=>__qw.S.e.hp);await shape('zig');await p.waitForFunction(h=>__qw.S.e.hp<h,sh0,{timeout:3000});
+  const sh=await E(h=>({d:h-__qw.S.e.hp,st:__qw.S.e.st,c:__qw.META.combos.slice()}),sh0);
+  ok(sh.d===12&&sh.st!=='frozen'&&sh.c.includes('shatter'),'Frost, then Storm: Shatter does double damage and breaks the ice, and is kept as found '+JSON.stringify(sh));
+  await E(()=>{const S=__qw.S,e=S.e;for(const k in S.cds)S.cds[k]=0;e.st='idle';e.t=99;e.frozen=0});
+  await shape('spiral',{x:106,y:420,s:200},1);await p.waitForFunction(()=>__qw.S.e.slow>0,null,{timeout:3000});
+  await E(()=>{__qw.S.cds.frost=0});await shape('v');await p.waitForFunction(()=>__qw.S.e.st==='frozen',null,{timeout:3000});
+  ok(await E(()=>__qw.S.e.frozen>3.5&&__qw.META.combos.includes('deep')),'Hex, then Frost: Deep freeze lasts 2 seconds longer');
 
   // years
   await p.reload();await E(()=>__qw.setMeta({passed:1,known:['spark','parry','mend','gust'],book:['spark','parry']}));
@@ -456,8 +484,8 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   await m.waitForTimeout(1000);ok(!(await m.isVisible('#bag')),'bag: then the sheet is gone');
   await m.click('#bookBtn');ok(await m.evaluate(()=>document.getElementById('tome').classList.contains('open')),'book: the cover swings open');
   await m.waitForTimeout(1300);
-  const bk=await m.evaluate(()=>({book:document.querySelectorAll('#bookBody .matgrid')[0].querySelectorAll('.mat').length,known:document.querySelectorAll('#bookBody .mat[data-k^="s:"]').length,locked:document.querySelectorAll('#bookBody .mat[data-k^="x:"]').length,rcp:document.querySelectorAll('#bookBody .rcp').length,other:document.querySelectorAll('#bookBody .mat[data-k^="m:"],#bookBody .mat[data-k^="p:"]').length}));
-  ok(bk.book>=2&&bk.rcp===0&&bk.other===0&&bk.locked>0,'book: only spells: your spellbook in little boxes, every spell (unknown ones locked); no potions, recipes or ingredients '+JSON.stringify(bk));
+  const bk=await m.evaluate(()=>({book:document.querySelectorAll('#bookBody .matgrid')[0].querySelectorAll('.mat').length,known:document.querySelectorAll('#bookBody .mat[data-k^="s:"]').length,locked:document.querySelectorAll('#bookBody .mat[data-k^="x:"]').length,rcp:document.querySelectorAll('#bookBody .rcp:not([data-k^="c:"])').length,combos:document.querySelectorAll('#bookBody .rcp[data-k^="c:"]').length,other:document.querySelectorAll('#bookBody .mat[data-k^="m:"],#bookBody .mat[data-k^="p:"]').length}));
+  ok(bk.book>=2&&bk.rcp===0&&bk.combos===4&&bk.other===0&&bk.locked>0,'book: only spells: your spellbook in little boxes, every spell (unknown ones locked); no potions, recipes or ingredients '+JSON.stringify(bk));
   await m.waitForTimeout(1500);
   ok(await m.evaluate(()=>{const d=document.getElementById('tomeInk').getContext('2d').getImageData(0,0,64,64).data,L=[0,0];for(let y=0;y<64;y++)for(let x=0;x<64;x++)if(d[(y*64+x)*4+3])L[x<32?0:1]++;return L[0]>5&&L[1]>5}),'book: the spells of your spellbook are written on both pages');
   await m.click('#bookClose');ok(await m.evaluate(()=>document.getElementById('tome').classList.contains('close')),'book: closing swings the cover shut');

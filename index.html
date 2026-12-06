@@ -600,6 +600,7 @@ const PXI={
   fire:['....#....','....##...','...###...','..####.#.','.#######.','.###.###.','.##...##.','..##.##..','...###...'],
   ice:['....#....','.#..#..#.','..#.#.#..','...###...','#########','...###...','..#.#.#..','.#..#..#.','....#....'],
   storm:['.....###.','....###..','...###...','..######.','.....##..','....##...','...##....','..##.....','.#.......'],
+  fparry:['...###...','.##...##.','.#.....#.','#.......#','#...#...#','#.......#','.#.....#.','.##...##.','...###...'],
   guard:['.#######.','#########','##.....##','##.....##','##.....##','.##...##.','.##...##.','..##.##..','...###...'],
   ward:['....#....','...###...','...#.#...','..##.##..','..#...#..','.##...##.','.#.....#.','#########','#########'],
   lock:['...###...','..#...#..','..#...#..','.#######.','.#######.','.###.###.','.###.###.','.#######.','.#######.'],
@@ -624,6 +625,7 @@ const FOES={
   breath:{wind:1.1,travel:1.1,dmg:2,col:'#ff8a3d',core:'#ffe1a0',label:'FIRE BREATH',volley:[-0.2,-0.1,0,0.1,0.2],gap:0.2,tip:'Fire breath: five shots in a row. Parry as the first one lands, or blow them away with Gust.'},
   wing:{wind:0.9,travel:1.0,dmg:3,col:'#c4c6d2',core:'#ffffff',label:'WING BEAT',volley:[0],gap:0,look:'ring',tip:'Wing beat: parry it.'},
   guard:{tip:'Shield: it blocks your spells for a moment. Storm breaks it.'},
+  fparry:{tip:'Parry: draws a circle as your spell flies in. It blocks it, or sends it back: parry it back for a rally. Storm, Hex and a spell thrown while they charge get through.'},
   ward:{tip:'Mirror: your next spell comes back at you. Wait for it to fade, or break it with Storm.'}
 };
 const FOE_DEFS={
@@ -1224,12 +1226,16 @@ function paintBook(){
   for(const id of duel)h+=META.known.includes(id)?T(duo(id),nameOf(id),'s:'+id,RUN.book.includes(id)?'on':''):T(lock,'?','x:'+id,'none');
   h+='</div><h3>Map spells</h3><div class="matgrid">';
   for(const id of util)h+=META.known.includes(id)?T(duo(id),SPELLS[id].name,'u:'+id):T(lock,'?','u:','none');
+  const cmb=META.combos||[];h+='</div><h3>Combos · '+cmb.length+' of '+Object.keys(COMBOS).length+'</h3><div class="rcps">';
+  for(const k of Object.keys(COMBOS)){const C=COMBOS[k],got=cmb.includes(k),both=META.known.includes(C.a)&&META.known.includes(C.b);
+    h+='<button class="rcp pbox'+(got?'':' off')+'" data-k="c:'+k+'" style="--i:'+(i++)+'">'+(got||both?duo(C.a)+'<span class="eq">then</span>'+duo(C.b):'<em class="pxbox">'+pxIco('lock',24)+'</em>')+'<span class="rn">'+(got?C.name:'?')+'</span></button>'}
   $('bookBody').innerHTML=h+'</div>';
   $('bookBody').querySelectorAll('[data-k]').forEach(el=>el.onclick=()=>{
     $('bookBody').querySelectorAll('.on2').forEach(o=>o.classList.remove('on2'));el.classList.add('on2');
     const [t,v]=el.dataset.k.split(':');let tx='';
     if(t==='s')tx=v?nameOf(v)+': '+SPELLS[v].desc+' '+SPELLS[v].how+', wait '+cdOf(v)+' s.'+(RUN.book.includes(v)?' In your spellbook.':' Left at school this year.'):'An empty place. Spells are learned in Spell class.';
     else if(t==='x')tx='A spell you have not learned yet. Spell class teaches new ones each year.';
+    else if(t==='c'){const C=COMBOS[v],got=(META.combos||[]).includes(v),both=META.known.includes(C.a)&&META.known.includes(C.b);tx=got?C.name+': '+C.desc:both?'A combo you have not found yet: try '+nameOf(C.a)+', then '+nameOf(C.b)+'.':'A combo for spells you do not know yet.'}
     else if(t==='u')tx=v?SPELLS[v].name+', a map spell: '+SPELLS[v].desc+' '+SPELLS[v].how+'.':'A map spell you have not learned yet. Unlock is taught in Spell class from Year 2.';
     $('bookInfo').textContent=tx});
 }
@@ -1301,7 +1307,7 @@ function paintTitle(){
 const elSpell=el=>SPELLS[Object.keys(SPELLS).find(id=>SPELLS[id].el===el)].name;
 function introScreen(foe,ambush){
   const d=FOE_DEFS[foe];$('inRole').textContent=d.role;$('inGo').textContent=ambush||d.spr?'Fight':'Duel';$('inName').textContent=d.name;$('inWand').textContent=d.wand?d.wand[2]+'.':'';$('inWand').hidden=!d.wand;$('inLine').textContent=d.intro;
-  const keys=[...new Set([...Object.keys(d.p1),...Object.keys(d.p2)])];
+  const keys=[...new Set([...Object.keys(d.p1),...Object.keys(d.p2)])];if(d.par)keys.push('fparry');
   $('inTypes').innerHTML=typeRow(d);$('inTypes').hidden=!d.weak&&!d.resist;
   $('inTypes').title=[d.weak?'Weak to '+EL[d.weak]+': '+elSpell(d.weak)+' does double damage and works longer.':'',d.resist?'Resists '+EL[d.resist]+': '+elSpell(d.resist)+' does half damage and hardly works.':''].join(' ');
   $('inMoves').innerHTML=keys.map(k=>'<li>'+(SHOT_PIC[k]?pic(SHOT_PIC[k]):PXI[k]?'<em class="pxbox">'+pxIco(k,27)+'</em>':'<em class="pxbox"></em>')+'<span></span></li>').join('');
@@ -1652,11 +1658,29 @@ function wandGeo(){
   return {tx,ty,bx:W/2+Math.min(96,W*0.22)+46,by:top+34};
 }
 const meOrigin=()=>{const g=wandGeo();return {x:g.tx,y:g.ty}};
+// Each wand is drawn in the duel with its own shape and the colours of its picture (his request, 2026-12-06: "does the new
+// wand reflect its design?"). Chunky 4 px blocks along the line from the tip to the hand: a shaft with a light and a
+// dark side whose width follows `w(t)` (t 0 at the tip, 1 at the hand), then stamps: rows from the tip down, each
+// character a block (. = none) centred on the shaft, mapped through `c`; `at` is the row (0-1 along the wand) where the
+// stamp starts. Marks are single blocks of `mk` on the shaft every few rows (bark, speckles).
+const WAND_LOOK={
+  ash:{sh:['#8a6a44','#512813'],w:t=>t<.62?2:3,st:[{at:0,rows:['.gg.','gGGg','gGgg','gggg','.gg.'],c:{g:'#a78a26',G:'#eed691'}}]},
+  willow:{sh:['#61901c','#505809'],w:t=>t<.65?2:3,mk:'#29512b',ev:5,st:[{at:0,rows:['.LL.','LlLL','LlLL','LLLL','.Ll.','..l.'],c:{L:'#a3dc22',l:'#61901c'}}]},
+  oak:{sh:['#794a33','#4e3330'],w:t=>t<.4?2:t<.84?4:6,st:[{at:0,rows:['oO'],c:{o:'#8f6952',O:'#4e3330'}},{at:.4,rows:['ccccC.','cccccC','.cccC.'],c:{c:'#d18843',C:'#4b272c'}},{at:.84,rows:['cccccC'],c:{c:'#d18843',C:'#4b272c'}}]},
+  birch:{sh:['#ddd5a7','#a59a71'],w:t=>t<.62?2:3,mk:'#595f28',ev:3,st:[{at:0,rows:['.pp.','pwPp','pPPp','pPpp','.pp.'],c:{p:'#9920cf',w:'#f9faf8',P:'#d9a9f0'}},{at:.94,rows:['OOO'],c:{O:'#4e3330'}}]},
+  yew:{sh:['#8f362d','#4d1a14'],w:t=>t<.62?2:3,st:[{at:0,rows:['yY'],c:{y:'#902a2a',Y:'#4d1a14'}},{at:.28,rows:['yyyY'],c:{y:'#902a2a',Y:'#4d1a14'}},{at:.56,rows:['yyyY'],c:{y:'#902a2a',Y:'#4d1a14'}}]},
+  rowan:{sh:['#af7347','#88482a'],w:t=>t<.62?2:3,st:[{at:0,rows:['rR'],c:{r:'#af7347',R:'#88482a'}},{at:.46,rows:['...ccC..','rr.ccCgG','RrRr.gGg','rRrR..G.','.RR.....'],c:{c:'#d18843',C:'#9d6122',r:'#c52625',R:'#931a2b',g:'#61901c',G:'#29512b'}}]},
+  storm:{sh:['#6f3626','#512813'],w:t=>t<.62?2:3,st:[{at:0,rows:['.ww.','cwCc','cCCc','cCCc','cCcc','.cc.','bbbB'],c:{w:'#dbfdfb',c:'#1aebf3',C:'#a5dce7',b:'#1675c5',B:'#1f5d9e'}}]}
+};
 function drawMyWand(){
   if(S.phase==='end'&&S.p.hp<=0)return;
-  const g=wandGeo(),u=4,n=Math.ceil(Math.hypot(g.bx-g.tx,g.by-g.ty)/u),c=WANDS[myWand()].col;
-  for(let i=n;i>=0;i--){const t=i/n,x=g.tx+(g.bx-g.tx)*t,y=g.ty+(g.by-g.ty)*t,w=t<0.5?2:t<0.62?4:3;
-    ctx.fillStyle=i===0?c[2]:t>0.62?c[1]:c[0];ctx.fillRect(Math.round(x/u)*u-(w>>1)*u,Math.round(y/u)*u,w*u,u)}
+  const g=wandGeo(),u=4,n=Math.max(8,Math.round((g.by-g.ty)/u)),L=WAND_LOOK[myWand()]||WAND_LOOK.ash,y0=Math.round(g.ty/u)*u;
+  // one row of blocks per 4 px down the screen, so no two rows land on each other
+  const at=i=>[Math.round((g.tx+(g.bx-g.tx)*i/n)/u)*u,y0+i*u];
+  const run=(i,w,col,dark)=>{const [x,y]=at(i),x0=x-(w>>1)*u;ctx.fillStyle=col;ctx.fillRect(x0,y,w*u,u);if(dark){ctx.fillStyle=dark;ctx.fillRect(x0+(w-1)*u,y,u,u)}};
+  for(let i=n;i>=0;i--){const w=L.w(i/n);run(i,w,L.sh[0],L.sh[1]);if(L.mk&&i%L.ev===2&&i<n-2){const [x,y]=at(i);ctx.fillStyle=L.mk;ctx.fillRect(x-(w>>1)*u,y,u,u)}}
+  for(const st of L.st){const i0=Math.round(st.at*n);st.rows.forEach((row,r)=>{const [x,y]=at(i0+r),x0=x-(row.length>>1)*u;
+    for(let k=0;k<row.length;k++){const col=st.c[row[k]];if(col){ctx.fillStyle=col;ctx.fillRect(x0+k*u,y,u,u)}}})}
   if(S.cast>0){const k=S.cast/0.18;glow(g.tx,g.ty,8+k*12,S.castCol,'#ffffff')}
   else if(S.stroke){ctx.globalAlpha=0.6;glow(g.tx,g.ty,7,'#f0d9a0','#fff4dc');ctx.globalAlpha=1}
 }
@@ -1692,6 +1716,18 @@ function sparkle(x,y,col,n=7){for(let i=0;i<n;i++){const a=Math.random()*TAU,r=1
 function burst(x,y,col,n=18,sp=220){for(let i=0;i<n;i++){const a=Math.random()*TAU,v=sp*(0.3+Math.random());S.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:0.5+Math.random()*0.4,col,s:2+Math.random()*3})}}
 const pickW=t=>{let s=0;for(const k in t)s+=t[k];let r=Math.random()*s;for(const k in t){r-=t[k];if(r<=0)return k}return Object.keys(t)[0]};
 
+// Combos (his choice, 2026-12-06: "two spells that connect"): two spells one after the other, read from what the first
+// left behind, so the order matters and no extra drawing is needed. Found ones are kept in META.combos and listed in the
+// spellbook; until then a combo shows as ? with its two spells once you know both.
+const COMBOS={
+  shatter:{name:'Shatter',a:'frost',b:'storm',col:'#7fd8ff',desc:'Storm on a frozen rival: double damage, and the ice breaks.'},
+  wildfire:{name:'Wildfire',a:'ember',b:'gust',col:'#ff8a3d',desc:'Gust on a burning rival fans the fire: 2 damage now and it burns 4 seconds longer.'},
+  riposte:{name:'Riposte',a:'parry',b:'spark',col:'#fff4dc',desc:'Spark within 1.5 seconds of a perfect parry: 2 more damage, twice as fast, and it cannot be stopped or parried.'},
+  deep:{name:'Deep freeze',a:'hex',b:'frost',col:'#b07cff',desc:'Frost on a slowed rival: frozen 2 seconds longer.'}
+};
+function combo(k){const C=COMBOS[k],f=foePos(),cx=f.x+f.w/2;META.combos=META.combos||[];const fresh=!META.combos.includes(k);
+  float(C.name+'!',cx,f.y-62,C.col,30);sparkle(cx,f.y+f.h*0.45,C.col,14);sfx.perfect();buzz(40);
+  if(fresh){META.combos.push(k);saveMeta();float('New combo',cx,f.y-92,'#f0d9a0',18)}}
 function castPlayer(id){
   const sp=SPELLS[id],imp=impact();
   if(S.cds[id]>0){float(sp.name+' not ready',W/2,H*0.62,'#c2ab84',18);sfx.fizzle();return false}
@@ -1700,8 +1736,10 @@ function castPlayer(id){
   else if(id==='mirror'){S.p.wardUntil=S.clock+3;sfx.perfect();float('Mirror up',imp.x,imp.y-70,'#f0d9a0',20)}
   else if(id==='mend'){const n=Math.min((mastered(id)?5:3)+(has('mend')?2:0)+(wandIs('rowan')?2:0),S.p.max-S.p.hp);S.p.hp+=n;float('+'+n,W/2,H*0.7,'#f0d9a0',28);if(S.p.poison>0){S.p.poison=0;float('Poison cured',W/2,H*0.64,'#8fe07a',18)}burst(W/2,H*0.8,'#f0d9a0',16,160);fx('heal',W/2,H*0.7,Math.min(W*0.7,300));sfx.drink()}
   else if(id==='gust'){const n=S.shots.filter(s=>s.own==='foe').length+S.pend.length;S.shots=S.shots.filter(s=>s.own!=='foe');S.pend=[];S.gust=0.45;fx('gust',W/2,H*0.56,Math.min(W*1.1,520));
-    float(n?'Blown away!':'Nothing to blow away',imp.x,imp.y-70,n?'#f4ead2':'#c2ab84',20);sfx.cast()}
-  else{S.shots.push({own:'me',k:id,t:0,travel:sp.travel*(wandIs('yew')?0.7:1),dmg:dmgOf(id),col:sp.col,core:'#ffffff'});if(id==='spark')S.recent.push(S.clock);sfx.cast();const mo=meOrigin();fx('flash',mo.x,mo.y,84);burst(mo.x,mo.y,sp.col,8,150)}
+    float(n?'Blown away!':S.e.burn>0?'':'Nothing to blow away',imp.x,imp.y-70,n?'#f4ead2':'#c2ab84',20);sfx.cast();
+    if(S.e.burn>0){S.e.burn+=4;hurtFoe(2,'#ff8a3d');combo('wildfire')}}
+  else{const rip=id==='spark'&&S.clock<(S.p.riposte||0);if(rip){S.p.riposte=0;combo('riposte')}
+    S.shots.push({own:'me',k:id,t:0,travel:sp.travel*(wandIs('yew')?0.7:1)*(rip?0.5:1),dmg:dmgOf(id)+(rip?2:0),col:sp.col,core:'#ffffff',riposte:rip});if(id==='spark')S.recent.push(S.clock);sfx.cast();const mo=meOrigin();fx('flash',mo.x,mo.y,84);burst(mo.x,mo.y,sp.col,8,150)}
   return true;
 }
 function launchFoe(k,dx){const F=FOES[k],e=S.e,d=e.def,p2=e.hp<d.hp/2,tp=tipPos(1);if(!F.look){fx('flash',tp.x,tp.y,90*(F.big||1));burst(tp.x,tp.y,F.col,8,160)}   // a thrown rock or a swung club gets no magic flash
@@ -1711,6 +1749,7 @@ function enemyAI(dt){
   const e=S.e,d=e.def;
   if(e.st==='frozen'){e.frozen-=dt;if(e.frozen<=0){e.st='idle';e.t=0.5;e.asleep=false}return}
   if(e.st==='guard'){e.guard-=dt;if(e.guard<=0){e.st='idle';e.t=0.6}return}
+  if(e.st==='parry'){e.par-=dt;if(e.par<=0){e.st='idle';e.t=0.45}return}
   e.t-=dt;
   if(e.st==='stagger'){if(e.t<=0){e.st='idle';e.t=0.5}return}
   const p2=e.hp<d.hp/2,sp=d.speed*(p2?1.15:1);
@@ -1725,12 +1764,26 @@ function enemyAI(dt){
     e.st='wind';e.spell=k;e.windMax=e.t=FOES[k].wind/sp;sfx.charge();
   }
 }
-function reflect(s,mult){S.shots.push({own:'me',k:'reflect',t:0,travel:0.4,dmg:Math.max(1,Math.round(s.dmg*mult)),col:s.col,core:s.core,sleep:!!s.curse})}
+// Stronger rivals parry too (his choice, 2026-12-06). `FOE_PARRY` is the chance that a rival standing idle parries one of
+// your spells in flight, decided once per spell at half way; then at most once every 2.4 s. Half of their parries are
+// perfect and send the spell back (`k:'back'`, which you can parry back: a rally, each round less likely for them, up to
+// 12 damage); the rest just block. The tell: a circle drawn with their wand and PARRY above them. Storm is too strong,
+// Hex is a curse, and a rival charging, frozen, asleep or shielded cannot parry. Pip, Bram, raiders and creatures never do.
+const FOE_PARRY={odile:.3,voss:.35,sorrel:.3,vell:.35,vellx:.4,wren:.4,kaja:.35,idris:.35,odilex:.4,quill:.4,ghost:.45,vellk:.45};
+for(const k in FOE_PARRY)if(FOE_DEFS[k])FOE_DEFS[k].par=FOE_PARRY[k];
+const PARRYABLE=s=>s.k!=='storm'&&s.k!=='hex'&&s.k!=='flask'&&!s.riposte;
+function foeParry(){
+  const e=S.e,d=e.def;if(!d.par)return;
+  for(const s of S.shots){if(s.own!=='me'||s.pd||s.t<s.travel*0.5)continue;s.pd=1;
+    if(e.st!=='idle'||!PARRYABLE(s)||S.clock<(e.parNext||0))continue;
+    if(Math.random()<d.par*Math.pow(0.55,s.rally||0)){e.st='parry';e.parMax=e.par=s.travel-s.t+0.25;e.parPerf=Math.random()<0.5;e.parNext=S.clock+2.4;sfx.charge()}}
+}
+function reflect(s,mult){S.shots.push({own:'me',k:'reflect',t:0,travel:0.4,dmg:Math.min(12,Math.max(1,Math.round(s.dmg*mult))),col:s.col,core:s.core,sleep:!!s.curse,rally:s.rally||0})}
 function hitMe(s){
   const p=S.p,since=S.clock-p.shieldAt,imp=impact();let dmg=s.dmg;
   if(S.clock<p.wardUntil){p.wardUntil=-9;float('Mirrored!',imp.x,imp.y-125,'#f0d9a0',20);sfx.perfect();burst(imp.x,imp.y-60,'#f0d9a0',6);fx('block',imp.x,imp.y-60,92,false,0.6);reflect(s,1);return}
   if(since<SHIELD&&!s.curse){
-    if(since<=PERFECT){RUN.stats.perfect++;float('Perfect parry!',imp.x,imp.y-125,'#f0d9a0',20);sfx.perfect();burst(imp.x,imp.y-60,'#f0d9a0',7);fx('block',imp.x,imp.y-60,100,false,0.7);reflect(s,1.5);return}
+    if(since<=PERFECT){RUN.stats.perfect++;S.p.riposte=S.clock+1.5;float('Perfect parry!',imp.x,imp.y-125,'#f0d9a0',20);sfx.perfect();burst(imp.x,imp.y-60,'#f0d9a0',7);fx('block',imp.x,imp.y-60,100,false,0.7);reflect(s,1.5);return}
     if(!s.heavy){float('Parried',imp.x,imp.y-125,'#f4ead2',18);sfx.parry();burst(imp.x,imp.y-60,'#c9c6d6',4,140);fx('block',imp.x,imp.y-60,80,false,0.55);return}
     dmg=Math.ceil(dmg/2);float('Too heavy! Half blocked',imp.x,imp.y-90,'#f4ead2',16);
   }
@@ -1748,18 +1801,23 @@ function hurtFoe(n,col){const e=S.e,f=foePos(),cx=f.x+f.w/2,cy=f.y+f.h*0.45;if(n
   if(e.hp<=0)endDuel(true)}
 function hitFoe(s){
   const e=S.e,f=foePos(),cx=f.x+f.w/2,cy=f.y+f.h*0.45;let dmg=s.dmg;
+  if(e.st==='parry'&&PARRYABLE(s)){e.st='idle';e.t=0.5;const tp=tipPos(1);
+    if(e.parPerf){const r=(s.rally||0)+1;float(r>1?'Rally! Sent back again':'Perfect parry!',cx,f.y-10,'#fff4dc',22);burst(tp.x,tp.y,'#fff4dc',12,180);sfx.perfect();fx('block',tp.x,tp.y,f.h*0.9,false,0.6);
+      S.shots.push({own:'foe',k:'back',ox:tp.x,oy:tp.y,t:0,travel:0.75,dmg:Math.min(12,Math.max(1,s.dmg||1)),col:s.col||'#fff4dc',core:'#ffffff',dx:0,big:1,curse:0,heavy:false,rally:r});return}
+    float('Parried',cx,f.y-10,'#c2ab84',20);burst(tp.x,tp.y,'#c9c6d6',8,140);fx('block',tp.x,tp.y,f.h*0.8,false,0.55);sfx.parry();return}
   if(e.st==='guard'&&s.k!=='reflect'){
     if(s.k==='storm'){e.st='idle';e.t=0.8;e.guard=0;float('Shield broken!',cx,f.y-10,'#fff1a8',22);dmg=Math.ceil(dmg/2)}
     else if(e.ward){float('Sent back!',cx,f.y-10,'#fff4dc',22);burst(cx,cy,'#fff4dc',14,180);sfx.perfect();e.st='idle';e.t=0.7;e.ward=false;
       S.shots.push({own:'foe',k:'back',t:0,travel:0.9,dmg:Math.max(1,s.dmg||1),col:s.col||'#fff4dc',core:'#ffffff',dx:0,big:1,curse:0,heavy:false});return}
     else{float('Blocked',cx,f.y-10,'#c2ab84',18);burst(cx,cy,'#c9c6d6',10,140);fx('block',cx,cy,f.h*1.5);sfx.parry();return}}
   if(e.st==='wind'&&(s.k==='spark'||s.k==='storm'||s.k==='reflect')){
-    if(s.k==='spark'&&e.brace)float('Braced!',cx,f.y-10,'#c2ab84',20);
+    if(s.k==='spark'&&e.brace&&!s.riposte)float('Braced!',cx,f.y-10,'#c2ab84',20);
     else{RUN.stats.inter++;float('Stopped!',cx,f.y-10,'#f0d9a0',24);e.st='stagger';e.t=0.7;e.spell=null;e.brace=true}}
+  if(s.k==='storm'&&e.st==='frozen'&&!e.asleep){dmg*=2;e.st='idle';e.t=0.6;e.frozen=0;combo('shatter')}
   const el=s.el||(SPELLS[s.k]&&SPELLS[s.k].el),weak=!!el&&e.def.weak===el,res=!!el&&e.def.resist===el;
   if(weak){dmg*=2;float('Weak to '+EL[el]+'!',cx,f.y-38,s.col,24);sparkle(cx,cy,s.col,6);sfx.perfect()}
   if(res){dmg=Math.floor(dmg/2);float('Resists '+EL[el],cx,f.y-38,'#c2ab84',18)}
-  if(s.k==='frost'){e.st='frozen';e.frozen=(weak?3.4:res?0.9:2.2)+(has('frost')?1:0);e.asleep=false;e.spell=null;float('Frozen',cx,f.y-10,'#7fd8ff',22)}
+  if(s.k==='frost'){e.st='frozen';e.frozen=(weak?3.4:res?0.9:2.2)+(has('frost')?1:0)+(e.slow>0?2:0);e.asleep=false;e.spell=null;float('Frozen',cx,f.y-10,'#7fd8ff',22);if(e.slow>0)combo('deep')}
   if(s.k==='ember'&&!res){e.burn=(weak?7:4)+(has('ember')?3:0);e.burnT=0.7;float('Burning',cx,f.y-10,'#ff8a3d',22)}
   if(s.k==='hex'){e.slow=5;float('Slowed',cx,f.y-10,'#b07cff',22);burst(cx,cy,'#b07cff',16,160)}
   if(s.sleep){e.st='frozen';e.frozen=2.2;e.asleep=true;e.spell=null;float('Asleep',cx,f.y-10,'#b07cff',22)}
@@ -1855,6 +1913,7 @@ function update(dt){
   if(S.phase!=='fight')return;
   S.pend=S.pend.filter(q=>{if(S.clock>=q.at){if(e.st!=='frozen')launchFoe(q.k,q.dx);return false}return true});
   for(const s of S.shots)s.t+=dt*(s.own==='foe'&&slow<1?0.6:1);
+  foeParry();
   const done=S.shots.filter(s=>s.t>=s.travel);S.shots=S.shots.filter(s=>s.t<s.travel);
   for(const s of done){if(S.phase!=='fight')break;if(s.own==='foe')hitMe(s);else hitFoe(s)}
   if(S.drink&&S.phase==='fight'){
@@ -1921,6 +1980,7 @@ function drawFoe(){
     ctx.strokeStyle=F.col;ctx.lineWidth=3;ctx.beginPath();ctx.arc(tip.x,tip.y+bob,60*(1-k)+14,0,TAU);ctx.stroke();label(F.label+(e.brace?' · BRACED':''),F.col,top)}
   else if(!e.def.tip&&!A){ctx.fillStyle=e.def.pal.H;ctx.fillRect(tip.x-px*0.5,tip.y-px*0.5+bob,px,px)}
   if(e.st==='guard'){ctx.strokeStyle='rgba(255,244,220,.75)';ctx.lineWidth=3;ctx.fillStyle='rgba(240,217,160,.12)';ctx.beginPath();ctx.ellipse(f.x+f.w/2,f.y+f.h*0.55,f.w*0.62,f.h*0.62,0,0,TAU);ctx.fill();ctx.stroke();if(e.ward){ctx.beginPath();ctx.moveTo(f.x+f.w/2,f.y-f.h*0.02);ctx.lineTo(f.x+f.w*1.05,f.y+f.h*0.95);ctx.lineTo(f.x-f.w*0.05,f.y+f.h*0.95);ctx.closePath();ctx.stroke()}label(e.ward?'MIRROR':'SHIELD','#fff4dc',top,20)}
+  if(e.st==='parry'){const tp=tipPos(),pr=Math.min(1,(1-e.par/e.parMax)*1.7);ctx.strokeStyle='#fff4dc';ctx.lineWidth=4;ctx.beginPath();ctx.arc(tp.x,tp.y,26,-Math.PI/2,-Math.PI/2+TAU*pr);ctx.stroke();label('PARRY','#fff4dc',top,20)}
   if(e.st==='frozen'){if(e.asleep)label('Z z z','#b07cff',top,22);else if(!A){ctx.fillStyle='rgba(127,216,255,.18)';ctx.fillRect(f.x-px,f.y-px,f.w+2*px,f.h+2*px)}}
   if(e.slow>0){ctx.strokeStyle='rgba(176,124,255,.6)';ctx.lineWidth=2;ctx.setLineDash([4,8]);ctx.beginPath();ctx.ellipse(f.x+f.w/2,f.y+f.h,f.w*0.6,px*2,0,0,TAU);ctx.stroke();ctx.setLineDash([])}
 }
