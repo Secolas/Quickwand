@@ -448,6 +448,8 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   const bk=await m.evaluate(()=>({book:document.querySelectorAll('#bookBody .matgrid')[0].querySelectorAll('.mat').length,known:document.querySelectorAll('#bookBody .mat[data-k^="s:"]').length,locked:document.querySelectorAll('#bookBody .mat[data-k^="x:"]').length,rcp:document.querySelectorAll('#bookBody .rcp').length,mats:document.querySelectorAll('#bookBody .mat[data-k^="m:"]').length}));
   ok(bk.book>=2&&bk.rcp===5&&bk.mats===6&&bk.locked>0,'book: your spellbook in little boxes, every spell (unknown ones locked), 5 recipes and 6 ingredients '+JSON.stringify(bk));
   await m.click('#bookBody .rcp');ok((await m.textContent('#bookInfo')).startsWith('Healing potion'),'book: tapping a recipe says what it needs');
+  await m.waitForTimeout(1500);
+  ok(await m.evaluate(()=>{const d=document.getElementById('tomeInk').getContext('2d').getImageData(0,0,64,64).data,L=[0,0];for(let y=0;y<64;y++)for(let x=0;x<64;x++)if(d[(y*64+x)*4+3])L[x<32?0:1]++;return L[0]>5&&L[1]>5}),'book: the spells of your spellbook are written on both pages');
   await m.click('#bookClose');ok(await m.evaluate(()=>document.getElementById('tome').classList.contains('close')),'book: closing swings the cover shut');
   await m.waitForTimeout(1000);ok(!(await m.isVisible('#book')),'book: then it is gone');
   const n0=await m.evaluate(()=>document.querySelectorAll('#homeWalk .fp').length);await m.waitForTimeout(700);

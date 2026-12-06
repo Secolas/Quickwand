@@ -74,6 +74,38 @@ def book():
     for i, f in enumerate(fr): o.paste(ImageOps.mirror(f.crop(box)), (i * w, 0))
     o.save(os.path.join(HERE, 'book.png')); print('book.png', len(fr), 'frames of', w, 'x', h)
 
+def book2():
+    """The spellbook seen from above (his note, 2026-12-06: the old one "looks weird opening with 2 borders"; he asked for a
+    full open and close). raw/book2/open_3.png is candidate 1 of 4 (PixelLab Pixen, seed 3); its leather front cover is the last
+    frame of the closing clip raw/book2/close_3.png. PixelLab's clips never ended as a closed book (a page stayed on the
+    table), so the page turn is done here: the left half swings over the spine, narrowing to an edge, then comes down as the
+    cover over the right half, lifting a little in the middle of the turn. 9 frames of 64 x 64, closed (0) to open (8)."""
+    import math
+    d = os.path.join(HERE, 'raw', 'book2'); base = Image.open(os.path.join(d, 'base.png')).convert('RGBA')
+    last = Image.open(os.path.join(d, 'close_3.png')).convert('RGBA').crop((8 * 64, 0, 9 * 64, 64))
+    S = 32; leaf = base.crop((0, 0, S, 64)); cover = last.crop((S, 0, 64, 64)); right = base.crop((S, 0, 64, 64))
+    def no_ribbon(im):   # the ribbon stays on the right half; a turning copy of it would show twice
+        px = im.load()
+        for yy in range(im.height):
+            for xx in range(im.width):
+                r, g, b, al = px[xx, yy]
+                if al and r > 150 and g < 100 and b < 100: px[xx, yy] = (0, 0, 0, 0)
+        return im
+    cover = no_ribbon(cover)
+    N = 9; out = Image.new('RGBA', (64 * N, 64), (0, 0, 0, 0))
+    for i in range(N):
+        th = math.pi * (1 - i / (N - 1)); c = math.cos(th); lift = 1 + 0.12 * math.sin(th)
+        f = Image.new('RGBA', (64, 64), (0, 0, 0, 0)); f.alpha_composite(right, (S, 0))
+        w = max(2, round(S * abs(c))); h = round(64 * lift); y = (64 - h) // 2 - round(4 * math.sin(th))
+        if c < -0.05:                                   # the cover lies on (or comes down onto) the right half
+            f.alpha_composite(cover.resize((w, h), Image.NEAREST), (S, y))
+        elif c > 0.05:                                  # the left page with its board, narrowing toward the spine
+            f.alpha_composite(leaf.resize((w, h), Image.NEAREST), (S - w, y))
+        else:                                           # on its edge: the spine of the leaf
+            g = Image.new('RGBA', (2, 42), (59, 30, 18, 255)); f.alpha_composite(g, (S - 1, 10))
+        out.alpha_composite(f, (i * 64, 0))
+    out.save(os.path.join(HERE, 'book.png')); print('book.png', N, 'frames of 64 x 64')
+
 def paper_tile(n=120, seed=7):
     """value noise on lattices that wrap around, so the tile repeats without a seam; only the four light tans, so text stays readable"""
     import random
@@ -116,4 +148,4 @@ def shapes_ink():
     o = Image.new('RGBA', (W, H), INK + (0,)); o.putalpha(keep); o.save(os.path.join(HERE, 'shapes-ink.png'))
 
 if __name__ == '__main__':
-    main(); book(); paper_tile(); shapes_ink(); print('paper.png, shapes-ink.png')
+    main(); book2(); paper_tile(); shapes_ink(); print('paper.png, shapes-ink.png')

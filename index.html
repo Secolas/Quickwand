@@ -257,17 +257,18 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
 @media(min-width:700px){#book{align-items:center}}
 .maphead{gap:8px}.maphead h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .maphead #bookBtn{position:relative;flex:none;width:58px;height:52px;padding:0;display:grid;place-items:center;border-image:var(--box-ink) 2}
-.bookpic{display:block;width:49px;height:50px;background:url(art/book.png) 0 0 no-repeat;image-rendering:pixelated}
+.bookpic{display:block;width:32px;height:44px;background:url(art/book.png) -32px -12px no-repeat;image-rendering:pixelated}
 .maphead #bookBtn,.maphead #bagBtn{height:56px}
 .maphead #mapMenuBtn{flex:none;width:40px;height:56px;padding:0;display:grid;place-items:center;border-image:var(--box-ink) 2}
 #pause .card{display:flex;flex-direction:column;gap:10px}#pause .card .small{margin:0;text-align:center}
-.tomestage{height:108px;display:flex;align-items:flex-end;justify-content:center}
-.bookpic.big{width:98px;height:100px;background-size:882px 100px;transform-origin:50% 100%}
-.bookpic.big.still{background-position:-784px 0}
+.tomestage{height:158px;display:flex;align-items:flex-end;justify-content:center}
+.bookpic.big{position:relative;width:192px;height:153px;background-size:1728px 192px;background-position:0 -15px;transform-origin:50% 100%}
+.bookpic.big.still{background-position:-1536px -15px}
 .bookpic.big.open{animation:baghop .7s ease-out,bookopen .56s steps(8) .2s forwards}
-.bookpic.big.close{background-position:-784px 0;animation:bookshut .42s steps(8) .12s forwards,baghop .6s ease-out .1s}
-@keyframes bookopen{from{background-position:0 0}to{background-position:-784px 0}}
-@keyframes bookshut{from{background-position:-784px 0}to{background-position:0 0}}
+.bookpic.big.close{background-position:-1536px -15px;animation:bookshut .42s steps(8) .12s forwards,baghop .6s ease-out .1s}
+@keyframes bookopen{from{background-position:0 -15px}to{background-position:-1536px -15px}}
+@keyframes bookshut{from{background-position:-1536px -15px}to{background-position:0 -15px}}
+#tomeInk{position:absolute;left:0;top:-15px;width:192px;height:192px;image-rendering:pixelated;pointer-events:none}
 #book.go #bookBody>*{animation:popIn .28s backwards;animation-delay:calc(.5s + var(--i,0)*18ms)}
 #book.go #bookBody .matgrid>*,#book.go #bookBody .rcps>*{animation:popIn .28s backwards;animation-delay:calc(.5s + var(--i,0)*18ms)}
 #book.shut #bookBody{transition:opacity .15s;opacity:0}
@@ -384,7 +385,7 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
     </div>
     <div id="book" hidden>
       <div class="bagcard bookcard" role="dialog" aria-label="Your spellbook">
-        <div class="tomestage"><span class="bookpic big" id="tome"></span></div>
+        <div class="tomestage"><span class="bookpic big" id="tome"><canvas id="tomeInk" width="64" height="64" aria-hidden="true"></canvas></span></div>
         <div id="bookBody"></div>
         <p id="bookInfo"></p>
         <button class="ghost" id="bookClose">Close the book</button>
@@ -1164,15 +1165,37 @@ function paintBook(){
     else if(t==='m')tx=MATS[v][0].toUpperCase()+MATS[v].slice(1)+': '+matUse(v)+' You have '+(mm[v]||0)+'.';
     $('bookInfo').textContent=tx});
 }
-let bookT=0;
+let bookT=0,inkRaf=0;
+// Once the book lies open, the strokes of the spells in your spellbook write themselves on its pages in ink, one pixel at a
+// time with a gold spark at the pen (his request, 2026-12-06: "when the book opens, spells being drawn at the same time").
+// Book pixels: the left page is x 8-25, the right x 38-55, both y 16-41; spells alternate left, right.
+function inkPlan(){
+  const ids=RUN.book.filter(id=>!SPELLS[id].util),pages=[[],[]];ids.forEach((id,k)=>pages[k%2].push(id));const out=[];
+  pages.forEach((list,pg)=>list.forEach((id,j)=>{const x0=pg?39:9,one=list.length<2,sz=one?16:12,bx=x0+Math.round((16-sz)/2),by=one?21:(j?30:16);
+    const P=shapePts(SPELLS[id].shape).map(([u,v])=>[bx+u*sz,by+v*sz]),seg=[];let L=0;
+    for(let i=1;i<P.length;i++){const d=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);seg.push([P[i-1],P[i],L,d]);L+=d}
+    out.push({seg,L})}));return out;
+}
+function inkAt(c,st,f){const want=st.L*f;for(const [a,b,l0,d] of st.seg){if(l0>want)break;const t=Math.min(1,(want-l0)/Math.max(d,1e-6)),n=Math.ceil(d*t*2)+1;
+  for(let k=0;k<=n;k++){const q=t*k/n;c.fillRect(Math.round(a[0]+(b[0]-a[0])*q),Math.round(a[1]+(b[1]-a[1])*q),1,1)}}}
+function inkTip(st,f){const want=st.L*f;for(const [a,b,l0,d] of st.seg)if(want<=l0+d){const t=(want-l0)/Math.max(d,1e-6);return [Math.round(a[0]+(b[0]-a[0])*t),Math.round(a[1]+(b[1]-a[1])*t)]}return null}
+function writeInk(delay){
+  cancelAnimationFrame(inkRaf);const cv=$('tomeInk'),c=cv.getContext('2d'),plan=inkPlan(),t0=performance.now()+delay,D=380,G=170;c.clearRect(0,0,64,64);
+  const frame=now=>{c.clearRect(0,0,64,64);c.fillStyle='#3b2a1a';let busy=false;
+    plan.forEach((st,k)=>{const f=Math.max(0,Math.min(1,(now-t0-k*G)/D));if(f>0)inkAt(c,st,f);if(f>0&&f<1){busy=true;const p=inkTip(st,f);if(p){c.fillStyle='#f0d9a0';c.fillRect(p[0],p[1]-1,1,3);c.fillRect(p[0]-1,p[1],3,1);c.fillStyle='#3b2a1a'}}if(f<1)busy=true});
+    if(busy)inkRaf=requestAnimationFrame(frame)};
+  if(delay<0){c.fillStyle='#3b2a1a';plan.forEach(st=>inkAt(c,st,1));return}
+  inkRaf=requestAnimationFrame(frame);
+}
+function clearInk(){cancelAnimationFrame(inkRaf);$('tomeInk').getContext('2d').clearRect(0,0,64,64)}
 function openBook(){
   wake();paintBook();const b=$('book'),t=$('tome');b.hidden=false;b.classList.remove('shut');b.querySelector('.bagcard').classList.remove('shut');$('bookInfo').textContent='Tap anything to read about it.';
-  t.classList.remove('open','close','still');b.classList.remove('go');if(calm){t.classList.add('still');return}void t.offsetWidth;t.classList.add('open');b.classList.add('go');sfx.cast();
+  t.classList.remove('open','close','still');b.classList.remove('go');clearInk();if(calm){t.classList.add('still');writeInk(-1);return}void t.offsetWidth;t.classList.add('open');b.classList.add('go');sfx.cast();writeInk(800);
 }
-function resetBook(){clearTimeout(bookT);const b=$('book');b.hidden=true;b.classList.remove('shut','go');b.querySelector('.bagcard').classList.remove('shut');$('tome').classList.remove('open','close')}
+function resetBook(){clearTimeout(bookT);clearInk();const b=$('book');b.hidden=true;b.classList.remove('shut','go');b.querySelector('.bagcard').classList.remove('shut');$('tome').classList.remove('open','close')}
 function closeBook(){
   const b=$('book');if(b.hidden||b.classList.contains('shut'))return;if(calm){resetBook();return}
-  b.classList.remove('go');b.querySelector('.bagcard').scrollTop=0;const t=$('tome');t.classList.remove('open');void t.offsetWidth;t.classList.add('close');b.classList.add('shut');b.querySelector('.bagcard').classList.add('shut');
+  b.classList.remove('go');b.querySelector('.bagcard').scrollTop=0;clearInk();const t=$('tome');t.classList.remove('open');void t.offsetWidth;t.classList.add('close');b.classList.add('shut');b.querySelector('.bagcard').classList.add('shut');
   bookT=setTimeout(resetBook,780);
 }
 $('bookBtn').onclick=openBook;$('bookClose').onclick=closeBook;$('book').onclick=e=>{if(e.target===$('book'))closeBook()};
