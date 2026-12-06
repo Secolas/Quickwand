@@ -313,6 +313,7 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
 #prRules{grid-template-columns:repeat(2,minmax(0,1fr))}
 #prRules .mat{flex-direction:row;justify-content:center;gap:6px;padding:10px 4px;font-size:13px}
 #prInfo{min-height:36px;margin:0}
+#prSlots{margin:0}
 .slotrow .bx{--b:auto;width:72px;height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--ink);background:var(--paper2);border-image:var(--box-blk) 2;box-shadow:inset 0 0 0 2px var(--blk);font-size:12px}
 .slotrow .bx.none{background:transparent;border:2px dashed var(--ink3);border-image:none;box-shadow:none}
 .cards.tiles{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
@@ -494,7 +495,7 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
       <p class="small">Duel anyone with any spells, potions and wand. Nothing here changes your year, ingredients or wand.</p>
       <h3>Rival</h3><div class="matgrid foes" id="prFoes"></div>
       <h3 id="prSpH">Spells</h3><div class="matgrid" id="prSpells"></div>
-      <h3 id="prPoH">Potions</h3><div class="matgrid" id="prPots"></div>
+      <h3 id="prPoH">Potions</h3><div class="slotrow" id="prSlots"></div><div class="matgrid" id="prPots"></div>
       <h3>Wand</h3><div class="matgrid" id="prWands"></div>
       <h3>Rules</h3><div class="matgrid" id="prRules"></div>
       <p class="small" id="prInfo"></p>
@@ -1927,8 +1928,11 @@ function paintLab(note){
     return tile(PR.foe===k,'data-f="'+k+'"','<i class="inkp" style="width:'+g[1]+'px;height:'+g[2]+'px;background-position:-'+g[0]+'px 0"></i>',sh+(k==='odilex'?' (final)':k==='vellx'?' (boss)':k==='vellk'?' (King)':''))}).join('');
   $('prSpH').textContent='Spells · '+PR.book.length+' of 4';
   $('prSpells').innerHTML=sp.map(id=>tile(PR.book.includes(id),'data-s="'+id+'"',duo(id),SPELLS[id].name)).join('');
-  $('prPoH').textContent='Potions · '+PR.pots.length+' of 3 · tap to add, the number to take out';
-  $('prPots').innerHTML=Object.keys(POTIONS).map(k=>{const n=PR.pots.filter(x=>x===k).length;return '<button class="mat'+(n?' on2':'')+'" data-p="'+k+'">'+pic(k)+(n?'<b data-x="'+k+'">'+n+'</b>':'')+'<span>'+POTIONS[k].short+'</span></button>'}).join('');
+  // potions (his note, 2026-12-06: "I can't change potions": the bag started full and only a tiny number took one out). Your
+  // 3 places are big boxes on top: tap one to empty it. Tapping a potion below fills the first empty place, or replaces the oldest.
+  $('prPoH').textContent='Potions · '+PR.pots.length+' of 3 · tap a potion to add it, a box to empty it';
+  $('prSlots').innerHTML=[0,1,2].map(i=>{const k=PR.pots[i];return k?'<button class="bx pbox" data-i="'+i+'" aria-label="Take out '+POTIONS[k].name+'">'+pic(k)+'<span>'+POTIONS[k].short+'</span></button>':'<span class="bx none" aria-label="Empty place"></span>'}).join('');
+  $('prPots').innerHTML=Object.keys(POTIONS).map(k=>{const n=PR.pots.filter(x=>x===k).length;return '<button class="mat'+(n?' on2':'')+'" data-p="'+k+'">'+pic(k)+(n?'<b>'+n+'</b>':'')+'<span>'+POTIONS[k].short+'</span></button>'}).join('');
   $('prWands').innerHTML=Object.keys(WANDS).map(k=>tile(PR.wand===k,'data-w="'+k+'"',pic('w_'+k),WANDS[k].name.replace(/ wand$/,''))).join('');
   $('prRules').innerHTML=tile(PR.endless,'data-r="endless"','',PR.endless?'Endless health: on':'Endless health: off')+tile(PR.still,'data-r="still"','',PR.still?'Rival stands still':'Rival fights');
   const d=FOE_DEFS[PR.foe];$('prGo').textContent=PR.book.length?'Duel '+(d.short||d.name.split(',')[0]):'Pick at least 1 spell';$('prGo').disabled=!PR.book.length;
@@ -1937,8 +1941,9 @@ function paintLab(note){
   $('prFoes').querySelectorAll('.mat').forEach(b=>b.onclick=()=>{PR.foe=b.dataset.f;labSave();const d=FOE_DEFS[PR.foe];paintLab(d.name+' · '+d.role+' · '+d.hp+' health'+(d.weak?' · weak to '+EL[d.weak]:'')+(d.resist?' · resists '+EL[d.resist]:'')+(d.par?' · parries':''))});
   $('prSpells').querySelectorAll('.mat').forEach(b=>b.onclick=()=>{const id=b.dataset.s,s=SPELLS[id];let t=s.name+': '+s.desc+' '+s.how+', wait '+cdOf(id)+' s.';
     if(PR.book.includes(id))PR.book=PR.book.filter(x=>x!==id);else if(PR.book.length<4)PR.book.push(id);else t='Your spellbook holds 4. Tap one to take it out first.';labSave();paintLab(t)});
-  $('prPots').querySelectorAll('.mat').forEach(b=>b.onclick=ev=>{const k=b.dataset.p;let t=POTIONS[k].name+' (good): '+POTIONS[k].desc(1);
-    if(ev.target.closest('b[data-x]')){PR.pots.splice(PR.pots.lastIndexOf(k),1)}else if(PR.pots.length<3)PR.pots.push(k);else t='You carry 3 potions. Tap a number to take one out.';labSave();paintLab(t)});
+  $('prSlots').querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=PR.pots.splice(+b.dataset.i,1)[0];labSave();paintLab(POTIONS[k].name+' taken out.')});
+  $('prPots').querySelectorAll('.mat').forEach(b=>b.onclick=()=>{const k=b.dataset.p;let t=POTIONS[k].name+' (good): '+POTIONS[k].desc(1);
+    if(PR.pots.length>=3){const o=PR.pots.shift();t+=' It replaces the '+POTIONS[o].name.toLowerCase()+'.'}PR.pots.push(k);labSave();paintLab(t)});
   $('prWands').querySelectorAll('.mat').forEach(b=>b.onclick=()=>{PR.wand=b.dataset.w;labSave();paintLab(WANDS[PR.wand].name+': '+WANDS[PR.wand].desc)});
   $('prRules').querySelectorAll('.mat').forEach(b=>b.onclick=()=>{const r=b.dataset.r;PR[r]=!PR[r];labSave();paintLab(r==='endless'?(PR.endless?'You cannot lose: your health fills up again at 0.':'You can lose.'):(PR.still?'The rival does not cast or parry, so you can try every spell in peace.':'The rival fights back.'))});
 }
