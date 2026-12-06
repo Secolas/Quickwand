@@ -201,7 +201,7 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
 .mat{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px 6px;color:var(--ink2);background:var(--paper2);border:2px solid transparent;border-image:var(--box) 2;background-clip:padding-box;font-size:12px;line-height:1.2}
 .mat b{position:absolute;right:5px;top:3px;font-size:13px;color:var(--ink)}
 .mat span{text-align:center}
-.mat.on{border-image:var(--box-blk) 2;box-shadow:inset 0 0 0 2px var(--blk)}
+.mat.on,.rcp.on{border-image:var(--box-blk) 2;box-shadow:inset 0 0 0 2px var(--blk)}
 #wandList,#boonList{font-size:13px;color:var(--ink2)}
 @media(min-width:900px){
   .mapgrid{flex-direction:row;gap:28px}
@@ -414,7 +414,9 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
     <div id="bag" hidden>
       <div class="bagcard" role="dialog" aria-label="Your bag">
         <div class="bagstage"><span class="bagpic big" id="bagPic"></span><div id="bagFx"></div></div>
-        <div class="sbody" id="bagBody"><h3>Ingredients</h3><div class="matgrid" id="matList"></div>
+        <div class="sbody" id="bagBody"><h3>Potions you carry</h3><div class="matgrid" id="bagPots"></div>
+        <h3>Ingredients</h3><div class="matgrid" id="matList"></div>
+        <h3>Recipes</h3><div class="rcps" id="bagRcps"></div>
         <h3>Your wand</h3><div id="wandList"></div>
         <div id="boonBox" hidden><h3 id="boonH">Treasure</h3><div id="boonList"></div></div></div>
         <p class="sinfo" id="bagInfo"></p>
@@ -1167,18 +1169,27 @@ function paintBoxes(){
 // The bag holds the ingredients, the wand and the year's treasures. Tapping it opens it: the satchel hops, the flap flips up,
 // sparkles fly and each ingredient jumps out into its own box.
 const matUse=m=>m==='water'?'Goes into every potion.':'For the '+POTIONS[Object.keys(POTIONS).find(k=>POTIONS[k].needs.includes(m))].name.toLowerCase()+'.';
+// What you carry is in the bag, what you know as magic is in the spellbook (his choice, 2026-12-06): the bag holds the
+// potions, the ingredients and the recipes (next to the ingredients they need), the wand and the treasure.
+const potText=p=>p?potLine(p)[0].toUpperCase()+potLine(p).slice(1)+': '+POTIONS[p.k].desc(p.q):'Room for a potion. You can carry 3.';
+const rcpText=k=>{const P=POTIONS[k];return P.name+': '+P.desc(1)+' Needs '+P.needs.map(m=>MATS[m]).join(' and ')+'. Brewed by '+({stir:'stirring',pour:'pouring',heat:'heating',shake:'shaking',crush:'crushing'}[P.brew]||P.brew)+(taught(k)?'.':'. Taught in Year '+P.year+'.')};
 function paintBag(){
   const mm=META.mats||{},ml=Object.keys(MATS).filter(m=>mm[m]>0),total=ml.reduce((s,m)=>s+mm[m],0);
   $('bagN').textContent=total;$('bagN').hidden=!total;$('bagBtn').setAttribute('aria-label','Open your bag: '+total+' ingredient'+(total===1?'':'s'));
   $('matList').innerHTML=ml.length?ml.map(m=>'<button class="mat" data-m="'+m+'" aria-label="'+mm[m]+' '+MATS[m]+'">'+pic(m)+'<b>'+mm[m]+'</b><span>'+MATS[m][0].toUpperCase()+MATS[m].slice(1)+'</span></button>').join(''):'<p class="small">No ingredients yet. Everyone you beat drops some.</p>';
-  $('matList').querySelectorAll('.mat').forEach(el=>el.onclick=()=>{$('matList').querySelectorAll('.mat.on').forEach(o=>o.classList.remove('on'));el.classList.add('on');
+  $('bagPots').innerHTML=[0,1,2].map(k=>{const p=RUN&&RUN.potions[k];return '<button class="mat'+(p?'':' none')+'" data-p="'+k+'">'+(p?pic(p.k):'<em class="pxbox"></em>')+'<span>'+(p?POTIONS[p.k].short:'Empty')+'</span></button>'}).join('');
+  $('bagRcps').innerHTML=Object.keys(POTIONS).map(k=>{const P=POTIONS[k],ok=taught(k);return '<button class="rcp pbox'+(ok?'':' off')+'" data-r="'+k+'">'+pic(k)+'<span class="rn">'+P.name+'</span><span class="eq">=</span>'+P.needs.map(m=>pic(m)).join('<span class="eq">+</span>')+(ok?'':'<span class="yr2">Year '+P.year+'</span>')+'</button>'}).join('');
+  const pick=el=>{$('bagBody').querySelectorAll('.on').forEach(o=>o.classList.remove('on'));el.classList.add('on')};
+  $('bagPots').querySelectorAll('.mat').forEach(el=>el.onclick=()=>{pick(el);$('bagInfo').textContent=potText(RUN.potions[+el.dataset.p])});
+  $('bagRcps').querySelectorAll('.rcp').forEach(el=>el.onclick=()=>{pick(el);$('bagInfo').textContent=rcpText(el.dataset.r)});
+  $('matList').querySelectorAll('.mat').forEach(el=>el.onclick=()=>{pick(el);
     const m=el.dataset.m;$('bagInfo').textContent=MATS[m][0].toUpperCase()+MATS[m].slice(1)+': '+matUse(m)+' You have '+matN(m)+'.'});
   $('wandList').className='chips';$('wandList').innerHTML='<span>'+pic('w_'+myWand())+'<span></span></span>';$('wandList').querySelector('span span').textContent=WANDS[myWand()].name+'. '+WANDS[myWand()].desc;
   const bl=RUN.boons||[];$('boonBox').hidden=!bl.length;$('boonList').className='chips';$('boonList').innerHTML=bl.map(k=>'<span>'+pic('b_'+k)+BOONS[k].name+': '+BOONS[k].desc+'</span>').join('');
 }
 const BAG_SPARKS=[[-70,-52],[64,-60],[-28,-84],[30,-90],[-96,-14],[92,-20],[-50,-70],[52,-44],[0,-100],[-14,-58]];
 function openBag(){
-  wake();paintBag();const b=$('bag'),bp=$('bagPic');b.hidden=false;$('bagInfo').textContent='Tap an ingredient to see what it is for.';
+  wake();paintBag();const b=$('bag'),bp=$('bagPic');b.hidden=false;$('bagInfo').textContent='Tap anything to read about it.';
   bp.classList.remove('go','still');$('bagFx').innerHTML='';
   if(calm){bp.classList.add('still');return}
   void bp.offsetWidth;bp.classList.add('go');sfx.cast();
@@ -1213,13 +1224,6 @@ function paintBook(){
   for(const id of duel)h+=META.known.includes(id)?T(duo(id),nameOf(id),'s:'+id,RUN.book.includes(id)?'on':''):T(lock,'?','x:'+id,'none');
   h+='</div><h3>Map spells</h3><div class="matgrid">';
   for(const id of util)h+=META.known.includes(id)?T(duo(id),SPELLS[id].name,'u:'+id):T(lock,'?','u:','none');
-  h+='</div><h3>Potions you carry</h3><div class="matgrid">';
-  for(let k=0;k<3;k++){const p=RUN.potions[k];h+=p?T(pic(p.k),POTIONS[p.k].short,'p:'+k):T('<em class="pxbox"></em>','Empty','p:','none')}
-  h+='</div><h3>Recipes</h3><div class="rcps">';
-  for(const k of Object.keys(POTIONS)){const P=POTIONS[k],ok=taught(k);
-    h+='<button class="rcp pbox'+(ok?'':' off')+'" data-k="r:'+k+'" style="--i:'+(i++)+'">'+pic(k)+'<span class="rn">'+P.name+'</span><span class="eq">=</span>'+P.needs.map(m=>pic(m)).join('<span class="eq">+</span>')+(ok?'':'<span class="yr2">Year '+P.year+'</span>')+'</button>'}
-  h+='</div><h3>Ingredients</h3><div class="matgrid">';
-  for(const m of Object.keys(MATS))h+=T(pic(m),MATS[m][0].toUpperCase()+MATS[m].slice(1),'m:'+m,mm[m]?'':'none',mm[m]||0);
   $('bookBody').innerHTML=h+'</div>';
   $('bookBody').querySelectorAll('[data-k]').forEach(el=>el.onclick=()=>{
     $('bookBody').querySelectorAll('.on2').forEach(o=>o.classList.remove('on2'));el.classList.add('on2');
@@ -1227,9 +1231,6 @@ function paintBook(){
     if(t==='s')tx=v?nameOf(v)+': '+SPELLS[v].desc+' '+SPELLS[v].how+', wait '+cdOf(v)+' s.'+(RUN.book.includes(v)?' In your spellbook.':' Left at school this year.'):'An empty place. Spells are learned in Spell class.';
     else if(t==='x')tx='A spell you have not learned yet. Spell class teaches new ones each year.';
     else if(t==='u')tx=v?SPELLS[v].name+', a map spell: '+SPELLS[v].desc+' '+SPELLS[v].how+'.':'A map spell you have not learned yet. Unlock is taught in Spell class from Year 2.';
-    else if(t==='p')tx=v?(p=>potLine(p)[0].toUpperCase()+potLine(p).slice(1)+': '+POTIONS[p.k].desc(p.q))(RUN.potions[+v]):'Room for a potion. You can carry 3.';
-    else if(t==='r'){const P=POTIONS[v];tx=P.name+': '+P.desc(1)+' Needs '+P.needs.map(m=>MATS[m]).join(' and ')+'. Brewed by '+({stir:'stirring',pour:'pouring',heat:'heating',shake:'shaking',crush:'crushing'}[P.brew]||P.brew)+(taught(v)?'.':'. Taught in Year '+P.year+'.')}
-    else if(t==='m')tx=MATS[v][0].toUpperCase()+MATS[v].slice(1)+': '+matUse(v)+' You have '+(mm[v]||0)+'.';
     $('bookInfo').textContent=tx});
 }
 let bookT=0,inkRaf=0;
