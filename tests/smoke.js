@@ -537,6 +537,8 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
     // a heavy blow parried perfectly is stopped, not sent back
     S.shots.length=0;S.shots.push({own:'foe',k:'meteor',t:0.95,travel:1,dmg:8,col:'#f80',core:'#fff',dx:0,big:1,curse:0,heavy:true});S.p.shieldAt=S.clock;const hp0=S.p.hp;
     run(10);r.heavy=!S.shots.some(s=>s.own==='me'&&s.k==='reflect')&&S.p.hp===hp0;
+    // a spell sent back by a parry is blocked by the rival's Shield and never breaks it (his rule, 2026-12-07)
+    S.shots.length=0;e.st='guard';e.guard=9;e.ward=false;const eh=e.hp;S.shots.push({own:'me',k:'reflect',t:0.38,travel:0.4,dmg:6,col:'#f80',core:'#fff',rally:0});run(6);r.shield=e.st==='guard'&&e.hp===eh&&!S.shots.length;
     // three parries in a row: the next attack is spread too wide for one parry
     S.shots.length=0;e.st='idle';e.frozen=0;e.t=0;e.read=3;run(2);r.read=e.st==='wind'&&e.spell==='twin'&&e.wide;
     // badly hurt, the rival drinks a healing potion
@@ -555,6 +557,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
     return r});
   ok(br.reflect===4,'battle: a perfect parry sends a spell back at its own strength '+JSON.stringify(br));
   ok(br.heavy,'battle: a heavy blow parried perfectly is stopped, not sent back');
+  ok(br.shield,'battle: a parried spell is blocked by the rival\'s Shield and does not break it');
   ok(br.read,'battle: after three parries in a row the rival spreads its next volley wider than one parry');
   ok(br.drinks&&br.healed,'battle: a badly hurt rival drinks a healing potion and gets health back');
   ok(br.spilt,'battle: a hit while the rival drinks spills the potion');

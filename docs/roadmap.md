@@ -12,6 +12,8 @@ Suggested build order: 4, 1, 5, 2, 3. The reasons are under each item.
 
 ### 1. Finisher (working name: Nova)
 
+**To discuss (2026-12-07):** he likes two kinds and may want both: (A) the focus meter and star below, and (C) a finisher per wand, so ash, willow, oak and the rest each end a duel their own way. Not decided yet; talk it over before building.
+
 - **What the player sees:** a focus meter under their health bar. When it is full the meter glows and a star appears beside the spell buttons. Drawing the star releases one very heavy spell.
 - **Rules (first guess):**
   - The meter fills by 10 for each of your spells that hits, 15 for stopping a charge, 25 for a perfect parry. Full at 100.
