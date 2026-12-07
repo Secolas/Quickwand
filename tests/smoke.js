@@ -49,7 +49,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
 
   await p.click('.node.open');await scr('intro');
   ok((await p.textContent('#inName'))==='Pip Marlow'&&(await p.textContent('#inWand')).includes('hazel wand'),'the first duel is Pip, with his own wand');
-  ok(await p.evaluate(()=>/Lantern Hall/.test(document.getElementById('inRole').textContent)&&!!document.querySelector('#inRole .crest.lantern')),'a rival\'s intro shows their hall and crest');
+  ok(await p.evaluate(()=>/Lantern Hall · \+3 health/.test(document.getElementById('inRole').textContent)&&!!document.querySelector('#inRole .crest.lantern')),'a rival\'s intro shows their hall and crest');
   await p.click('#inGo');await fight();
   ok(await E(()=>Math.abs(__qw.perfect()-0.384)<0.001),'Thorn Hall: the perfect parry window is 20% longer');
   ok(await p.locator('#slots .slot').count()===4,'the duel shows the spells of the spellbook');
@@ -487,10 +487,16 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   await m.waitForTimeout(1500);
   const home=await m.evaluate(()=>({w:document.getElementById('homeCv').width,tags:[...document.querySelectorAll('#homeWalk canvas.tag')].map(t=>t.dataset.name),figs:document.querySelectorAll('#homeWalk .inkf').length,fp:document.querySelectorAll('#homeWalk .fp').length}));
   ok(home.w>=400,'home: the school plan is drawn behind the title ('+home.w+' px)');
-  ok(home.tags.length>=3&&home.tags.includes('Pip')&&home.figs===home.tags.length-1,'home: rivals stand in their rooms under name banners, like the run\'s map '+JSON.stringify(home.tags));
+  ok(home.tags.length===7&&home.tags.includes('Pip')&&home.figs===0,'home: no figures, only name banners walk the plan '+JSON.stringify(home.tags));
   ok(home.tags.filter(t=>t==='You').length===1,'home: one walker, You, under its own banner');
   const icons=await m.evaluate(()=>__qw.homeIcons().join());
-  ok(['n_spell','n_potion','n_dorm','chest'].every(k=>icons.includes(k)),'home: the classroom, cauldron, bed and chest are drawn on a phone '+icons);
+  ok(['n_spell','n_potion','crest:lantern','crest:tide','crest:thorn'].every(k=>icons.includes(k)),'home: classroom and cauldron icons and the three dorm crests on a phone '+icons);
+  { const dp=await (await b.newContext({viewport:{width:1440,height:900}})).newPage();watch(dp);await dp.goto(URL);await dp.waitForTimeout(1500);
+    const dh=await dp.evaluate(()=>({hall:__qw.homeHall(),icons:__qw.homeIcons().length,figs:document.querySelectorAll('#homeWalk .inkf').length}));
+    ok(dh.hall&&dh.hall.L&&dh.hall.R&&dh.hall.spots>=8&&dh.icons===12&&dh.figs===0,'home on a desktop: the Great Hall has doors and spots on both sides of the card, twelve room icons, no figures '+JSON.stringify(dh));
+    const pk=await dp.evaluate(()=>({pip:__qw.foeDef('pip').hp-__qw.FOE_DEFS.pip.hp,odile:__qw.foeDef('odile').cdx,bram:__qw.foeDef('bram').par,voss:__qw.foeDef('voss').par/__qw.FOE_DEFS.voss.par}));
+    ok(pk.pip===3&&pk.odile===0.9&&Math.abs(pk.bram-0.18)<1e-9&&Math.abs(pk.voss-1.2)<1e-9,'rivals get their hall\'s gift: Lantern +3 health, Tide recharge x0.9, Thorn parries 20% more '+JSON.stringify(pk));
+    await dp.close() }
   await m.waitForFunction(()=>document.querySelectorAll('#homeWalk .fp').length>=3,null,{timeout:20000}).catch(()=>{});
   ok(await m.evaluate(()=>document.querySelectorAll('#homeWalk .fp').length>=3),'home: You walk the plan and leave footprints');
   await m.click('#helpBtn');

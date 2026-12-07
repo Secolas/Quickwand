@@ -31,9 +31,10 @@ def main():
     for k in json.load(open(os.path.join(HERE, 'meta.json'))):
         figs.append((k, Image.open(os.path.join(HERE, k + '.png')).convert('RGBA').crop((0, 0, 64, 64))))
     items = Image.open(os.path.join(HERE, 'items.png')).convert('RGBA')
-    for n in ('n_spell', 'n_potion', 'n_dorm', 'chest'):
+    for n in ('n_spell', 'n_potion', 'n_dorm', 'chest', 'n_duel', 'heart', 'mirror', 'mend', 'w_oak'):   # the title's room icons too
         i = pix['names'].index(n); x, y = (i % pix['cols']) * 48, (i // pix['cols']) * 48
         figs.append((n, items.crop((x, y, x + 48, y + 48))))
+    figs.append(('book', Image.open(os.path.join(HERE, 'book.png')).convert('RGBA').crop((0, 0, 64, 64))))   # the closed spellbook: the Library
     figs = [(k, inked(f.crop(f.getbbox()))) for k, f in figs]
     sheet = Image.new('RGBA', (sum(f.width + 2 for _, f in figs), max(f.height for _, f in figs)), (0, 0, 0, 0))
     where, x = {}, 0

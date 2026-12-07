@@ -260,7 +260,8 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
 .card{position:relative}
 .home .card{z-index:1}
 .fp.h i{background:var(--blk)}
-.fp.h{animation:fpfade 3.6s linear forwards}
+.fp.h.r i{background:#7d7a74}
+.fp.h{animation:fpfade 6s linear forwards}
 @keyframes fpfade{0%{opacity:0}5%{opacity:1}50%{opacity:1}100%{opacity:0}}
 .tag{position:absolute;pointer-events:none;image-rendering:pixelated;transition:left .36s linear,top .36s linear}
 /* the letter: every menu comes out of an envelope and unfolds; going back folds it up and seals it again */
@@ -941,6 +942,9 @@ const YEAR_KEEP=['known','book','mats','master','combos','wand'],yearStart=()=>{
 const SCHOOL_HALLS={lantern:{name:'Lantern Hall',perk:'+3 health',trim:'amber',desc:'Steady and warm. You start every year with 3 more health.'},
   tide:{name:'Tide Hall',perk:'Spells recharge 10% sooner',trim:'teal',desc:'Quick and restless. Every spell is ready again 10% sooner.'},
   thorn:{name:'Thorn Hall',perk:'Perfect parry 20% longer',trim:'plum',desc:'Patient and sharp. The moment for a perfect parry lasts 20% longer.'}};
+// a rival gets its hall's gift too (his request, 2026-12-07: "each student or professor has qualities, like Lantern Pip gets
+// 3 more health"): Lantern +3 health, Tide spells back 10% sooner, Thorn parries 20% more often (Bram, who never parried, a little)
+const FOE_PERK={lantern:'+3 health',tide:'spells back 10% sooner',thorn:'parries more'};
 const FOE_HALL={pip:'lantern',bram:'thorn',odile:'tide',odilex:'tide',voss:'thorn',sorrel:'tide',vell:'thorn',vellx:'thorn',quill:'lantern'};
 const hallIs=k=>META.hall===k,crest=(k,sm)=>SCHOOL_HALLS[k]?'<i class="crest '+k+(sm?' sm':'')+'" aria-hidden="true"></i>':'';
 function pickHall(then){
@@ -1010,7 +1014,7 @@ function potLine(p){return QUAL[p.q]+' '+POTIONS[p.k].name.toLowerCase()}
 // footprints as small boxes on top. Nobody on the plan moves: only your own steps do. The steps you can take are black and
 // walk; the steps you took are grey and still (his choice, 2026-12-05). INK is written by art/plan.py: name -> [x, width, height].
 const INKI={"pip":[0,23,46],"bram":[48,28,49],"odile":[99,26,46],"voss":[147,26,52],"kaja":[201,32,46],"idris":[249,28,48],"raider":[299,31,51],"vell":[352,32,55],"wren":[409,33,57],"sorrel":[468,36,57],"quill":[527,33,51],"ghost":[580,32,54],"vellk":[636,34,57],"imp":[695,40,38],"wisp":[735,26,41],"troll":[778,60,63],"serpent":[843,50,49],"wolf":[894,51,46],"drake":[942,60,62]};
-const INK={"pip":[0,23,46],"bram":[25,28,47],"odile":[55,26,46],"voss":[83,26,50],"kaja":[111,32,46],"idris":[145,28,48],"raider":[175,31,51],"vell":[208,32,55],"wren":[242,33,56],"sorrel":[277,36,55],"quill":[315,33,49],"ghost":[350,32,53],"vellk":[384,33,56],"imp":[419,40,36],"wisp":[461,26,40],"troll":[489,60,61],"serpent":[551,50,47],"wolf":[603,51,46],"drake":[656,60,60],"n_spell":[718,32,30],"n_potion":[752,32,32],"n_dorm":[786,32,32],"chest":[820,42,38]};
+const INK={"pip":[0,23,46],"bram":[25,28,47],"odile":[55,26,46],"voss":[83,26,50],"kaja":[111,32,46],"idris":[145,28,48],"raider":[175,31,51],"vell":[208,32,55],"wren":[242,33,56],"sorrel":[277,36,55],"quill":[315,33,49],"ghost":[350,32,53],"vellk":[384,33,56],"imp":[419,40,36],"wisp":[461,26,40],"troll":[489,60,61],"serpent":[551,50,47],"wolf":[603,51,46],"drake":[656,60,60],"n_spell":[718,32,30],"n_potion":[752,32,32],"n_dorm":[786,32,32],"chest":[820,42,38],"n_duel":[864,24,24],"heart":[890,32,29],"mirror":[924,26,30],"mend":[952,24,24],"w_oak":[978,32,32],"book":[1012,32,44]};
 const inkImg=new Image();inkImg.src='art/ink.png';
 const PL={ink:'#3b2a1a',mid:'#6b5238',wash:'#a08660',pale:'#d4c198',paper:['#eee0be','#e6d6b0','#ddcba2','#d1bd92','#c0a97c','#aa9066'],RH:70,WL:6};
 const DUEL_ROOMS={0:['Duelling Hall'],3:['Library'],5:['Greenhouse']};
@@ -1128,8 +1132,12 @@ function foot(x,y,way,k){
 // footprints with a small name tag wandering the corridors and into the rooms (his idea, 2026-12-05). Only the idea of a
 // living school plan is borrowed: our own school, rooms, names and plain tags.
 const HOME={walkers:[],timer:0,g:null,nodes:[]};
-const HOME_TOP=[{name:['Library'],who:'pip'},{name:['Spell','Classroom'],short:'Classroom',fig:'n_spell'},{name:['Potions','Cellar'],short:'Potions',fig:'n_potion'},{name:['Greenhouse'],who:'troll'},{name:['Old Well'],who:'serpent'},{name:['Bell Tower'],who:'wisp'}];
-const HOME_BOT=[{name:['Dormitory'],fig:'n_dorm'},{name:['Practice','Yard'],short:'Yard',who:'bram'},{name:['Vault'],fig:'chest'},{name:['Duelling','Hall'],short:'Duel Hall',who:'odile'},{name:['Kitchens'],who:'imp'},{name:['Cellars'],who:'vell'}];
+// Rooms show only an icon, and the three dormitories their hall's crest (his request, 2026-12-07: "dont put characters, just
+// icon class, potion, dormitory... logo dormitories"). Phones (three a row) show Classroom, Potions, Library / the three dorms.
+const HOME_TOP=[{name:['Spell','Classroom'],short:'Classroom',fig:'n_spell'},{name:['Potions','Cellar'],short:'Potions',fig:'n_potion'},{name:['Library'],fig:'book'},{name:['Greenhouse'],fig:'mend'},{name:['Infirmary'],fig:'heart'},{name:['Observatory'],fig:'mirror'}];
+const HOME_BOT=[{name:['Lantern','Dorm'],short:'Lantern',crest:'lantern'},{name:['Tide','Dorm'],short:'Tide',crest:'tide'},{name:['Thorn','Dorm'],short:'Thorn',crest:'thorn'},{name:['Vault'],fig:'chest'},{name:['Duelling','Hall'],short:'Duel Hall',fig:'n_duel'},{name:['Wand','Room'],short:'Wands',fig:'w_oak'}];
+const HOME_WHO=['pip','bram','odile','wren','sorrel','vell'];   // walk the plan as name banners only, with You
+const hallImg=new Image();hallImg.onload=()=>{if(screen==='title')startHome()};hallImg.src='art/halls.png';
 const ev=v=>Math.round(v/2)*2;
 function planKit(c){
   const R=(col,x,y,w,h)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
@@ -1151,7 +1159,8 @@ function homeGeo(){
   const CW=34,X0=10,X1=W-10,Y0=10,Y1=H-10,rowT=ev(Math.max(64,Math.min(150,ct-74))),rowB=ev(Math.max(64,Math.min(150,H-cb-74)));
   const tTop=Y0+8,tBot=tTop+rowT,ctY0=tBot+6,ctY1=ctY0+CW,bBot=Y1-8,bTop=bBot-rowB,cbY1=bTop-6,cbY0=cbY1-CW;
   const n=Math.max(W>=340?3:2,Math.min(6,Math.round((X1-X0-16)/170))),xs=i=>ev(X0+8+i*(X1-X0-16)/n);
-  return {hallFree:ct>ctY1+44||(card.offsetLeft>X0+8+CW+150),W,H,CW,X0,X1,Y0,Y1,rowT,rowB,tTop,tBot,ctY0,ctY1,Ct:ctY0+CW/2,bTop,bBot,cbY0,cbY1,Cb:cbY0+CW/2,clX1:X0+8+CW,crX0:X1-8-CW,Cl:X0+8+CW/2,Cr:X1-8-CW/2,n,xs};
+  const clX1=X0+8+CW,crX0=X1-8-CW,cL=card.offsetLeft,cR=cL+card.offsetWidth,tall=cbY0-ctY1>=150,Dy=ev((ctY1+cbY0)/2);
+  return {hallFree:ct>ctY1+44||(card.offsetLeft>X0+8+CW+150),hallL:tall&&cL-clX1>=110,hallR:tall&&crX0-cR>=110,cL,cR,Dy,W,H,CW,X0,X1,Y0,Y1,rowT,rowB,tTop,tBot,ctY0,ctY1,Ct:ctY0+CW/2,bTop,bBot,cbY0,cbY1,Cb:cbY0+CW/2,clX1:X0+8+CW,crX0:X1-8-CW,Cl:X0+8+CW/2,Cr:X1-8-CW/2,n,xs};
 }
 function drawHome(g){
   const cvs=$('homeCv'),c=cvs.getContext('2d'),{W,H,X0,X1,Y0,Y1,n,xs}=g,K=planKit(c);
@@ -1162,8 +1171,9 @@ function drawHome(g){
   const doorWall=(y)=>{let x=X0+8;for(let i=0;i<n;i++){const d=ev((xs(i)+xs(i+1))/2);K.hwall(x,d-14,y);x=d+14}K.hwall(x,X1-8,y)};
   for(let i=1;i<n;i++){K.vwall(xs(i)-3,g.tTop,g.tBot);K.vwall(xs(i)-3,g.bTop,g.bBot)}
   doorWall(g.tBot);doorWall(g.cbY1);
-  K.hwall(g.clX1,g.crX0,g.ctY1);K.hwall(g.clX1,g.crX0,g.cbY0-6);K.vwall(g.clX1,g.ctY1,g.cbY0);K.vwall(g.crX0-6,g.ctY1,g.cbY0);
-  const rooms=homeRooms(g);for(const r of rooms)if(r.fig&&r.fits)K.fig(r.fig,r.right,r.bottom);
+  K.hwall(g.clX1,g.crX0,g.ctY1);K.hwall(g.clX1,g.crX0,g.cbY0-6);const side=(x,open)=>{if(open){K.vwall(x,g.ctY1,g.Dy-16);K.vwall(x,g.Dy+16,g.cbY0)}else K.vwall(x,g.ctY1,g.cbY0)};side(g.clX1,g.hallL);side(g.crX0-6,g.hallR);
+  const rooms=homeRooms(g);for(const r of rooms)if(r.fits){if(r.fig)K.fig(r.fig,r.right,r.bottom);
+    else if(hallImg.complete&&hallImg.naturalWidth){const i=Object.keys(SCHOOL_HALLS).indexOf(r.crest);c.drawImage(hallImg,i*48,0,48,48,r.right-r.size,r.bottom-r.size,r.size,r.size)}}
   K.letters(W,H,t=>{t.font=HOME_F;t.fillStyle=PL.ink;
     for(const r of rooms)r.lines.forEach((s,j)=>t.fillText(s,r.x+10,r.top+21+j*20));
     if(g.hallFree)t.fillText('Great Hall',g.clX1+14,g.ctY1+30)});
@@ -1175,9 +1185,11 @@ const HOME_F='24px "Jacquard 12",Georgia,serif',homeCtx=document.createElement('
 function homeRooms(g){const out=[];homeCtx.font=HOME_F;
   for(let i=0;i<g.n;i++)for(const [rm,top,row,bot] of [[HOME_TOP[i],g.tTop,g.rowT,g.tBot],[HOME_BOT[i],g.bTop,g.rowB,g.bBot]]){
     const lines=row<88&&rm.name.length>1?[rm.short||rm.name[0]]:rm.name,nw=Math.max(...lines.map(s=>homeCtx.measureText(s).width)),roomW=g.xs(i+1)-g.xs(i)-6;
-    const k=rm.who||rm.fig,f=rm.who?INKI[k]:INK[k],w=f?f[1]:0,h=f?f[2]:0;
-    const fits=!!f&&h<=row-4&&(h<=row-32-(lines.length-1)*20||10+nw+4+w+(rm.who?8:10)<=roomW+6);
-    out.push({rm,lines,x:g.xs(i),top,row,who:rm.who,fig:rm.fig,fits,right:g.xs(i+1)-(rm.who?8:10),bottom:bot-4})}
+    const room=(w,h)=>h<=row-4&&(h<=row-32-(lines.length-1)*20||10+nw+4+w+10<=roomW+6);
+    let f=rm.fig?INK[rm.fig]:null,w=f?f[1]:0,h=f?f[2]:0,size=0;
+    if(rm.crest){size=[48,24].find(s=>room(s,s))||0;f=size?[0,size,size]:null;w=h=size}   // the crest whole, or at half size
+    out.push({rm,lines,x:g.xs(i),top,row,fig:rm.fig,crest:rm.crest,size,fits:!!f&&room(w,h),right:g.xs(i+1)-10,bottom:bot-4})}
+  const cs=Math.min(...out.filter(r=>r.crest).map(r=>r.size));out.forEach(r=>{if(r.crest){r.size=cs;r.fits=cs>0}});   // one size for every crest
   return out}
 // You walk the plan (his request, 2026-12-07: "add title steps with you label"): one walker on a graph of corridor corners,
 // doors and room spots, a 14 px step every 0.33 to 0.45 s, pausing in rooms; black footprints fade after 3.6 s and the
@@ -1189,7 +1201,12 @@ function homeGraph(g){
     let k=A(dx,g.Ct);L(k,A(dx,g.tTop+Math.max(40,g.rowT*0.58),1));top.push(k);
     k=A(dx,g.Cb);L(k,A(dx,g.bTop+Math.max(40,g.rowB*0.5),1));bot.push(k)}
   for(const line of [top,bot]){line.sort((p,q)=>N[p].x-N[q].x);for(let i=1;i<line.length;i++)L(line[i-1],line[i])}
-  L(a,d);L(b,c);return N;
+  // the Great Hall beside the title card (desktop): a door in each free side wall and a loop of four spots inside
+  const hall=(open,cx,x1,x2,a0,d0)=>{if(!open){L(a0,d0);return}const e=A(cx,g.Dy);L(a0,e);L(e,d0);
+    const y1=g.ctY1+56,y2=g.cbY0-28,p1=A(x1,y1,1),p2=A(x2,y1,1),p3=A(x2,y2,1),p4=A(x1,y2,1),dn=A(x1,g.Dy);
+    L(e,dn);L(dn,p1);L(dn,p4);L(p1,p2);L(p2,p3);L(p3,p4)};
+  hall(g.hallL,g.Cl,g.clX1+40,g.cL-34,a,d);hall(g.hallR,g.Cr,g.crX0-40,g.cR+34,b,c);
+  return N;
 }
 function homeHid(x,y){const cd=$('title').querySelector('.card');return cd&&x>cd.offsetLeft-6&&x<cd.offsetLeft+cd.offsetWidth+6&&y>cd.offsetTop-6&&y<cd.offsetTop+cd.offsetHeight+6}
 function homeStep(w,now){
@@ -1198,16 +1215,17 @@ function homeStep(w,now){
     w.next=now+(N[w.at].room?1400+Math.random()*2600:0);return}
   let way;if(dx){w.x+=Math.sign(dx)*Math.min(14,Math.abs(dx));way=dx>0?'r':'l'}else{w.y+=Math.sign(dy)*Math.min(14,Math.abs(dy));way=dy>0?'d':'u'}
   w.side=-w.side;const px=w.x-6+(way==='u'||way==='d'?4*w.side:0),py=w.y-6+(way==='l'||way==='r'?4*w.side:0),hid=homeHid(w.x,w.y);
-  if(!hid)$('homeWalk').insertAdjacentHTML('afterbegin',foot(px,py,way).replace('class="fp"','class="fp h"'));
+  if(!hid)$('homeWalk').insertAdjacentHTML('afterbegin',foot(px,py,way).replace('class="fp"','class="fp h'+(w.you?'':' r')+'"'));
   tagAt(w);w.tag.style.visibility=hid?'hidden':'';w.next=now+(hid?70:330+Math.random()*120);
 }
 function homeTick(){if(screen!=='title'){stopHome();return}if(document.hidden)return;const now=performance.now();HOME.walkers.forEach(w=>homeStep(w,now))}
 function tagAt(w){const t=w.tag,W=HOME.g.W;t.style.left=Math.max(12,Math.min(W-t.width-12,w.x-(t.width>>1)))+'px';t.style.top=Math.max(12,w.y-t.height-8)+'px'}
 function homeYou(g,box){
-  const N=HOME.nodes=homeGraph(g),rooms=N.map((n,i)=>i).filter(i=>N[i].room&&!homeHid(N[i].x,N[i].y)),at=rooms.length?rooms[Math.floor(Math.random()*rooms.length)]:0;
-  const tag=nameTag('You');tag.className='tag';tag.dataset.you=1;box.appendChild(tag);
-  const w={tag,at,to:N[at].nb[0],x:N[at].x,y:N[at].y,side:1,next:performance.now()+900};tagAt(w);HOME.walkers=[w];
-  box.insertAdjacentHTML('afterbegin',foot(w.x-6,w.y-6,'u').replace('class="fp"','class="fp h'+(calm?' still':'')+'"'));
+  const N=HOME.nodes=homeGraph(g),spots=shuffle(N.map((n,i)=>i).filter(i=>N[i].room&&!homeHid(N[i].x,N[i].y)));HOME.walkers=[];
+  ['you'].concat(HOME_WHO).forEach((k,j)=>{const at=spots.length?spots[j%spots.length]:0,d=FOE_DEFS[k],you=k==='you';
+    const tag=nameTag(you?'You':k==='wren'?'Wren':d.short||d.name.split(' ')[0]);tag.className='tag';if(you)tag.dataset.you=1;box.appendChild(tag);
+    const w={tag,you,at,to:N[at].nb[0],x:N[at].x,y:N[at].y,side:1,next:performance.now()+600+j*450};tagAt(w);w.tag.style.visibility=homeHid(w.x,w.y)?'hidden':'';HOME.walkers.push(w);
+    box.insertAdjacentHTML('afterbegin',foot(w.x-6,w.y-6,'u').replace('class="fp"','class="fp h'+(you?'':' r')+(calm?' still':'')+'"'))});
   if(!calm)HOME.timer=setInterval(homeTick,60);
 }
 $('homeWalk').addEventListener('animationend',e=>{if(e.target.classList.contains('h'))e.target.remove()});
@@ -1217,12 +1235,6 @@ function startHome(){
   // A still plan like the run's map (his request, 2026-12-07: "put a real map like the run"): each rival stands in a room,
   // breathing, with its name banner; no walking footprints. The Great Hall gets the headmistress and Prof. Sorrel.
   const g=HOME.g=homeGeo();drawHome(g);const box=$('homeWalk');box.innerHTML='';HOME.walkers=[];
-  const put=(k,right,bottom)=>{if(!INKI[k])return;const [,w,h]=INKI[k];box.insertAdjacentHTML('beforeend',idleFig([k,right,bottom]));
-    const d=FOE_DEFS[k],tag=nameTag(d&&(d.short||d.name.split(' ')[0])||k);tag.className='tag';box.appendChild(tag);
-    tag.style.left=Math.round(right-w/2-tag.width/2)+'px';tag.style.top=Math.max(4,bottom-h-tag.height+4)+'px'};
-  for(const r of homeRooms(g))if(r.who&&r.fits)put(r.who,r.right,r.bottom);
-  const cd=$('title').querySelector('.card');
-  if(cd&&g.cbY0-g.ctY1>140){if(cd.offsetLeft-g.clX1>110)put('wren',Math.min(cd.offsetLeft-30,g.clX1+160),g.cbY0-14);if(g.crX0-(cd.offsetLeft+cd.offsetWidth)>110)put('sorrel',g.crX0-30,g.cbY0-14)}
   homeYou(g,box);
 }
 
@@ -1545,8 +1557,8 @@ function paintTitle(){
 }
 const elSpell=el=>SPELLS[Object.keys(SPELLS).find(id=>SPELLS[id].el===el)].name;
 function introScreen(foe,ambush){
-  const d=FOE_DEFS[foe],hl=SCHOOL_HALLS[FOE_HALL[foe]];$('inRole').innerHTML='';$('inRole').append(d.role+(hl?' · '+hl.name:''));if(hl)$('inRole').insertAdjacentHTML('afterbegin',crest(FOE_HALL[foe],1)+' ');$('inGo').textContent=ambush||d.spr?'Fight':'Duel';$('inName').textContent=d.name;$('inWand').textContent=d.wand?d.wand[2]+'.':'';$('inWand').hidden=!d.wand;$('inLine').textContent=d.intro;
-  const keys=[...new Set([...Object.keys(d.p1),...Object.keys(d.p2)])];if(d.par)keys.push('fparry');if(d.dodge)keys.push('fdodge');if(d.pots)for(const k of new Set(d.pots))keys.push({heal:'fpot',bark:'fbark',quick:'fquick'}[k]);keys.push('fread');
+  const d=FOE_DEFS[foe],hl=SCHOOL_HALLS[FOE_HALL[foe]];$('inRole').innerHTML='';$('inRole').append(d.role+(hl?' · '+hl.name+' · '+FOE_PERK[FOE_HALL[foe]]:''));if(hl)$('inRole').insertAdjacentHTML('afterbegin',crest(FOE_HALL[foe],1)+' ');$('inGo').textContent=ambush||d.spr?'Fight':'Duel';$('inName').textContent=d.name;$('inWand').textContent=d.wand?d.wand[2]+'.':'';$('inWand').hidden=!d.wand;$('inLine').textContent=d.intro;
+  const keys=[...new Set([...Object.keys(d.p1),...Object.keys(d.p2)])];if(d.par||FOE_HALL[foe]==='thorn')keys.push('fparry');if(d.dodge)keys.push('fdodge');if(d.pots)for(const k of new Set(d.pots))keys.push({heal:'fpot',bark:'fbark',quick:'fquick'}[k]);keys.push('fread');
   $('inTypes').innerHTML=typeRow(d);$('inTypes').hidden=!d.weak&&!d.resist;
   $('inTypes').title=[d.weak?'Weak to '+EL[d.weak]+': '+elSpell(d.weak)+' does double damage and works longer.':'',d.resist?'Resists '+EL[d.resist]+': '+elSpell(d.resist)+' does half damage and hardly works.':''].join(' ');
   $('inMoves').innerHTML=keys.map(k=>'<li>'+(ESP_SHAPE[k]||ESP_PX[k]?'<em class="pxbox">'+espIcon(k,27)+'</em>':SHOT_PIC[k]?pic(SHOT_PIC[k]):PXI[k]?'<em class="pxbox">'+pxIco(k,27)+'</em>':'<em class="pxbox"></em>')+'<span></span></li>').join('');
@@ -1930,6 +1942,7 @@ function drawMyWand(){
 function placeOf(foe,ambush,nd){const d=FOE_DEFS[foe],here=YEAR_BG[(RUN?RUN.year:1)-1]||'class';return ambush||(nd&&nd.t==='boss')||!!d.tip||foe==='raider'||(RUN&&RUN.year===4)?here:'class'}
 function blankDuel(foe,up){
   const d=Object.assign({},FOE_DEFS[foe]);if(up&&up!==1){d.hp=Math.round(d.hp*up);d.speed=d.speed*(1+(up-1)*0.25)}
+  const hl=FOE_HALL[foe];if(hl==='lantern')d.hp+=3;if(hl==='tide')d.cdx=0.9;if(hl==='thorn')d.par=(d.par||0.15)*1.2;
   return {phase:'idle',foe,clock:0,count:0,paused:false,
     p:{hp:RUN?RUN.hp:24,max:RUN?RUN.maxHp:24,shieldAt:-9,wardUntil:-9,sleep:0,poison:0,poisonT:0,quick:0,bark:0,burn:0,burnT:0,hex:0},
     e:{def:d,hp:d.hp,cds:{},pots:(d.pots||[]).slice(),read:0,bark:0,quick:0,st:'idle',t:1.2,spell:null,windMax:1,flash:0,guard:0,frozen:0,asleep:false,slow:0,burn:0,burnT:0,flick:0,brace:false},
@@ -2064,7 +2077,7 @@ function enemyAI(dt){
     // one parry covers. Your attacking spells reset it.
     if((e.read||0)>=3){const ks=Object.keys(tbl).filter(x=>FOES[x]&&FOES[x].volley),cur=ks.filter(x=>FOES[x].curse||FOES[x].hex),multi=ks.filter(x=>FOES[x].volley.length>1),hv=ks.filter(x=>FOES[x].heavy),pool=cur.length?cur:multi.length?multi:hv;
       if(pool.length){k=pool[Math.floor(Math.random()*pool.length)];e.wide=!cur.length&&multi.includes(k);e.read=0;if(!e.readSaid){e.readSaid=1;const f=foePos();float('Reads your parry',f.x+f.w/2,f.y+f.h+34,'#f0d9a0',22)}}}
-    e.cds[k]=(FOE_CD[k]||2)/sp;if(k==='guard'||k==='ward'){e.st='guard';e.guard=k==='ward'?1.9:1.5;e.ward=k==='ward';return}
+    e.cds[k]=(FOE_CD[k]||2)*(d.cdx||1)/sp;if(k==='guard'||k==='ward'){e.st='guard';e.guard=k==='ward'?1.9:1.5;e.ward=k==='ward';return}
     e.st='wind';e.spell=k;e.windMax=e.t=FOES[k].wind/sp*(d.spr?1:DRAW[foeRank(d)].wind);sfx.charge();
   }
 }
@@ -2511,7 +2524,7 @@ const ESP_SHAPE={spark:'up',spark2:'up',ember:'caret',frost:'v',hex:'spiral',sto
 const ESP_PX={fire:'fire',twin:'a_twin',hail:'a_hail',curse:'a_curse',meteor:'a_meteor',rock:'a_rock',club:'a_club',venom:'a_venom',gaze:'a_gaze',tail:'a_tail',lunge:'a_lunge',howl:'howl',bite:'a_bite',breath:'fire',wing:'a_wing',guard:'guard',dodge:'a_dodge'};
 function espIcon(k,sz){return k==='spark2'?'<em class="x2">'+shapePic('up')+'<sup>×2</sup></em>':ESP_SHAPE[k]?shapePic(ESP_SHAPE[k]):ESP_PX[k]?pxIco(ESP_PX[k],sz||27):'<em class="sw" style="background:'+(FOES[k]&&FOES[k].col||'#f4ead2')+'"></em>'}
 function espKeys(e){const d=e.def,t=e.hp<d.hp/2?d.p2:d.p1,ks=Object.keys(t).filter(k=>FOES[k]&&(FOES[k].volley||FOES[k].mend||k==='guard'||k==='ward'));if(d.par)ks.push('parry');if(d.dodge)ks.push('dodge');return ks}
-function espCd(e,k){const t=k==='parry'?(e.parNext||0)-S.clock:k==='dodge'?(e.dgNext||0)-S.clock:e.cds[k]||0,m=k==='parry'||k==='dodge'?2.4:(FOE_CD[k]||2)/Math.max(0.5,e.def.speed);return [Math.max(0,t),Math.min(1,Math.max(0,t)/m)]}
+function espCd(e,k){const t=k==='parry'?(e.parNext||0)-S.clock:k==='dodge'?(e.dgNext||0)-S.clock:e.cds[k]||0,m=k==='parry'||k==='dodge'?2.4:(FOE_CD[k]||2)*(e.def.cdx||1)/Math.max(0.5,e.def.speed);return [Math.max(0,t),Math.min(1,Math.max(0,t)/m)]}
 function espPaint(){if(screen!=='duel'||!S||!S.e)return;const e=S.e,box=$('eSp'),ks=espKeys(e),key=ks.join();
   if(box._S!==S){box._S=S;box.dataset.k='';delete box.dataset.seen}
   if(box.dataset.k!==key){const had=(box.dataset.k||'').split(',');box.dataset.k=key;
@@ -2533,7 +2546,7 @@ $('newBtn').onclick=()=>startYear(selYear);
 $('homeBtn').onclick=goTitle;
 $('contBtn').onclick=()=>{wake();RUN=loadRun();if(RUN)showMap();else startYear(selYear)};
 goTitle();
-window.__qw={get S(){return S},perfect(){return PERFECT},homeIcons(){return HOME.g?homeRooms(HOME.g).filter(r=>r.fig&&r.fits).map(r=>r.fig):[]},sim:{foes:LAB_FOES,load:labLoad,duel:labDuel,set(o){PR=o},update,hud,cast:castPlayer},get RUN(){return RUN},get LAB(){return LAB},get screen(){return screen},recognize,shapePts,SPELLS,FOE_DEFS,FOES,YEARS,BOONS,WANDS,POTIONS,MATS,DROPS,tip(){return tipPos()},art(){return !!artOf(S.e.def)},arts(){return Object.keys(FOE_DEFS).filter(k=>artOf(FOE_DEFS[k]))},fx(){return {ready:fxImg.complete&&fxImg.naturalWidth>0,names:Object.keys(FX),playing:S.fx.map(q=>q.k),missing:Object.values(FLY_FX).concat(Object.values(HIT_FX),['flash','heal','block','gust']).filter(k=>!FX[k])}},pix(){return {ready:pixImg.complete&&pixImg.naturalWidth>0,names:PIX.names.length,bg:S.bg,arena:AR.key,cam:AR.cam,all:Object.keys(SHOT_PIC).map(k=>SHOT_PIC[k]).concat(Object.keys(SPELLS),Object.keys(POTIONS),Object.keys(MATS),Object.keys(WANDS).map(k=>'w_'+k),Object.keys(BOONS).map(k=>'b_'+k),Object.values(NODE_PIC),['heart','chest_open']).filter(n=>PIXI[n]==null)}},place(f,a,b){return placeOf(f,!!a,b?{t:'boss'}:null)},pose(){return artPose(S.e)},myWand(){return Object.assign({hudTop},wandGeo())},findWand(id){wandScreen(id,showMap)},plan(){return {ready:inkImg.complete&&inkImg.naturalWidth>0,missing:Object.keys(FOE_DEFS).map(k=>FOE_DEFS[k].art).concat(['n_spell','n_potion','n_dorm','chest']).filter(k=>k&&!INK[k]),w:$('planCv')?$('planCv').width:0,go:document.querySelectorAll('#mapBox .fp.go').length,walked:document.querySelectorAll('#mapBox .fp:not(.go)').length}},get META(){return META},
+window.__qw={get S(){return S},perfect(){return PERFECT},foeDef(k){const d=blankDuel(k).e.def;return {hp:d.hp,par:d.par||0,cdx:d.cdx||1}},homeIcons(){return HOME.g?homeRooms(HOME.g).filter(r=>r.fits).map(r=>r.fig||'crest:'+r.crest):[]},homeHall(){const g=HOME.g;return g?{L:g.hallL,R:g.hallR,spots:HOME.nodes.filter(n=>n.room&&n.y>g.ctY1&&n.y<g.cbY0).length}:null},sim:{foes:LAB_FOES,load:labLoad,duel:labDuel,set(o){PR=o},update,hud,cast:castPlayer},get RUN(){return RUN},get LAB(){return LAB},get screen(){return screen},recognize,shapePts,SPELLS,FOE_DEFS,FOES,YEARS,BOONS,WANDS,POTIONS,MATS,DROPS,tip(){return tipPos()},art(){return !!artOf(S.e.def)},arts(){return Object.keys(FOE_DEFS).filter(k=>artOf(FOE_DEFS[k]))},fx(){return {ready:fxImg.complete&&fxImg.naturalWidth>0,names:Object.keys(FX),playing:S.fx.map(q=>q.k),missing:Object.values(FLY_FX).concat(Object.values(HIT_FX),['flash','heal','block','gust']).filter(k=>!FX[k])}},pix(){return {ready:pixImg.complete&&pixImg.naturalWidth>0,names:PIX.names.length,bg:S.bg,arena:AR.key,cam:AR.cam,all:Object.keys(SHOT_PIC).map(k=>SHOT_PIC[k]).concat(Object.keys(SPELLS),Object.keys(POTIONS),Object.keys(MATS),Object.keys(WANDS).map(k=>'w_'+k),Object.keys(BOONS).map(k=>'b_'+k),Object.values(NODE_PIC),['heart','chest_open']).filter(n=>PIXI[n]==null)}},place(f,a,b){return placeOf(f,!!a,b?{t:'boss'}:null)},pose(){return artPose(S.e)},myWand(){return Object.assign({hudTop},wandGeo())},findWand(id){wandScreen(id,showMap)},plan(){return {ready:inkImg.complete&&inkImg.naturalWidth>0,missing:Object.keys(FOE_DEFS).map(k=>FOE_DEFS[k].art).concat(['n_spell','n_potion','n_dorm','chest']).filter(k=>k&&!INK[k]),w:$('planCv')?$('planCv').width:0,go:document.querySelectorAll('#mapBox .fp.go').length,walked:document.querySelectorAll('#mapBox .fp:not(.go)').length}},get META(){return META},
   setMeta(m){META=Object.assign({passed:0,known:START_KNOWN.slice(),book:START_KNOWN.slice(),master:[],hall:'-'},m);saveMeta();goTitle()},
   open(t,foe,chest){RUN.cur=0;RUN.ambDone[RUN.row]=1;RUN.rows[RUN.row]=[foe?{t,foe,chest:!!chest}:{t}];enterNode(0)},ambush(foe){RUN.amb[RUN.row]=foe;delete RUN.ambDone[RUN.row];showMap()}};
 }

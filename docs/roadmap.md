@@ -179,7 +179,7 @@ Order of work: 1, 2, 3, 4, 5. Each step is shown to him before the next.
 
 ### 1. Character review sheet (free, no PixelLab) · done 2026-12-07
 
-- Built: `python3 art/review.py pip bram odile vell raider imp troll` writes `docs/review/<id>.png` (every row and frame at 2x, frame numbers, a red cross at the wand tip the game uses). Sent to him; waiting for his marks.
+- Built: `python3 art/review.py pip bram odile vell raider imp troll` writes `docs/review/<id>.png` (every row and frame at 2x, frame numbers, a red cross at the wand tip the game uses). His marks (2026-12-07) are fixed: Vell's cast, Pip's and Bram's cheer hand, Odile's hurt halo, the raider's hood and wand, the imp's attack, idle and cheer (`docs/review/fixes.png`, before and after; 16 generations).
 
 - A page that shows every character, every row and every frame side by side, at 2x with a grid: idle, cast (and each creature attack), hurt, sleep, beaten, cheer. Each frame is marked with the wand-tip point the game uses (`tips`), so a spell or a parry circle that starts from the wrong hand shows at once.
 - Built from the sheets in `art/*.png` and `ART` in the game (a script, `art/review.py` or a test-lab tab "Characters"), published as a private page for him to check on his phone.
@@ -203,7 +203,7 @@ Order of work: 1, 2, 3, 4, 5. Each step is shown to him before the next.
 
 ### 4. School halls (our own, not copied) · built 2026-12-07, except the robes
 
-- Built with the draft names and perks below and PixelLab crests (`art/halls.png`). Still to do: recolour rivals' robe trim by hall (palette swap, check each sprite's palette first). Names and colours can still change.
+- Built with the draft names and perks below and PixelLab crests (`art/halls.png`, all three on the seed-11 shield since his note "consistent badge form"). Rivals get their hall's gift too (`FOE_PERK`: Lantern +3 health, Tide recharge x0.9, Thorn parry chance x1.2, Bram 0.18 though he never parried before), shown on the intro; Years 1 and 2 barely change in the sim. Still to do: recolour rivals' robe trim by hall (palette swap, check each sprite's palette first). Names and colours can still change.
 
 - Three halls, each with its own name, colour on the robes' trim and one quality. Students and teachers belong to one; a few special characters (the headmistress, the champions from other schools) wear their own colours. Not Harry Potter's four houses (no lion, snake, badger or eagle, no red-gold, green-silver, yellow-black, blue-bronze pairs) and not a card show's dorms.
 - Draft (names and colours to decide with him):
@@ -217,6 +217,7 @@ Order of work: 1, 2, 3, 4, 5. Each step is shown to him before the next.
 - Title: the walking footsteps come back, but only for "You": one set of steps with your name banner walks between the rooms of the plan, and the rivals stand still in their rooms as now.
 - The rooms on the title show their icons (bed in the Dormitory, book in the Spell Classroom, cauldron in the Potions Cellar, chest in the Vault) at every screen size (now only when a row is at least 88 px tall).
 - Run map: when you pick a room, your "You" marker walks there step by step along the corridor (footprints), then the room opens.
+- Changed the same day (his note "great hall: only the names moving around with lots of steps, no characters, just icons, logo dormitories"): no figures on the title; You and six rivals walk as name banners only; rooms show icons only, and the bottom row starts with the three hall dormitories and their crests; the Great Hall has a door on each free side of the card and a loop inside.
 
 ## C. Later
 
