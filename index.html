@@ -84,6 +84,19 @@ p{margin:0;color:var(--cream2)}
 #drink .bar i{width:0;transition:none;background:var(--ink)}
 #holdBtn{width:100%;height:46px;touch-action:none}
 @media(min-width:900px){.slot{width:72px;height:66px;font-size:12px}.slot .sh{width:32px;height:32px;background-position:calc(var(--c)*-32px) 0}.pot,.pot0{width:56px;height:56px}}
+/* desktop (his review, 2026-12-07): a wider HUD, bigger buttons and bars, the keys under the bars */
+#keyHint{display:none;text-align:center}
+@media(min-width:900px) and (min-height:600px){
+  .top .in,.bot .in{max-width:1080px}
+  .name{font-size:30px}
+  .top .bar,.me .bar{height:12px}
+  .slots{gap:10px}
+  .slot{width:96px;height:84px;font-size:14px}
+  .slot .sh{width:40px;height:40px;background-position:calc(var(--c)*-40px) 0}
+  .pot,.pot0{width:68px;height:68px}.pot{padding-bottom:12px}.pot .px{--s:36px}.pot b{font-size:12px}
+  .pmeter{height:7px;margin-top:6px}
+}
+@media(min-width:900px) and (min-height:600px) and (pointer:fine){#keyHint{display:block}}
 
 /* screens */
 .scr{position:absolute;inset:0;overflow:auto;background:var(--bg);display:flex;padding:calc(env(safe-area-inset-top,0px) + 16px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 16px) max(16px,env(safe-area-inset-left,0px))}
@@ -181,6 +194,9 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
 .youl{color:var(--blk);background:var(--cream);padding:0 4px}
 .amb{left:50%;color:var(--cream);background:var(--blk);padding:1px 8px}
 .side{display:flex;flex-direction:column;gap:6px}
+#roomInfo{padding:10px 12px;font-size:14px;line-height:19px;color:var(--ink)}#roomInfo .small{color:var(--ink3)}
+#mapKeys{display:none}
+.node.hov{outline:3px solid var(--blk);outline-offset:-3px}.node.open.hov{outline:3px solid var(--blk);background:rgba(59,42,26,.08)}
 .boxrow{display:flex;gap:10px;justify-content:space-between}
 .grp h3,.bagcard h3{margin:0 0 4px;font-size:12px;font-weight:700;color:var(--cream3);white-space:nowrap}
 .bagcard h3{color:var(--ink3)}
@@ -223,7 +239,10 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
   .bx{--b:44px}
   #bookMore{display:flex;flex-direction:column;gap:8px}
   #bag{align-items:center}
+  .mapbox{background:transparent}
 }
+@media(min-width:900px) and (pointer:fine){#mapKeys{display:block}}
+@media(min-width:900px) and (min-height:700px){#bag .bagcard,#book .bagcard{height:min(94%,900px);max-width:560px}}
 @media(prefers-reduced-motion:reduce){button:active{transform:none}.node.open,.you::before,.bagcard{animation:none}.fp.go{animation:none;opacity:1}}
 /* home: the whole school plan on paper, with everyone's footsteps wandering the corridors */
 .scr.home{background:var(--bg)}
@@ -320,6 +339,20 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
 #practice h3{margin:4px 0 -6px;font-size:12px;color:var(--ink3)}
 #practice .matgrid{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(min-width:640px){#practice .matgrid{grid-template-columns:repeat(7,minmax(0,1fr))}}
+.prcols,.prL,.prR{display:flex;flex-direction:column;gap:14px}
+#helpKeys{display:none;padding:10px 12px;font-size:14px;line-height:20px;color:var(--ink2)}#helpKeys b{color:var(--ink)}
+@media(min-width:900px) and (pointer:fine){#helpKeys{display:block}}
+/* desktop (his review, 2026-12-07): How to duel in two columns, the Test lab with rivals on the left and the rest on the right */
+@media(min-width:1000px) and (min-height:600px){
+  #help .card.wide{max-width:1180px}
+  #help .tips{display:block;columns:2;column-gap:32px}#help .tips li{break-inside:avoid;margin-bottom:6px}
+  #practice .card.wide{max-width:1240px}
+  .prcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+  #practice .prL .matgrid{grid-template-columns:repeat(5,minmax(0,1fr))}
+  #practice .prR .matgrid{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .prL{position:sticky;top:0}
+  #prGo{position:sticky;bottom:0;z-index:2}
+}
 #practice .mat.on2 span{color:var(--ink)}
 #practice .foes .mat{justify-content:flex-end;min-height:96px}
 .inkp{display:block;background:url(art/ink.png) no-repeat;image-rendering:pixelated}
@@ -356,6 +389,7 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
         <div class="me"><div class="row"><span class="small" id="pName">You</span><span class="small" id="pTxt"></span></div><div class="bar"><i id="pHp"></i><b id="pLoss"></b></div><div class="pmeter" title="Parry meter"><i id="pMeter"></i></div></div>
         <div class="pots" id="pots"></div>
       </div>
+      <div class="small" id="keyHint">Hold the mouse button and draw · point at a spell to see its shape · Space drink · 1 2 3 potions · Esc pause · F full screen</div>
     </div></footer>
   </div>
 
@@ -402,6 +436,7 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
         <li>You hold one wand. Better ones are rare and turn up only in chests, and a wand you take is yours for good.</li>
         <li>Some rivals and every boss drop a locked chest, and from Year 2 there is one on the map. A chest only opens with Unlock, a map spell: once you learn it in Spell class it is always with you, takes no place in your spellbook and is not used in duels. Chests are the only place for boosts and rare things: a treasure that lasts the year, a wand or a pouch of ingredients.</li>
       </ul>
+      <div class="pbox" id="helpKeys"><b>Mouse and keys</b><br>Hold the left button and draw a shape anywhere. Point at a spell button to see its shape. Space: hold to drink. 1 2 3: pick a potion. Esc or P: pause.<br>Map: 1 2 or the arrows pick a room, Enter goes in, B bag, S spellbook, Esc menu. Everywhere: F full screen, Enter presses the main button.</div>
       <div class="guide" id="helpGuide"></div>
       <button class="big" id="helpBack">Back</button>
     </div>
@@ -427,7 +462,9 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
           <div class="grp"><h3>Potions</h3><div class="boxes" id="potList"></div></div>
           <div class="grp"><h3>Map spells</h3><div class="boxes" id="utilList"></div></div>
         </div>
+        <p id="roomInfo" class="pbox" hidden></p>
         <p id="boxInfo"></p>
+        <p class="small" id="mapKeys">Keys: 1 2 or the arrows pick a room, Enter goes in · B bag · S spellbook · Esc menu · F full screen</p>
         <div id="bookMore"></div>
       </aside>
     </div>
@@ -463,7 +500,7 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
     </div>
   </section>
 
-  <section class="scr" id="choice" hidden>
+  <section class="scr dim" id="choice" hidden>
     <div class="card wide">
       <div><div class="small" id="chK"></div><h1 id="chT"></h1></div>
       <p id="chP"></p>
@@ -474,7 +511,7 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
     </div>
   </section>
 
-  <section class="scr" id="lab" hidden>
+  <section class="scr dim" id="lab" hidden>
     <div class="card">
       <div><div class="small" id="labK"></div><h1 id="labT"></h1></div>
       <p id="labP"></p>
@@ -483,7 +520,7 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
     </div>
   </section>
 
-  <section class="scr" id="msg" hidden>
+  <section class="scr dim" id="msg" hidden>
     <div class="card">
       <div><div class="small" id="msgK"></div><h1 id="msgT"></h1></div>
       <p id="msgP"></p>
@@ -509,7 +546,9 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
     <div class="card wide">
       <h1>Test lab</h1>
       <p class="small">Duel anyone with any spells, potions and wand. Nothing here changes your year, ingredients or wand.</p>
+      <div class="prcols"><div class="prL">
       <h3>Rival</h3><div class="matgrid foes" id="prFoes"></div>
+      </div><div class="prR">
       <h3 id="prSpH">Spells</h3><div class="matgrid" id="prSpells"></div>
       <h3 id="prPoH">Potions</h3><div class="slotrow" id="prSlots"></div><div class="matgrid" id="prPots"></div>
       <h3>Wand</h3><div class="matgrid" id="prWands"></div>
@@ -517,6 +556,7 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
       <p class="small" id="prInfo"></p>
       <button class="big" id="prGo">Duel</button>
       <button class="ghost" id="prBack">Back to the title</button>
+      </div></div>
     </div>
   </section>
 
@@ -854,7 +894,7 @@ function newRun(y,book){
 // A year starts with the spells you know. When you know more than the spellbook holds, you pick which to bring.
 function startYear(y){
   wake();const Y=YEARS[y-1],known=duelOnly(META.known);
-  const go=book=>{newRun(y,book);msg('Glyphwick · Year '+y,Y.title,Y.story,showMap,'Open the map')};
+  const go=book=>{newRun(y,book);backdrop('hall');msg('Glyphwick · Year '+y,Y.title,Y.story,showMap,'Open the map')};
   if(known.length<=Y.slots){go(known);return}
   let sel=(META.book||[]).filter(id=>known.includes(id)).slice(0,Y.slots);for(const id of known)if(sel.length<Y.slots&&!sel.includes(id))sel.push(id);
   let last=null;const tell=id=>nameOf(id)+': '+SPELLS[id].desc+' '+SPELLS[id].how+', wait '+cdOf(id)+' s.';
@@ -1010,7 +1050,9 @@ inkImg.onload=replan;
 try{for(const w of [500,700])document.fonts.load(w+' 12px "QW Digits"','0123456789')}catch(e){}
 try{document.fonts.load(TAG_F).then(replan,()=>{})}catch(e){}
 try{document.fonts.load('24px "Jacquard 12"').then(replan,()=>{})}catch(e){}
-window.addEventListener('resize',()=>{if(screen==='title'&&HOME.g&&(HOME.g.W!==($('title').clientWidth>>1<<1)||HOME.g.H!==($('title').clientHeight>>1<<1)))startHome();const cvs=$('planCv');if(screen==='map'&&RUN&&cvs&&cvs.width!==planGeo().W)showMap()});
+window.addEventListener('resize',()=>{if(screen==='title'&&HOME.g&&(HOME.g.W!==($('title').clientWidth>>1<<1)||HOME.g.H!==($('title').clientHeight>>1<<1)))startHome();const cvs=$('planCv');if(screen==='map'&&RUN&&cvs&&cvs.width!==planGeo().W)showMap();else if(screen==='map'&&RUN)fitMap()});
+$('mapBox').addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&innerWidth>=900&&screen==='map'&&RUN)mapHover(e)});
+$('mapBox').addEventListener('pointerleave',()=>{const mi=$('mapBox').querySelector('.mapin');if(mi)mi.querySelectorAll('.node.hov').forEach(n=>n.classList.remove('hov'));$('roomInfo').hidden=true});
 function foot(x,y,way,k){
   const parts=way==='u'?[[0,0,6,6],[1,8,4,4]]:way==='d'?[[0,6,6,6],[1,0,4,4]]:way==='l'?[[0,0,6,6],[8,1,4,4]]:[[6,0,6,6],[0,1,4,4]];
   return '<div class="fp'+(k==null?'':' go')+'" style="left:'+x+'px;top:'+y+'px'+(k==null?'':';animation-delay:'+(k*0.32).toFixed(2)+'s')+'">'+parts.map(q=>'<i style="left:'+q[0]+'px;top:'+q[1]+'px;width:'+q[2]+'px;height:'+q[3]+'px"></i>').join('')+'</div>';
@@ -1061,6 +1103,13 @@ function drawHome(g){
   K.letters(W,H,t=>{t.font='24px "Jacquard 12",Georgia,serif';t.fillStyle=PL.ink;
     for(let i=0;i<n;i++){HOME_TOP[i].name.forEach((s,j)=>t.fillText(s,xs(i)+10,g.tTop+21+j*20));HOME_BOT[i].name.forEach((s,j)=>t.fillText(s,xs(i)+10,g.bTop+21+j*20))}
     if(g.hallFree)t.fillText('Great Hall',g.clX1+14,g.ctY1+30)});
+  // desktop (his review, 2026-12-07): the empty Great Hall beside the menu gets students on the left and creatures on the right
+  const cd=$('title').querySelector('.card');
+  if(W>=900&&cd&&inkImg.complete&&inkImg.naturalWidth){const base=g.cbY0-30,top=g.ctY1+50;
+    const grp=(x0,x1,ks)=>{const fs=ks.map(k=>INK[k]).filter(Boolean),sw=fs.reduce((a,f)=>a+f[1],0),gap=18;if(x1-x0<120||!fs.length)return;
+      const sc=Math.max(1,Math.min(3,Math.floor((x1-x0-gap*(fs.length-1))/sw),Math.floor((base-top)/Math.max(...fs.map(f=>f[2])))));
+      let x=Math.round((x0+x1)/2-(sw*sc+gap*(fs.length-1))/2);for(const f of fs){c.drawImage(inkImg,f[0],0,f[1],f[2],x,base-f[2]*sc,f[1]*sc,f[2]*sc);x+=f[1]*sc+gap}};
+    grp(g.clX1+24,cd.offsetLeft-24,['pip','odile','bram']);grp(cd.offsetLeft+cd.offsetWidth+24,g.crX0-24,['troll','wolf','drake'])}
 }
 function homeGraph(g){
   const N=[],A=(x,y,room)=>{N.push({x:ev(x),y:ev(y),room:!!room,nb:[]});return N.length-1},L=(a,b)=>{N[a].nb.push(b);N[b].nb.push(a)};
@@ -1179,6 +1228,27 @@ function unfoldMap(g,delay){
   unfoldEnd=done;box.addEventListener('pointerdown',done);
   unfoldT=setTimeout(()=>{f.remove();mi.classList.remove('folding');unfoldRaf=requestAnimationFrame(frame)},delay+1100);
 }
+// Desktop (his review, 2026-12-07): the map grows to fill the height (up to 1.6x), a room under the mouse is outlined and
+// described in the side panel, and keys: B bag, S spellbook, Esc menu, 1 2 (or the arrows) pick a room, Enter goes in.
+function fitMap(){const box=$('mapBox'),mi=box&&box.querySelector('.mapin');if(!mi)return;let s=1;
+  if(innerWidth>=900&&innerHeight>=600)s=Math.max(1,Math.min(1.6,(box.clientHeight-30)/mi.offsetHeight,(box.clientWidth-4)/mi.offsetWidth));
+  box._s=s;mi.style.transformOrigin='50% 0';mi.style.transform=s>1?'scale('+s.toFixed(3)+')':'';mi.style.marginBottom=s>1?Math.round((s-1)*mi.offsetHeight)+'px':''}
+function roomText(el){const r=+el.dataset.r,i=+el.dataset.i,n=RUN.rows[r]&&RUN.rows[r][i];if(!n)return '';const done=r<RUN.row&&RUN.picks[r]===i,rm=roomOf(n,r,done),d=n.foe&&FOE_DEFS[n.foe];
+  const what=n.t==='boss'?'Boss duel: '+d.name+'. '+(d.role||'')+'.':n.t==='duel'?(n.spar?'Practice duel: ':'Duel: ')+d.name+'. '+(d.role||'')+'.':n.t==='spell'?'Spell class: learn a new spell, yours for good.':n.t==='potion'?'Potions class: brew up to 2 potions.':n.t==='chest'?(knowsUnlock()?'A locked chest. Unlock opens it.':'A locked chest. It needs the Unlock spell.'):'Dorm: sleep and get half your health back.';
+  const st=done?'Done.':r===RUN.row?'Click to go in.':r<RUN.row?'You went the other way.':'Later: '+(r-RUN.row)+' step'+(r-RUN.row>1?'s':'')+' ahead.';
+  return '<b>'+rm.name.join(' ')+'</b><br>'+what.replace('. .','.')+' <span class="small">'+st+'</span>'}
+function mapHover(e){const mi=$('mapBox').querySelector('.mapin');if(!mi)return;let hit=null;
+  for(const n of mi.querySelectorAll('.node')){const b=n.getBoundingClientRect();if(e.clientX>=b.left&&e.clientX<=b.right&&e.clientY>=b.top&&e.clientY<=b.bottom){hit=n;break}}
+  mi.querySelectorAll('.node.hov').forEach(n=>{if(n!==hit)n.classList.remove('hov')});const info=$('roomInfo');
+  if(!hit){info.hidden=true;return}hit.classList.add('hov');info.innerHTML=roomText(hit);info.hidden=false}
+function mapKey(e){const k=e.key;
+  if(k==='Escape'){pauseCard('map');return true}
+  if(k==='b'||k==='B'){openBag();return true}
+  if(k==='s'||k==='S'){openBook();return true}
+  const open=[...document.querySelectorAll('#mapBox .node.open')];if(!open.length)return false;
+  let pick=null;if(k==='1'||k==='ArrowLeft')pick=open[0];else if(k==='2'||k==='ArrowRight')pick=open[1]||open[0];else if(k==='Enter')pick=open.find(n=>n.classList.contains('hov'))||(open.length===1?open[0]:null);
+  if(pick){if(k==='Enter'||open.length===1)pick.click();else{open.forEach(n=>n.classList.toggle('hov',n===pick));const info=$('roomInfo');info.innerHTML=roomText(pick).replace('Click to go in.','Press Enter to go in.');info.hidden=false}return true}
+  return false}
 function showMap(){
   if(unfoldEnd)unfoldEnd();show('map');
   const g=planGeo(),rows=RUN.rows,{W,H,M,yt}=g,RH=PL.RH,box=$('mapBox'),amb=ambushHere();
@@ -1188,7 +1258,7 @@ function showMap(){
     const label=type==='duel'||type==='boss'?(FOE_DEFS[n.foe].short||FOE_DEFS[n.foe].name.split(' ')[0]):type==='spell'?'Spell class':type==='potion'?'Potions class':type==='chest'?(knowsUnlock()?'Chest':'Chest · needs Unlock'):'Dorm';
     const aria=(type==='duel'||type==='boss'?'Duel: '+FOE_DEFS[n.foe].name:label)+(done?', done':open?', open':', locked');
     const tagged=rm.who&&r>=RUN.row;
-    h+='<button class="node'+(type==='boss'?' boss':'')+(done?' done':open?' open':'')+'" data-i="'+i+'" data-t="'+type+'" style="left:'+x0+'px;top:'+yt(r)+'px;width:'+(x1-x0)+'px;height:'+RH+'px" aria-label="'+aria+'"'+(open?'':' disabled')+'></button>'+(tagged?'':'<div class="sub'+(r<RUN.row&&!done?' off':'')+'" style="left:'+(x0+8)+'px;top:'+(yt(r)+(row.length>1&&rm.name.length<2?24:50))+'px">'+rm.sub+'</div>')}));
+    h+='<button class="node'+(type==='boss'?' boss':'')+(done?' done':open?' open':'')+'" data-i="'+i+'" data-r="'+r+'" data-t="'+type+'" style="left:'+x0+'px;top:'+yt(r)+'px;width:'+(x1-x0)+'px;height:'+RH+'px" aria-label="'+aria+'"'+(open?'':' disabled')+'></button>'+(tagged?'':'<div class="sub'+(r<RUN.row&&!done?' off':'')+'" style="left:'+(x0+8)+'px;top:'+(yt(r)+(row.length>1&&rm.name.length<2?24:50))+'px">'+rm.sub+'</div>')}));
   // you stand in the passage beside the last room you were in (at the entrance before the first)
   const here=RUN.row?yt(RUN.row-1)+30:g.bot-2,T=yt(RUN.row);let side=1;
   for(let y=g.bot-6;y>here+14;y-=14){h+=foot(M-6+5*side,y,'u');side=-side}
@@ -1206,7 +1276,7 @@ function showMap(){
   $('mapStep').textContent='Step '+(RUN.row+1)+' of '+rows.length;
   $('mapHp').textContent=RUN.hp+' / '+RUN.maxHp;$('mapHpBar').style.width=(RUN.hp/RUN.maxHp*100)+'%';
   paintBoxes();paintBag();
-  box.scrollTop=Math.max(0,T+RH/2-box.clientHeight/2);
+  fitMap();box.scrollTop=Math.max(0,(T+RH/2)*(box._s||1)-box.clientHeight/2);
   if(!RUN.unfolded&&RUN.row===0){RUN.unfolded=1;save();if(!calm)unfoldMap(g,$('letter').querySelector('.card.fold')?860:0)}
 }
 // The little boxes under the map: the spells of the spellbook, room for three potions, and the map spells (Unlock; more later).
@@ -1338,11 +1408,13 @@ function enterNode(i){
   wake();RUN.cur=i;const n=RUN.rows[RUN.row][i],amb=ambushHere();
   if(amb){introScreen(amb,true);return}
   if(n.t==='duel'||n.t==='boss')introScreen(n.foe);
-  else if(n.t==='spell')spellClass();
-  else if(n.t==='potion')potionClass(2);
-  else if(n.t==='chest')chestNode();
-  else{const heal=Math.min(RUN.maxHp-RUN.hp,Math.ceil(RUN.maxHp/2));RUN.hp+=heal;msg('Dorm','A good night\'s sleep',heal?'You wake up rested. +'+heal+' health.':'You were already at full health, but the bed was nice.',nextNode)}
+  else if(n.t==='spell'){backdrop('class');spellClass()}
+  else if(n.t==='potion'){backdrop('cellar');potionClass(2)}
+  else if(n.t==='chest'){backdrop(YEAR_BG[RUN.year-1]||'hall');chestNode()}
+  else{backdrop('hall');const heal=Math.min(RUN.maxHp-RUN.hp,Math.ceil(RUN.maxHp/2));RUN.hp+=heal;msg('Dorm','A good night\'s sleep',heal?'You wake up rested. +'+heal+' health.':'You were already at full health, but the bed was nice.',nextNode)}
 }
+// Class, dorm and chest screens show their room behind the card, dimmed, with no rival (his desktop review, 2026-12-07).
+function backdrop(id){S.bg=id;S.noFoe=1;S.shots=[];S.parts=[];S.floats=[];S.lane=[]}
 function nextNode(){RUN.picks[RUN.row]=RUN.cur;RUN.row++;if(RUN.row>=RUN.rows.length){endRun(true);return}save();showMap()}
 function endRun(win){
   clearRun();const y=RUN.year,Y=YEARS[y-1],next=win&&y<BUILT?y+1:null;
@@ -1700,7 +1772,9 @@ function drawArt(c,A,row,fr,x,y,s,o){
     g.drawImage(A.img,sx,sy,64,64,0,0,64,64);g.globalCompositeOperation='source-atop';g.fillStyle=o.flash?'rgba(255,255,255,.9)':'rgba(159,217,245,.62)';g.fillRect(0,0,64,64);src=t;sx=sy=0}
   const sm=c.imageSmoothingEnabled;c.imageSmoothingEnabled=false;c.drawImage(src,sx,sy,64,64,Math.round(x-32*s+(o.shk||0)),Math.round(y-A.g*s+(o.dy||0)),64*s,64*s);c.imageSmoothingEnabled=sm;
 }
-const PX=()=>Math.max(4,Math.floor(Math.min(W*0.5/16,H*0.3/22)));
+const FINE=matchMedia('(pointer:fine)');
+const WIDE=()=>W>=900&&H>=600&&W>H*1.2;   // desktop: the rival is drawn bigger (his desktop review, 2026-12-07)
+const PX=()=>Math.max(4,Math.floor(Math.min(W*0.5/16,H*(WIDE()?0.36:0.3)/22)));
 function foePos(){const px=PX();const w=16*px,h=22*px;return {x:Math.round(W/2-w/2),y:Math.round(H*0.47-h),w,h,px}}
 const foePose=()=>{const e=S.e;return {wk:e.st==='wind'&&e.spell?1-Math.max(0,e.t)/e.windMax:0,fl:e.flick>0?e.flick/0.22:0}};
 const tipPos=out=>{const f=foePos(),d0=S.e.def,ps=foePose(),A=artOf(d0);let t;if(out)ps.fl=1;   // out: where an attack leaves from, whatever the pose is right now
@@ -1755,7 +1829,7 @@ function blankDuel(foe,up){
     e:{def:d,hp:d.hp,pots:(d.pots||[]).slice(),read:0,bark:0,quick:0,st:'idle',t:1.2,spell:null,windMax:1,flash:0,guard:0,frozen:0,asleep:false,slow:0,burn:0,burnT:0,flick:0,brace:false},
     shots:[],pend:[],parts:[],fx:[],floats:[],lane:[],said:[],cds:{},stroke:null,trail:null,ghost:null,shake:0,red:0,gust:0,drink:null,recent:[],cast:0,castCol:'#f0d9a0'};
 }
-S=blankDuel('vell');
+S=blankDuel('vell');S.noFoe=1;S.bg='hall';
 function startDuel(foe,ambush){
   wake();SHIELD=0.7+(has('shield')?0.3:0)+(wandIs('birch')?0.15:0);PERFECT=0.32+(has('shield')?0.1:0)+(wandIs('birch')?0.08:0);const nd=RUN.rows[RUN.row][RUN.cur];S=blankDuel(foe,ambush?1+0.15*(RUN.year-1):nd&&nd.foe===foe?nd.up:1);S.ambush=!!ambush;S.bg=placeOf(foe,!!ambush,nd);S.phase='count';S.count=3.2;for(const id of RUN.book)S.cds[id]=0;
   $('eName').textContent=S.e.def.name;renderHud();$('coach').hidden=true;
@@ -1791,7 +1865,7 @@ function tutTick(dt){
 }
 function renderHud(){
   $('slots').innerHTML=RUN.book.map(id=>'<button class="slot pbox" data-k="'+id+'" aria-label="'+SPELLS[id].name+': '+SPELLS[id].how+'. Tap to see the shape">'+duo(id)+nameOf(id)+'<i class="cd"></i><b class="n"></b></button>').join('');
-  $('slots').querySelectorAll('.slot').forEach(b=>b.onclick=()=>{S.ghost={k:b.dataset.k,t:1.6}});
+  $('slots').querySelectorAll('.slot').forEach(b=>{b.onclick=()=>{S.ghost={k:b.dataset.k,t:1.6}};b.onmouseenter=()=>{if(FINE.matches)S.ghost={k:b.dataset.k,t:1.6}}});   // a mouse shows the shape on hover
   $('pots').innerHTML=[0,1,2].map(i=>{const p=RUN.potions[i];return p?'<button class="pot pbox" data-i="'+i+'" aria-label="'+potLine(p)+'">'+pic(p.k)+'<b>'+POTIONS[p.k].short+'</b></button>':'<span class="pot0"></span>'}).join('');
   $('pots').querySelectorAll('.pot').forEach(b=>b.onclick=()=>openPotion(+b.dataset.i));
 }
@@ -2079,12 +2153,18 @@ document.addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey)return;
   if(e.key==='Escape'&&!$('bag').hidden){closeBag();return}
   if(e.key==='Escape'&&!$('book').hidden){closeBook();return}
+  if(e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+  if(e.key==='f'||e.key==='F'){toggleFull();return}
+  if(screen==='map'&&RUN&&$('bag').hidden&&$('book').hidden&&mapKey(e)){e.preventDefault();return}
   if(e.key==='Escape'||e.key==='p'||e.key==='P'){if(screen==='duel')setPause(true);else if(screen==='pause')setPause(false);return}
+  if(e.key==='Enter'&&screen!=='duel'&&screen!=='title'&&screen!=='map'&&!(document.activeElement&&document.activeElement.tagName==='BUTTON')){const b=$(screen)&&[...$(screen).querySelectorAll('button.big')].find(x=>x.offsetParent&&!x.disabled);if(b){e.preventDefault();b.click()}return}
   if(screen!=='duel')return;
   if(e.key===' '){e.preventDefault();if(!S.drink&&RUN.potions.length)openPotion(0);holding=true}
   else if(e.key>='1'&&e.key<='3')openPotion(+e.key-1);
 });
 document.addEventListener('keyup',e=>{if(e.key===' ')holding=false});
+// F: full screen on desktop (his review, 2026-12-07). Phones without the Fullscreen API simply ignore it.
+function toggleFull(){try{if(document.fullscreenElement)document.exitFullscreen();else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen()}catch(e){}}
 
 function update(dt){
   for(const p of S.parts){p.t-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=0.94;p.vy*=0.94}
@@ -2258,7 +2338,7 @@ function drawStroke(pts,col,alpha,width){
 function draw(){
   ctx.setTransform(DPR,0,0,DPR,0,0);ctx.save();
   if(S.shake>0)ctx.translate((Math.random()-0.5)*16*S.shake,(Math.random()-0.5)*16*S.shake);
-  drawArena();ctx.save();ctx.translate(-AR.cam*8,0);drawFoe();ctx.restore();if(screen==='duel'||screen==='pause')drawMyWand();drawShots();drawFx();drawGhost();
+  drawArena();if(!S.noFoe){ctx.save();ctx.translate(-AR.cam*8,0);drawFoe();ctx.restore()}if(screen==='duel'||screen==='pause')drawMyWand();drawShots();drawFx();drawGhost();
   for(const p of S.parts){ctx.globalAlpha=Math.min(1,p.t*2);ctx.fillStyle=p.col;if(p.star){const k=p.s*(Math.sin(p.t*28+p.ph)>-0.2?1:0.6)|0,x=p.x|0,y=p.y|0;ctx.fillRect(x-k,y,k*3,k);ctx.fillRect(x,y-k,k,k*3)}else ctx.fillRect(p.x,p.y,p.s,p.s)}ctx.globalAlpha=1;
   if(S.trail)drawStroke(S.trail.pts,S.trail.col,S.trail.t/0.45,6);
   if(S.stroke)drawStroke(S.stroke,'#fff4dc',1,6);

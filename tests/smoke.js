@@ -439,10 +439,21 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   const mapR=await d.locator('#mapBox').boundingBox(),side=await d.locator('.side').boundingBox();
   ok(side.x>=mapR.x+mapR.width&&await d.isVisible('#bookMore .d')&&await d.locator('.side .bx').count()===6,'desktop: the boxes and the spellbook sit beside the map, with descriptions');
   await d.screenshot({path:path.join(__dirname,'shot-desktop-map.png')});
+  // desktop review (2026-12-07): the map grows, a room under the mouse is described, keys open the bag, book and menu
+  ok(await d.evaluate(()=>(document.getElementById('mapBox')._s||1)>1.05&&/scale/.test(document.querySelector('#mapBox .mapin').style.transform)),'desktop: the map grows to fill the height');
+  {const nb=await d.locator('#mapBox .node[data-r="2"]').first().boundingBox();await d.mouse.move(nb.x+nb.width/2,nb.y+nb.height/2);
+   ok(await d.evaluate(()=>!document.getElementById('roomInfo').hidden&&/steps? ahead/.test(document.getElementById('roomInfo').textContent)&&document.querySelectorAll('.node.hov').length===1),'desktop: pointing at a room outlines it and says what is in it');}
+  await d.keyboard.press('b');await d.waitForTimeout(300);const kb=await d.evaluate(()=>!document.getElementById('bag').hidden);await d.keyboard.press('Escape');await d.waitForTimeout(700);
+  await d.keyboard.press('s');await d.waitForTimeout(300);const ks=await d.evaluate(()=>!document.getElementById('book').hidden);await d.keyboard.press('Escape');await d.waitForTimeout(700);
+  await d.keyboard.press('Escape');await d.waitForTimeout(300);const km=await d.evaluate(()=>__qw.screen==='pause');await d.keyboard.press('Escape');await d.waitForTimeout(300);
+  ok(kb&&ks&&km&&await d.evaluate(()=>__qw.screen==='map'),'desktop: B opens the bag, S the spellbook, Esc the menu and back');
+  ok(await d.isVisible('#mapKeys'),'desktop: the map lists its keys');
   await d.click('.node.open');await d.click('#inGo');
   await d.waitForFunction(()=>__qw.S.phase==='fight',null,{timeout:8000});
   const hudW=(await d.locator('.bot .in').boundingBox()).width;
-  ok(hudW<=720,'desktop: the duel bars are at most 720 px wide ('+hudW+')');
+  ok(hudW<=1080&&hudW>720,'desktop: the duel bars are wider, at most 1080 px ('+hudW+')');
+  ok(await d.isVisible('#keyHint'),'desktop: the duel shows its keys under the bars');
+  {const sb=await d.locator('.slot[data-k="parry"]').boundingBox();await d.mouse.move(sb.x+10,sb.y+10);ok(await d.evaluate(()=>__qw.S.ghost&&__qw.S.ghost.k==='parry'),'desktop: pointing at a spell button shows its shape');}
   await d.mouse.move(720,620);await d.mouse.down();await d.mouse.move(720,420,{steps:5});await d.mouse.up();
   ok(await d.evaluate(()=>__qw.S.cds.spark>0),'desktop: the mouse draws spells');
   await d.waitForFunction(()=>__qw.S.shots.some(s=>s.own==='foe'&&s.t>0.6),null,{timeout:20000});
