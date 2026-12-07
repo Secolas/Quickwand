@@ -150,6 +150,26 @@ His words: "change roguelike to maze, many ways to arrive or find the final boss
 - The famous school map and its footsteps stay borrowed only as an idea: no names, script or wording from it.
 - Open: whether bosses can also wander; whether a year can be left early; how the step counter on the header becomes the candle.
 
+### Forest paths with wild creatures (his idea, 2026-12-07, for when the map becomes a maze)
+
+Inspired by creature-catching games (random meetings in tall grass) and by fantasy action RPGs (a group of small enemies you switch between, a warning before each attack). Only the ideas are borrowed: our own creatures, art and names.
+
+- **What the player sees:** some corridors of the maze are forest paths. They are a shortcut toward the goal, but every step on them can start a fight with wild creatures, at random, sometimes twice on the same path. Most are small (rats, bats, sprites); now and then a strong one.
+- **The fight:** 2 or 3 creatures at once. Each shows its face in a row at the top; tap a face (or swipe left or right) to aim at that creature. Your spells hit the one you aim at.
+- **Sensing an attack:** before a creature strikes, its face and an arrow flash (the "sense" warning), so you know whom to parry and when, even if you are aiming at another one.
+- **Rewards:** ingredients and coins, less than a duel; strong ones drop more. You can always go the long way round, with no fights.
+- **To decide:** how often a step starts a fight (first guess 1 in 4), whether you can flee (costs health), and whether forest creatures can be dodgers (they already dodge instead of parrying).
+- **To build:** forest tiles on the maze; an encounter roll per step; a group duel (several rivals, an aim, one health bar each, the "sense" warning); 4 to 6 small creatures and 1 or 2 strong ones (PixelLab, following `docs/art-guide.md`).
+
+### Wand motion guide (his idea, 2026-12-07)
+
+He shared two fan charts of wand motions from a famous wizard series. Only the idea is borrowed: a guide page that shows how to draw every spell. Their spell names, their pairing of a motion with an effect, and the charts' look are never copied.
+
+- **What the player sees:** a "Wand motions" page in the spellbook. It is a paper chart grouped by year, like the run: each spell you know shows its stroke in ink, with a dot where you start and an arrowhead where you finish, and its name and one line about it under it. Spells you have not learned yet show as a blank, dashed box with "Year 3", so you know there are more to find. Tapping a stroke plays it being drawn, slowly, and you can trace it to practise (the test lab tracer already does this).
+- **Same style everywhere:** the strokes on the chart are the ones on your spell buttons, on the rivals' boxes and in the class where you learn a spell (`art/shapes-ink.png`).
+- **New spells need new strokes.** We have 10 (`SHAPE_IDS`: up, down, side, V, caret, zigzag, L, triangle, circle, spiral). New spells from the roadmap (Finisher, Disarm, Cleanse, Shatter and more) need our own strokes, chosen for how well the recognizer tells them apart, not copied from any chart. Candidates to test: a loop (an "e"), an S, an M, two short lines, a hook (a "J"), a figure eight, a square, a wave. First check each one with `tests/rec.js` against the current 10 (no mix-ups), then give it to a spell.
+- **To build:** the chart page (`#bookMore` or a new tab in the spellbook); a start dot and arrow on each stroke picture; the dashed boxes for spells not learned yet; new strokes in `recognize()` and `art/shapes-ink.png` one at a time, each with its rec test.
+
 ## C. Later
 
 - Creatures class: a search for a familiar, one kept per run (owl shows the next spell, toad takes a hit, fox boosts fire).

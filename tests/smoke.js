@@ -18,7 +18,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   // after a boss: what it drops (ingredients, no chest), then the end screen
   const bossEnd=async()=>{await scr('choice');const r={loot:await p.locator('#chCards [data-kind=loot]').count(),chest:await p.locator('#chCards [data-kind=boon], #chCards [data-kind=wand]').count(),skip:await p.textContent('#chSkip')};
     await p.click('#chSkip');await scr('end');return r};
-  const win=async()=>{await E(()=>{const S=__qw.S;S.e.def.par=0;S.e.hp=1;S.e.st='idle';S.e.t=9;S.shots=[];S.pend=[];for(const k in S.cds)S.cds[k]=0;S.p.sleep=0;S.p.riposte=0});
+  const win=async()=>{await E(()=>{const S=__qw.S;S.e.def.par=0;S.e.def.dodge=0;S.e.hp=1;S.e.st='idle';S.e.t=9;S.shots=[];S.pend=[];for(const k in S.cds)S.cds[k]=0;S.p.sleep=0;S.p.riposte=0});
     const id=await E(()=>__qw.RUN.book.find(k=>__qw.SPELLS[k].dmg>0));await shape(await E(i=>__qw.SPELLS[i].shape,id))};
 
   ok(await p.isVisible('#title')&&!(await p.isVisible('#contBtn')),'title shows, with no Continue on a fresh start');
@@ -241,16 +241,27 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   ok(ty.moves>=2&&ty.icons===ty.moves,'every attack is listed with its picture');
   await p.screenshot({path:path.join(__dirname,'shot-phone-weak.png')});
   await p.click('#inGo');await fight();
-  await E(()=>{const S=__qw.S;S.p.hp=S.p.max=999;S.e.st='idle';S.e.t=30});
+  ok(await E(()=>!!document.querySelector('#eSp .eslot[data-k=dodge]')&&!document.querySelector('#eSp .eslot[data-k=parry]')),'a creature shows a dodge icon under its health, not a parry');
+  await E(()=>{const S=__qw.S;S.p.hp=S.p.max=999;S.e.st='idle';S.e.t=30;S.e.def.dodge=0});
   await shape('caret');await p.waitForFunction(()=>__qw.S.said.includes('Resists fire'),null,{timeout:3000});
   ok(await E(()=>__qw.S.e.burn===0&&__qw.S.e.hp===12),'fire hardly works on the Cinder Imp: no burn, no damage');
   await shape('v');await p.waitForFunction(()=>__qw.S.e.st==='frozen',null,{timeout:3000});
   ok(await E(()=>__qw.S.e.hp===10&&__qw.S.e.frozen>3),'ice is its weakness: double damage and a longer freeze');
+  await E(()=>{const S=__qw.S;S.e.st='idle';S.e.frozen=0;S.e.t=30;S.e.def.dodge=1;S.e.dgNext=0;S.cds.spark=0});const ih=await E(()=>__qw.S.e.hp);
+  await shape('up');await p.waitForFunction(()=>__qw.S.said.includes('Dodged'),null,{timeout:3000});
+  ok(await E(h=>__qw.S.e.hp===h&&__qw.S.e.dodged===1,ih),'a creature can dodge a Spark: no damage, "Dodged"');
+  await E(()=>{__qw.S.e.def.dodge=0.3});
   ok(await E(()=>!!document.querySelector('#eFx .ty.ice')&&!!document.querySelector('#eFx .ty.fire')),'the type badges stay on screen during the fight');
   await p.screenshot({path:path.join(__dirname,'shot-phone-weak2.png')});
   await E(()=>__qw.open('duel','pip'));await scr('intro');
-  ok(!(await p.isVisible('#inTypes'))&&await p.locator('#inMoves li .px').count()>=1,'students and teachers have no weakness, and their spells show pictures');
+  ok(!(await p.isVisible('#inTypes'))&&await p.locator('#inMoves li .sh, #inMoves li .pxi').count()>=2,'students and teachers have no weakness, and their spells show ink pictures');
   ok(await E(()=>!document.querySelector('#inMoves li [data-k]')&&![...document.querySelectorAll('#inMoves b')].some(b=>b.textContent==='Parry')&&!__qw.FOE_DEFS.pip.par&&!__qw.FOE_DEFS.troll.par),'Pip and the creatures never parry');
+  ok((await p.locator('#inMoves b').allTextContents()).slice(0,2).join()==='Spark,Two sparks','Pip, a first-year, only knows Spark (two at once when hurt)');
+  await p.click('#inGo');await fight();await E(()=>{__qw.S.p.hp=__qw.S.p.max=999});
+  await p.waitForFunction(()=>__qw.S.shots.some(s=>s.own==='foe'),null,{timeout:8000});
+  ok(await E(()=>{const s=__qw.S.shots.find(s=>s.own==='foe');return s.k==='spark'&&s.dmg===1&&Math.abs(s.travel-__qw.SPELLS.spark.travel)<0.01}),'Pip\'s Spark is like yours: 1 damage, the same flight time');
+  ok(await E(()=>[...document.querySelectorAll('#eSp .eslot')].map(i=>i.dataset.k).join()==='spark'&&!!document.querySelector('#eSp .eslot .sh')),'his spells show under his health as boxes like yours, Spark with its stroke');
+  ok(await E(()=>__qw.S.e.cds.spark>0),'and his Spark recharges after he casts it, like yours');
   // stronger rivals parry: a circle with the wand; it only blocks, never sends the spell back
   await E(()=>{__qw.RUN.book=['spark','parry','storm'];__qw.open('duel','odile')});await scr('intro');
   ok([...await p.locator('#inMoves b').allTextContents()].includes('Parry'),'Odile shows Parry among her moves');
@@ -332,7 +343,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   await p.click('#inGo');await fight();
   await E(()=>{const S=__qw.S;S.p.hp=S.p.max=999;S.e.st='guard';S.e.guard=6;S.e.ward=false});
   await shape('ell');ok(await E(()=>__qw.S.e.st==='guard'&&!__qw.S.cds.unlock)&&await p.locator('#slots .slot[data-k=unlock]').count()===0&&await p.locator('#slots .slot').count()===4&&await p.locator('#pots .pot0').count()+await p.locator('#pots .pot').count()===3,'map spells are not in the duel: no Unlock box, drawing the L does nothing, and there are three potion boxes');
-  await E(()=>{__qw.S.e.st='idle';__qw.S.e.t=30;__qw.S.cds.spark=0});const eh=await E(()=>__qw.S.e.hp);
+  await E(()=>{__qw.S.e.st='idle';__qw.S.e.t=30;__qw.S.cds.spark=0;__qw.S.e.def.dodge=0});const eh=await E(()=>__qw.S.e.hp);
   await shape('up');await p.waitForFunction(h=>__qw.S.e.hp<h,eh,{timeout:3000});
   ok(await E(h=>__qw.S.e.hp===h-2,eh),'the Charged wand treasure adds 1 damage to Spark');
   await E(()=>{__qw.META.wand='oak';__qw.S.cds.spark=0});
@@ -457,7 +468,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   {const sb=await d.locator('.slot[data-k="parry"]').boundingBox();await d.mouse.move(sb.x+10,sb.y+10);ok(await d.evaluate(()=>__qw.S.ghost&&__qw.S.ghost.k==='parry'),'desktop: pointing at a spell button shows its shape');}
   await d.mouse.move(720,620);await d.mouse.down();await d.mouse.move(720,420,{steps:5});await d.mouse.up();
   ok(await d.evaluate(()=>__qw.S.cds.spark>0),'desktop: the mouse draws spells');
-  await d.waitForFunction(()=>__qw.S.shots.some(s=>s.own==='foe'&&s.t>0.6),null,{timeout:20000});
+  await d.waitForFunction(()=>__qw.S.shots.some(s=>s.own==='foe'&&s.t>s.travel*0.6),null,{timeout:20000});
   await d.screenshot({path:path.join(__dirname,'shot-desktop-duel.png')});
 
   // the home plan with rivals in their rooms, and the letter that opens and folds between menus (motion on)
@@ -578,9 +589,9 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
     // a spell sent back by a parry is blocked by the rival's Shield and never breaks it (his rule, 2026-12-07)
     S.shots.length=0;e.st='guard';e.guard=9;e.ward=false;const eh=e.hp;S.shots.push({own:'me',k:'reflect',t:0.38,travel:0.4,dmg:6,col:'#f80',core:'#fff',rally:0});run(6);r.shield=e.st==='guard'&&e.hp===eh&&!S.shots.length;
     // three parries in a row: the next attack is spread too wide for one parry
-    S.shots.length=0;e.st='idle';e.frozen=0;e.t=0;e.read=3;run(2);r.read=e.st==='wind'&&e.spell==='twin'&&e.wide;
+    S.shots.length=0;e.st='idle';e.frozen=0;e.t=0;e.read=3;run(2);r.read=e.st==='wind'&&e.spell==='spark2'&&e.wide;
     // badly hurt, the rival drinks a healing potion
-    e.st='idle';e.spell=null;e.wide=false;e.t=0;e.hp=4;e.pots=['heal'];run(240,()=>e.st==='drink');r.drinks=e.st==='drink';S.shots.length=0;S.pend.length=0;run(120,()=>e.st!=='drink');r.healed=e.hp>4&&e.pots.length===0;
+    e.st='idle';e.spell=null;e.wide=false;e.t=0;e.hp=4;e.pots=['heal'];run(600,()=>e.st==='drink');r.drinks=e.st==='drink';S.shots.length=0;S.pend.length=0;run(120,()=>e.st!=='drink');r.healed=e.hp>4&&e.pots.length===0;
     // a hit while drinking spills it
     e.st='drink';e.drinkK='heal';e.t=e.drinkMax=1.3;e.pots=['heal'];S.cds.spark=0;Q.cast('spark');run(120,()=>e.st!=='drink');r.spilt=e.spilt===1&&e.pots.length===0;
     // Ironbark tonic: your hits do half
