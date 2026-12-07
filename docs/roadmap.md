@@ -8,7 +8,7 @@ Last updated 2026-12-07.
 
 ## Intro and name (built 2026-12-07, see CLAUDE.md)
 
-- **A school badge for Glyphwick** (his request, 2026-12-07: "the lantern covered by thorns, in the centre of sea water"; all three halls in one). Candidates side by side, numbered, in `docs/review/school-badges.png` (raw files `art/raw/emblem/lthorn_*`, `lthorn_shield_*`, `mix_*`, `school*_*.png`). Waiting for his pick and where to use it: the loading screen, the letters, the end of the year.
+- **The school badge** (his pick, 2026-12-07: #12, the three halls together over an open book, `art/badge.png`). Shown when Wren welcomes you. Still to place: the loading screen, the letters, the end of each year.
 - Next ideas, not built: the signature on the "You" banner of the title plan and the run map, and on the end-of-year page; the welcome map inking itself room by room like the run's first map; a typed name for screen readers.
 
 ## Z. Base spell review, Years 3 to 7 (to do)

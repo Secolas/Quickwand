@@ -289,7 +289,7 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
 #imap{position:absolute;left:50%;top:max(4%,env(safe-area-inset-top,0px));transform:translateX(-50%);opacity:0;pointer-events:none;filter:drop-shadow(0 6px 0 rgba(0,0,0,.35))}
 #imap.on{opacity:1}#imap .fold3{top:0;height:100%}#boot:has(#imap.on) #iscene{filter:brightness(.55)}
 #igift{position:absolute;left:50%;top:12%;display:flex;align-items:flex-end;justify-content:center;gap:4px;transform:translateX(-50%) scale(.3);opacity:0;pointer-events:none;filter:drop-shadow(0 6px 0 rgba(0,0,0,.35))}
-#igift.pop{animation:igift .6s cubic-bezier(.3,1.6,.5,1) forwards}#igift .px{--s:160px}#igift .bagpic.big{width:132px;height:156px}
+#igift.pop{animation:igift .6s cubic-bezier(.3,1.6,.5,1) forwards}#igift .px{--s:160px}#igift .bagpic.big{width:132px;height:156px}#igift .gbadge{width:160px;height:160px;image-rendering:pixelated}
 #igift .gpot{position:absolute;left:50%;top:-30px;margin-left:-36px;opacity:0;animation:gpot .5s 1s cubic-bezier(.3,1.6,.5,1) forwards}#igift .gpot .px{--s:72px}
 @keyframes igift{to{opacity:1;transform:translateX(-50%) scale(1)}}@keyframes gpot{from{opacity:0;transform:translateY(60px)}to{opacity:1;transform:translateY(-40px)}}
 #ipbook{position:absolute;left:50%;top:0;margin-left:-144px;width:288px;height:288px;image-rendering:pixelated;opacity:0;pointer-events:none;transition:opacity .4s}
@@ -2784,7 +2784,8 @@ async function practice(id,pg){
 async function welcome(){
   const el=$('boot');BOOT.bg=new Image();BOOT.bg.src='art/bg/class.png';sceneSize();BOOT.scene=true;BOOT.in=performance.now()+400;requestAnimationFrame(sceneDraw);
   el.classList.add('scene');await iwait(1100);el.classList.add('talk');
-  await wrenSay('Ah, there you are. Welcome to Glyphwick Academy.');
+  // the school badge (his pick, 2026-12-07: #12 of docs/review/school-badges.png, the three halls on an open book) pops up above her
+  giftShow('<img class="gbadge" src="art/badge.png" alt="The Glyphwick badge">');await wrenSay('Ah, there you are. Welcome to Glyphwick Academy.');giftShow();
   await wrenSay('I am Wren, head of this school. Here you learn to duel with a wand: draw a spell\'s shape faster than your rival, and it flies.');
   // the halls, each told as the kind of student it suits (his note, 2026-12-07), then the choice shows what each one does
   $('iembRow').querySelectorAll('i').forEach(i=>i.innerHTML='');el.classList.add('emb');
@@ -2820,7 +2821,7 @@ async function welcome(){
 }
 async function bootLoad(first){   // the logo and a slow loading bar; later visits can tap to skip it
   const el=$('boot'),bar=$('ibarI'),tip=$('iloadT');el.classList.add('on','load');
-  const want=['art/book.png','art/logo.png','art/emblems.png','art/bg/class.png','art/wren.png','art/ink.png','art/items.png','art/paper.png'];let done=0;
+  const want=['art/book.png','art/logo.png','art/emblems.png','art/badge.png','art/bg/class.png','art/wren.png','art/ink.png','art/items.png','art/paper.png'];let done=0;
   const all=want.map(s=>new Promise(r=>{const im=new Image();im.onload=im.onerror=()=>{done++;r()};im.src=s})).concat([document.fonts.load('30px "QW Script"'),document.fonts.load('46px "Jacquard 12"')].map(p=>p.catch(()=>{})));
   const tips=['Lighting the candles','Polishing the wands','Dusting the spellbooks','Unrolling the maps','Opening the doors'];
   let skip=false;if(!first)el.onclick=()=>{skip=true};
