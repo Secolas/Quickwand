@@ -23,7 +23,11 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
 
   ok(await p.isVisible('#title')&&!(await p.isVisible('#contBtn')),'title shows, with no Continue on a fresh start');
   ok(await p.locator('.yr').count()===7&&await p.locator('.yr:disabled').count()===6,'the title shows 7 years, and only Year 1 is open');
-  await p.click('#newBtn');await scr('msg');
+  await p.click('#newBtn');await scr('choice');
+  const hl=await p.evaluate(()=>({n:document.querySelectorAll('#chCards [data-kind="hall"]').length,t:document.getElementById('chT').textContent,names:[...document.querySelectorAll('#chCards [data-kind="hall"] b')].map(b=>b.textContent).join(),crest:document.querySelectorAll('#chCards .crest').length}));
+  ok(hl.n===3&&hl.t==='Pick your hall'&&hl.names==='Lantern Hall,Tide Hall,Thorn Hall'&&hl.crest===3,'a new student first picks a hall, each with its crest '+JSON.stringify(hl));
+  await p.click('#chCards [data-kind="hall"]:last-child');await scr('msg');
+  ok(await E(()=>__qw.META.hall==='thorn'),'the hall is kept');
   ok((await p.textContent('#msgT'))==='First year','starting a year shows its story');
   await p.click('#msgBtn');await scr('map');
   ok(await E(()=>__qw.RUN.book.join()==='spark,parry'&&__qw.RUN.slots===2),'a first-year starts with Spark and Parry in a spellbook of 2');
@@ -45,7 +49,9 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
 
   await p.click('.node.open');await scr('intro');
   ok((await p.textContent('#inName'))==='Pip Marlow'&&(await p.textContent('#inWand')).includes('hazel wand'),'the first duel is Pip, with his own wand');
+  ok(await p.evaluate(()=>/Lantern Hall/.test(document.getElementById('inRole').textContent)&&!!document.querySelector('#inRole .crest.lantern')),'a rival\'s intro shows their hall and crest');
   await p.click('#inGo');await fight();
+  ok(await E(()=>Math.abs(__qw.perfect()-0.384)<0.001),'Thorn Hall: the perfect parry window is 20% longer');
   ok(await p.locator('#slots .slot').count()===4,'the duel shows the spells of the spellbook');
   await E(()=>{__qw.S.p.hp=__qw.S.p.max=999});
   const tell=await E(()=>{const S=__qw.S,keep=[S.e.st,S.e.spell,S.e.t,S.e.windMax];S.e.st='idle';S.e.spell=null;const rest=__qw.tip().y;
@@ -451,7 +457,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
 
   // desktop
   const d=await (await b.newContext({viewport:{width:1440,height:900},reducedMotion:'reduce'})).newPage();watch(d);await d.goto(URL);await d.evaluate(()=>{__qw.META.tutDone=1});
-  await d.click('#newBtn');await d.click('#msgBtn');
+  await d.click('#newBtn');await d.click('#chCards [data-kind="hall"]:last-child');await d.click('#msgBtn');
   const mapR=await d.locator('#mapBox').boundingBox(),side=await d.locator('.side').boundingBox();
   ok(side.x>=mapR.x+mapR.width&&await d.isVisible('#bookMore .d')&&await d.locator('.side .bx').count()===6,'desktop: the boxes and the spellbook sit beside the map, with descriptions');
   await d.screenshot({path:path.join(__dirname,'shot-desktop-map.png')});
@@ -656,7 +662,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   ok(sp3.mend,'rivals: a teacher heals with Mend');
   // the guided first duel: Pip in Year 1, only the first time
   const G=await (await b.newContext({viewport:{width:412,height:800},reducedMotion:'reduce'})).newPage();watch(G);await G.goto(URL);await G.waitForTimeout(500);
-  await G.click('#newBtn');await G.waitForFunction(()=>__qw.screen==='msg');await G.click('#msgBtn');await G.waitForFunction(()=>__qw.screen==='map');
+  await G.click('#newBtn');await G.click('#chCards [data-kind="hall"]:last-child');await G.waitForFunction(()=>__qw.screen==='msg');await G.click('#msgBtn');await G.waitForFunction(()=>__qw.screen==='map');
   await G.click('.node.open');await G.click('#inGo');await G.waitForFunction(()=>__qw.S.phase==='fight',null,{timeout:8000});
   ok(await G.evaluate(()=>!document.getElementById('coach').hidden&&/glows/.test(document.getElementById('coach').textContent)),'tutorial: the first duel shows a note on what to do');
   await G.waitForFunction(()=>/circle now/.test(document.getElementById('coach').textContent)&&__qw.S.tut.slow>0,null,{timeout:8000});

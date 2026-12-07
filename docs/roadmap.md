@@ -201,7 +201,9 @@ Order of work: 1, 2, 3, 4, 5. Each step is shown to him before the next.
 - Each rival gets a spellbook like yours (`book`) that grows with the year, plus a wand and potions; their boxes under the health bar show the book.
 - What each one does to you needs your effects: frozen (no drawing), slowed (recharge), burning. Re-simulate every year after it.
 
-### 4. School halls (our own, not copied)
+### 4. School halls (our own, not copied) · built 2026-12-07, except the robes
+
+- Built with the draft names and perks below and PixelLab crests (`art/halls.png`). Still to do: recolour rivals' robe trim by hall (palette swap, check each sprite's palette first). Names and colours can still change.
 
 - Three halls, each with its own name, colour on the robes' trim and one quality. Students and teachers belong to one; a few special characters (the headmistress, the champions from other schools) wear their own colours. Not Harry Potter's four houses (no lion, snake, badger or eagle, no red-gold, green-silver, yellow-black, blue-bronze pairs) and not a card show's dorms.
 - Draft (names and colours to decide with him):
