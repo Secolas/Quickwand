@@ -182,6 +182,7 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
 /* footprints: the steps you took are grey and still, the steps you can take are black and walk */
 .fp{position:absolute;width:12px;height:12px;pointer-events:none}
 .fp i{position:absolute;background:#7d7a74}
+.fp.now i{background:var(--blk)}
 .fp.go i{background:var(--blk)}
 .fp.go{animation:step 4.2s linear infinite both}
 @keyframes step{0%{opacity:0}4%{opacity:1}68%{opacity:1}84%{opacity:0}100%{opacity:0}}
@@ -1104,8 +1105,8 @@ function foot(x,y,way,k){
 // footprints with a small name tag wandering the corridors and into the rooms (his idea, 2026-12-05). Only the idea of a
 // living school plan is borrowed: our own school, rooms, names and plain tags.
 const HOME={walkers:[],timer:0,g:null,nodes:[]};
-const HOME_TOP=[{name:['Library'],who:'odile'},{name:['Spell','Classroom'],fig:'n_spell'},{name:['Greenhouse'],who:'troll'},{name:['Potions','Cellar'],fig:'n_potion'},{name:['Old Well'],who:'serpent'},{name:['Bell Tower'],who:'wisp'}];
-const HOME_BOT=[{name:['Dormitory'],fig:'n_dorm'},{name:['Duelling','Hall'],who:'pip'},{name:['Vault'],fig:'chest'},{name:['Practice','Yard'],who:'bram'},{name:['Kitchens'],who:'imp'},{name:['Cellars'],who:'vell'}];
+const HOME_TOP=[{name:['Library'],who:'pip'},{name:['Spell','Classroom'],short:'Classroom',fig:'n_spell'},{name:['Potions','Cellar'],short:'Potions',fig:'n_potion'},{name:['Greenhouse'],who:'troll'},{name:['Old Well'],who:'serpent'},{name:['Bell Tower'],who:'wisp'}];
+const HOME_BOT=[{name:['Dormitory'],fig:'n_dorm'},{name:['Practice','Yard'],short:'Yard',who:'bram'},{name:['Vault'],fig:'chest'},{name:['Duelling','Hall'],short:'Duel Hall',who:'odile'},{name:['Kitchens'],who:'imp'},{name:['Cellars'],who:'vell'}];
 const ev=v=>Math.round(v/2)*2;
 function planKit(c){
   const R=(col,x,y,w,h)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
@@ -1126,7 +1127,7 @@ function homeGeo(){
   const sec=$('title'),card=sec.querySelector('.card'),W=Math.max(300,sec.clientWidth)>>1<<1,H=Math.max(400,sec.clientHeight)>>1<<1,ct=card.offsetTop,cb=ct+card.offsetHeight;
   const CW=34,X0=10,X1=W-10,Y0=10,Y1=H-10,rowT=ev(Math.max(64,Math.min(150,ct-74))),rowB=ev(Math.max(64,Math.min(150,H-cb-74)));
   const tTop=Y0+8,tBot=tTop+rowT,ctY0=tBot+6,ctY1=ctY0+CW,bBot=Y1-8,bTop=bBot-rowB,cbY1=bTop-6,cbY0=cbY1-CW;
-  const n=Math.max(2,Math.min(6,Math.round((X1-X0-16)/170))),xs=i=>ev(X0+8+i*(X1-X0-16)/n);
+  const n=Math.max(W>=340?3:2,Math.min(6,Math.round((X1-X0-16)/170))),xs=i=>ev(X0+8+i*(X1-X0-16)/n);
   return {hallFree:ct>ctY1+44||(card.offsetLeft>X0+8+CW+150),W,H,CW,X0,X1,Y0,Y1,rowT,rowB,tTop,tBot,ctY0,ctY1,Ct:ctY0+CW/2,bTop,bBot,cbY0,cbY1,Cb:cbY0+CW/2,clX1:X0+8+CW,crX0:X1-8-CW,Cl:X0+8+CW/2,Cr:X1-8-CW/2,n,xs};
 }
 function drawHome(g){
@@ -1139,12 +1140,54 @@ function drawHome(g){
   for(let i=1;i<n;i++){K.vwall(xs(i)-3,g.tTop,g.tBot);K.vwall(xs(i)-3,g.bTop,g.bBot)}
   doorWall(g.tBot);doorWall(g.cbY1);
   K.hwall(g.clX1,g.crX0,g.ctY1);K.hwall(g.clX1,g.crX0,g.cbY0-6);K.vwall(g.clX1,g.ctY1,g.cbY0);K.vwall(g.crX0-6,g.ctY1,g.cbY0);
-  for(let i=0;i<n;i++){const t=HOME_TOP[i],b=HOME_BOT[i];
-    if(g.rowT>=88&&t.fig)K.fig(t.fig,xs(i+1)-10,g.tBot-4);if(g.rowB>=88&&b.fig)K.fig(b.fig,xs(i+1)-10,g.bBot-4)}
-  K.letters(W,H,t=>{t.font='24px "Jacquard 12",Georgia,serif';t.fillStyle=PL.ink;
-    for(let i=0;i<n;i++){HOME_TOP[i].name.forEach((s,j)=>t.fillText(s,xs(i)+10,g.tTop+21+j*20));HOME_BOT[i].name.forEach((s,j)=>t.fillText(s,xs(i)+10,g.bTop+21+j*20))}
+  const rooms=homeRooms(g);for(const r of rooms)if(r.fig&&r.fits)K.fig(r.fig,r.right,r.bottom);
+  K.letters(W,H,t=>{t.font=HOME_F;t.fillStyle=PL.ink;
+    for(const r of rooms)r.lines.forEach((s,j)=>t.fillText(s,r.x+10,r.top+21+j*20));
     if(g.hallFree)t.fillText('Great Hall',g.clX1+14,g.ctY1+30)});
 }
+// Each room of the title plan: its name (one line when the rows are short: "Classroom", "Potions"), and its drawing or rival
+// when that fits below the name or beside it (his request, 2026-12-07: the bed, the classroom, the cauldron and the chest on
+// the title at every screen size; three rooms a row from 340 px wide).
+const HOME_F='24px "Jacquard 12",Georgia,serif',homeCtx=document.createElement('canvas').getContext('2d');
+function homeRooms(g){const out=[];homeCtx.font=HOME_F;
+  for(let i=0;i<g.n;i++)for(const [rm,top,row,bot] of [[HOME_TOP[i],g.tTop,g.rowT,g.tBot],[HOME_BOT[i],g.bTop,g.rowB,g.bBot]]){
+    const lines=row<88&&rm.name.length>1?[rm.short||rm.name[0]]:rm.name,nw=Math.max(...lines.map(s=>homeCtx.measureText(s).width)),roomW=g.xs(i+1)-g.xs(i)-6;
+    const k=rm.who||rm.fig,f=rm.who?INKI[k]:INK[k],w=f?f[1]:0,h=f?f[2]:0;
+    const fits=!!f&&h<=row-4&&(h<=row-32-(lines.length-1)*20||10+nw+4+w+(rm.who?8:10)<=roomW+6);
+    out.push({rm,lines,x:g.xs(i),top,row,who:rm.who,fig:rm.fig,fits,right:g.xs(i+1)-(rm.who?8:10),bottom:bot-4})}
+  return out}
+// You walk the plan (his request, 2026-12-07: "add title steps with you label"): one walker on a graph of corridor corners,
+// doors and room spots, a 14 px step every 0.33 to 0.45 s, pausing in rooms; black footprints fade after 3.6 s and the
+// curved "You" banner follows. Behind the title card (phones) the steps are quick, since nobody sees them there.
+function homeGraph(g){
+  const N=[],A=(x,y,room)=>{N.push({x:ev(x),y:ev(y),room:!!room,nb:[]});return N.length-1},L=(a,b)=>{N[a].nb.push(b);N[b].nb.push(a)};
+  const a=A(g.Cl,g.Ct),b=A(g.Cr,g.Ct),c=A(g.Cr,g.Cb),d=A(g.Cl,g.Cb),top=[a,b],bot=[d,c];
+  for(let i=0;i<g.n;i++){const dx=(g.xs(i)+g.xs(i+1))/2;
+    let k=A(dx,g.Ct);L(k,A(dx,g.tTop+Math.max(40,g.rowT*0.58),1));top.push(k);
+    k=A(dx,g.Cb);L(k,A(dx,g.bTop+Math.max(40,g.rowB*0.5),1));bot.push(k)}
+  for(const line of [top,bot]){line.sort((p,q)=>N[p].x-N[q].x);for(let i=1;i<line.length;i++)L(line[i-1],line[i])}
+  L(a,d);L(b,c);return N;
+}
+function homeHid(x,y){const cd=$('title').querySelector('.card');return cd&&x>cd.offsetLeft-6&&x<cd.offsetLeft+cd.offsetWidth+6&&y>cd.offsetTop-6&&y<cd.offsetTop+cd.offsetHeight+6}
+function homeStep(w,now){
+  if(now<w.next)return;const N=HOME.nodes,T=N[w.to],dx=T.x-w.x,dy=T.y-w.y;
+  if(!dx&&!dy){const was=w.at;w.at=w.to;const nb=N[w.at].nb,opts=nb.length>1?nb.filter(k=>k!==was):nb;w.to=opts[Math.floor(Math.random()*opts.length)];
+    w.next=now+(N[w.at].room?1400+Math.random()*2600:0);return}
+  let way;if(dx){w.x+=Math.sign(dx)*Math.min(14,Math.abs(dx));way=dx>0?'r':'l'}else{w.y+=Math.sign(dy)*Math.min(14,Math.abs(dy));way=dy>0?'d':'u'}
+  w.side=-w.side;const px=w.x-6+(way==='u'||way==='d'?4*w.side:0),py=w.y-6+(way==='l'||way==='r'?4*w.side:0),hid=homeHid(w.x,w.y);
+  if(!hid)$('homeWalk').insertAdjacentHTML('afterbegin',foot(px,py,way).replace('class="fp"','class="fp h"'));
+  tagAt(w);w.tag.style.visibility=hid?'hidden':'';w.next=now+(hid?70:330+Math.random()*120);
+}
+function homeTick(){if(screen!=='title'){stopHome();return}if(document.hidden)return;const now=performance.now();HOME.walkers.forEach(w=>homeStep(w,now))}
+function tagAt(w){const t=w.tag,W=HOME.g.W;t.style.left=Math.max(12,Math.min(W-t.width-12,w.x-(t.width>>1)))+'px';t.style.top=Math.max(12,w.y-t.height-8)+'px'}
+function homeYou(g,box){
+  const N=HOME.nodes=homeGraph(g),rooms=N.map((n,i)=>i).filter(i=>N[i].room&&!homeHid(N[i].x,N[i].y)),at=rooms.length?rooms[Math.floor(Math.random()*rooms.length)]:0;
+  const tag=nameTag('You');tag.className='tag';tag.dataset.you=1;box.appendChild(tag);
+  const w={tag,at,to:N[at].nb[0],x:N[at].x,y:N[at].y,side:1,next:performance.now()+900};tagAt(w);HOME.walkers=[w];
+  box.insertAdjacentHTML('afterbegin',foot(w.x-6,w.y-6,'u').replace('class="fp"','class="fp h'+(calm?' still':'')+'"'));
+  if(!calm)HOME.timer=setInterval(homeTick,60);
+}
+$('homeWalk').addEventListener('animationend',e=>{if(e.target.classList.contains('h'))e.target.remove()});
 function stopHome(){clearInterval(HOME.timer);HOME.timer=0}
 function startHome(){
   stopHome();if(screen!=='title')return;
@@ -1154,10 +1197,10 @@ function startHome(){
   const put=(k,right,bottom)=>{if(!INKI[k])return;const [,w,h]=INKI[k];box.insertAdjacentHTML('beforeend',idleFig([k,right,bottom]));
     const d=FOE_DEFS[k],tag=nameTag(d&&(d.short||d.name.split(' ')[0])||k);tag.className='tag';box.appendChild(tag);
     tag.style.left=Math.round(right-w/2-tag.width/2)+'px';tag.style.top=Math.max(4,bottom-h-tag.height+4)+'px'};
-  for(let i=0;i<g.n;i++){const t=HOME_TOP[i],b=HOME_BOT[i];
-    const fits=(k,row)=>k&&INKI[k]&&INKI[k][2]<=row-4;if(fits(t.who,g.rowT))put(t.who,g.xs(i+1)-12,g.tBot-4);if(fits(b.who,g.rowB))put(b.who,g.xs(i+1)-12,g.bBot-4)}
+  for(const r of homeRooms(g))if(r.who&&r.fits)put(r.who,r.right,r.bottom);
   const cd=$('title').querySelector('.card');
   if(cd&&g.cbY0-g.ctY1>140){if(cd.offsetLeft-g.clX1>110)put('wren',Math.min(cd.offsetLeft-30,g.clX1+160),g.cbY0-14);if(g.crX0-(cd.offsetLeft+cd.offsetWidth)>110)put('sorrel',g.crX0-30,g.cbY0-14)}
+  homeYou(g,box);
 }
 
 // ---------- the letter: each menu comes out of an envelope and unfolds; going back folds it and seals it ----------
@@ -1290,7 +1333,8 @@ function showMap(){
   if(amb)h+='<div class="amb" style="top:'+(T+RH-6)+'px"></div>';
   box.innerHTML='<div class="mapin" style="width:'+W+'px;height:'+H+'px">'+h+'</div>';
   if(amb)box.querySelector('.amb').textContent='Ambush: '+FOE_DEFS[amb].name+' blocks the way';
-  box.querySelectorAll('.node.open').forEach(b=>b.onclick=()=>enterNode(+b.dataset.i));
+  box._walk={here,M,T,RH,amb,pair:rows[RUN.row].length>1};
+  box.querySelectorAll('.node.open').forEach(b=>b.onclick=()=>youWalk(+b.dataset.i));
   const live=drawPlan(g);$('planCv').insertAdjacentHTML('afterend',live.map(idleFig).join(''));planTags=live.tags;putTags();
   $('mapTitle').textContent='Glyphwick · Year '+RUN.year;
   $('mapStep').textContent='Step '+(RUN.row+1)+' of '+rows.length;
@@ -1424,6 +1468,24 @@ function closeBook(){
   bookT=setTimeout(resetBook,780);
 }
 $('bookBtn').onclick=openBook;$('bookClose').onclick=closeBook;$('book').onclick=e=>{if(e.target===$('book'))closeBook()};
+// You walk to the room you picked (his request, 2026-12-07): the black square and its "You" label go up the passage step
+// by step, leaving black prints, then turn into the room. About 0.1 s a step; a tap on the map finishes the walk at once.
+let walkT=0;
+function youWalk(i){
+  const box=$('mapBox'),mi=box.querySelector('.mapin'),w=box._walk;if(walkT)return;
+  if(calm||!mi||!w){enterNode(i);return}
+  const you=mi.querySelector('.you'),yl=mi.querySelector('.youl'),pts=[];let side=1,y=w.here;
+  const stop=w.amb?w.T+w.RH+16:w.T+34;
+  for(y=w.here-14;y>stop;y-=14){pts.push([w.M-6+5*side,y,'u']);side=-side}
+  if(!w.amb&&w.pair)for(let j=0;j<3;j++)pts.push([i?w.M+12+14*j:w.M-24-14*j,w.T+28+(j%2?5:-5),i?'r':'l']);
+  mi.querySelectorAll('.fp.go').forEach(f=>f.remove());mi.classList.add('walking');mi.querySelectorAll('.node').forEach(n=>n.disabled=true);
+  let k=0;const done=()=>{clearInterval(walkT);walkT=0;box.removeEventListener('pointerdown',done);enterNode(i)};
+  box.addEventListener('pointerdown',done);
+  walkT=setInterval(()=>{if(screen!=='map'){clearInterval(walkT);walkT=0;return}
+    if(k>=pts.length){done();return}const [x,yy,way]=pts[k++];
+    mi.insertAdjacentHTML('beforeend',foot(x,yy,way).replace('class="fp"','class="fp now"'));
+    const ux=way==='u'?w.M-6:x,uy=way==='u'?yy:w.T+28;you.style.left=ux+'px';you.style.top=uy+'px';yl.style.left=(ux+6)+'px';yl.style.top=(uy+16)+'px'},100);
+}
 function enterNode(i){
   wake();RUN.cur=i;const n=RUN.rows[RUN.row][i],amb=ambushHere();
   if(amb){introScreen(amb,true);return}
@@ -2442,7 +2504,7 @@ $('newBtn').onclick=()=>startYear(selYear);
 $('homeBtn').onclick=goTitle;
 $('contBtn').onclick=()=>{wake();RUN=loadRun();if(RUN)showMap();else startYear(selYear)};
 goTitle();
-window.__qw={get S(){return S},sim:{foes:LAB_FOES,load:labLoad,duel:labDuel,set(o){PR=o},update,hud,cast:castPlayer},get RUN(){return RUN},get LAB(){return LAB},get screen(){return screen},recognize,shapePts,SPELLS,FOE_DEFS,FOES,YEARS,BOONS,WANDS,POTIONS,MATS,DROPS,tip(){return tipPos()},art(){return !!artOf(S.e.def)},arts(){return Object.keys(FOE_DEFS).filter(k=>artOf(FOE_DEFS[k]))},fx(){return {ready:fxImg.complete&&fxImg.naturalWidth>0,names:Object.keys(FX),playing:S.fx.map(q=>q.k),missing:Object.values(FLY_FX).concat(Object.values(HIT_FX),['flash','heal','block','gust']).filter(k=>!FX[k])}},pix(){return {ready:pixImg.complete&&pixImg.naturalWidth>0,names:PIX.names.length,bg:S.bg,arena:AR.key,cam:AR.cam,all:Object.keys(SHOT_PIC).map(k=>SHOT_PIC[k]).concat(Object.keys(SPELLS),Object.keys(POTIONS),Object.keys(MATS),Object.keys(WANDS).map(k=>'w_'+k),Object.keys(BOONS).map(k=>'b_'+k),Object.values(NODE_PIC),['heart','chest_open']).filter(n=>PIXI[n]==null)}},place(f,a,b){return placeOf(f,!!a,b?{t:'boss'}:null)},pose(){return artPose(S.e)},myWand(){return Object.assign({hudTop},wandGeo())},findWand(id){wandScreen(id,showMap)},plan(){return {ready:inkImg.complete&&inkImg.naturalWidth>0,missing:Object.keys(FOE_DEFS).map(k=>FOE_DEFS[k].art).concat(['n_spell','n_potion','n_dorm','chest']).filter(k=>k&&!INK[k]),w:$('planCv')?$('planCv').width:0,go:document.querySelectorAll('#mapBox .fp.go').length,walked:document.querySelectorAll('#mapBox .fp:not(.go)').length}},get META(){return META},
+window.__qw={get S(){return S},homeIcons(){return HOME.g?homeRooms(HOME.g).filter(r=>r.fig&&r.fits).map(r=>r.fig):[]},sim:{foes:LAB_FOES,load:labLoad,duel:labDuel,set(o){PR=o},update,hud,cast:castPlayer},get RUN(){return RUN},get LAB(){return LAB},get screen(){return screen},recognize,shapePts,SPELLS,FOE_DEFS,FOES,YEARS,BOONS,WANDS,POTIONS,MATS,DROPS,tip(){return tipPos()},art(){return !!artOf(S.e.def)},arts(){return Object.keys(FOE_DEFS).filter(k=>artOf(FOE_DEFS[k]))},fx(){return {ready:fxImg.complete&&fxImg.naturalWidth>0,names:Object.keys(FX),playing:S.fx.map(q=>q.k),missing:Object.values(FLY_FX).concat(Object.values(HIT_FX),['flash','heal','block','gust']).filter(k=>!FX[k])}},pix(){return {ready:pixImg.complete&&pixImg.naturalWidth>0,names:PIX.names.length,bg:S.bg,arena:AR.key,cam:AR.cam,all:Object.keys(SHOT_PIC).map(k=>SHOT_PIC[k]).concat(Object.keys(SPELLS),Object.keys(POTIONS),Object.keys(MATS),Object.keys(WANDS).map(k=>'w_'+k),Object.keys(BOONS).map(k=>'b_'+k),Object.values(NODE_PIC),['heart','chest_open']).filter(n=>PIXI[n]==null)}},place(f,a,b){return placeOf(f,!!a,b?{t:'boss'}:null)},pose(){return artPose(S.e)},myWand(){return Object.assign({hudTop},wandGeo())},findWand(id){wandScreen(id,showMap)},plan(){return {ready:inkImg.complete&&inkImg.naturalWidth>0,missing:Object.keys(FOE_DEFS).map(k=>FOE_DEFS[k].art).concat(['n_spell','n_potion','n_dorm','chest']).filter(k=>k&&!INK[k]),w:$('planCv')?$('planCv').width:0,go:document.querySelectorAll('#mapBox .fp.go').length,walked:document.querySelectorAll('#mapBox .fp:not(.go)').length}},get META(){return META},
   setMeta(m){META=Object.assign({passed:0,known:START_KNOWN.slice(),book:START_KNOWN.slice(),master:[]},m);saveMeta();goTitle()},
   open(t,foe,chest){RUN.cur=0;RUN.ambDone[RUN.row]=1;RUN.rows[RUN.row]=[foe?{t,foe,chest:!!chest}:{t}];enterNode(0)},ambush(foe){RUN.amb[RUN.row]=foe;delete RUN.ambDone[RUN.row];showMap()}};
 }

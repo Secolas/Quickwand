@@ -481,8 +481,12 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   await m.waitForTimeout(1500);
   const home=await m.evaluate(()=>({w:document.getElementById('homeCv').width,tags:[...document.querySelectorAll('#homeWalk canvas.tag')].map(t=>t.dataset.name),figs:document.querySelectorAll('#homeWalk .inkf').length,fp:document.querySelectorAll('#homeWalk .fp').length}));
   ok(home.w>=400,'home: the school plan is drawn behind the title ('+home.w+' px)');
-  ok(home.tags.length>=2&&home.tags.includes('Pip')&&home.figs===home.tags.length,'home: rivals stand in their rooms under name banners, like the run\'s map '+JSON.stringify(home.tags));
-  ok(home.fp===0,'home: no walking footprints');
+  ok(home.tags.length>=3&&home.tags.includes('Pip')&&home.figs===home.tags.length-1,'home: rivals stand in their rooms under name banners, like the run\'s map '+JSON.stringify(home.tags));
+  ok(home.tags.filter(t=>t==='You').length===1,'home: one walker, You, under its own banner');
+  const icons=await m.evaluate(()=>__qw.homeIcons().join());
+  ok(['n_spell','n_potion','n_dorm','chest'].every(k=>icons.includes(k)),'home: the classroom, cauldron, bed and chest are drawn on a phone '+icons);
+  await m.waitForFunction(()=>document.querySelectorAll('#homeWalk .fp').length>=3,null,{timeout:20000}).catch(()=>{});
+  ok(await m.evaluate(()=>document.querySelectorAll('#homeWalk .fp').length>=3),'home: You walk the plan and leave footprints');
   await m.click('#helpBtn');
   ok(await m.evaluate(()=>document.querySelector('#help .card').classList.contains('unfold')&&!!document.querySelector('#letter .env.open')),'letter: a menu comes out of the envelope and unfolds');
   await m.waitForTimeout(1200);
@@ -536,6 +540,14 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   for(let k=0;k<3&&await m.evaluate(()=>__qw.screen!=='map');k++){const sc=await m.evaluate(()=>__qw.screen);await m.click(sc==='choice'?'#chSkip':'#msgBtn').catch(()=>{});await m.waitForTimeout(900)}
   if(await m.evaluate(()=>__qw.screen==='map')){await m.click('#mapMenuBtn');await m.waitForTimeout(900);await m.click('#quitBtn');await m.waitForTimeout(900);
     ok(await m.evaluate(()=>__qw.screen==='title'&&!document.getElementById('contBtn').hidden),'menu: Title goes to the title and the run can be continued')}
+  // on the map, You walk to the room you pick before going in
+  await m.click('#contBtn');await m.waitForTimeout(1500);
+  if(await m.evaluate(()=>__qw.screen==='map')){await m.evaluate(()=>{const mi=document.querySelector('#mapBox .mapin');if(mi)mi.click()});await m.waitForTimeout(300);
+    const y0=await m.evaluate(()=>document.querySelector('#mapBox .you').offsetTop);
+    await m.evaluate(()=>document.querySelector('#mapBox .node.open').click());await m.waitForTimeout(150);
+    const w1=await m.evaluate(()=>({s:__qw.screen,walking:document.querySelector('#mapBox .mapin').classList.contains('walking'),now:document.querySelectorAll('#mapBox .fp.now').length,y:document.querySelector('#mapBox .you').offsetTop}));
+    await m.waitForFunction(()=>__qw.screen!=='map',null,{timeout:5000}).catch(()=>{});
+    ok(w1.s==='map'&&w1.walking&&w1.now>=1&&w1.y<y0&&await m.evaluate(()=>__qw.screen==='intro'),'map: You walk up to the room step by step, then go in '+JSON.stringify([y0,w1]))}
 
   // the test lab: any rival, spells, potions and wand, with nothing saved
   const L=await (await b.newContext({viewport:{width:412,height:800},reducedMotion:'reduce'})).newPage();watch(L);await L.goto(URL);await L.waitForTimeout(600);
