@@ -18,7 +18,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   // after a boss: what it drops (ingredients, no chest), then the end screen
   const bossEnd=async()=>{await scr('choice');const r={loot:await p.locator('#chCards [data-kind=loot]').count(),chest:await p.locator('#chCards [data-kind=boon], #chCards [data-kind=wand]').count(),skip:await p.textContent('#chSkip')};
     await p.click('#chSkip');await scr('end');return r};
-  const win=async()=>{await E(()=>{const S=__qw.S;S.e.def.par=0;S.e.hp=1;S.e.st='idle';S.e.t=9;S.shots=[];S.pend=[];for(const k in S.cds)S.cds[k]=0;S.p.sleep=0});
+  const win=async()=>{await E(()=>{const S=__qw.S;S.e.def.par=0;S.e.hp=1;S.e.st='idle';S.e.t=9;S.shots=[];S.pend=[];for(const k in S.cds)S.cds[k]=0;S.p.sleep=0;S.p.riposte=0});
     const id=await E(()=>__qw.RUN.book.find(k=>__qw.SPELLS[k].dmg>0));await shape(await E(i=>__qw.SPELLS[i].shape,id))};
 
   ok(await p.isVisible('#title')&&!(await p.isVisible('#contBtn')),'title shows, with no Continue on a fresh start');
@@ -442,12 +442,13 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   // desktop review (2026-12-07): the map grows, a room under the mouse is described, keys open the bag, book and menu
   ok(await d.evaluate(()=>(document.getElementById('mapBox')._s||1)>1.05&&/scale/.test(document.querySelector('#mapBox .mapin').style.transform)),'desktop: the map grows to fill the height');
   {const nb=await d.locator('#mapBox .node[data-r="2"]').first().boundingBox();await d.mouse.move(nb.x+nb.width/2,nb.y+nb.height/2);
-   ok(await d.evaluate(()=>!document.getElementById('roomInfo').hidden&&/steps? ahead/.test(document.getElementById('roomInfo').textContent)&&document.querySelectorAll('.node.hov').length===1),'desktop: pointing at a room outlines it and says what is in it');}
+   ok(await d.evaluate(()=>/steps? ahead/.test(document.getElementById('boxInfo').textContent)&&document.querySelectorAll('.node.hov').length===1),'desktop: pointing at a room outlines it and says what is in it');}
   await d.keyboard.press('b');await d.waitForTimeout(300);const kb=await d.evaluate(()=>!document.getElementById('bag').hidden);await d.keyboard.press('Escape');await d.waitForTimeout(700);
   await d.keyboard.press('s');await d.waitForTimeout(300);const ks=await d.evaluate(()=>!document.getElementById('book').hidden);await d.keyboard.press('Escape');await d.waitForTimeout(700);
   await d.keyboard.press('Escape');await d.waitForTimeout(300);const km=await d.evaluate(()=>__qw.screen==='pause');await d.keyboard.press('Escape');await d.waitForTimeout(300);
   ok(kb&&ks&&km&&await d.evaluate(()=>__qw.screen==='map'),'desktop: B opens the bag, S the spellbook, Esc the menu and back');
   ok(await d.isVisible('#mapKeys'),'desktop: the map lists its keys');
+  ok(await d.evaluate(()=>/^url\(/.test(document.getElementById('map').style.backgroundImage)&&!document.getElementById('roomInfo')),'desktop: the run\'s page is paper, and room notes sit in the side panel\'s line, not a box');
   await d.click('.node.open');await d.click('#inGo');
   await d.waitForFunction(()=>__qw.S.phase==='fight',null,{timeout:8000});
   const hudW=(await d.locator('.bot .in').boundingBox()).width;
@@ -459,13 +460,13 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   await d.waitForFunction(()=>__qw.S.shots.some(s=>s.own==='foe'&&s.t>0.6),null,{timeout:20000});
   await d.screenshot({path:path.join(__dirname,'shot-desktop-duel.png')});
 
-  // the home plan with wandering footsteps, and the letter that opens and folds between menus (motion on)
+  // the home plan with rivals in their rooms, and the letter that opens and folds between menus (motion on)
   const m=await (await b.newContext({viewport:{width:412,height:800}})).newPage();watch(m);await m.goto(URL);await m.evaluate(()=>{__qw.META.tutDone=1});
   await m.waitForTimeout(1500);
-  const home=await m.evaluate(()=>({w:document.getElementById('homeCv').width,tags:[...document.querySelectorAll('#homeWalk canvas.tag')].map(t=>t.dataset.name),fp:document.querySelectorAll('#homeWalk .fp').length}));
+  const home=await m.evaluate(()=>({w:document.getElementById('homeCv').width,tags:[...document.querySelectorAll('#homeWalk canvas.tag')].map(t=>t.dataset.name),figs:document.querySelectorAll('#homeWalk .inkf').length,fp:document.querySelectorAll('#homeWalk .fp').length}));
   ok(home.w>=400,'home: the school plan is drawn behind the title ('+home.w+' px)');
-  ok(home.tags.length>=5&&home.tags.includes('Pip'),'home: footsteps walk the plan under curved name banners '+JSON.stringify(home.tags));
-  ok(home.fp>=10,'home: footprints appear as they walk ('+home.fp+')');
+  ok(home.tags.length>=2&&home.tags.includes('Pip')&&home.figs===home.tags.length,'home: rivals stand in their rooms under name banners, like the run\'s map '+JSON.stringify(home.tags));
+  ok(home.fp===0,'home: no walking footprints');
   await m.click('#helpBtn');
   ok(await m.evaluate(()=>document.querySelector('#help .card').classList.contains('unfold')&&!!document.querySelector('#letter .env.open')),'letter: a menu comes out of the envelope and unfolds');
   await m.waitForTimeout(1200);
@@ -556,10 +557,10 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
     // block, then counter: a perfect parry blocks and sends nothing back, and Spark right after stuns the rival
     S.shots.push({own:'foe',k:'fire',t:0.95,travel:1,dmg:4,col:'#f80',core:'#fff',dx:0,big:1,curse:0,heavy:false});S.p.shieldAt=S.clock;e.st='frozen';e.frozen=9;const hpb=S.p.hp;
     run(10);r.block=S.p.hp===hpb&&!S.shots.some(s=>s.own==='me')&&S.clock<S.p.riposte;Q.hud();r.glow=document.querySelector('.slot[data-k="spark"]').classList.contains('ctr');
-    S.p.meter=80;e.st='idle';e.frozen=0;e.t=9;e.hp=30;S.cds.spark=0;Q.cast('spark');r.mcounter=S.p.meter===0;run(60,()=>e.st==='stagger');r.stun=e.st==='stagger'&&e.hp===26&&S.said.includes('Stunned');
+    S.p.meter=80;e.st='idle';e.frozen=0;e.t=9;e.hp=30;S.cds.spark=0;Q.cast('spark');r.mcounter=S.p.meter===0;run(60,()=>e.st==='stagger');r.stun=e.st==='stagger'&&e.hp===30&&e.t>1.3&&S.said.includes('Stunned');
     // a plain block also opens the counter, for a shorter time; after it closes Spark is a plain Spark
     S.shots.length=0;e.st='frozen';e.frozen=9;S.p.riposte=0;S.shots.push({own:'foe',k:'fire',t:0.95,travel:1,dmg:4,col:'#f80',core:'#fff',dx:0,big:1,curse:0,heavy:false});S.p.shieldAt=S.clock-0.5;
-    run(10);r.plain=S.p.ripStun===1&&S.clock<S.p.riposte;run(90);S.cds.spark=0;e.st='idle';e.frozen=0;e.t=9;const n0=S.said.length;Q.cast('spark');r.late=!S.shots.some(s=>s.riposte)&&!S.pend.some(s=>s.riposte);run(30);r.late=r.late&&!S.said.slice(n0).includes('Counter!');S.shots.length=0;S.pend.length=0;
+    run(10);r.plain=S.clock>=(S.p.riposte||0)&&S.said.includes('Blocked');run(90);S.cds.spark=0;e.st='idle';e.frozen=0;e.t=9;const n0=S.said.length;Q.cast('spark');r.late=!S.shots.some(s=>s.riposte)&&!S.pend.some(s=>s.riposte);run(30);r.late=r.late&&!S.said.slice(n0).includes('Counter!');S.shots.length=0;S.pend.length=0;
     // the parry meter: a perfect parry fills 40 and readies Parry; full, the next perfect one bounces the spell (no stun)
     const fb=(late)=>{S.shots.push({own:'foe',k:'fire',t:0.95,travel:1,dmg:4,col:'#f80',core:'#fff',dx:0,big:1,curse:0,heavy:false});S.p.shieldAt=S.clock-(late||0);run(10)};
     S.p.meter=0;e.st='frozen';e.frozen=9;S.cds.parry=1;fb();r.ready=S.cds.parry===0&&S.p.meter===40;fb();fb();r.full=S.p.meter===100&&!S.shots.some(s=>s.bounce);
@@ -593,12 +594,12 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
     r.bar=document.querySelector('.me .bar').classList.contains('hurt')&&parseFloat(document.getElementById('pLoss').style.width)>0;
     return r});
   ok(br.block&&br.glow,'battle: a perfect parry blocks, sends nothing back, and Spark glows for the counter '+JSON.stringify(br));
-  ok(br.stun&&br.mcounter,'battle: Spark right after a block is a Counter: 4 damage, the rival is stunned, and the parry meter empties');
+  ok(br.stun&&br.mcounter,'battle: Spark right after a perfect parry is a Counter: no damage, a 1.5 s stun, and the parry meter empties');
   ok(br.ready&&br.full&&br.mbar,'battle: a perfect parry readies Parry and fills the meter 40 at a time; the bar shows it full');
   ok(br.bounce&&br.nostun,'battle: with the meter full the next perfect parry bounces the spell back, with no stun');
   ok(br.mblock&&br.mhit&&br.drain,'battle: a plain block takes 15 off, a hit 30, and it drains slowly after 2 s');
   ok(br.feint,'battle: a feint stops in mid-air for half a second, then comes on');
-  ok(br.plain&&br.late,'battle: a plain block opens a shorter counter; after it closes Spark is plain');
+  ok(br.plain&&br.late,'battle: a plain block opens no counter; after the window Spark is plain');
   ok(br.heavy,'battle: a heavy blow parried perfectly is stopped, not sent back');
   ok(br.shield,'battle: a parried spell is blocked by the rival\'s Shield and does not break it');
   ok(br.read,'battle: after three parries in a row the rival spreads its next volley wider than one parry');

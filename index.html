@@ -194,8 +194,11 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
 .youl{color:var(--blk);background:var(--cream);padding:0 4px}
 .amb{left:50%;color:var(--cream);background:var(--blk);padding:1px 8px}
 .side{display:flex;flex-direction:column;gap:6px}
-#roomInfo{padding:10px 12px;font-size:14px;line-height:19px;color:var(--ink)}#roomInfo .small{color:var(--ink3)}
 #mapKeys{display:none}
+#map{background:var(--cream) 0 0/100% 100% no-repeat;image-rendering:pixelated;color:var(--ink)}
+#map h2{color:var(--ink)}#map .maphead .small,#map .grp h3,#map #mapKeys{color:var(--ink3)}#map #boxInfo{color:var(--ink2)}#map #boxInfo .small{color:var(--ink3)}
+#map .bx.none{border-image:var(--box) 2;color:var(--ink3)}
+#map .mapbox{background:transparent}
 .node.hov{outline:3px solid var(--blk);outline-offset:-3px}.node.open.hov{outline:3px solid var(--blk);background:rgba(59,42,26,.08)}
 .boxrow{display:flex;gap:10px;justify-content:space-between}
 .grp h3,.bagcard h3{margin:0 0 4px;font-size:12px;font-weight:700;color:var(--cream3);white-space:nowrap}
@@ -422,7 +425,7 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
       <ul class="tips">
         <li>Draw a spell's shape anywhere on the screen to cast it. Tap a spell button to see its shape.</li>
         <li>Watch your rival's wand: it goes up while a spell is charging and snaps forward when the spell leaves.</li>
-        <li>Parry to block a spell, then flick Spark at once to counter: the rival is stunned. Block just before it lands for a perfect block: Parry is ready again and the parry meter under your health fills; full, the next perfect parry bounces the spell back. It drains slowly, faster when you are hit, and a counter empties it: stun now, or save up for the bounce. Watch for spells that stop in mid-air. Parry only, and your rival reads you: after three parries in a row its next attack is a curse, a heavy blow or a wide volley. Attack to keep it guessing.</li>
+        <li>Parry to block a spell. Block just before it lands for a perfect block: flick Spark at once to counter, which stuns the rival for 1.5 seconds but does no damage. Parry is ready again and the parry meter under your health fills; full, the next perfect parry bounces the spell back. It drains slowly, faster when you are hit, and a counter empties it: stun now, or save up for the bounce. Watch for spells that stop in mid-air. Parry only, and your rival reads you: after three parries in a row its next attack is a curse, a heavy blow or a wide volley. Attack to keep it guessing.</li>
         <li>Most rivals carry a healing potion and drink it when badly hurt. Hit them while they drink and it spills.</li>
         <li>Spark your rival while they are charging to stop the spell. They brace after that: Spark will not stop their next spell, so parry it.</li>
         <li>A curse goes through a parry. Stop it before it flies, or blow it away.</li>
@@ -462,7 +465,6 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
           <div class="grp"><h3>Potions</h3><div class="boxes" id="potList"></div></div>
           <div class="grp"><h3>Map spells</h3><div class="boxes" id="utilList"></div></div>
         </div>
-        <p id="roomInfo" class="pbox" hidden></p>
         <p id="boxInfo"></p>
         <p class="small" id="mapKeys">Keys: 1 2 or the arrows pick a room, Enter goes in · B bag · S spellbook · Esc menu · F full screen</p>
         <div id="bookMore"></div>
@@ -667,7 +669,7 @@ const HIT_FX={fire:'fire_hit',breath:'fire_hit',meteor:'fire_hit',hail:'ice_hit'
 const NODE_PIC={duel:'n_duel',boss:'n_boss',spell:'n_spell',potion:'n_potion',dorm:'n_dorm',chest:'chest'};
 const SPELLS={
   spark:{name:'Spark',shape:'up',how:'Flick up',cd:1.1,dmg:2,travel:0.42,col:'#fff4dc',desc:'2 damage. Stops a spell being charged, but not twice in a row.'},
-  parry:{name:'Parry',shape:'circle',how:'Circle',cd:1.3,desc:'Blocks a spell, then Spark to counter and stun (it empties the parry meter). Just before it lands is perfect: Parry is ready again and the meter fills. When it is full, the next perfect parry bounces the spell back. Rivals read a player who only parries.'},
+  parry:{name:'Parry',shape:'circle',how:'Circle',cd:1.3,desc:'Blocks a spell. Just before it lands is perfect: Parry is ready again, the parry meter fills, and Spark right after stuns the rival (no damage; it empties the meter). With the meter full, the next perfect parry bounces the spell back. Rivals read a player who only parries.'},
   frost:{name:'Frost',el:'ice',shape:'v',how:'V shape',cd:7,dmg:1,travel:0.36,col:'#7fd8ff',desc:'Freezes your rival for 2 seconds.'},
   storm:{name:'Storm',el:'storm',shape:'zig',how:'Zigzag',cd:6,dmg:6,travel:0.5,col:'#fff1a8',desc:'6 damage. Breaks a shield.'},
   ember:{name:'Ember',el:'fire',shape:'caret',how:'Peak, like ^',cd:5,dmg:1,travel:0.42,col:'#ff8a3d',desc:'Sets your rival on fire: 5 damage over 3 seconds.'},
@@ -1050,9 +1052,9 @@ inkImg.onload=replan;
 try{for(const w of [500,700])document.fonts.load(w+' 12px "QW Digits"','0123456789')}catch(e){}
 try{document.fonts.load(TAG_F).then(replan,()=>{})}catch(e){}
 try{document.fonts.load('24px "Jacquard 12"').then(replan,()=>{})}catch(e){}
-window.addEventListener('resize',()=>{if(screen==='title'&&HOME.g&&(HOME.g.W!==($('title').clientWidth>>1<<1)||HOME.g.H!==($('title').clientHeight>>1<<1)))startHome();const cvs=$('planCv');if(screen==='map'&&RUN&&cvs&&cvs.width!==planGeo().W)showMap();else if(screen==='map'&&RUN)fitMap()});
+window.addEventListener('resize',()=>{if(screen==='title'&&HOME.g&&(HOME.g.W!==($('title').clientWidth>>1<<1)||HOME.g.H!==($('title').clientHeight>>1<<1)))startHome();const cvs=$('planCv');if(screen==='map'&&RUN&&cvs&&cvs.width!==planGeo().W)showMap();else if(screen==='map'&&RUN){paperPage();fitMap()}});
 $('mapBox').addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&innerWidth>=900&&screen==='map'&&RUN)mapHover(e)});
-$('mapBox').addEventListener('pointerleave',()=>{const mi=$('mapBox').querySelector('.mapin');if(mi)mi.querySelectorAll('.node.hov').forEach(n=>n.classList.remove('hov'));$('roomInfo').hidden=true});
+$('mapBox').addEventListener('pointerleave',()=>{const mi=$('mapBox').querySelector('.mapin');if(mi)mi.querySelectorAll('.node.hov').forEach(n=>n.classList.remove('hov'));roomSay(null)});
 function foot(x,y,way,k){
   const parts=way==='u'?[[0,0,6,6],[1,8,4,4]]:way==='d'?[[0,6,6,6],[1,0,4,4]]:way==='l'?[[0,0,6,6],[8,1,4,4]]:[[6,0,6,6],[0,1,4,4]];
   return '<div class="fp'+(k==null?'':' go')+'" style="left:'+x+'px;top:'+y+'px'+(k==null?'':';animation-delay:'+(k*0.32).toFixed(2)+'s')+'">'+parts.map(q=>'<i style="left:'+q[0]+'px;top:'+q[1]+'px;width:'+q[2]+'px;height:'+q[3]+'px"></i>').join('')+'</div>';
@@ -1062,9 +1064,8 @@ function foot(x,y,way,k){
 // footprints with a small name tag wandering the corridors and into the rooms (his idea, 2026-12-05). Only the idea of a
 // living school plan is borrowed: our own school, rooms, names and plain tags.
 const HOME={walkers:[],timer:0,g:null,nodes:[]};
-const HOME_TOP=[{name:['Library']},{name:['Spell','Classroom'],fig:'n_spell'},{name:['Greenhouse']},{name:['Potions','Cellar'],fig:'n_potion'},{name:['Old Well']},{name:['Bell Tower']}];
-const HOME_BOT=[{name:['Dormitory'],fig:'n_dorm'},{name:['Duelling','Hall']},{name:['Vault'],fig:'chest'},{name:['Practice','Yard']},{name:['Kitchens']},{name:['Cellars']}];
-const HOME_WHO=['Pip','Bram','Odile','Prof. Vell','Prof. Sorrel','Wren'];
+const HOME_TOP=[{name:['Library'],who:'odile'},{name:['Spell','Classroom'],fig:'n_spell'},{name:['Greenhouse'],who:'troll'},{name:['Potions','Cellar'],fig:'n_potion'},{name:['Old Well'],who:'serpent'},{name:['Bell Tower'],who:'wisp'}];
+const HOME_BOT=[{name:['Dormitory'],fig:'n_dorm'},{name:['Duelling','Hall'],who:'pip'},{name:['Vault'],fig:'chest'},{name:['Practice','Yard'],who:'bram'},{name:['Kitchens'],who:'imp'},{name:['Cellars'],who:'vell'}];
 const ev=v=>Math.round(v/2)*2;
 function planKit(c){
   const R=(col,x,y,w,h)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
@@ -1103,47 +1104,21 @@ function drawHome(g){
   K.letters(W,H,t=>{t.font='24px "Jacquard 12",Georgia,serif';t.fillStyle=PL.ink;
     for(let i=0;i<n;i++){HOME_TOP[i].name.forEach((s,j)=>t.fillText(s,xs(i)+10,g.tTop+21+j*20));HOME_BOT[i].name.forEach((s,j)=>t.fillText(s,xs(i)+10,g.bTop+21+j*20))}
     if(g.hallFree)t.fillText('Great Hall',g.clX1+14,g.ctY1+30)});
-  // desktop (his review, 2026-12-07): the empty Great Hall beside the menu gets students on the left and creatures on the right
-  const cd=$('title').querySelector('.card');
-  if(W>=900&&cd&&inkImg.complete&&inkImg.naturalWidth){const base=g.cbY0-30,top=g.ctY1+50;
-    const grp=(x0,x1,ks)=>{const fs=ks.map(k=>INK[k]).filter(Boolean),sw=fs.reduce((a,f)=>a+f[1],0),gap=18;if(x1-x0<120||!fs.length)return;
-      const sc=Math.max(1,Math.min(3,Math.floor((x1-x0-gap*(fs.length-1))/sw),Math.floor((base-top)/Math.max(...fs.map(f=>f[2])))));
-      let x=Math.round((x0+x1)/2-(sw*sc+gap*(fs.length-1))/2);for(const f of fs){c.drawImage(inkImg,f[0],0,f[1],f[2],x,base-f[2]*sc,f[1]*sc,f[2]*sc);x+=f[1]*sc+gap}};
-    grp(g.clX1+24,cd.offsetLeft-24,['pip','odile','bram']);grp(cd.offsetLeft+cd.offsetWidth+24,g.crX0-24,['troll','wolf','drake'])}
 }
-function homeGraph(g){
-  const N=[],A=(x,y,room)=>{N.push({x:ev(x),y:ev(y),room:!!room,nb:[]});return N.length-1},L=(a,b)=>{N[a].nb.push(b);N[b].nb.push(a)};
-  const a=A(g.Cl,g.Ct),b=A(g.Cr,g.Ct),c=A(g.Cr,g.Cb),d=A(g.Cl,g.Cb),top=[a,b],bot=[d,c];
-  for(let i=0;i<g.n;i++){const dx=(g.xs(i)+g.xs(i+1))/2;
-    let k=A(dx,g.Ct);L(k,A(dx,g.tTop+g.rowT*0.58,1));top.push(k);
-    k=A(dx,g.Cb);L(k,A(dx,g.bTop+g.rowB*0.5,1));bot.push(k)}
-  for(const line of [top,bot]){line.sort((p,q)=>N[p].x-N[q].x);for(let i=1;i<line.length;i++)L(line[i-1],line[i])}
-  L(a,d);L(b,c);return N;
-}
-function homeStep(w,now){
-  if(now<w.next)return;const N=HOME.nodes,T=N[w.to],dx=T.x-w.x,dy=T.y-w.y;
-  if(!dx&&!dy){const was=w.at;w.at=w.to;const nb=N[w.at].nb,opts=nb.length>1?nb.filter(k=>k!==was):nb;w.to=opts[Math.floor(Math.random()*opts.length)];
-    w.next=now+(N[w.at].room?1400+Math.random()*2600:0);return}
-  let way;if(dx){const m=Math.sign(dx)*Math.min(14,Math.abs(dx));w.x+=m;way=dx>0?'r':'l'}else{const m=Math.sign(dy)*Math.min(14,Math.abs(dy));w.y+=m;way=dy>0?'d':'u'}
-  w.side=-w.side;const px=w.x-6+(way==='u'||way==='d'?4*w.side:0),py=w.y-6+(way==='l'||way==='r'?4*w.side:0);
-  $('homeWalk').insertAdjacentHTML('afterbegin',foot(px,py,way).replace('class="fp"','class="fp h"'));
-  tagAt(w);
-  w.next=now+330+Math.random()*120;
-}
-function homeTick(){if(screen!=='title'){stopHome();return}if(document.hidden)return;const now=performance.now();HOME.walkers.forEach(w=>homeStep(w,now))}
-// each walker carries the same curved name banner as the map (his request, 2026-12-06), centred over its steps and kept on screen
-function tagAt(w){const t=w.tag,W=HOME.g.W;t.style.left=Math.max(12,Math.min(W-t.width-12,w.x-(t.width>>1)))+'px';t.style.top=Math.max(12,w.y-t.height-8)+'px'}
 function stopHome(){clearInterval(HOME.timer);HOME.timer=0}
 function startHome(){
   stopHome();if(screen!=='title')return;
-  const g=HOME.g=homeGeo();drawHome(g);const N=HOME.nodes=homeGraph(g),box=$('homeWalk');box.innerHTML='';
-  const starts=shuffle(N.map((_,i)=>i).filter(i=>!N[i].room));
-  HOME.walkers=HOME_WHO.map((name,i)=>{const at=starts[i%starts.length],tag=nameTag(name);tag.className='tag';box.appendChild(tag);
-    const w={name,tag,at,to:N[at].nb[0],x:N[at].x,y:N[at].y,side:1,next:performance.now()+i*170};tagAt(w);return w});
-  if(!calm)HOME.timer=setInterval(homeTick,60);
-  else HOME.walkers.forEach(w=>box.insertAdjacentHTML('afterbegin',foot(w.x-6,w.y-6,'u').replace('class="fp"','class="fp h still"')));
+  // A still plan like the run's map (his request, 2026-12-07: "put a real map like the run"): each rival stands in a room,
+  // breathing, with its name banner; no walking footprints. The Great Hall gets the headmistress and Prof. Sorrel.
+  const g=HOME.g=homeGeo();drawHome(g);const box=$('homeWalk');box.innerHTML='';HOME.walkers=[];
+  const put=(k,right,bottom)=>{if(!INKI[k])return;const [,w,h]=INKI[k];box.insertAdjacentHTML('beforeend',idleFig([k,right,bottom]));
+    const d=FOE_DEFS[k],tag=nameTag(d&&(d.short||d.name.split(' ')[0])||k);tag.className='tag';box.appendChild(tag);
+    tag.style.left=Math.round(right-w/2-tag.width/2)+'px';tag.style.top=Math.max(4,bottom-h-tag.height+4)+'px'};
+  for(let i=0;i<g.n;i++){const t=HOME_TOP[i],b=HOME_BOT[i];
+    const fits=(k,row)=>k&&INKI[k]&&INKI[k][2]<=row-4;if(fits(t.who,g.rowT))put(t.who,g.xs(i+1)-12,g.tBot-4);if(fits(b.who,g.rowB))put(b.who,g.xs(i+1)-12,g.bBot-4)}
+  const cd=$('title').querySelector('.card');
+  if(cd&&g.cbY0-g.ctY1>140){if(cd.offsetLeft-g.clX1>110)put('wren',Math.min(cd.offsetLeft-30,g.clX1+160),g.cbY0-14);if(g.crX0-(cd.offsetLeft+cd.offsetWidth)>110)put('sorrel',g.crX0-30,g.cbY0-14)}
 }
-$('homeWalk').addEventListener('animationend',e=>{if(e.target.classList.contains('h'))e.target.remove()});
 
 // ---------- the letter: each menu comes out of an envelope and unfolds; going back folds it and seals it ----------
 // The envelope is pixel art since 2026-12-06 (art/env.png from envelope() in art/plan.py: body, flap, back of the flap, seal;
@@ -1230,24 +1205,29 @@ function unfoldMap(g,delay){
 }
 // Desktop (his review, 2026-12-07): the map grows to fill the height (up to 1.6x), a room under the mouse is outlined and
 // described in the side panel, and keys: B bag, S spellbook, Esc menu, 1 2 (or the arrows) pick a room, Enter goes in.
+// The run's page is the same worn paper as the title (his request, 2026-12-07: "all background paper UI same style").
+let mapPaper='';function paperPage(){const el=$('map'),w=el.clientWidth>>1<<1,h=el.clientHeight>>1<<1,k=w+'x'+h;if(!w||!h||mapPaper===k)return;mapPaper=k;
+  el.style.backgroundImage='url('+paperOf(w,h).toDataURL()+')'}
 function fitMap(){const box=$('mapBox'),mi=box&&box.querySelector('.mapin');if(!mi)return;let s=1;
   if(innerWidth>=900&&innerHeight>=600)s=Math.max(1,Math.min(1.6,(box.clientHeight-30)/mi.offsetHeight,(box.clientWidth-4)/mi.offsetWidth));
-  box._s=s;mi.style.transformOrigin='50% 0';mi.style.transform=s>1?'scale('+s.toFixed(3)+')':'';mi.style.marginBottom=s>1?Math.round((s-1)*mi.offsetHeight)+'px':''}
+  box._s=s;mi.style.transformOrigin='50% 0';mi.style.transform=s>1?'scale('+s.toFixed(3)+')':'';mi.style.marginBottom=s>1?Math.round((s-1)*mi.offsetHeight)+'px':'';box.style.overflowY=s>1?'hidden':''}
 function roomText(el){const r=+el.dataset.r,i=+el.dataset.i,n=RUN.rows[r]&&RUN.rows[r][i];if(!n)return '';const done=r<RUN.row&&RUN.picks[r]===i,rm=roomOf(n,r,done),d=n.foe&&FOE_DEFS[n.foe];
   const what=n.t==='boss'?'Boss duel: '+d.name+'. '+(d.role||'')+'.':n.t==='duel'?(n.spar?'Practice duel: ':'Duel: ')+d.name+'. '+(d.role||'')+'.':n.t==='spell'?'Spell class: learn a new spell, yours for good.':n.t==='potion'?'Potions class: brew up to 2 potions.':n.t==='chest'?(knowsUnlock()?'A locked chest. Unlock opens it.':'A locked chest. It needs the Unlock spell.'):'Dorm: sleep and get half your health back.';
   const st=done?'Done.':r===RUN.row?'Click to go in.':r<RUN.row?'You went the other way.':'Later: '+(r-RUN.row)+' step'+(r-RUN.row>1?'s':'')+' ahead.';
   return '<b>'+rm.name.join(' ')+'</b><br>'+what.replace('. .','.')+' <span class="small">'+st+'</span>'}
 function mapHover(e){const mi=$('mapBox').querySelector('.mapin');if(!mi)return;let hit=null;
   for(const n of mi.querySelectorAll('.node')){const b=n.getBoundingClientRect();if(e.clientX>=b.left&&e.clientX<=b.right&&e.clientY>=b.top&&e.clientY<=b.bottom){hit=n;break}}
-  mi.querySelectorAll('.node.hov').forEach(n=>{if(n!==hit)n.classList.remove('hov')});const info=$('roomInfo');
-  if(!hit){info.hidden=true;return}hit.classList.add('hov');info.innerHTML=roomText(hit);info.hidden=false}
+  mi.querySelectorAll('.node.hov').forEach(n=>{if(n!==hit)n.classList.remove('hov')});
+  if(!hit){roomSay(null);return}hit.classList.add('hov');roomSay(roomText(hit))}
+// the room under the mouse is described in the side panel's line (#boxInfo), which gets its own text back afterwards
+function roomSay(h){const i=$('boxInfo');if(h==null){if(i._keep!=null){i.innerHTML=i._keep;i._keep=null}return}if(i._keep==null)i._keep=i.innerHTML;i.innerHTML=h}
 function mapKey(e){const k=e.key;
   if(k==='Escape'){pauseCard('map');return true}
   if(k==='b'||k==='B'){openBag();return true}
   if(k==='s'||k==='S'){openBook();return true}
   const open=[...document.querySelectorAll('#mapBox .node.open')];if(!open.length)return false;
   let pick=null;if(k==='1'||k==='ArrowLeft')pick=open[0];else if(k==='2'||k==='ArrowRight')pick=open[1]||open[0];else if(k==='Enter')pick=open.find(n=>n.classList.contains('hov'))||(open.length===1?open[0]:null);
-  if(pick){if(k==='Enter'||open.length===1)pick.click();else{open.forEach(n=>n.classList.toggle('hov',n===pick));const info=$('roomInfo');info.innerHTML=roomText(pick).replace('Click to go in.','Press Enter to go in.');info.hidden=false}return true}
+  if(pick){if(k==='Enter'||open.length===1)pick.click();else{open.forEach(n=>n.classList.toggle('hov',n===pick));roomSay(roomText(pick).replace('Click to go in.','Press Enter to go in.'))}return true}
   return false}
 function showMap(){
   if(unfoldEnd)unfoldEnd();show('map');
@@ -1276,7 +1256,7 @@ function showMap(){
   $('mapStep').textContent='Step '+(RUN.row+1)+' of '+rows.length;
   $('mapHp').textContent=RUN.hp+' / '+RUN.maxHp;$('mapHpBar').style.width=(RUN.hp/RUN.maxHp*100)+'%';
   paintBoxes();paintBag();
-  fitMap();box.scrollTop=Math.max(0,(T+RH/2)*(box._s||1)-box.clientHeight/2);
+  paperPage();fitMap();box.scrollTop=Math.max(0,(T+RH/2)*(box._s||1)-box.clientHeight/2);
   if(!RUN.unfolded&&RUN.row===0){RUN.unfolded=1;save();if(!calm)unfoldMap(g,$('letter').querySelector('.card.fold')?860:0)}
 }
 // The little boxes under the map: the spells of the spellbook, room for three potions, and the map spells (Unlock; more later).
@@ -1291,7 +1271,7 @@ function paintBoxes(){
   $('bookList').innerHTML=a;$('potList').innerHTML=b;
   $('utilList').innerHTML=us.length?us.map(id=>bx('',duo(id),SPELLS[id].name,'u:'+id)).join(''):bx('none',ico(LOCK_ICO),'Map spell, not learned yet','u:');
   $('bookMore').innerHTML=RUN.book.map(id=>'<div class="bkd pbox">'+duo(id)+'<div>'+nameOf(id)+'<span class="d">'+SPELLS[id].desc+'</span></div></div>').join('');
-  const info=$('boxInfo');info.textContent='Tap a box to see what it is.';
+  const info=$('boxInfo');info._keep=null;info.textContent='Tap a box to see what it is.';
   document.querySelectorAll('.side .bx').forEach(el=>el.onclick=()=>{
     document.querySelectorAll('.side .bx.on').forEach(o=>o.classList.remove('on'));el.classList.add('on');
     const [t,v]=el.dataset.k.split(':');
@@ -1844,7 +1824,7 @@ const COACH={
   watch:'Pip is getting ready. When his wand glows, a spell is coming.',
   parry:'Draw a circle now to Parry!',
   late:'Too late. Draw the circle just before it lands. Here comes another one.',
-  spark:'Blocked! Now flick a line up: Spark counters and stuns him.',
+  spark:'Blocked! Now flick a line up to cast Spark.',
   stop:'Spark him while his wand glows to stop the spell!',
   free:'That is all you need. Mix Spark and Parry and win the duel.'
 };
@@ -1902,7 +1882,7 @@ const pickW=t=>{let s=0;for(const k in t)s+=t[k];let r=Math.random()*s;for(const
 const COMBOS={
   shatter:{name:'Shatter',a:'frost',b:'storm',col:'#7fd8ff',desc:'Storm on a frozen rival: double damage, and the ice breaks.'},
   wildfire:{name:'Wildfire',a:'ember',b:'gust',col:'#ff8a3d',desc:'Gust on a burning rival fans the fire: 2 damage now and it burns 4 seconds longer.'},
-  riposte:{name:'Counter',a:'parry',b:'spark',col:'#fff4dc',desc:'Spark right after you block: 2 more damage, twice as fast, it cannot be stopped or parried, and the rival is stunned (longer after a perfect block). It empties your parry meter.'},
+  riposte:{name:'Counter',a:'parry',b:'spark',col:'#fff4dc',desc:'Spark within 1.5 seconds of a perfect parry: no damage, but it flies twice as fast, cannot be stopped or parried, and stuns the rival for 1.5 seconds. It empties your parry meter.'},
   deep:{name:'Deep freeze',a:'hex',b:'frost',col:'#b07cff',desc:'Frost on a slowed rival: frozen 2 seconds longer.'}
 };
 function combo(k){const C=COMBOS[k],f=foePos(),cx=f.x+f.w/2;META.combos=META.combos||[];const fresh=!META.combos.includes(k);
@@ -1919,7 +1899,7 @@ function castPlayer(id){
     float(n?'Blown away!':S.e.burn>0?'':'Nothing to blow away',imp.x,imp.y-70,n?'#f4ead2':'#c2ab84',20);sfx.cast();
     if(S.e.burn>0){S.e.burn+=4;hurtFoe(2,'#ff8a3d');combo('wildfire')}}
   else{S.e.read=0;const rip=id==='spark'&&S.clock<(S.p.riposte||0);if(rip){S.p.riposte=0;S.p.meter=0;combo('riposte')}
-    S.shots.push({own:'me',k:id,t:0,travel:sp.travel*(wandIs('yew')?0.7:1)*(rip?0.5:1),dmg:dmgOf(id)+(rip?2:0),col:sp.col,core:'#ffffff',riposte:rip,stun:rip?S.p.ripStun||1:0});if(id==='spark')S.recent.push(S.clock);sfx.cast();const mo=meOrigin();fx('flash',mo.x,mo.y,84);burst(mo.x,mo.y,sp.col,8,150)}
+    S.shots.push({own:'me',k:id,t:0,travel:sp.travel*(wandIs('yew')?0.7:1)*(rip?0.5:1),dmg:rip?0:dmgOf(id),col:sp.col,core:'#ffffff',riposte:rip,stun:rip?COUNTER_STUN:0});if(id==='spark')S.recent.push(S.clock);sfx.cast();const mo=meOrigin();fx('flash',mo.x,mo.y,84);burst(mo.x,mo.y,sp.col,8,150)}
   return true;
 }
 function launchFoe(k,dx){const F=FOES[k],e=S.e,d=e.def,p2=e.hp<d.hp/2,tp=tipPos(1);if(!F.look){fx('flash',tp.x,tp.y,90*(F.big||1));burst(tp.x,tp.y,F.col,8,160)}   // a thrown rock or a swung club gets no magic flash
@@ -1982,7 +1962,9 @@ function foeParry(){
     if(e.st!=='idle'||!PARRYABLE(s)||S.clock<(e.parNext||0))continue;
     if(Math.random()<d.par*Math.pow(0.55,s.rally||0)){e.st='parry';e.parMax=e.par=s.travel-s.t+0.25;e.parPerf=Math.random()<0.5;e.parNext=S.clock+2.4;sfx.charge()}}
 }
-const COUNTER_WIN=[1.2,1.8],COUNTER_STUN=[1,1.8],BOUNCE_MAX=4,METER={gain:40,block:15,hit:30,drain:5,hold:2};   // meter: +40 a perfect parry, -15 a plain block, -30 a hit, -5 a second from 2 s after the last perfect   // a bounce does at most 4: a perfect parry-only bot won 10 of 20 duels when heavy blows bounced at 8   // [after a plain block, after a perfect one], in seconds
+// The counter (his review, 2026-12-07: "parrying and stun is a cheat code"): only after a perfect parry, and it does no
+// damage, it only stuns. A plain block opens nothing.
+const COUNTER_WIN=1.5,COUNTER_STUN=1.5,BOUNCE_MAX=4,METER={gain:40,block:15,hit:30,drain:5,hold:2};   // meter: +40 a perfect parry, -15 a plain block, -30 a hit, -5 a second from 2 s after the last perfect   // a bounce does at most 4: a perfect parry-only bot won 10 of 20 duels when heavy blows bounced at 8   // [after a plain block, after a perfect one], in seconds
 function reflect(s,mult){S.shots.push({own:'me',k:'reflect',t:0,travel:0.4,dmg:Math.min(12,Math.max(1,Math.round(s.dmg*mult))),col:s.col,core:s.core,sleep:!!s.curse,rally:s.rally||0})}
 function hitMe(s){
   const p=S.p,since=S.clock-p.shieldAt,imp=impact();let dmg=s.dmg;
@@ -1995,12 +1977,12 @@ function hitMe(s){
     // The parry meter (his request, 2026-12-07): only a perfect parry fills it (and makes Parry ready again at once); it
     // drains slowly, faster after a plain block or a hit. When it is full, the next perfect parry bounces the spell back
     // (no stun) and empties it.
-    if(since<=PERFECT){S.e.read=(S.e.read||0)+1;RUN.stats.perfect++;S.p.riposte=S.clock+COUNTER_WIN[1];S.p.ripStun=COUNTER_STUN[1];S.cds.parry=0;
+    if(since<=PERFECT){S.e.read=(S.e.read||0)+1;RUN.stats.perfect++;S.p.riposte=S.clock+COUNTER_WIN;S.cds.parry=0;
       if(p.meter>=100){p.meter=0;RUN.stats.bounce=(RUN.stats.bounce||0)+1;S.shots.push({own:'me',k:'reflect',t:0,travel:0.4,dmg:Math.min(BOUNCE_MAX,Math.max(1,s.dmg||1)),col:s.col,core:s.core,bounce:1});float('Bounce!',imp.x,imp.y-125,'#fff1a8',22)}
       else{p.meter=Math.min(100,(p.meter||0)+METER.gain);p.meterAt=S.clock;float(p.meter>=100?'Perfect! Meter full':'Perfect block! Counter!',imp.x,imp.y-125,'#f0d9a0',20)}
       sfx.perfect();burst(imp.x,imp.y-60,'#f0d9a0',7);fx('block',imp.x,imp.y-60,100,false,0.7);return}
     p.meter=Math.max(0,(p.meter||0)-METER.block);
-    if(!s.heavy){S.e.read=(S.e.read||0)+1;S.p.riposte=S.clock+COUNTER_WIN[0];S.p.ripStun=COUNTER_STUN[0];float('Blocked! Counter!',imp.x,imp.y-125,'#f4ead2',18);sfx.parry();burst(imp.x,imp.y-60,'#c9c6d6',4,140);fx('block',imp.x,imp.y-60,80,false,0.55);return}
+    if(!s.heavy){S.e.read=(S.e.read||0)+1;float('Blocked',imp.x,imp.y-125,'#f4ead2',18);sfx.parry();burst(imp.x,imp.y-60,'#c9c6d6',4,140);fx('block',imp.x,imp.y-60,80,false,0.55);return}
     dmg=Math.ceil(dmg/2);float('Too heavy! Half blocked',imp.x,imp.y-90,'#f4ead2',16);
   }
   p.meter=Math.max(0,(p.meter||0)-METER.hit);if(p.bark>0)dmg=Math.ceil(dmg/2);
@@ -2037,7 +2019,7 @@ function hitFoe(s){
   if(s.k==='ember'&&!res){e.burn=(weak?7:4)+(has('ember')?3:0);e.burnT=0.7;float('Burning',cx,f.y-10,'#ff8a3d',22)}
   if(s.k==='hex'){e.slow=5;float('Slowed',cx,f.y-10,'#b07cff',22);burst(cx,cy,'#b07cff',16,160)}
   if(s.sleep){e.st='frozen';e.frozen=2.2;e.asleep=true;e.spell=null;float('Asleep',cx,f.y-10,'#b07cff',22)}
-  if(s.riposte&&e.st!=='frozen'&&e.hp>dmg){e.st='stagger';e.t=s.stun||1;e.spell=null;e.wide=false;e.stunned=(e.stunned||0)+1;float('Stunned',cx,f.y-10,'#fff4dc',22)}
+  if(s.riposte&&e.st!=='frozen'&&e.hp>0){e.st='stagger';e.t=s.stun||1;e.spell=null;e.wide=false;e.stunned=(e.stunned||0)+1;float('Stunned',cx,f.y-10,'#fff4dc',22)}
   if(S.tut&&s.k==='spark')S.tut.hit=1;
   hurtFoe(dmg,s.col);   // no big hit effect on the rival (his note: it hid the next spell); hurtFoe twinkles a few sparkles
 }
