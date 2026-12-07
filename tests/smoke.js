@@ -531,9 +531,13 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   // battle rules against a parry-only player (his note, 2026-12-06: "if I use only parry I can win easily"; "rivals can use potions")
   const br=await L.evaluate(()=>{const Q=__qw.sim,o=Q.load();o.foe='odile';o.endless=true;o.still=false;Q.set(o);Q.duel();const S=__qw.S,e=S.e,r={};S.phase='fight';
     const run=(n,f)=>{for(let i=0;i<n&&!(f&&f());i++)Q.update(1/60)};
-    // a perfect parry sends a fireball back at its own strength, not 1.5 times
-    S.shots.push({own:'foe',k:'fire',t:0.95,travel:1,dmg:4,col:'#f80',core:'#fff',dx:0,big:1,curse:0,heavy:false});S.p.shieldAt=S.clock;e.st='frozen';e.frozen=9;
-    run(10);const back=S.shots.find(s=>s.own==='me'&&s.k==='reflect');r.reflect=back&&back.dmg;
+    // block, then counter: a perfect parry blocks and sends nothing back, and Spark right after stuns the rival
+    S.shots.push({own:'foe',k:'fire',t:0.95,travel:1,dmg:4,col:'#f80',core:'#fff',dx:0,big:1,curse:0,heavy:false});S.p.shieldAt=S.clock;e.st='frozen';e.frozen=9;const hpb=S.p.hp;
+    run(10);r.block=S.p.hp===hpb&&!S.shots.some(s=>s.own==='me')&&S.clock<S.p.riposte;Q.hud();r.glow=document.querySelector('.slot[data-k="spark"]').classList.contains('ctr');
+    e.st='idle';e.frozen=0;e.t=9;e.hp=30;S.cds.spark=0;Q.cast('spark');run(60,()=>e.st==='stagger');r.stun=e.st==='stagger'&&e.hp===26&&S.said.includes('Stunned');
+    // a plain block also opens the counter, for a shorter time; after it closes Spark is a plain Spark
+    S.shots.length=0;e.st='frozen';e.frozen=9;S.p.riposte=0;S.shots.push({own:'foe',k:'fire',t:0.95,travel:1,dmg:4,col:'#f80',core:'#fff',dx:0,big:1,curse:0,heavy:false});S.p.shieldAt=S.clock-0.5;
+    run(10);r.plain=S.p.ripStun===1&&S.clock<S.p.riposte;run(90);S.cds.spark=0;e.st='idle';e.frozen=0;e.t=9;const n0=S.said.length;Q.cast('spark');r.late=!S.shots.some(s=>s.riposte)&&!S.pend.some(s=>s.riposte);run(30);r.late=r.late&&!S.said.slice(n0).includes('Counter!');S.shots.length=0;S.pend.length=0;
     // a heavy blow parried perfectly is stopped, not sent back
     S.shots.length=0;S.shots.push({own:'foe',k:'meteor',t:0.95,travel:1,dmg:8,col:'#f80',core:'#fff',dx:0,big:1,curse:0,heavy:true});S.p.shieldAt=S.clock;const hp0=S.p.hp;
     run(10);r.heavy=!S.shots.some(s=>s.own==='me'&&s.k==='reflect')&&S.p.hp===hp0;
@@ -555,7 +559,9 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
     S.shots.length=0;S.pend.length=0;e.st='frozen';e.frozen=9;S.p.shieldAt=-9;S.shots.push({own:'foe',k:'fire',t:0.95,travel:1,dmg:4,col:'#f80',core:'#fff',dx:0,big:1,curse:0,heavy:false});run(10);
     r.bar=document.querySelector('.me .bar').classList.contains('hurt')&&parseFloat(document.getElementById('pLoss').style.width)>0;
     return r});
-  ok(br.reflect===4,'battle: a perfect parry sends a spell back at its own strength '+JSON.stringify(br));
+  ok(br.block&&br.glow,'battle: a perfect parry blocks, sends nothing back, and Spark glows for the counter '+JSON.stringify(br));
+  ok(br.stun,'battle: Spark right after a block is a Counter: 4 damage and the rival is stunned');
+  ok(br.plain&&br.late,'battle: a plain block opens a shorter counter; after it closes Spark is plain');
   ok(br.heavy,'battle: a heavy blow parried perfectly is stopped, not sent back');
   ok(br.shield,'battle: a parried spell is blocked by the rival\'s Shield and does not break it');
   ok(br.read,'battle: after three parries in a row the rival spreads its next volley wider than one parry');
@@ -575,7 +581,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   ok(gs.slow===0.25&&gs.ghost==='parry','tutorial: time slows and the Parry shape shows as the fireball lands '+JSON.stringify(gs));
   const gp=await G.evaluate(()=>__qw.shapePts('circle'));await G.mouse.move(106+gp[0][0]*200,420+gp[0][1]*200);await G.mouse.down();for(const q of gp.slice(1))await G.mouse.move(106+q[0]*200,420+q[1]*200,{steps:2});await G.mouse.up();
   await G.waitForFunction(()=>/Spark/.test(document.getElementById('coach').textContent),null,{timeout:8000}).catch(()=>{});
-  ok(await G.evaluate(()=>/line up to cast Spark|Too late/.test(document.getElementById('coach').textContent)),'tutorial: after the parry it moves on (or says it was late) '+await G.evaluate(()=>document.getElementById('coach').textContent));
+  ok(await G.evaluate(()=>/line up|Too late/.test(document.getElementById('coach').textContent)),'tutorial: after the parry it moves on (or says it was late) '+await G.evaluate(()=>document.getElementById('coach').textContent));
   await G.evaluate(()=>{__qw.S.tut.k='stop';__qw.S.tut.tries=1;__qw.S.tut.wound=1;__qw.S.e.st='idle';__qw.S.e.t=5});await G.waitForTimeout(300);
   ok(await G.evaluate(()=>__qw.META.tutDone===1&&/Mix Spark and Parry/.test(document.getElementById('coach').textContent)),'tutorial: it ends with you on your own, and is not shown again');
 

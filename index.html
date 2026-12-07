@@ -67,6 +67,7 @@ p{margin:0;color:var(--cream2)}
 .slot .cd{position:absolute;left:0;right:0;bottom:0;height:0;background:rgba(59,42,26,.5)}
 .slot .n{position:absolute;right:4px;top:2px;font-size:12px;font-weight:700;color:var(--ink)}
 .slot.wait{color:var(--ink3);border-image:var(--box) 2}
+.slot.ctr{animation:ctr .5s infinite alternate}@keyframes ctr{to{background:#f0d9a0;color:#140d08}}
 .slot.wait .duo{opacity:.45}
 .row2{display:flex;gap:10px;align-items:center}
 .me{flex:1}
@@ -385,7 +386,7 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
       <ul class="tips">
         <li>Draw a spell's shape anywhere on the screen to cast it. Tap a spell button to see its shape.</li>
         <li>Watch your rival's wand: it goes up while a spell is charging and snaps forward when the spell leaves.</li>
-        <li>Parry just before a spell lands to send it back. Parry only, and your rival reads you: after three parries in a row its next attack is a curse, a heavy blow or a wide volley. Attack to keep it guessing.</li>
+        <li>Parry to block a spell, then flick Spark at once to counter: the rival is stunned. Block just before it lands for a longer stun. Parry only, and your rival reads you: after three parries in a row its next attack is a curse, a heavy blow or a wide volley. Attack to keep it guessing.</li>
         <li>Most rivals carry a healing potion and drink it when badly hurt. Hit them while they drink and it spills.</li>
         <li>Spark your rival while they are charging to stop the spell. They brace after that: Spark will not stop their next spell, so parry it.</li>
         <li>A curse goes through a parry. Stop it before it flies, or blow it away.</li>
@@ -624,7 +625,7 @@ const HIT_FX={fire:'fire_hit',breath:'fire_hit',meteor:'fire_hit',hail:'ice_hit'
 const NODE_PIC={duel:'n_duel',boss:'n_boss',spell:'n_spell',potion:'n_potion',dorm:'n_dorm',chest:'chest'};
 const SPELLS={
   spark:{name:'Spark',shape:'up',how:'Flick up',cd:1.1,dmg:2,travel:0.42,col:'#fff4dc',desc:'2 damage. Stops a spell being charged, but not twice in a row.'},
-  parry:{name:'Parry',shape:'circle',how:'Circle',cd:1.3,desc:'Blocks a spell. Cast it late to send the spell back. Rivals read a player who only parries.'},
+  parry:{name:'Parry',shape:'circle',how:'Circle',cd:1.3,desc:'Blocks a spell, then Spark to counter and stun. Block just before it lands for a longer stun. Rivals read a player who only parries.'},
   frost:{name:'Frost',el:'ice',shape:'v',how:'V shape',cd:7,dmg:1,travel:0.36,col:'#7fd8ff',desc:'Freezes your rival for 2 seconds.'},
   storm:{name:'Storm',el:'storm',shape:'zig',how:'Zigzag',cd:6,dmg:6,travel:0.5,col:'#fff1a8',desc:'6 damage. Breaks a shield.'},
   ember:{name:'Ember',el:'fire',shape:'caret',how:'Peak, like ^',cd:5,dmg:1,travel:0.42,col:'#ff8a3d',desc:'Sets your rival on fire: 5 damage over 3 seconds.'},
@@ -1765,7 +1766,7 @@ const COACH={
   watch:'Pip is getting ready. When his wand glows, a spell is coming.',
   parry:'Draw a circle now to Parry!',
   late:'Too late. Draw the circle just before it lands. Here comes another one.',
-  spark:'Parried! Now draw a line up to cast Spark.',
+  spark:'Blocked! Now flick a line up: Spark counters and stuns him.',
   stop:'Spark him while his wand glows to stop the spell!',
   free:'That is all you need. Mix Spark and Parry and win the duel.'
 };
@@ -1823,7 +1824,7 @@ const pickW=t=>{let s=0;for(const k in t)s+=t[k];let r=Math.random()*s;for(const
 const COMBOS={
   shatter:{name:'Shatter',a:'frost',b:'storm',col:'#7fd8ff',desc:'Storm on a frozen rival: double damage, and the ice breaks.'},
   wildfire:{name:'Wildfire',a:'ember',b:'gust',col:'#ff8a3d',desc:'Gust on a burning rival fans the fire: 2 damage now and it burns 4 seconds longer.'},
-  riposte:{name:'Riposte',a:'parry',b:'spark',col:'#fff4dc',desc:'Spark within 1.5 seconds of a perfect parry: 2 more damage, twice as fast, and it cannot be stopped or parried.'},
+  riposte:{name:'Counter',a:'parry',b:'spark',col:'#fff4dc',desc:'Spark right after you block: 2 more damage, twice as fast, it cannot be stopped or parried, and the rival is stunned (longer after a perfect block).'},
   deep:{name:'Deep freeze',a:'hex',b:'frost',col:'#b07cff',desc:'Frost on a slowed rival: frozen 2 seconds longer.'}
 };
 function combo(k){const C=COMBOS[k],f=foePos(),cx=f.x+f.w/2;META.combos=META.combos||[];const fresh=!META.combos.includes(k);
@@ -1840,7 +1841,7 @@ function castPlayer(id){
     float(n?'Blown away!':S.e.burn>0?'':'Nothing to blow away',imp.x,imp.y-70,n?'#f4ead2':'#c2ab84',20);sfx.cast();
     if(S.e.burn>0){S.e.burn+=4;hurtFoe(2,'#ff8a3d');combo('wildfire')}}
   else{S.e.read=0;const rip=id==='spark'&&S.clock<(S.p.riposte||0);if(rip){S.p.riposte=0;combo('riposte')}
-    S.shots.push({own:'me',k:id,t:0,travel:sp.travel*(wandIs('yew')?0.7:1)*(rip?0.5:1),dmg:dmgOf(id)+(rip?2:0),col:sp.col,core:'#ffffff',riposte:rip});if(id==='spark')S.recent.push(S.clock);sfx.cast();const mo=meOrigin();fx('flash',mo.x,mo.y,84);burst(mo.x,mo.y,sp.col,8,150)}
+    S.shots.push({own:'me',k:id,t:0,travel:sp.travel*(wandIs('yew')?0.7:1)*(rip?0.5:1),dmg:dmgOf(id)+(rip?2:0),col:sp.col,core:'#ffffff',riposte:rip,stun:rip?S.p.ripStun||1:0});if(id==='spark')S.recent.push(S.clock);sfx.cast();const mo=meOrigin();fx('flash',mo.x,mo.y,84);burst(mo.x,mo.y,sp.col,8,150)}
   return true;
 }
 function launchFoe(k,dx){const F=FOES[k],e=S.e,d=e.def,p2=e.hp<d.hp/2,tp=tipPos(1);if(!F.look){fx('flash',tp.x,tp.y,90*(F.big||1));burst(tp.x,tp.y,F.col,8,160)}   // a thrown rock or a swung club gets no magic flash
@@ -1900,15 +1901,18 @@ function foeParry(){
     if(e.st!=='idle'||!PARRYABLE(s)||S.clock<(e.parNext||0))continue;
     if(Math.random()<d.par*Math.pow(0.55,s.rally||0)){e.st='parry';e.parMax=e.par=s.travel-s.t+0.25;e.parPerf=Math.random()<0.5;e.parNext=S.clock+2.4;sfx.charge()}}
 }
+const COUNTER_WIN=[1.2,1.8],COUNTER_STUN=[1,1.8];   // [after a plain block, after a perfect one], in seconds
 function reflect(s,mult){S.shots.push({own:'me',k:'reflect',t:0,travel:0.4,dmg:Math.min(12,Math.max(1,Math.round(s.dmg*mult))),col:s.col,core:s.core,sleep:!!s.curse,rally:s.rally||0})}
 function hitMe(s){
   const p=S.p,since=S.clock-p.shieldAt,imp=impact();let dmg=s.dmg;
   if(S.clock<p.wardUntil){p.wardUntil=-9;float('Mirrored!',imp.x,imp.y-125,'#f0d9a0',20);sfx.perfect();burst(imp.x,imp.y-60,'#f0d9a0',6);fx('block',imp.x,imp.y-60,92,false,0.6);reflect(s,1);return}
   if(since<SHIELD&&!s.curse){
     if(since<SHIELD)p.blocks=(p.blocks||0)+1;
-    if(since<=PERFECT&&s.heavy){S.e.read=(S.e.read||0)+1;RUN.stats.perfect++;float('Blocked! Too heavy to send back',imp.x,imp.y-125,'#f0d9a0',18);sfx.parry();burst(imp.x,imp.y-60,'#f0d9a0',7);fx('block',imp.x,imp.y-60,100,false,0.7);return}   // a heavy blow is stopped by a perfect parry, never sent back
-    if(since<=PERFECT){RUN.stats.perfect++;S.p.riposte=S.clock+1.5;float('Perfect parry!',imp.x,imp.y-125,'#f0d9a0',20);sfx.perfect();burst(imp.x,imp.y-60,'#f0d9a0',7);fx('block',imp.x,imp.y-60,100,false,0.7);reflect(s,1);S.e.read=(S.e.read||0)+1;return}
-    if(!s.heavy){S.e.read=(S.e.read||0)+1;float('Parried',imp.x,imp.y-125,'#f4ead2',18);sfx.parry();burst(imp.x,imp.y-60,'#c9c6d6',4,140);fx('block',imp.x,imp.y-60,80,false,0.55);return}
+    // Block, then counter (his request, 2026-12-07, after the action-game model "time the block, then stun them back"):
+    // a parry only blocks; it opens a short window in which Spark becomes a Counter that stuns the rival. A perfect
+    // parry (just before it lands) gives a longer window and a longer stun, and stops even a heavy blow.
+    if(since<=PERFECT){S.e.read=(S.e.read||0)+1;RUN.stats.perfect++;S.p.riposte=S.clock+COUNTER_WIN[1];S.p.ripStun=COUNTER_STUN[1];float('Perfect block! Counter!',imp.x,imp.y-125,'#f0d9a0',20);sfx.perfect();burst(imp.x,imp.y-60,'#f0d9a0',7);fx('block',imp.x,imp.y-60,100,false,0.7);return}
+    if(!s.heavy){S.e.read=(S.e.read||0)+1;S.p.riposte=S.clock+COUNTER_WIN[0];S.p.ripStun=COUNTER_STUN[0];float('Blocked! Counter!',imp.x,imp.y-125,'#f4ead2',18);sfx.parry();burst(imp.x,imp.y-60,'#c9c6d6',4,140);fx('block',imp.x,imp.y-60,80,false,0.55);return}
     dmg=Math.ceil(dmg/2);float('Too heavy! Half blocked',imp.x,imp.y-90,'#f4ead2',16);
   }
   if(p.bark>0)dmg=Math.ceil(dmg/2);
@@ -1946,6 +1950,7 @@ function hitFoe(s){
   if(s.k==='ember'&&!res){e.burn=(weak?7:4)+(has('ember')?3:0);e.burnT=0.7;float('Burning',cx,f.y-10,'#ff8a3d',22)}
   if(s.k==='hex'){e.slow=5;float('Slowed',cx,f.y-10,'#b07cff',22);burst(cx,cy,'#b07cff',16,160)}
   if(s.sleep){e.st='frozen';e.frozen=2.2;e.asleep=true;e.spell=null;float('Asleep',cx,f.y-10,'#b07cff',22)}
+  if(s.riposte&&e.st!=='frozen'&&e.hp>dmg){e.st='stagger';e.t=s.stun||1;e.spell=null;e.wide=false;e.stunned=(e.stunned||0)+1;float('Stunned',cx,f.y-10,'#fff4dc',22)}
   if(S.tut&&s.k==='spark')S.tut.hit=1;
   hurtFoe(dmg,s.col);   // no big hit effect on the rival (his note: it hid the next spell); hurtFoe twinkles a few sparkles
 }
@@ -2251,7 +2256,7 @@ function hud(){
   $('pName').textContent=['You'].concat(S.p.poison>0?'poisoned':[],S.p.quick>0?'quick':[],S.p.bark>0?'ironbark':[]).join(' · ');
   $('pHp').style.width=(S.p.hp/S.p.max*100)+'%';$('pTxt').textContent=S.p.hp+' / '+S.p.max;
   const fx=[];if(e.pots.length)fx.push(e.pots.length+(e.pots.length>1?' potions':' potion'));if(e.bark>0)fx.push('Ironbark');if(e.quick>0)fx.push('Quick');if(e.brace&&e.st==='wind')fx.push('Braced');if(e.burn>0)fx.push('Burning');if(e.slow>0)fx.push('Slowed');if(e.st==='frozen')fx.push(e.asleep?'Asleep':'Frozen');const fh=typeRow(e.def,1)+(fx.length?'<span class="st">'+fx.join(' · ')+'</span>':'');if($('eFx').dataset.h!==fh){$('eFx').dataset.h=fh;$('eFx').innerHTML=fh}
-  $('slots').querySelectorAll('.slot').forEach(b=>{const k=b.dataset.k,c=S.cds[k]||0;b.classList.toggle('wait',c>0);b.querySelector('.cd').style.height=(c/cdOf(k)*100)+'%';const nn=c>0?String(Math.ceil(c)):'',ne=b.querySelector('.n');if(ne.textContent!==nn)ne.textContent=nn});
+  $('slots').querySelectorAll('.slot').forEach(b=>{const k=b.dataset.k,c=S.cds[k]||0;b.classList.toggle('wait',c>0);b.classList.toggle('ctr',k==='spark'&&c<=0&&S.clock<(S.p.riposte||0));b.querySelector('.cd').style.height=(c/cdOf(k)*100)+'%';const nn=c>0?String(Math.ceil(c)):'',ne=b.querySelector('.n');if(ne.textContent!==nn)ne.textContent=nn});
   $('pots').querySelectorAll('.pot').forEach(b=>b.classList.toggle('on',!!S.drink&&S.drink.i===+b.dataset.i));
 }
 let last=performance.now();
@@ -2267,7 +2272,7 @@ $('newBtn').onclick=()=>startYear(selYear);
 $('homeBtn').onclick=goTitle;
 $('contBtn').onclick=()=>{wake();RUN=loadRun();if(RUN)showMap();else startYear(selYear)};
 goTitle();
-window.__qw={get S(){return S},sim:{foes:LAB_FOES,load:labLoad,duel:labDuel,set(o){PR=o},update,cast:castPlayer},get RUN(){return RUN},get LAB(){return LAB},get screen(){return screen},recognize,shapePts,SPELLS,FOE_DEFS,FOES,YEARS,BOONS,WANDS,POTIONS,MATS,DROPS,tip(){return tipPos()},art(){return !!artOf(S.e.def)},arts(){return Object.keys(FOE_DEFS).filter(k=>artOf(FOE_DEFS[k]))},fx(){return {ready:fxImg.complete&&fxImg.naturalWidth>0,names:Object.keys(FX),playing:S.fx.map(q=>q.k),missing:Object.values(FLY_FX).concat(Object.values(HIT_FX),['flash','heal','block','gust']).filter(k=>!FX[k])}},pix(){return {ready:pixImg.complete&&pixImg.naturalWidth>0,names:PIX.names.length,bg:S.bg,arena:AR.key,cam:AR.cam,all:Object.keys(SHOT_PIC).map(k=>SHOT_PIC[k]).concat(Object.keys(SPELLS),Object.keys(POTIONS),Object.keys(MATS),Object.keys(WANDS).map(k=>'w_'+k),Object.keys(BOONS).map(k=>'b_'+k),Object.values(NODE_PIC),['heart','chest_open']).filter(n=>PIXI[n]==null)}},place(f,a,b){return placeOf(f,!!a,b?{t:'boss'}:null)},pose(){return artPose(S.e)},myWand(){return Object.assign({hudTop},wandGeo())},findWand(id){wandScreen(id,showMap)},plan(){return {ready:inkImg.complete&&inkImg.naturalWidth>0,missing:Object.keys(FOE_DEFS).map(k=>FOE_DEFS[k].art).concat(['n_spell','n_potion','n_dorm','chest']).filter(k=>k&&!INK[k]),w:$('planCv')?$('planCv').width:0,go:document.querySelectorAll('#mapBox .fp.go').length,walked:document.querySelectorAll('#mapBox .fp:not(.go)').length}},get META(){return META},
+window.__qw={get S(){return S},sim:{foes:LAB_FOES,load:labLoad,duel:labDuel,set(o){PR=o},update,hud,cast:castPlayer},get RUN(){return RUN},get LAB(){return LAB},get screen(){return screen},recognize,shapePts,SPELLS,FOE_DEFS,FOES,YEARS,BOONS,WANDS,POTIONS,MATS,DROPS,tip(){return tipPos()},art(){return !!artOf(S.e.def)},arts(){return Object.keys(FOE_DEFS).filter(k=>artOf(FOE_DEFS[k]))},fx(){return {ready:fxImg.complete&&fxImg.naturalWidth>0,names:Object.keys(FX),playing:S.fx.map(q=>q.k),missing:Object.values(FLY_FX).concat(Object.values(HIT_FX),['flash','heal','block','gust']).filter(k=>!FX[k])}},pix(){return {ready:pixImg.complete&&pixImg.naturalWidth>0,names:PIX.names.length,bg:S.bg,arena:AR.key,cam:AR.cam,all:Object.keys(SHOT_PIC).map(k=>SHOT_PIC[k]).concat(Object.keys(SPELLS),Object.keys(POTIONS),Object.keys(MATS),Object.keys(WANDS).map(k=>'w_'+k),Object.keys(BOONS).map(k=>'b_'+k),Object.values(NODE_PIC),['heart','chest_open']).filter(n=>PIXI[n]==null)}},place(f,a,b){return placeOf(f,!!a,b?{t:'boss'}:null)},pose(){return artPose(S.e)},myWand(){return Object.assign({hudTop},wandGeo())},findWand(id){wandScreen(id,showMap)},plan(){return {ready:inkImg.complete&&inkImg.naturalWidth>0,missing:Object.keys(FOE_DEFS).map(k=>FOE_DEFS[k].art).concat(['n_spell','n_potion','n_dorm','chest']).filter(k=>k&&!INK[k]),w:$('planCv')?$('planCv').width:0,go:document.querySelectorAll('#mapBox .fp.go').length,walked:document.querySelectorAll('#mapBox .fp:not(.go)').length}},get META(){return META},
   setMeta(m){META=Object.assign({passed:0,known:START_KNOWN.slice(),book:START_KNOWN.slice(),master:[]},m);saveMeta();goTitle()},
   open(t,foe,chest){RUN.cur=0;RUN.ambDone[RUN.row]=1;RUN.rows[RUN.row]=[foe?{t,foe,chest:!!chest}:{t}];enterNode(0)},ambush(foe){RUN.amb[RUN.row]=foe;delete RUN.ambDone[RUN.row];showMap()}};
 }
