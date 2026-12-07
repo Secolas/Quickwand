@@ -6,9 +6,14 @@ Last updated 2026-12-07.
 
 **Design rule (Laz, 2026-12-07):** base spells stay plain and weak. Power comes from what you find in the run: wands, charms, mastery, combos, potions, and new abilities (a longer parry window, a stronger shield). New spells start modest, and every boost should feel like a big step. Spark went from 2 to 1 damage for this reason.
 
-## Z. Base spell review (to do)
+## Z. Base spell review, Years 3 to 7 (to do)
 
-Check the other base spells against that rule before adding more boosts: Storm (6 damage), Ember (5 over 3 s), Mend (3 health), and the bounce (up to 4). Simulate each year before changing them, as was done for Spark.
+Years 1 and 2 were done on 2026-12-07 (Spark 1, Ember 3 in all, Mend 2). Still to do, simulated on 2026-12-07 with a bot that casts and parries, no potions or boosts:
+
+- **Storm (Year 3, 6 damage) is far too strong.** Once it is in the book, duels drop from about 45 s in Year 2 to about 15 s in Year 3, and Years 3 to 7 are won with 65 to 100% health left. Trying Storm at 4 only stretched duels to 19 to 56 s and still left 47 to 100% health. Suggested: Storm 3 or 4 with a longer recharge, then raise Year 3 to 7 rivals' danger (not only their health) so the boosts from the run are needed.
+- **The bounce** (a perfect parry with a full meter, up to 4): check it with the Year 3 to 7 rivals, whose spells hit harder.
+- **Hex, Mirror and Gust** do no damage; check that their times (5 s slow, 3 s mirror) still fit the rule.
+- Run `sim3.js`-style year tables again after each change (the scripts lived in the session scratchpad; rebuild from the CLAUDE.md notes if they are gone).
 
 ## A. New duel mechanics
 
