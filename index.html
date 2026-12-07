@@ -308,6 +308,7 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
 .eslot .sh{width:27px;height:27px;background-position:calc(var(--c)*-27px) 0;position:relative;z-index:1}
 .eslot .px{--s:22px;position:relative;z-index:1}.eslot .px.big{--s:26px}
 .eslot .sw{display:block;width:12px;height:12px;margin:5px;position:relative;z-index:1}
+.x2{position:relative;display:flex;align-items:center;z-index:1}.x2 sup{font-size:10px;font-weight:700;margin-left:-4px;align-self:flex-start;line-height:1}
 .eslot .pxi{fill:var(--ink);position:relative;z-index:1;flex:none}
 .eslot .ch{position:absolute;left:0;right:0;bottom:0;height:0;background:#e8a33c;opacity:.6}
 .eslot .cd{position:absolute;left:0;right:0;top:0;height:0;background:rgba(59,42,26,.5);z-index:2}
@@ -701,7 +702,6 @@ const SPELLS={
 const EL={fire:'fire',ice:'ice',storm:'lightning'};
 // type badges, like a monster game's: a pixel icon and the element on its own colour (his request, 2026-12-05)
 const PXI={
-  a_spark2:['.#.....#.','###...###','.#.....#.','.#.....#.','.#.....#.','.#.....#.','.#.....#.','.#.....#.','.#.....#.'],
   a_twin:['......##.','.....####','.....####','......##.','.##......','####.....','####.....','.##......','.........'],
   a_hail:['.#.......','###...#..','.#...###.','......#..','..#......','.###...#.','..#...###','.......#.','.........'],
   a_curse:['#####....','...#.....','..#......','.#.......','#####.###','.......#.','......#..','.....###.','.........'],
@@ -733,7 +733,7 @@ const typeRow=(d,small)=>(d.weak?'<span class="tyk">Weak</span>'+tyBadge(d.weak,
 const FOE_CD={spark:1.1,spark2:2.2,fire:2.4,twin:2.4,hail:3,curse:5,meteor:7,rock:2.4,club:4.5,venom:2.4,gaze:5,tail:5,lunge:1.8,howl:3,bite:4.5,breath:4,wing:2.4,guard:4,ward:6};
 const FOES={
   spark:{wind:0.5,travel:0.42,dmg:1,col:'#fff4dc',core:'#ffffff',label:'SPARK',volley:[0],gap:0,quick:1,tip:'Spark: fast and weak, like yours. Parry it, or Spark them while they charge.'},
-  spark2:{wind:0.6,travel:0.42,dmg:1,col:'#fff4dc',core:'#ffffff',label:'TWO SPARKS',volley:[-0.12,0.12],gap:0.35,quick:1,tip:'Two sparks: one right after the other. Parry the first, then the second.'},
+  spark2:{wind:0.6,travel:0.42,dmg:1,col:'#fff4dc',core:'#ffffff',label:'SPARK ×2',volley:[-0.12,0.12],gap:0.35,quick:1,tip:'Spark ×2: Spark cast twice in a row. Parry the first, then the second.'},
   fire:{wind:0.85,travel:1.3,dmg:4,col:'#ff8a3d',core:'#ffe1a0',label:'FIREBALL',volley:[0],gap:0,tip:'Fireball: parry it.'},
   twin:{wind:0.65,travel:1.0,dmg:2,col:'#ff5f8a',core:'#ffd0dc',label:'TWIN SPARKS',volley:[-0.14,0.14],gap:0.38,tip:'Twin sparks: two quick shots.'},
   hail:{wind:0.8,travel:1.0,dmg:2,col:'#8fd8ff',core:'#eaf8ff',label:'HAIL',volley:[-0.18,0,0.18],gap:0.3,tip:'Hail: three fast shots.'},
@@ -2413,12 +2413,12 @@ function hud(){
 // spells you also know show their stroke (Spark, Parry, Mirror), the rest their picture; the one being charged fills with its
 // colour, then it recharges (dark from the top, like yours). Parry and Dodge recharge too. Spells it only uses when hurt
 // appear at half health.
-const ESP_NAME={spark:'Spark',spark2:'2 Sparks',fire:'Fireball',twin:'Twin',hail:'Hail',curse:'Sleep',meteor:'Meteor',rock:'Boulder',club:'Club',venom:'Venom',gaze:'Gaze',tail:'Tail',lunge:'Lunge',howl:'Howl',bite:'Bite',breath:'Breath',wing:'Wings',guard:'Shield',ward:'Mirror',parry:'Parry',dodge:'Dodge'};
-const ESP_SHAPE={spark:'up',parry:'circle',ward:'tri'};
+const ESP_NAME={spark:'Spark',spark2:'Spark ×2',fire:'Fireball',twin:'Twin',hail:'Hail',curse:'Sleep',meteor:'Meteor',rock:'Boulder',club:'Club',venom:'Venom',gaze:'Gaze',tail:'Tail',lunge:'Lunge',howl:'Howl',bite:'Bite',breath:'Breath',wing:'Wings',guard:'Shield',ward:'Mirror',parry:'Parry',dodge:'Dodge'};
+const ESP_SHAPE={spark:'up',spark2:'up',parry:'circle',ward:'tri'};
 // every other attack is an ink pixel icon in the same style as the strokes (his request, 2026-12-07: "follow the same style
 // of spell lines drawing"); the coloured pictures stay for the spells in flight
-const ESP_PX={spark2:'a_spark2',fire:'fire',twin:'a_twin',hail:'a_hail',curse:'a_curse',meteor:'a_meteor',rock:'a_rock',club:'a_club',venom:'a_venom',gaze:'a_gaze',tail:'a_tail',lunge:'a_lunge',howl:'howl',bite:'a_bite',breath:'fire',wing:'a_wing',guard:'guard',dodge:'a_dodge'};
-function espIcon(k,sz){return ESP_SHAPE[k]?shapePic(ESP_SHAPE[k]):ESP_PX[k]?pxIco(ESP_PX[k],sz||27):'<em class="sw" style="background:'+(FOES[k]&&FOES[k].col||'#f4ead2')+'"></em>'}
+const ESP_PX={fire:'fire',twin:'a_twin',hail:'a_hail',curse:'a_curse',meteor:'a_meteor',rock:'a_rock',club:'a_club',venom:'a_venom',gaze:'a_gaze',tail:'a_tail',lunge:'a_lunge',howl:'howl',bite:'a_bite',breath:'fire',wing:'a_wing',guard:'guard',dodge:'a_dodge'};
+function espIcon(k,sz){return k==='spark2'?'<span class="x2">'+shapePic('up')+'<sup>×2</sup></span>':ESP_SHAPE[k]?shapePic(ESP_SHAPE[k]):ESP_PX[k]?pxIco(ESP_PX[k],sz||27):'<em class="sw" style="background:'+(FOES[k]&&FOES[k].col||'#f4ead2')+'"></em>'}
 function espKeys(e){const d=e.def,t=e.hp<d.hp/2?d.p2:d.p1,ks=Object.keys(t).filter(k=>FOES[k]&&(FOES[k].volley||k==='guard'||k==='ward'));if(d.par)ks.push('parry');if(d.dodge)ks.push('dodge');return ks}
 function espCd(e,k){const t=k==='parry'?(e.parNext||0)-S.clock:k==='dodge'?(e.dgNext||0)-S.clock:e.cds[k]||0,m=k==='parry'||k==='dodge'?2.4:(FOE_CD[k]||2)/Math.max(0.5,e.def.speed);return [Math.max(0,t),Math.min(1,Math.max(0,t)/m)]}
 function espPaint(){if(screen!=='duel'||!S||!S.e)return;const e=S.e,box=$('eSp'),ks=espKeys(e),key=ks.join();

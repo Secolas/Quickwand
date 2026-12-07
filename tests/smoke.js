@@ -256,7 +256,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   await E(()=>__qw.open('duel','pip'));await scr('intro');
   ok(!(await p.isVisible('#inTypes'))&&await p.locator('#inMoves li .sh, #inMoves li .pxi').count()>=2,'students and teachers have no weakness, and their spells show ink pictures');
   ok(await E(()=>!document.querySelector('#inMoves li [data-k]')&&![...document.querySelectorAll('#inMoves b')].some(b=>b.textContent==='Parry')&&!__qw.FOE_DEFS.pip.par&&!__qw.FOE_DEFS.troll.par),'Pip and the creatures never parry');
-  ok((await p.locator('#inMoves b').allTextContents()).slice(0,2).join()==='Spark,Two sparks','Pip, a first-year, only knows Spark (two at once when hurt)');
+  ok((await p.locator('#inMoves b').allTextContents()).slice(0,2).join()==='Spark,Spark ×2','Pip, a first-year, only knows Spark (twice in a row when hurt)');
   await p.click('#inGo');await fight();await E(()=>{__qw.S.p.hp=__qw.S.p.max=999});
   await p.waitForFunction(()=>__qw.S.shots.some(s=>s.own==='foe'),null,{timeout:8000});
   ok(await E(()=>{const s=__qw.S.shots.find(s=>s.own==='foe');return s.k==='spark'&&s.dmg===1&&Math.abs(s.travel-__qw.SPELLS.spark.travel)<0.01}),'Pip\'s Spark is like yours: 1 damage, the same flight time');
