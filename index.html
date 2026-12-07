@@ -1014,7 +1014,7 @@ function potLine(p){return QUAL[p.q]+' '+POTIONS[p.k].name.toLowerCase()}
 // footprints as small boxes on top. Nobody on the plan moves: only your own steps do. The steps you can take are black and
 // walk; the steps you took are grey and still (his choice, 2026-12-05). INK is written by art/plan.py: name -> [x, width, height].
 const INKI={"pip":[0,23,46],"bram":[48,28,49],"odile":[99,26,46],"voss":[147,26,52],"kaja":[201,32,46],"idris":[249,28,48],"raider":[299,31,51],"vell":[352,32,55],"wren":[409,33,57],"sorrel":[468,36,57],"quill":[527,33,51],"ghost":[580,32,54],"vellk":[636,34,57],"imp":[695,40,38],"wisp":[735,26,41],"troll":[778,60,63],"serpent":[843,50,49],"wolf":[894,51,46],"drake":[942,60,62]};
-const INK={"pip":[0,23,46],"bram":[25,28,47],"odile":[55,26,46],"voss":[83,26,50],"kaja":[111,32,46],"idris":[145,28,48],"raider":[175,31,51],"vell":[208,32,55],"wren":[242,33,56],"sorrel":[277,36,55],"quill":[315,33,49],"ghost":[350,32,53],"vellk":[384,33,56],"imp":[419,40,36],"wisp":[461,26,40],"troll":[489,60,61],"serpent":[551,50,47],"wolf":[603,51,46],"drake":[656,60,60],"n_spell":[718,32,30],"n_potion":[752,32,32],"n_dorm":[786,32,32],"chest":[820,42,38],"n_duel":[864,24,24],"heart":[890,32,29],"mirror":[924,26,30],"mend":[952,24,24],"w_oak":[978,32,32],"book":[1012,32,44]};
+const INK={"pip":[0,23,46],"bram":[25,28,47],"odile":[55,26,46],"voss":[83,26,50],"kaja":[111,32,46],"idris":[145,28,48],"raider":[175,31,51],"vell":[208,32,55],"wren":[242,33,56],"sorrel":[277,36,55],"quill":[315,33,49],"ghost":[350,32,53],"vellk":[384,33,56],"imp":[419,40,36],"wisp":[461,26,40],"troll":[489,60,61],"serpent":[551,50,47],"wolf":[603,51,46],"drake":[656,60,60],"n_spell":[718,32,30],"n_potion":[752,32,32],"n_dorm":[786,32,32],"chest":[820,42,38],"n_duel":[864,24,24],"heart":[890,32,29],"mirror":[924,26,30],"mend":[952,24,24],"w_oak":[978,32,32],"book":[1012,32,44],"c_lantern":[1046,38,46],"c_lantern_s":[1086,24,24],"c_tide":[1112,38,46],"c_tide_s":[1152,24,24],"c_thorn":[1178,38,46],"c_thorn_s":[1218,24,24]};
 const inkImg=new Image();inkImg.src='art/ink.png';
 const PL={ink:'#3b2a1a',mid:'#6b5238',wash:'#a08660',pale:'#d4c198',paper:['#eee0be','#e6d6b0','#ddcba2','#d1bd92','#c0a97c','#aa9066'],RH:70,WL:6};
 const DUEL_ROOMS={0:['Duelling Hall'],3:['Library'],5:['Greenhouse']};
@@ -1137,7 +1137,6 @@ const HOME={walkers:[],timer:0,g:null,nodes:[]};
 const HOME_TOP=[{name:['Spell','Classroom'],short:'Classroom',fig:'n_spell'},{name:['Potions','Cellar'],short:'Potions',fig:'n_potion'},{name:['Library'],fig:'book'},{name:['Greenhouse'],fig:'mend'},{name:['Infirmary'],fig:'heart'},{name:['Observatory'],fig:'mirror'}];
 const HOME_BOT=[{name:['Lantern','Dorm'],short:'Lantern',crest:'lantern'},{name:['Tide','Dorm'],short:'Tide',crest:'tide'},{name:['Thorn','Dorm'],short:'Thorn',crest:'thorn'},{name:['Vault'],fig:'chest'},{name:['Duelling','Hall'],short:'Duel Hall',fig:'n_duel'},{name:['Wand','Room'],short:'Wands',fig:'w_oak'}];
 const HOME_WHO=['pip','bram','odile','wren','sorrel','vell'];   // walk the plan as name banners only, with You
-const hallImg=new Image();hallImg.onload=()=>{if(screen==='title')startHome()};hallImg.src='art/halls.png';
 const ev=v=>Math.round(v/2)*2;
 function planKit(c){
   const R=(col,x,y,w,h)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
@@ -1173,7 +1172,7 @@ function drawHome(g){
   doorWall(g.tBot);doorWall(g.cbY1);
   K.hwall(g.clX1,g.crX0,g.ctY1);K.hwall(g.clX1,g.crX0,g.cbY0-6);const side=(x,open)=>{if(open){K.vwall(x,g.ctY1,g.Dy-16);K.vwall(x,g.Dy+16,g.cbY0)}else K.vwall(x,g.ctY1,g.cbY0)};side(g.clX1,g.hallL);side(g.crX0-6,g.hallR);
   const rooms=homeRooms(g);for(const r of rooms)if(r.fits){if(r.fig)K.fig(r.fig,r.right,r.bottom);
-    else if(hallImg.complete&&hallImg.naturalWidth){const i=Object.keys(SCHOOL_HALLS).indexOf(r.crest);c.drawImage(hallImg,i*48,0,48,48,r.right-r.size,r.bottom-r.size,r.size,r.size)}}
+    else K.fig('c_'+r.crest+(r.size<48?'_s':''),r.right,r.bottom)}   // in ink like the rest of the plan (his note, 2026-12-07); in colour on the cards
   K.letters(W,H,t=>{t.font=HOME_F;t.fillStyle=PL.ink;
     for(const r of rooms)r.lines.forEach((s,j)=>t.fillText(s,r.x+10,r.top+21+j*20));
     if(g.hallFree)t.fillText('Great Hall',g.clX1+14,g.ctY1+30)});

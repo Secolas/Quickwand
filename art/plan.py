@@ -35,6 +35,9 @@ def main():
         i = pix['names'].index(n); x, y = (i % pix['cols']) * 48, (i // pix['cols']) * 48
         figs.append((n, items.crop((x, y, x + 48, y + 48))))
     figs.append(('book', Image.open(os.path.join(HERE, 'book.png')).convert('RGBA').crop((0, 0, 64, 64))))   # the closed spellbook: the Library
+    halls = Image.open(os.path.join(HERE, 'halls.png')).convert('RGBA')   # the dorm crests in ink for the title plan, whole and at half size
+    for i, k in enumerate(('lantern', 'tide', 'thorn')):
+        c = halls.crop((i * 48, 0, i * 48 + 48, 48)); figs += [('c_' + k, c), ('c_' + k + '_s', c.resize((24, 24), Image.LANCZOS))]
     figs = [(k, inked(f.crop(f.getbbox()))) for k, f in figs]
     sheet = Image.new('RGBA', (sum(f.width + 2 for _, f in figs), max(f.height for _, f in figs)), (0, 0, 0, 0))
     where, x = {}, 0
