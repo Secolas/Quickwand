@@ -280,7 +280,7 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
 .ibar i{display:block;height:100%;width:0;background:var(--cream2);box-shadow:inset 0 -3px 0 var(--cream3)}
 #iscene{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;opacity:0;transition:opacity .6s,filter .4s}
 #boot.scene #iscene{opacity:1}#boot.book #iscene{filter:brightness(.4)}
-#isay{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);width:min(calc(100% - 20px),560px);transform:translateX(-50%) translateY(20px);padding:6px 8px;display:flex;flex-direction:column;gap:8px;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s}
+#isay{position:absolute;overflow:visible;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);width:min(calc(100% - 20px),560px);transform:translateX(-50%) translateY(20px);padding:6px 8px;display:flex;flex-direction:column;gap:8px;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s}
 #boot.talk #isay{opacity:1;transform:translateX(-50%);pointer-events:auto}
 #isay .who{font:400 24px/1 'Jacquard 12',serif;color:var(--ink)}
 #isay p{margin:0;min-height:62px;font-size:16px;line-height:1.35;color:var(--ink)}
@@ -297,6 +297,12 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
 @keyframes ighost{50%{opacity:.95}}
 #ipad{position:absolute;inset:0;width:100%;height:100%;z-index:1;display:none;touch-action:none}
 #boot.learn #ipbook{opacity:1}#boot.learn #ipad{display:block}#boot.learn #iscene{filter:brightness(.5)}#isay{z-index:2}
+#iemb{position:absolute;left:50%;top:max(3%,env(safe-area-inset-top,0px));width:192px;height:192px;margin-left:-96px;image-rendering:pixelated;opacity:0;transition:opacity .3s;pointer-events:none;filter:drop-shadow(0 0 14px rgba(255,220,150,.25))}
+#iembRow{position:absolute;left:50%;bottom:calc(100% + 12px);transform:translateX(-50%);display:flex;gap:10px;opacity:0;transition:opacity .3s;pointer-events:none}
+#iembRow>i{display:grid;place-items:center;width:60px;height:60px;border:2px dashed rgba(238,224,190,.35);background:rgba(18,12,7,.35)}
+#iembRow i .crest{animation:none}
+#boot.emb #iemb,#boot.emb #iembRow{opacity:1}#boot.emb #iscene{filter:brightness(.5)}
+.crest.fly{position:fixed;z-index:5;margin:0;transition:transform .55s cubic-bezier(.5,0,.3,1.2)}
 #ibook{position:absolute;left:50%;top:50%;image-rendering:pixelated;transform:translate(-50%,-50%);transition:transform .7s cubic-bezier(.6,0,.4,1);opacity:0}
 #boot.book #ibook{opacity:1;animation:ibook .5s cubic-bezier(.3,1.5,.5,1)}
 @keyframes ibook{from{opacity:0;margin-top:40px}}
@@ -447,8 +453,8 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
 <body>
 <div id="boot" role="dialog" aria-label="Quickwand" hidden>
 <div id="iload"><img src="art/logo.png" alt=""><div class="iname">Quickwand</div><div class="ibar"><i id="ibarI"></i></div><span id="iloadT">Loading…</span></div>
-<canvas id="iscene" aria-hidden="true"></canvas><div id="imap" aria-label="The school map"></div><div id="igift" aria-hidden="true"></div><canvas id="ipbook" width="288" height="288" aria-hidden="true"></canvas><div id="ighost" hidden></div><canvas id="ipad" aria-label="Draw the spell here"></canvas>
-<div id="isay" class="bagcard" aria-live="polite"><b class="who">Headmistress Wren</b><p id="isayT"></p><div id="ihalls" class="cards c3" hidden></div><button class="big" id="isayGo">Next</button></div>
+<canvas id="iscene" aria-hidden="true"></canvas><div id="imap" aria-label="The school map"></div><div id="igift" aria-hidden="true"></div><canvas id="iemb" width="64" height="64" aria-hidden="true"></canvas><canvas id="ipbook" width="288" height="288" aria-hidden="true"></canvas><div id="ighost" hidden></div><canvas id="ipad" aria-label="Draw the spell here"></canvas>
+<div id="isay" class="bagcard" aria-live="polite"><div id="iembRow" aria-hidden="true"><i data-h="lantern"></i><i data-h="tide"></i><i data-h="thorn"></i></div><b class="who">Headmistress Wren</b><p id="isayT"></p><div id="ihalls" class="cards c3" hidden></div><button class="big" id="isayGo">Next</button></div>
 <canvas id="ipage" aria-label="Write your name here"></canvas><canvas id="ibook" width="96" height="96"></canvas>
 <div id="ibtns"><button id="iClear">Clear</button><button id="iOk" disabled>OK</button></div><button id="iSkip">Skip</button></div>
 <div id="app">
@@ -2741,6 +2747,19 @@ function mapGift(on){
   const lf=(i,cls)=>{const d=document.createElement('div');d.className='lf '+cls;const fr=slice(i),bk=slice(i,1);fr.className='fr';bk.className='bk';d.append(fr,bk);return d};
   f.append(lf(0,'l'),slice(1),lf(2,'r'));box.appendChild(f);
 }
+// The halls come alive while she describes them (his idea, 2026-12-07, "like a famous show's opening titles"): art/emblems.png, one
+// row per hall of 64 px frames: the element alive (0-8: the lantern flashes, the wave rolls, the rose blooms), twice, then it turns
+// into the crest (9-17, 18 = the crest itself). When you tap Next, the crest flies down into its place in the row under it.
+const embImg=new Image();embImg.src='art/emblems.png';const EMB=['lantern','tide','thorn'];
+function embFrame(k,i){const c=$('iemb').getContext('2d');c.clearRect(0,0,64,64);if(embImg.complete&&embImg.naturalWidth)c.drawImage(embImg,i*64,EMB.indexOf(k)*64,64,64,0,0,64,64)}
+async function embPlay(k){if(calm){embFrame(k,18);return}for(let r=0;r<2;r++)for(let i=0;i<9;i++){embFrame(k,i);await iwait(110)}for(let i=9;i<=18;i++){embFrame(k,i);await iwait(120)}}
+async function embFly(k){
+  const slot=$('iembRow').querySelector('[data-h="'+k+'"]'),from=$('iemb').getBoundingClientRect(),to=slot.getBoundingClientRect();
+  const f=document.createElement('i');f.className='crest fly '+k;document.body.appendChild(f);const s=from.width*48/64/48;
+  f.style.left=(to.left+to.width/2-24)+'px';f.style.top=(to.top+to.height/2-24)+'px';
+  f.style.transform='translate('+(from.left+from.width/2-(to.left+to.width/2))+'px,'+(from.top+from.height/2-(to.top+to.height/2))+'px) scale('+s+')';$('iemb').getContext('2d').clearRect(0,0,64,64);
+  void f.offsetWidth;f.style.transform='none';await iwait(calm?0:600);f.remove();slot.innerHTML=crest(k);
+}
 // What she hands you: a picture that pops up above her (the wand, the bag with a potion coming out of it).
 function giftShow(html){const g=$('igift');g.innerHTML=html||'';g.classList.remove('pop');if(html){void g.offsetWidth;g.classList.add('pop')}}
 // Learning Spark and Parry: the open spellbook above, the shape glowing faintly in the middle; draw it anywhere above her words.
@@ -2768,11 +2787,12 @@ async function welcome(){
   await wrenSay('Ah, there you are. Welcome to Glyphwick Academy.');
   await wrenSay('I am Wren, head of this school. Here you learn to duel with a wand: draw a spell\'s shape faster than your rival, and it flies.');
   // the halls, each told as the kind of student it suits (his note, 2026-12-07), then the choice shows what each one does
+  $('iembRow').querySelectorAll('i').forEach(i=>i.innerHTML='');el.classList.add('emb');
   await wrenSay('Every student belongs to one of three halls. The hall that suits you will make you stronger.');
-  await wrenSay('Lantern Hall is for those who walk first into the dark so the others can follow. Steady, warm, a leader. Its gift: 3 more health every year.');
-  await wrenSay('Tide Hall is for the quick and restless, who never stand still and always find a way around. Its gift: your spells are ready 10% sooner.');
-  await wrenSay('Thorn Hall is for the patient and sharp: lovely to look at, dangerous to touch. They wait for the perfect moment. Its gift: a perfect parry lasts 20% longer.');
-  const h=await wrenSay('Which one sounds like you?',{halls:true});
+  {const a=embPlay('lantern');await wrenSay('Lantern Hall is for those who walk first into the dark so the others can follow. Steady, warm, a leader. Its gift: 3 more health every year.');await a;await embFly('lantern')}
+  {const a=embPlay('tide');await wrenSay('Tide Hall is for the quick and restless, who never stand still and always find a way around. Its gift: your spells are ready 10% sooner.');await a;await embFly('tide')}
+  {const a=embPlay('thorn');await wrenSay('Thorn Hall is for the patient and sharp: lovely to look at, dangerous to touch. They wait for the perfect moment. Its gift: a perfect parry lasts 20% longer.');await a;await embFly('thorn')}
+  el.classList.remove('emb');const h=await wrenSay('Which one sounds like you?',{halls:true});
   META.hall=h;saveMeta();paintTitle();
   await wrenSay(SCHOOL_HALLS[h].name+'. '+{lantern:'I thought so: you were the first one through my door.',tide:'I thought so: you have not stood still since you came in.',thorn:'I thought so: you have been watching me very carefully.'}[h]);
   giftShow(pic('w_ash'));
@@ -2800,7 +2820,7 @@ async function welcome(){
 }
 async function bootLoad(first){   // the logo and a slow loading bar; later visits can tap to skip it
   const el=$('boot'),bar=$('ibarI'),tip=$('iloadT');el.classList.add('on','load');
-  const want=['art/book.png','art/logo.png','art/bg/class.png','art/wren.png','art/ink.png','art/items.png','art/paper.png'];let done=0;
+  const want=['art/book.png','art/logo.png','art/emblems.png','art/bg/class.png','art/wren.png','art/ink.png','art/items.png','art/paper.png'];let done=0;
   const all=want.map(s=>new Promise(r=>{const im=new Image();im.onload=im.onerror=()=>{done++;r()};im.src=s})).concat([document.fonts.load('30px "QW Script"'),document.fonts.load('46px "Jacquard 12"')].map(p=>p.catch(()=>{})));
   const tips=['Lighting the candles','Polishing the wands','Dusting the spellbooks','Unrolling the maps','Opening the doors'];
   let skip=false;if(!first)el.onclick=()=>{skip=true};

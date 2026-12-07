@@ -8,8 +8,7 @@ Last updated 2026-12-07.
 
 ## Intro and name (built 2026-12-07, see CLAUDE.md)
 
-- **Emblem animations** (his idea, 2026-12-07; draft `docs/review/emblems-draft.gif`, waiting for his OK): while Wren describes each hall, its element comes alive above her (PixelLab: the lantern flashes, the wave rolls, the rose blooms; `art/emblem.py`, `art/raw/emblem/`), turns into the crest, and the crest flies down into its choice card. Then the choice shows all three with their gifts.
-- **A school badge for Glyphwick** (his request; candidates `art/raw/emblem/school_*.png`, `school2_*.png`): to use on the loading screen, the letters and the end of the year.
+- **A school badge for Glyphwick** (his request, 2026-12-07: "the lantern covered by thorns, in the centre of sea water"; all three halls in one). Candidates side by side, numbered, in `docs/review/school-badges.png` (raw files `art/raw/emblem/lthorn_*`, `lthorn_shield_*`, `mix_*`, `school*_*.png`). Waiting for his pick and where to use it: the loading screen, the letters, the end of the year.
 - Next ideas, not built: the signature on the "You" banner of the title plan and the run map, and on the end-of-year page; the welcome map inking itself room by room like the run's first map; a typed name for screen readers.
 
 ## Z. Base spell review, Years 3 to 7 (to do)

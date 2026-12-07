@@ -3,6 +3,8 @@
 #   python3 art/emblem.py base            one 64 x 64 Pixen picture of each element, 2 seeds -> raw/emblem/<k>_<seed>.png
 #   python3 art/emblem.py clip <k> <seed>  from the chosen picture: loop_<k>.png (8 frames: the element alive) and
 #                                          morph_<k>.png (it turns into the hall's crest from art/halls.png)
+#   python3 art/emblem.py build           art/emblems.png: one row per hall (lantern, tide, thorn) of 64 x 64 frames: the loop (9),
+#                                          the morph (9) and the exact crest from art/halls.png last, so the hand-over to the cards has no jump
 import sys,os
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image
@@ -36,6 +38,16 @@ def clip(k,s):
         b.update(no_background=True,seed=s,drift_threshold=0)
         r=wait(call('POST','/animate-with-text-v3',b));fr=[dec(x) for x in imgs(r.get('last_response',r),[])];sheet(fr,p);print(n,k,len(fr),fr[0].size,flush=True)
     with ThreadPoolExecutor(2) as ex:list(ex.map(go,jobs))
+def build():
+    rows=[]
+    for k in ('lantern','tide','thorn'):
+        fr=[Image.open(os.path.join(OUT,'%s_%s.png'%(n,k))).convert('RGBA') for n in ('loop','morph')]
+        cells=[f.crop((i*64,0,i*64+64,64)) for f in fr for i in range(f.width//64)]+[crest(k)];rows.append(cells)
+    n=max(len(r) for r in rows);o=Image.new('RGBA',(64*n,64*len(rows)))
+    for y,r in enumerate(rows):
+        for x,c in enumerate(r):o.paste(c,(x*64,y*64))
+    o.save(os.path.join(HERE,'emblems.png'),optimize=True);print('emblems.png',o.size,[len(r) for r in rows])
+if sys.argv[1]=='build':build();sys.exit()
 b0=bal()
 if sys.argv[1]=='base':
     with ThreadPoolExecutor(4) as ex:list(ex.map(base,[(k,s) for k in E for s in (3,11)]))
