@@ -37,6 +37,7 @@ p{margin:0;color:var(--cream2)}
 .bar i{display:block;height:100%;width:100%;background:var(--cream);transition:width .2s}
 /* your health bar when you are hit (his request, 2026-12-07): the lost part shows red and drains, the bar flashes */
 .me .bar{position:relative}
+.pmeter{height:4px;margin-top:4px;background:var(--slate);box-shadow:0 0 0 2px var(--blk)}.pmeter i{display:block;height:100%;width:0;background:#f0d9a0}.pmeter.full i{background:#fff1a8;animation:ctr .5s infinite alternate}
 .me .bar b{position:absolute;top:0;height:100%;width:0;background:#d85a5a}
 .me .bar.hurt{animation:barHit .45s ease-out}
 .me.hurt #pTxt{color:#ff8a8a}
@@ -352,7 +353,7 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
     <footer class="bot"><div class="in">
       <div class="slots" id="slots"></div>
       <div class="row2">
-        <div class="me"><div class="row"><span class="small" id="pName">You</span><span class="small" id="pTxt"></span></div><div class="bar"><i id="pHp"></i><b id="pLoss"></b></div></div>
+        <div class="me"><div class="row"><span class="small" id="pName">You</span><span class="small" id="pTxt"></span></div><div class="bar"><i id="pHp"></i><b id="pLoss"></b></div><div class="pmeter" title="Parry meter"><i id="pMeter"></i></div></div>
         <div class="pots" id="pots"></div>
       </div>
     </div></footer>
@@ -386,7 +387,7 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
       <ul class="tips">
         <li>Draw a spell's shape anywhere on the screen to cast it. Tap a spell button to see its shape.</li>
         <li>Watch your rival's wand: it goes up while a spell is charging and snaps forward when the spell leaves.</li>
-        <li>Parry to block a spell, then flick Spark at once to counter: the rival is stunned. Block just before it lands for a perfect block: Parry is ready again, and 3 perfect in a row bounce the spell back. Watch for spells that stop in mid-air. Parry only, and your rival reads you: after three parries in a row its next attack is a curse, a heavy blow or a wide volley. Attack to keep it guessing.</li>
+        <li>Parry to block a spell, then flick Spark at once to counter: the rival is stunned. Block just before it lands for a perfect block: Parry is ready again and the parry meter under your health fills; full, the next perfect parry bounces the spell back. It drains slowly, faster when you are hit. Watch for spells that stop in mid-air. Parry only, and your rival reads you: after three parries in a row its next attack is a curse, a heavy blow or a wide volley. Attack to keep it guessing.</li>
         <li>Most rivals carry a healing potion and drink it when badly hurt. Hit them while they drink and it spills.</li>
         <li>Spark your rival while they are charging to stop the spell. They brace after that: Spark will not stop their next spell, so parry it.</li>
         <li>A curse goes through a parry. Stop it before it flies, or blow it away.</li>
@@ -625,7 +626,7 @@ const HIT_FX={fire:'fire_hit',breath:'fire_hit',meteor:'fire_hit',hail:'ice_hit'
 const NODE_PIC={duel:'n_duel',boss:'n_boss',spell:'n_spell',potion:'n_potion',dorm:'n_dorm',chest:'chest'};
 const SPELLS={
   spark:{name:'Spark',shape:'up',how:'Flick up',cd:1.1,dmg:2,travel:0.42,col:'#fff4dc',desc:'2 damage. Stops a spell being charged, but not twice in a row.'},
-  parry:{name:'Parry',shape:'circle',how:'Circle',cd:1.3,desc:'Blocks a spell, then Spark to counter and stun. Just before it lands is perfect: Parry is ready again at once, and 3 perfect in a row bounce the spell back and stun. Rivals read a player who only parries.'},
+  parry:{name:'Parry',shape:'circle',how:'Circle',cd:1.3,desc:'Blocks a spell, then Spark to counter and stun. Just before it lands is perfect: Parry is ready again and the parry meter fills. When it is full, the next perfect parry bounces the spell back. Rivals read a player who only parries.'},
   frost:{name:'Frost',el:'ice',shape:'v',how:'V shape',cd:7,dmg:1,travel:0.36,col:'#7fd8ff',desc:'Freezes your rival for 2 seconds.'},
   storm:{name:'Storm',el:'storm',shape:'zig',how:'Zigzag',cd:6,dmg:6,travel:0.5,col:'#fff1a8',desc:'6 damage. Breaks a shield.'},
   ember:{name:'Ember',el:'fire',shape:'caret',how:'Peak, like ^',cd:5,dmg:1,travel:0.42,col:'#ff8a3d',desc:'Sets your rival on fire: 5 damage over 3 seconds.'},
@@ -667,7 +668,7 @@ const FOES={
   breath:{wind:1.1,travel:1.1,dmg:2,col:'#ff8a3d',core:'#ffe1a0',label:'FIRE BREATH',volley:[-0.2,-0.1,0,0.1,0.2],gap:0.2,tip:'Fire breath: five shots in a row. Parry as the first one lands, or blow them away with Gust.'},
   wing:{wind:0.9,travel:1.0,dmg:3,col:'#c4c6d2',core:'#ffffff',label:'WING BEAT',volley:[0],gap:0,look:'ring',tip:'Wing beat: parry it.'},
   guard:{tip:'Shield: it blocks your spells for a moment. Storm breaks it.'},
-  fparry:{tip:'Parry: draws a circle as your spell flies in. It blocks it, or sends it back: parry it back for a rally. Storm, Hex and a spell thrown while they charge get through.'},
+  fparry:{tip:'Parry: draws a circle as your spell flies in and blocks it. Storm, Hex and a spell thrown while they charge get through.'},
   ward:{tip:'Mirror: your next spell comes back at you. Wait for it to fade, or break it with Storm.'},
   fpot:{tip:'Healing potion: drinks one when badly hurt and gets a quarter of their health back. Hit them while they drink to spill it.'},
   fbark:{tip:'Ironbark tonic: when hurt, drinks it and your hits do half for 8 seconds. Hit them while they drink to spill it.'},
@@ -1883,9 +1884,8 @@ function enemyAI(dt){
   }
 }
 // Stronger rivals parry too (his choice, 2026-12-06). `FOE_PARRY` is the chance that a rival standing idle parries one of
-// your spells in flight, decided once per spell at half way; then at most once every 2.4 s. Half of their parries are
-// perfect and send the spell back (`k:'back'`, which you can parry back: a rally, each round less likely for them, up to
-// 12 damage); the rest just block. The tell: a circle drawn with their wand and PARRY above them. Storm is too strong,
+// your spells in flight, decided once per spell at half way; then at most once every 2.4 s. Their parries only block
+// (his rule, 2026-12-07: no more sending back or rallies). The tell: a circle drawn with their wand and PARRY above them. Storm is too strong,
 // Hex is a curse, and a rival charging, frozen, asleep or shielded cannot parry. Pip, Bram, raiders and creatures never do.
 const FOE_PARRY={odile:.3,voss:.35,sorrel:.3,vell:.35,vellx:.4,wren:.4,kaja:.35,idris:.35,odilex:.4,quill:.4,ghost:.45,vellk:.45};
 for(const k in FOE_PARRY)if(FOE_DEFS[k])FOE_DEFS[k].par=FOE_PARRY[k];
@@ -1898,13 +1898,14 @@ const POT_WANT={heal:(e,d)=>e.hp<d.hp*0.4,bark:(e,d)=>e.hp<d.hp*0.7&&!(e.bark>0)
 const POT_COL={heal:'#f0a0b8',bark:'#8fd3a8',quick:'#fff1a8'};
 for(const k in FOE_POTS)if(FOE_DEFS[k])FOE_DEFS[k].pots=FOE_POTS[k];
 const PARRYABLE=s=>s.k!=='storm'&&s.k!=='hex'&&s.k!=='flask'&&!s.riposte&&!s.bounce;
+function meterTick(dt){const p=S.p;if(p.meter>0&&S.clock-(p.meterAt||0)>METER.hold)p.meter=Math.max(0,p.meter-METER.drain*dt)}
 function foeParry(){
   const e=S.e,d=e.def;if(!d.par||RUN.lab&&RUN.still)return;
   for(const s of S.shots){if(s.own!=='me'||s.pd||s.t<s.travel*0.5)continue;s.pd=1;
     if(e.st!=='idle'||!PARRYABLE(s)||S.clock<(e.parNext||0))continue;
     if(Math.random()<d.par*Math.pow(0.55,s.rally||0)){e.st='parry';e.parMax=e.par=s.travel-s.t+0.25;e.parPerf=Math.random()<0.5;e.parNext=S.clock+2.4;sfx.charge()}}
 }
-const COUNTER_WIN=[1.2,1.8],COUNTER_STUN=[1,1.8],STREAK=3,BOUNCE_STUN=2,BOUNCE_MAX=4;   // a bounce does at most 4: a perfect parry-only bot won 10 of 20 duels when heavy blows bounced at 8   // [after a plain block, after a perfect one], in seconds
+const COUNTER_WIN=[1.2,1.8],COUNTER_STUN=[1,1.8],BOUNCE_MAX=4,METER={gain:40,block:15,hit:30,drain:5,hold:2};   // meter: +40 a perfect parry, -15 a plain block, -30 a hit, -5 a second from 2 s after the last perfect   // a bounce does at most 4: a perfect parry-only bot won 10 of 20 duels when heavy blows bounced at 8   // [after a plain block, after a perfect one], in seconds
 function reflect(s,mult){S.shots.push({own:'me',k:'reflect',t:0,travel:0.4,dmg:Math.min(12,Math.max(1,Math.round(s.dmg*mult))),col:s.col,core:s.core,sleep:!!s.curse,rally:s.rally||0})}
 function hitMe(s){
   const p=S.p,since=S.clock-p.shieldAt,imp=impact();let dmg=s.dmg;
@@ -1914,17 +1915,18 @@ function hitMe(s){
     // Block, then counter (his request, 2026-12-07, after the action-game model "time the block, then stun them back"):
     // a parry only blocks; it opens a short window in which Spark becomes a Counter that stuns the rival. A perfect
     // parry (just before it lands) gives a longer window and a longer stun, and stops even a heavy blow.
-    // Streaks (his request, 2026-12-07, after the turn-based model where parrying every hit of a combo pays off): a perfect
-    // parry makes Parry ready again at once, and the third perfect one in a row bounces that spell back and stuns the rival.
-    if(since<=PERFECT){S.e.read=(S.e.read||0)+1;RUN.stats.perfect++;S.p.riposte=S.clock+COUNTER_WIN[1];S.p.ripStun=COUNTER_STUN[1];S.cds.parry=0;p.streak=(p.streak||0)+1;
-      if(p.streak>=STREAK){p.streak=0;RUN.stats.bounce=(RUN.stats.bounce||0)+1;S.shots.push({own:'me',k:'reflect',t:0,travel:0.4,dmg:Math.min(BOUNCE_MAX,Math.max(1,s.dmg||1)),col:s.col,core:s.core,bounce:1,stun:BOUNCE_STUN});float(STREAK+' perfect! Bounce!',imp.x,imp.y-125,'#fff1a8',22)}
-      else float(p.streak>1?'Perfect ×'+p.streak+'! Counter!':'Perfect block! Counter!',imp.x,imp.y-125,'#f0d9a0',20);
+    // The parry meter (his request, 2026-12-07): only a perfect parry fills it (and makes Parry ready again at once); it
+    // drains slowly, faster after a plain block or a hit. When it is full, the next perfect parry bounces the spell back
+    // (no stun) and empties it.
+    if(since<=PERFECT){S.e.read=(S.e.read||0)+1;RUN.stats.perfect++;S.p.riposte=S.clock+COUNTER_WIN[1];S.p.ripStun=COUNTER_STUN[1];S.cds.parry=0;
+      if(p.meter>=100){p.meter=0;RUN.stats.bounce=(RUN.stats.bounce||0)+1;S.shots.push({own:'me',k:'reflect',t:0,travel:0.4,dmg:Math.min(BOUNCE_MAX,Math.max(1,s.dmg||1)),col:s.col,core:s.core,bounce:1});float('Bounce!',imp.x,imp.y-125,'#fff1a8',22)}
+      else{p.meter=Math.min(100,(p.meter||0)+METER.gain);p.meterAt=S.clock;float(p.meter>=100?'Perfect! Meter full':'Perfect block! Counter!',imp.x,imp.y-125,'#f0d9a0',20)}
       sfx.perfect();burst(imp.x,imp.y-60,'#f0d9a0',7);fx('block',imp.x,imp.y-60,100,false,0.7);return}
-    p.streak=0;
+    p.meter=Math.max(0,(p.meter||0)-METER.block);
     if(!s.heavy){S.e.read=(S.e.read||0)+1;S.p.riposte=S.clock+COUNTER_WIN[0];S.p.ripStun=COUNTER_STUN[0];float('Blocked! Counter!',imp.x,imp.y-125,'#f4ead2',18);sfx.parry();burst(imp.x,imp.y-60,'#c9c6d6',4,140);fx('block',imp.x,imp.y-60,80,false,0.55);return}
     dmg=Math.ceil(dmg/2);float('Too heavy! Half blocked',imp.x,imp.y-90,'#f4ead2',16);
   }
-  p.streak=0;if(p.bark>0)dmg=Math.ceil(dmg/2);
+  p.meter=Math.max(0,(p.meter||0)-METER.hit);if(p.bark>0)dmg=Math.ceil(dmg/2);
   if(since<SHIELD&&s.curse)float(s.thru||'Curses go through parry!',imp.x,imp.y-90,'#b07cff',16);
   hurtBar(p.hp,dmg);p.hp=Math.max(0,p.hp-dmg);S.shake=0.12;S.red=0.22;sfx.hit();buzz(dmg>=4?120:60);
   burst(imp.x,imp.y-60,s.col,6,150);fx(HIT_FX[s.k]||'spark_hit',imp.x+(s.dx||0)*Math.min(W,720),imp.y-60,96,false,0.6);float('-'+dmg,imp.x,imp.y-120,'#ff8a8a',24);   // kept small and above the drawing area, like the parry (his note: the battle has to stay clean)
@@ -1939,8 +1941,7 @@ function hurtFoe(n,col){const e=S.e,f=foePos(),cx=f.x+f.w/2,cy=f.y+f.h*0.45;if(n
 function hitFoe(s){
   const e=S.e,f=foePos(),cx=f.x+f.w/2,cy=f.y+f.h*0.45;let dmg=s.dmg;
   if(e.st==='parry'&&PARRYABLE(s)){e.st='idle';e.t=0.5;const tp=tipPos(1);
-    if(e.parPerf){const r=(s.rally||0)+1;float(r>1?'Rally! Sent back again':'Perfect parry!',cx,f.y-10,'#fff4dc',22);burst(tp.x,tp.y,'#fff4dc',12,180);sfx.perfect();fx('block',tp.x,tp.y,f.h*0.9,false,0.6);
-      S.shots.push({own:'foe',k:'back',ox:tp.x,oy:tp.y,t:0,travel:0.75,dmg:Math.min(12,Math.max(1,s.dmg||1)),col:s.col||'#fff4dc',core:'#ffffff',dx:0,big:1,curse:0,heavy:false,rally:r});return}
+    // rivals' parries only block (his rule, 2026-12-07); sending spells back is Mirror's job
     float('Parried',cx,f.y-10,'#c2ab84',20);burst(tp.x,tp.y,'#c9c6d6',8,140);fx('block',tp.x,tp.y,f.h*0.8,false,0.55);sfx.parry();return}
   if(e.st==='drink'){e.st='idle';e.t=0.5;e.pots.splice(e.pots.indexOf(e.drinkK),1);e.spilt=(e.spilt||0)+1;float('Spilled!',cx,f.y-10,'#f0a0b8',24);burst(cx,cy,'#b0506a',12,170)}
   if(e.st==='guard'){
@@ -1959,7 +1960,7 @@ function hitFoe(s){
   if(s.k==='ember'&&!res){e.burn=(weak?7:4)+(has('ember')?3:0);e.burnT=0.7;float('Burning',cx,f.y-10,'#ff8a3d',22)}
   if(s.k==='hex'){e.slow=5;float('Slowed',cx,f.y-10,'#b07cff',22);burst(cx,cy,'#b07cff',16,160)}
   if(s.sleep){e.st='frozen';e.frozen=2.2;e.asleep=true;e.spell=null;float('Asleep',cx,f.y-10,'#b07cff',22)}
-  if((s.riposte||s.bounce)&&e.st!=='frozen'&&e.hp>dmg){e.st='stagger';e.t=s.stun||1;e.spell=null;e.wide=false;e.stunned=(e.stunned||0)+1;float('Stunned',cx,f.y-10,'#fff4dc',22)}
+  if(s.riposte&&e.st!=='frozen'&&e.hp>dmg){e.st='stagger';e.t=s.stun||1;e.spell=null;e.wide=false;e.stunned=(e.stunned||0)+1;float('Stunned',cx,f.y-10,'#fff4dc',22)}
   if(S.tut&&s.k==='spark')S.tut.hit=1;
   hurtFoe(dmg,s.col);   // no big hit effect on the rival (his note: it hid the next spell); hurtFoe twinkles a few sparkles
 }
@@ -2057,12 +2058,12 @@ $('labBtn').onclick=()=>labOpen2();$('prGo').onclick=labDuel;$('prBack').onclick
 let pauseFrom='duel',resetT=0;
 function pauseCard(from){pauseFrom=from;clearTimeout(resetT);$('restartBtn').textContent='Restart Year '+RUN.year;delete $('restartBtn').dataset.arm;
   $('restartBtn').hidden=!!RUN.lab;$('quitBtn').textContent=RUN.lab?'Back to the lab':'Title';
-  $('pauseT').textContent=from==='map'?'Menu':'Paused';$('pauseNote').textContent=RUN.lab?'Test lab: nothing is saved.':from==='map'?'Your run is saved. Restarting keeps the spells you learned.':'Leaving keeps the run as it was before this duel.';show('pause')}
+  $('pauseT').textContent=from==='map'?'Menu':'Paused';$('pauseNote').textContent=RUN.lab?'Test lab: nothing is saved.':from==='map'?'Your run is saved. Restarting keeps the spells you learned; ingredients go back to 0.':'Leaving keeps the run as it was before this duel.';show('pause')}
 function setPause(on){if(screen!=='duel'&&screen!=='pause')return;if(pauseFrom==='map'&&screen==='pause'){if(!on)showMap();return}if(S.phase==='end')return;S.paused=on;S.stroke=null;holding=false;if(on)pauseCard('duel');else show('duel')}
 $('pauseBtn').onclick=()=>setPause(true);$('resumeBtn').onclick=()=>setPause(false);
 $('mapMenuBtn').onclick=()=>{if(screen==='map'&&RUN)pauseCard('map')};
 $('restartBtn').onclick=()=>{const b=$('restartBtn');if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Tap again to restart Year '+RUN.year;clearTimeout(resetT);resetT=setTimeout(()=>{delete b.dataset.arm;b.textContent='Restart Year '+RUN.year},3000);return}
-  clearTimeout(resetT);delete b.dataset.arm;const y=RUN.year;if(S)S.paused=true;clearRun();RUN=null;startYear(y)};
+  clearTimeout(resetT);delete b.dataset.arm;const y=RUN.year;if(S)S.paused=true;clearRun();RUN=null;META.mats={};saveMeta();startYear(y)};   // ingredients go back to 0 (his request, 2026-12-07)
 $('quitBtn').onclick=()=>{clearTimeout(resetT);if(S&&pauseFrom==='duel')S.paused=true;if(RUN&&RUN.lab)labOpen2();else goTitle()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&screen==='duel'&&S.phase==='fight')setPause(true)});
 document.addEventListener('keydown',e=>{
@@ -2101,7 +2102,7 @@ function update(dt){
   if(S.phase!=='fight')return;
   S.pend=S.pend.filter(q=>{if(S.clock>=q.at){if(e.st!=='frozen')launchFoe(q.k,q.dx);return false}return true});
   for(const s of S.shots){if(s.hang&&s.hold==null&&s.t>=s.travel*0.55)s.hold=s.hang;if(s.hold>0){s.hold-=dt;continue}s.t+=dt*(s.own==='foe'&&slow<1?0.6:1)}
-  foeParry();
+  foeParry();meterTick(dt);
   const done=S.shots.filter(s=>s.t>=s.travel);S.shots=S.shots.filter(s=>s.t<s.travel);
   for(const s of done){if(S.phase!=='fight')break;if(s.own==='foe')hitMe(s);else hitFoe(s)}
   if(S.drink&&S.phase==='fight'){
@@ -2261,7 +2262,7 @@ function draw(){
 }
 function hud(){
   if(screen!=='duel')return;const e=S.e;hudTop=document.querySelector('#hud .bot').getBoundingClientRect().top;
-  $('eHp').style.width=(e.hp/e.def.hp*100)+'%';$('eTxt').textContent=e.hp+' / '+e.def.hp;
+  $('eHp').style.width=(e.hp/e.def.hp*100)+'%';{const m=S.p.meter||0;$('pMeter').style.width=m+'%';$('pMeter').parentElement.classList.toggle('full',m>=100)}$('eTxt').textContent=e.hp+' / '+e.def.hp;
   $('pName').textContent=['You'].concat(S.p.poison>0?'poisoned':[],S.p.quick>0?'quick':[],S.p.bark>0?'ironbark':[]).join(' · ');
   $('pHp').style.width=(S.p.hp/S.p.max*100)+'%';$('pTxt').textContent=S.p.hp+' / '+S.p.max;
   const fx=[];if(e.pots.length)fx.push(e.pots.length+(e.pots.length>1?' potions':' potion'));if(e.bark>0)fx.push('Ironbark');if(e.quick>0)fx.push('Quick');if(e.brace&&e.st==='wind')fx.push('Braced');if(e.burn>0)fx.push('Burning');if(e.slow>0)fx.push('Slowed');if(e.st==='frozen')fx.push(e.asleep?'Asleep':'Frozen');const fh=typeRow(e.def,1)+(fx.length?'<span class="st">'+fx.join(' · ')+'</span>':'');if($('eFx').dataset.h!==fh){$('eFx').dataset.h=fh;$('eFx').innerHTML=fh}

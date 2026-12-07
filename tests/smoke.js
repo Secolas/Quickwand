@@ -251,7 +251,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   await E(()=>__qw.open('duel','pip'));await scr('intro');
   ok(!(await p.isVisible('#inTypes'))&&await p.locator('#inMoves li .px').count()>=1,'students and teachers have no weakness, and their spells show pictures');
   ok(await E(()=>!document.querySelector('#inMoves li [data-k]')&&![...document.querySelectorAll('#inMoves b')].some(b=>b.textContent==='Parry')&&!__qw.FOE_DEFS.pip.par&&!__qw.FOE_DEFS.troll.par),'Pip and the creatures never parry');
-  // stronger rivals parry: a circle with the wand; a perfect one sends the spell back
+  // stronger rivals parry: a circle with the wand; it only blocks, never sends the spell back
   await E(()=>{__qw.RUN.book=['spark','parry','storm'];__qw.open('duel','odile')});await scr('intro');
   ok([...await p.locator('#inMoves b').allTextContents()].includes('Parry'),'Odile shows Parry among her moves');
   await p.click('#inGo');await fight();
@@ -263,8 +263,8 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   await E(()=>{const e=__qw.S.e;e.st='idle';e.t=99;e.parNext=0;__qw.S.cds.spark=0});
   await shape('up');await p.waitForFunction(()=>__qw.S.e.st==='parry',null,{timeout:3000});
   await E(()=>{__qw.S.e.parPerf=true});
-  await p.waitForFunction(()=>__qw.S.shots.some(s=>s.own==='foe'&&s.k==='back'&&s.rally===1),null,{timeout:3000});
-  ok(true,'a perfect parry sends the spell back at you (rally 1)');
+  await p.waitForFunction(()=>__qw.S.e.st!=='parry',null,{timeout:3000});
+  ok(await E(()=>!__qw.S.shots.some(s=>s.own==='foe'&&s.k==='back')),'a rival\'s perfect parry only blocks: nothing comes back');
   await E(()=>{const e=__qw.S.e;__qw.S.shots=[];e.st='idle';e.t=99;e.parNext=0;__qw.S.cds.storm=0});const php1=await E(()=>__qw.S.e.hp);
   await shape('zig');await p.waitForFunction(h=>__qw.S.e.hp<h,php1,{timeout:3000});
   ok(await E(()=>__qw.S.e.st!=='parry'),'Storm is too strong to parry');
@@ -497,11 +497,13 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   await m.click('#mapMenuBtn');await m.waitForTimeout(900);
   ok(await m.evaluate(()=>__qw.screen==='pause'&&document.getElementById('pauseT').textContent==='Menu'&&document.getElementById('restartBtn').textContent==='Restart Year '+__qw.RUN.year),'menu: the map has a menu with Restart this year');
   await m.click('#resumeBtn');await m.waitForTimeout(900);ok(await m.evaluate(()=>__qw.screen==='map'),'menu: Resume goes back to the map');
+  await m.evaluate(()=>{__qw.META.mats={water:9,sunleaf:3}});
   await m.click('#mapMenuBtn');await m.waitForTimeout(900);await m.click('#restartBtn');
   ok(await m.evaluate(()=>__qw.screen==='pause'&&/Tap again/.test(document.getElementById('restartBtn').textContent)),'menu: the first tap on Restart only asks again');
   await m.click('#restartBtn');await m.waitForTimeout(900);
   const r1=await m.evaluate(()=>({s:__qw.screen,y:__qw.RUN&&__qw.RUN.year,row:__qw.RUN&&__qw.RUN.row,known:__qw.META.known.length}));
   ok(r1.s!=='pause'&&r1.y===r0.y&&r1.row===0&&r1.known===r0.known,'menu: the second tap starts the year again from step 1 and keeps the spells '+JSON.stringify([r0,r1]));
+  ok(await m.evaluate(()=>Object.values(__qw.META.mats||{}).every(n=>!n)&&!/"water":9/.test(localStorage.getItem('quickwand.meta'))),'menu: restarting puts every ingredient back to 0');
   for(let k=0;k<3&&await m.evaluate(()=>__qw.screen!=='map');k++){const sc=await m.evaluate(()=>__qw.screen);await m.click(sc==='choice'?'#chSkip':'#msgBtn').catch(()=>{});await m.waitForTimeout(900)}
   if(await m.evaluate(()=>__qw.screen==='map')){await m.click('#mapMenuBtn');await m.waitForTimeout(900);await m.click('#quitBtn');await m.waitForTimeout(900);
     ok(await m.evaluate(()=>__qw.screen==='title'&&!document.getElementById('contBtn').hidden),'menu: Title goes to the title and the run can be continued')}
@@ -538,13 +540,15 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
     // a plain block also opens the counter, for a shorter time; after it closes Spark is a plain Spark
     S.shots.length=0;e.st='frozen';e.frozen=9;S.p.riposte=0;S.shots.push({own:'foe',k:'fire',t:0.95,travel:1,dmg:4,col:'#f80',core:'#fff',dx:0,big:1,curse:0,heavy:false});S.p.shieldAt=S.clock-0.5;
     run(10);r.plain=S.p.ripStun===1&&S.clock<S.p.riposte;run(90);S.cds.spark=0;e.st='idle';e.frozen=0;e.t=9;const n0=S.said.length;Q.cast('spark');r.late=!S.shots.some(s=>s.riposte)&&!S.pend.some(s=>s.riposte);run(30);r.late=r.late&&!S.said.slice(n0).includes('Counter!');S.shots.length=0;S.pend.length=0;
-    // streaks: a perfect parry makes Parry ready at once; the third perfect in a row bounces the spell back and stuns
-    const fb=()=>{S.shots.push({own:'foe',k:'fire',t:0.95,travel:1,dmg:4,col:'#f80',core:'#fff',dx:0,big:1,curse:0,heavy:false});S.p.shieldAt=S.clock;run(10)};
-    S.p.streak=0;e.st='frozen';e.frozen=9;S.cds.parry=1;fb();r.ready=S.cds.parry===0&&S.p.streak===1;fb();r.two=S.p.streak===2&&!S.shots.some(s=>s.bounce);
-    fb();const bs=S.shots.find(s=>s.bounce);r.bounce=!!bs&&S.p.streak===0&&S.said.includes('3 perfect! Bounce!');
-    e.st='idle';e.frozen=0;e.t=9;e.hp=30;run(40,()=>e.st==='stagger');r.bstun=e.st==='stagger'&&e.hp===26&&e.t>1.5;S.shots.length=0;
-    // a plain block or a hit breaks the streak
-    S.p.streak=2;e.st='frozen';e.frozen=9;S.shots.push({own:'foe',k:'fire',t:0.95,travel:1,dmg:4,col:'#f80',core:'#fff',dx:0,big:1,curse:0,heavy:false});S.p.shieldAt=S.clock-0.5;run(10);r.broke=S.p.streak===0;
+    // the parry meter: a perfect parry fills 40 and readies Parry; full, the next perfect one bounces the spell (no stun)
+    const fb=(late)=>{S.shots.push({own:'foe',k:'fire',t:0.95,travel:1,dmg:4,col:'#f80',core:'#fff',dx:0,big:1,curse:0,heavy:false});S.p.shieldAt=S.clock-(late||0);run(10)};
+    S.p.meter=0;e.st='frozen';e.frozen=9;S.cds.parry=1;fb();r.ready=S.cds.parry===0&&S.p.meter===40;fb();fb();r.full=S.p.meter===100&&!S.shots.some(s=>s.bounce);
+    Q.hud();r.mbar=document.getElementById('pMeter').style.width==='100%'&&document.querySelector('.pmeter').classList.contains('full');
+    fb();const bs=S.shots.find(s=>s.bounce);r.bounce=!!bs&&S.p.meter===0&&S.said.includes('Bounce!');
+    e.st='idle';e.frozen=0;e.t=9;e.hp=30;run(40,()=>e.hp<30);r.nostun=e.hp===26&&e.st!=='stagger';S.shots.length=0;
+    // a plain block takes 15 off, a hit 30, and it drains by itself 2 s after the last perfect parry
+    S.p.meter=80;e.st='frozen';e.frozen=9;fb(0.5);r.mblock=S.p.meter===65;fb(9);r.mhit=S.p.meter===35;S.p.meterAt=S.clock;run(60);const m1=S.p.meter;run(120);r.drain=m1===35&&S.p.meter<35&&S.p.meter>20;
+    S.p.meter=0;S.p.hp=S.p.max;
     // a feint stops in mid-air for half a second
     S.shots.length=0;S.shots.push({own:'foe',k:'fire',t:0.5,travel:1,dmg:4,col:'#f80',core:'#fff',dx:0,big:1,curse:0,heavy:false,hang:0.5});run(9);const fs=S.shots[0];r.feint=!!fs&&fs.hold>0&&fs.t<0.6;run(30);r.feint=r.feint&&fs.hold<=0&&fs.t>0.56;S.shots.length=0;e.st='idle';e.t=0;
     // a heavy blow parried perfectly is stopped, not sent back
@@ -570,9 +574,9 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
     return r});
   ok(br.block&&br.glow,'battle: a perfect parry blocks, sends nothing back, and Spark glows for the counter '+JSON.stringify(br));
   ok(br.stun,'battle: Spark right after a block is a Counter: 4 damage and the rival is stunned');
-  ok(br.ready&&br.two,'battle: a perfect parry makes Parry ready again and counts a streak');
-  ok(br.bounce&&br.bstun,'battle: the third perfect parry in a row bounces the spell back and stuns the rival for 2 s');
-  ok(br.broke,'battle: a plain block breaks the streak');
+  ok(br.ready&&br.full&&br.mbar,'battle: a perfect parry readies Parry and fills the meter 40 at a time; the bar shows it full');
+  ok(br.bounce&&br.nostun,'battle: with the meter full the next perfect parry bounces the spell back, with no stun');
+  ok(br.mblock&&br.mhit&&br.drain,'battle: a plain block takes 15 off, a hit 30, and it drains slowly after 2 s');
   ok(br.feint,'battle: a feint stops in mid-air for half a second, then comes on');
   ok(br.plain&&br.late,'battle: a plain block opens a shorter counter; after it closes Spark is plain');
   ok(br.heavy,'battle: a heavy blow parried perfectly is stopped, not sent back');
