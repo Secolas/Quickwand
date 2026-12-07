@@ -531,7 +531,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   const bk=await m.evaluate(()=>({book:document.querySelectorAll('#bookBody .matgrid')[0].querySelectorAll('.mat').length,known:document.querySelectorAll('#bookBody .mat[data-k^="s:"]').length,locked:document.querySelectorAll('#bookBody .mat[data-k^="x:"]').length,rcp:document.querySelectorAll('#bookBody .rcp:not([data-k^="c:"])').length,combos:document.querySelectorAll('#bookBody .rcp[data-k^="c:"]').length,other:document.querySelectorAll('#bookBody .mat[data-k^="m:"],#bookBody .mat[data-k^="p:"]').length}));
   ok(bk.book>=2&&bk.rcp===0&&bk.combos===4&&bk.other===0&&bk.locked>0,'book: only spells: your spellbook in little boxes, every spell (unknown ones locked); no potions, recipes or ingredients '+JSON.stringify(bk));
   await m.waitForTimeout(1500);
-  ok(await m.evaluate(()=>{const d=document.getElementById('tomeInk').getContext('2d').getImageData(0,0,64,64).data,L=[0,0];for(let y=0;y<64;y++)for(let x=0;x<64;x++)if(d[(y*64+x)*4+3])L[x<32?0:1]++;return L[0]>5&&L[1]>5}),'book: the spells of your spellbook are written on both pages');
+  ok(await m.evaluate(()=>{const d=document.getElementById('tomeInk').getContext('2d').getImageData(0,0,96,96).data,L=[0,0];for(let y=0;y<96;y++)for(let x=0;x<96;x++)if(d[(y*96+x)*4+3])L[x<52?0:1]++;return L[0]>5&&L[1]>5}),'book: the spells of your spellbook are written on both pages');
   await m.click('#bookClose');ok(await m.evaluate(()=>document.getElementById('tome').classList.contains('close')),'book: closing swings the cover shut');
   await m.waitForTimeout(1000);ok(!(await m.isVisible('#book')),'book: then it is gone');
   const n0=await m.evaluate(()=>document.querySelectorAll('#homeWalk .fp').length);await m.waitForTimeout(700);
@@ -586,10 +586,10 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   // Reset school: two taps, then a new student in Year 1 (Spark and Parry, the first ingredients, nothing passed)
   {const R=await (await b.newContext({viewport:{width:412,height:800}})).newPage();watch(R);await R.goto(URL);
    await R.evaluate(()=>__qw.setMeta({passed:3,known:['spark','parry','mend','gust','frost','ember'],book:['spark','parry','frost'],mats:{water:20},combos:['shatter'],wand:'oak',tutDone:1}));await R.waitForTimeout(300);
-   await R.click('#schoolBtn');const asked=await R.evaluate(()=>/Tap again/.test(document.getElementById('schoolBtn').textContent)&&__qw.META.passed===3);
+   await R.click('#setBtn');await R.waitForTimeout(500);await R.click('#schoolBtn');const asked=await R.evaluate(()=>/Tap again/.test(document.getElementById('schoolBtn').textContent)&&__qw.META.passed===3);
    await R.click('#schoolBtn');await R.waitForTimeout(200);
    const M=await R.evaluate(()=>({M:__qw.META,yr:document.querySelector('#yearRow .yr.on').dataset.y,locked:document.querySelectorAll('#yearRow .yr[disabled]').length,btn:document.getElementById('newBtn').textContent}));
-   ok(asked&&M.M.passed===0&&M.M.known.join()==='spark,parry'&&M.M.mats.water===3&&!M.M.combos&&!M.M.wand&&!M.M.tutDone&&M.yr==='1'&&M.btn==='Start Year 1'&&M.locked>=1,'title: Reset school asks once, then goes back to a new Year 1 student '+JSON.stringify(M));
+   ok(asked&&M.M.passed===0&&M.M.known.join()==='spark,parry'&&M.M.mats.water===3&&!M.M.combos&&!M.M.wand&&!M.M.tutDone&&M.yr==='1'&&M.btn==='Start Year 1'&&M.locked>=1,'settings: Reset everything asks once, then goes back to a new Year 1 student '+JSON.stringify(M));
    await R.close()}
   // battle rules against a parry-only player (his note, 2026-12-06: "if I use only parry I can win easily"; "rivals can use potions")
   const br=await L.evaluate(()=>{const Q=__qw.sim,o=Q.load();o.foe='odile';o.endless=true;o.still=false;Q.set(o);Q.duel();const S=__qw.S,e=S.e,r={};S.phase='fight';
@@ -680,18 +680,26 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   await G.evaluate(()=>{__qw.S.tut.k='stop';__qw.S.tut.tries=1;__qw.S.tut.wound=1;__qw.S.e.st='idle';__qw.S.e.t=5});await G.waitForTimeout(300);
   ok(await G.evaluate(()=>__qw.META.tutDone===1&&/Mix Spark and Parry/.test(document.getElementById('coach').textContent)),'tutorial: it ends with you on your own, and is not shown again');
 
-  // the intro book (#intro forces it under webdriver): it opens, asks your name, keeps what you write, closes, loads
+  // the launch (#intro forces it under webdriver): loading with the logo, Wren's welcome, the hall, signing the spellbook, the map
   {const I=await (await b.newContext({viewport:{width:412,height:800}})).newPage();watch(I);await I.goto(URL);
-  ok(await I.evaluate(()=>!document.getElementById('boot')),'intro: skipped under webdriver without #intro');
-  await I.goto(URL+'#intro');await I.reload();await I.waitForTimeout(300);
-  ok(await I.evaluate(()=>{const c=document.getElementById('ibook').getContext('2d').getImageData(0,0,64,64).data;let n=0;for(let i=3;i<c.length;i+=4)n+=c[i]>0;return n>600}),'intro: the logo book shows');
-  await I.waitForSelector('#boot.ask',{timeout:15000});
-  ok(await I.evaluate(()=>document.getElementById('iOk').disabled),'intro: OK waits for a name');
+  ok(await I.evaluate(()=>document.getElementById('boot').hidden),'launch: skipped under webdriver without #intro');
+  await I.goto(URL+'#intro');await I.reload();await I.waitForTimeout(400);
+  ok(await I.evaluate(()=>document.getElementById('boot').classList.contains('load')&&document.querySelector('#iload img').complete),'launch: the logo and the loading bar show');
+  const next=async()=>{await I.waitForSelector('#isayGo:not([hidden])',{timeout:15000});await I.click('#isayGo')};
+  await I.waitForSelector('#boot.talk',{timeout:15000});await next();await next();
+  await I.waitForSelector('#ihalls .opt',{timeout:15000});ok(await I.evaluate(()=>document.querySelectorAll('#ihalls .opt .crest').length===3),'welcome: three halls with their emblems');
+  await I.click('#ihalls .opt[data-hall="tide"]');await next();
+  ok(await I.evaluate(()=>__qw.META.hall==='tide'),'welcome: the hall picked is kept');
+  await next();await I.waitForSelector('#boot.ask',{timeout:15000});
+  ok(await I.evaluate(()=>document.getElementById('iOk').disabled),'welcome: OK waits for a name');
   await I.mouse.move(120,450);await I.mouse.down();for(let i=0;i<30;i++)await I.mouse.move(120+i*5,450+Math.sin(i/2)*15);await I.mouse.up();
-  ok(await I.evaluate(()=>!document.getElementById('iOk').disabled),'intro: writing enables OK');
-  await I.click('#iOk');await I.waitForFunction(()=>!document.getElementById('boot'),null,{timeout:10000});
+  await I.click('#iOk');for(let i=0;i<5;i++)await next();
+  await I.waitForFunction(()=>document.getElementById('boot').hidden,null,{timeout:10000});
   const sig=await I.evaluate(()=>({s:(localStorage.getItem('quickwand.sig')||'').slice(0,22),d:localStorage.getItem('quickwand.intro'),scr:__qw.screen}));
-  ok(sig.s==='data:image/png;base64,'&&sig.d==='1'&&sig.scr==='title','intro: the name is kept and the title follows '+JSON.stringify(sig));
+  ok(sig.s==='data:image/png;base64,'&&sig.d==='1'&&sig.scr==='title','welcome: the name is kept and the title follows '+JSON.stringify(sig));
+  await I.click('#setBtn');await I.waitForTimeout(500);
+  ok(await I.evaluate(()=>!!document.querySelector('#setSig img')&&document.querySelector('#setHalls .opt.sel').dataset.hall==='tide'),'settings: your signature and your hall show');
+  await I.click('#setHalls .opt[data-hall="thorn"]');ok(await I.evaluate(()=>__qw.META.hall==='thorn'),'settings: the hall can be changed');
   await I.close()}
 
   ok(errs.length===0,'no page errors '+JSON.stringify(errs));

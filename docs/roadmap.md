@@ -8,7 +8,7 @@ Last updated 2026-12-07.
 
 ## Intro and name (built 2026-12-07, see CLAUDE.md)
 
-Next ideas, not built: show the signature on the "You" banner of the title plan and the run map, and on the end-of-year page; a "Sign again" button in How to duel; a typed name for screen readers.
+Next ideas, not built: the signature on the "You" banner of the title plan and the run map, and on the end-of-year page; the welcome map inking itself room by room like the run's first map; a typed name for screen readers.
 
 ## Z. Base spell review, Years 3 to 7 (to do)
 

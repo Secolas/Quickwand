@@ -2,7 +2,8 @@
 """Pictures for the map screen, made from art that already exists (no PixelLab):
    art/ink-idle.png  every rival's 5 idle frames in ink, one row each, for the figures that breathe on the plans (INKI line)
    art/ink.png   every rival's first frame and the room drawings as ink-and-wash figures for the paper plan
-   art/book.png  the spellbook opening, 9 frames cut to one box from art/raw/book/open_seed3.png (book: candidate 2, seed 7)
+   art/book.png  the spellbook opening, 9 frames of 96 x 96 (book3: the logo book, art/raw/logo/open96_5.png), closed (0) to open (8)
+   art/logo.png  the logo and favicon: two crossed wands with sparking tips (art/raw/logo/wands_11.png)
    art/bag.png   the satchel opening, 9 frames of 44 x 56, cut from art/raw/bag/open.png
    art/paper.png a seamless tile of the same worn paper, for every card and box (120 px, shown at 240 px: a 2 px grid)
    art/shapes-ink.png  the spell strokes of art/shapes.png in ink, for paper
@@ -34,7 +35,8 @@ def main():
     for n in ('n_spell', 'n_potion', 'n_dorm', 'chest', 'n_duel', 'heart', 'mirror', 'mend', 'w_oak'):   # the title's room icons too
         i = pix['names'].index(n); x, y = (i % pix['cols']) * 48, (i // pix['cols']) * 48
         figs.append((n, items.crop((x, y, x + 48, y + 48))))
-    figs.append(('book', Image.open(os.path.join(HERE, 'book.png')).convert('RGBA').crop((0, 0, 64, 64))))   # the closed spellbook: the Library
+    bk = Image.open(os.path.join(HERE, 'book.png')).convert('RGBA').crop((0, 0, 96, 96)); bk = bk.crop(bk.getbbox())
+    figs.append(('book', bk.resize((round(bk.width * .72), round(bk.height * .72)), Image.LANCZOS)))   # the closed spellbook: the Library, about the size of the old one   # the closed spellbook: the Library
     halls = Image.open(os.path.join(HERE, 'halls.png')).convert('RGBA')   # the dorm crests in ink for the title plan, whole and at half size
     for i, k in enumerate(('lantern', 'tide', 'thorn')):
         c = halls.crop((i * 48, 0, i * 48 + 48, 48)); figs += [('c_' + k, c), ('c_' + k + '_s', c.resize((24, 24), Image.LANCZOS))]
@@ -69,6 +71,20 @@ def idle(html):
     if 'const INKI=' in html: html = re.sub(r'const INKI=\{.*?\};', lambda m: js, html, count=1)
     else: html = html.replace('const INK=', js + '\nconst INK=', 1)
     print('ink-idle.png', out.size); return html
+
+def book3():
+    """The logo book as the spellbook (his request, 2026-12-07: "use this spellbook to replace the spellbook in the game UI").
+    raw/logo/open96_5.png: PixelLab animate-with-text from book_11 (Pixen, seed 11) on a 96 px frame so both pages fit.
+    Its grey-brown pages become parchment (PL.paper); its last frame is lighter than the one before, so frame 7 is used twice."""
+    sh = Image.open(os.path.join(HERE, 'raw', 'logo', 'open96_5.png')).convert('RGBA'); px = sh.load()
+    PAGE = {(143, 119, 89): (230, 214, 176), (183, 169, 143): (238, 224, 190)}
+    for y in range(sh.height):
+        for x in range(sh.width):
+            r, g, b, a = px[x, y]
+            if a and (r, g, b) in PAGE: px[x, y] = PAGE[(r, g, b)] + (a,)
+    sh.paste(sh.crop((7 * 96, 0, 8 * 96, 96)), (8 * 96, 0)); sh.save(os.path.join(HERE, 'book.png'), optimize=True)
+    Image.open(os.path.join(HERE, 'raw', 'logo', 'wands_11.png')).convert('RGBA').save(os.path.join(HERE, 'logo.png'), optimize=True)
+    print('book.png', sh.size, '· logo.png')
 
 def book():
     sh = Image.open(os.path.join(HERE, 'raw', 'book', 'open_seed3.png')).convert('RGBA'); fr = [sh.crop((i * 64, 0, i * 64 + 64, 64)) for i in range(sh.width // 64)]
@@ -187,4 +203,4 @@ def shapes_ink():
     o = Image.new('RGBA', (W, H), INK + (0,)); o.putalpha(keep); o.save(os.path.join(HERE, 'shapes-ink.png'))
 
 if __name__ == '__main__':
-    main(); book2(); envelope(); paper_tile(); shapes_ink(); print('paper.png, shapes-ink.png')
+    book3(); main(); envelope(); paper_tile(); shapes_ink(); print('paper.png, shapes-ink.png')
