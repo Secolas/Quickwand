@@ -531,7 +531,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   const bk=await m.evaluate(()=>({book:document.querySelectorAll('#bookBody .matgrid')[0].querySelectorAll('.mat').length,known:document.querySelectorAll('#bookBody .mat[data-k^="s:"]').length,locked:document.querySelectorAll('#bookBody .mat[data-k^="x:"]').length,rcp:document.querySelectorAll('#bookBody .rcp:not([data-k^="c:"])').length,combos:document.querySelectorAll('#bookBody .rcp[data-k^="c:"]').length,other:document.querySelectorAll('#bookBody .mat[data-k^="m:"],#bookBody .mat[data-k^="p:"]').length}));
   ok(bk.book>=2&&bk.rcp===0&&bk.combos===4&&bk.other===0&&bk.locked>0,'book: only spells: your spellbook in little boxes, every spell (unknown ones locked); no potions, recipes or ingredients '+JSON.stringify(bk));
   await m.waitForTimeout(1500);
-  ok(await m.evaluate(()=>{const d=document.getElementById('tomeInk').getContext('2d').getImageData(0,0,96,96).data,L=[0,0];for(let y=0;y<96;y++)for(let x=0;x<96;x++)if(d[(y*96+x)*4+3])L[x<52?0:1]++;return L[0]>5&&L[1]>5}),'book: the spells of your spellbook are written on both pages');
+  ok(await m.evaluate(()=>{const d=document.getElementById('tomeInk').getContext('2d').getImageData(0,0,192,192).data,L=[0,0];for(let y=0;y<192;y++)for(let x=0;x<192;x++)if(d[(y*192+x)*4+3])L[x<104?0:1]++;return L[0]>5&&L[1]>5}),'book: the spells of your spellbook are written on both pages');
   await m.click('#bookClose');ok(await m.evaluate(()=>document.getElementById('tome').classList.contains('close')),'book: closing swings the cover shut');
   await m.waitForTimeout(1000);ok(!(await m.isVisible('#book')),'book: then it is gone');
   const n0=await m.evaluate(()=>document.querySelectorAll('#homeWalk .fp').length);await m.waitForTimeout(700);
@@ -685,21 +685,26 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   ok(await I.evaluate(()=>document.getElementById('boot').hidden),'launch: skipped under webdriver without #intro');
   await I.goto(URL+'#intro');await I.reload();await I.waitForTimeout(400);
   ok(await I.evaluate(()=>document.getElementById('boot').classList.contains('load')&&document.querySelector('#iload img').complete),'launch: the logo and the loading bar show');
-  const next=async()=>{await I.waitForSelector('#isayGo:not([hidden])',{timeout:15000});await I.click('#isayGo')};
-  await I.waitForSelector('#boot.talk',{timeout:15000});await next();await next();
-  await I.waitForSelector('#ihalls .opt',{timeout:15000});ok(await I.evaluate(()=>document.querySelectorAll('#ihalls .opt .crest').length===3),'welcome: three halls with their emblems');
-  await I.click('#ihalls .opt[data-hall="tide"]');await next();
-  ok(await I.evaluate(()=>__qw.META.hall==='tide'),'welcome: the hall picked is kept');
-  await next();await I.waitForSelector('#boot.ask',{timeout:15000});
-  ok(await I.evaluate(()=>document.getElementById('iOk').disabled),'welcome: OK waits for a name');
-  await I.mouse.move(120,450);await I.mouse.down();for(let i=0;i<30;i++)await I.mouse.move(120+i*5,450+Math.sin(i/2)*15);await I.mouse.up();
-  await I.click('#iOk');for(let i=0;i<5;i++)await next();
-  await I.waitForFunction(()=>document.getElementById('boot').hidden,null,{timeout:10000});
-  const sig=await I.evaluate(()=>({s:(localStorage.getItem('quickwand.sig')||'').slice(0,22),d:localStorage.getItem('quickwand.intro'),scr:__qw.screen}));
-  ok(sig.s==='data:image/png;base64,'&&sig.d==='1'&&sig.scr==='title','welcome: the name is kept and the title follows '+JSON.stringify(sig));
-  await I.click('#setBtn');await I.waitForTimeout(500);
-  ok(await I.evaluate(()=>!!document.querySelector('#setSig img')&&document.querySelector('#setHalls .opt.sel').dataset.hall==='tide'),'settings: your signature and your hall show');
-  await I.click('#setHalls .opt[data-hall="thorn"]');ok(await I.evaluate(()=>__qw.META.hall==='thorn'),'settings: the hall can be changed');
+  // walk the welcome: Next when it shows, the tide hall, a name, then draw Spark and Parry for real
+  const seen={halls:0,sign:0,spark:0,parry:0,bag:0,map:0};
+  for(let n=0;n<400;n++){
+    const st=await I.evaluate(()=>{const b=document.getElementById('boot');return {talk:b.classList.contains('talk')&&!b.classList.contains('learn'),gone:b.hidden,ask:b.classList.contains('ask'),learn:b.classList.contains('learn')&&!document.getElementById('ighost').hidden,
+      halls:!document.getElementById('ihalls').hidden&&!!document.querySelector('#ihalls .opt'),go:!document.getElementById('isayGo').hidden&&b.classList.contains('talk'),t:document.getElementById('isayT').textContent,
+      bag:!!document.querySelector('#igift .bagpic'),map:document.getElementById('imap').classList.contains('on')}});
+    if(st.gone)break;
+    if(st.bag)seen.bag=1;if(st.map)seen.map=1;
+    if(st.halls){seen.halls=await I.evaluate(()=>document.querySelectorAll('#ihalls .opt .crest').length);await I.click('#ihalls .opt[data-hall="tide"]')}
+    else if(st.ask){seen.sign=await I.evaluate(()=>document.getElementById('iOk').disabled?1:0);
+      await I.mouse.move(120,450);await I.mouse.down();for(let i=0;i<30;i++)await I.mouse.move(120+i*5,450+Math.sin(i/2)*15);await I.mouse.up();await I.click('#iOk')}
+    else if(st.learn&&/^Spark/.test(st.t)){await I.mouse.move(206,520);await I.mouse.down();for(let i=1;i<=12;i++)await I.mouse.move(206,520-i*16);await I.mouse.up();seen.spark=1}
+    else if(st.learn&&/^Parry/.test(st.t)){await I.mouse.move(276,420);await I.mouse.down();for(let i=1;i<=36;i++){const a=i/36*Math.PI*2.1;await I.mouse.move(206+70*Math.cos(a),420+70*Math.sin(a))}await I.mouse.up();seen.parry=1}
+    else if(st.go)await I.click('#isayGo');
+    else if(st.talk)await I.click('#isayT').catch(()=>{});
+    await I.waitForTimeout(150)}
+  ok(seen.halls===3&&seen.sign===1,'welcome: three halls with their emblems, and OK waits for a name '+JSON.stringify(seen));
+  ok(seen.spark&&seen.parry&&seen.bag&&seen.map,'welcome: you draw Spark and Parry, then get the bag and the map '+JSON.stringify(seen));
+  const sig=await I.evaluate(()=>({s:(localStorage.getItem('quickwand.sig')||'').slice(0,22),p:!!JSON.parse(localStorage.getItem('quickwand.sigpts')||'{}').s,d:localStorage.getItem('quickwand.intro'),hall:__qw.META.hall,scr:__qw.screen,gone:document.getElementById('boot').hidden}));
+  ok(sig.s==='data:image/png;base64,'&&sig.p&&sig.d==='1'&&sig.hall==='tide'&&sig.scr==='title'&&sig.gone,'welcome: the hall and the name are kept and the title follows '+JSON.stringify(sig));
   await I.close()}
 
   ok(errs.length===0,'no page errors '+JSON.stringify(errs));

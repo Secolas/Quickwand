@@ -8,7 +8,9 @@ Last updated 2026-12-07.
 
 ## Intro and name (built 2026-12-07, see CLAUDE.md)
 
-Next ideas, not built: the signature on the "You" banner of the title plan and the run map, and on the end-of-year page; the welcome map inking itself room by room like the run's first map; a typed name for screen readers.
+- **Emblem animations** (his idea, 2026-12-07; draft `docs/review/emblems-draft.gif`, waiting for his OK): while Wren describes each hall, its element comes alive above her (PixelLab: the lantern flashes, the wave rolls, the rose blooms; `art/emblem.py`, `art/raw/emblem/`), turns into the crest, and the crest flies down into its choice card. Then the choice shows all three with their gifts.
+- **A school badge for Glyphwick** (his request; candidates `art/raw/emblem/school_*.png`, `school2_*.png`): to use on the loading screen, the letters and the end of the year.
+- Next ideas, not built: the signature on the "You" banner of the title plan and the run map, and on the end-of-year page; the welcome map inking itself room by room like the run's first map; a typed name for screen readers.
 
 ## Z. Base spell review, Years 3 to 7 (to do)
 
@@ -215,6 +217,8 @@ Order of work: 1, 2, 3, 4, 5. Each step is shown to him before the next.
   - **Tide Hall**, teal trim: spells recharge 10% sooner.
   - **Thorn Hall**, plum trim: the perfect parry window is 20% longer.
 - You pick a hall when you start the school (Year 1, or after Reset school). Rivals' robes are recoloured by palette swap from their sprite (no new generation needed if the trim colours are separate in the palette; check per sprite).
+
+- **Uniforms in the hall's colours** (his request, 2026-12-07: "make the uniform the same colour as each emblem, for each student, except teachers"). Every student's robe (Pip, Bram, Odile, Kaja, Quill, the raiders and the other students in `FOE_HALL`) is recoloured to their hall: Lantern amber and brass, Tide teal and sea blue, Thorn plum and rose red with leaf green. Teachers (Prof. Sorrel, Prof. Vell, Headmistress Wren, Voss) keep their own robes. Your own figure, if one is ever shown, wears your hall. First try a palette swap per sprite (free); where the robe shares colours with hair or skin, regenerate the base with PixelLab and rebuild its clips (about 20 generations each). Show before and after per character.
 
 ### 5. A living title and map · built 2026-12-07
 

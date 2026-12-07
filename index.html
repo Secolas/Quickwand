@@ -18,7 +18,7 @@
 @font-face{font-family:'QW Digits';src:url(art/fonts/digits-bold.woff2) format('woff2');font-weight:600 900;unicode-range:U+0030-0039}
 /* One look for everything, taken from the map (his request, 2026-12-05): worn paper, brown ink, hatched ink frames, Jacquard 12 for
    names and titles, Pixelify Sans for the rest. No blue or violet anywhere in the interface. */
-:root{color-scheme:dark;--bg:#1a120b;--deep:#120c07;--slate:#2a1f14;--cream:#eee0be;--cream2:#d4c198;--cream3:#a08660;--ink:#3b2a1a;--ink2:#5a4430;--ink3:#7a6142;--blk:#17120d;--paper2:#e1cfa5;
+:root{--info:14px;--info-lh:20px;color-scheme:dark;--bg:#1a120b;--deep:#120c07;--slate:#2a1f14;--cream:#eee0be;--cream2:#d4c198;--cream3:#a08660;--ink:#3b2a1a;--ink2:#5a4430;--ink3:#7a6142;--blk:#17120d;--paper2:#e1cfa5;
   --card:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='14' height='14' fill='%233b2a1a'/%3E%3Crect x='2' y='2' width='10' height='10' fill='%23d4c198'/%3E%3Crect x='4' y='4' width='2' height='2' fill='%236b5238'/%3E%3Crect x='8' y='8' width='2' height='2' fill='%236b5238'/%3E%3Crect x='26' y='0' width='14' height='14' fill='%233b2a1a'/%3E%3Crect x='28' y='2' width='10' height='10' fill='%23d4c198'/%3E%3Crect x='30' y='4' width='2' height='2' fill='%236b5238'/%3E%3Crect x='34' y='8' width='2' height='2' fill='%236b5238'/%3E%3Crect x='0' y='26' width='14' height='14' fill='%233b2a1a'/%3E%3Crect x='2' y='28' width='10' height='10' fill='%23d4c198'/%3E%3Crect x='4' y='30' width='2' height='2' fill='%236b5238'/%3E%3Crect x='8' y='34' width='2' height='2' fill='%236b5238'/%3E%3Crect x='26' y='26' width='14' height='14' fill='%233b2a1a'/%3E%3Crect x='28' y='28' width='10' height='10' fill='%23d4c198'/%3E%3Crect x='30' y='30' width='2' height='2' fill='%236b5238'/%3E%3Crect x='34' y='34' width='2' height='2' fill='%236b5238'/%3E%3Crect x='14' y='6' width='6' height='8' fill='%23d4c198'/%3E%3Crect x='14' y='6' width='6' height='2' fill='%233b2a1a'/%3E%3Crect x='14' y='12' width='6' height='2' fill='%233b2a1a'/%3E%3Crect x='14' y='8' width='2' height='2' fill='%236b5238'/%3E%3Crect x='16' y='10' width='2' height='2' fill='%236b5238'/%3E%3Crect x='14' y='26' width='6' height='8' fill='%23d4c198'/%3E%3Crect x='14' y='26' width='6' height='2' fill='%233b2a1a'/%3E%3Crect x='14' y='32' width='6' height='2' fill='%233b2a1a'/%3E%3Crect x='14' y='28' width='2' height='2' fill='%236b5238'/%3E%3Crect x='16' y='30' width='2' height='2' fill='%236b5238'/%3E%3Crect x='20' y='6' width='6' height='8' fill='%23d4c198'/%3E%3Crect x='20' y='6' width='6' height='2' fill='%233b2a1a'/%3E%3Crect x='20' y='12' width='6' height='2' fill='%233b2a1a'/%3E%3Crect x='20' y='8' width='2' height='2' fill='%236b5238'/%3E%3Crect x='22' y='10' width='2' height='2' fill='%236b5238'/%3E%3Crect x='20' y='26' width='6' height='8' fill='%23d4c198'/%3E%3Crect x='20' y='26' width='6' height='2' fill='%233b2a1a'/%3E%3Crect x='20' y='32' width='6' height='2' fill='%233b2a1a'/%3E%3Crect x='20' y='28' width='2' height='2' fill='%236b5238'/%3E%3Crect x='22' y='30' width='2' height='2' fill='%236b5238'/%3E%3Crect x='6' y='14' width='8' height='6' fill='%23d4c198'/%3E%3Crect x='6' y='14' width='2' height='6' fill='%233b2a1a'/%3E%3Crect x='12' y='14' width='2' height='6' fill='%233b2a1a'/%3E%3Crect x='8' y='14' width='2' height='2' fill='%236b5238'/%3E%3Crect x='10' y='16' width='2' height='2' fill='%236b5238'/%3E%3Crect x='26' y='14' width='8' height='6' fill='%23d4c198'/%3E%3Crect x='26' y='14' width='2' height='6' fill='%233b2a1a'/%3E%3Crect x='32' y='14' width='2' height='6' fill='%233b2a1a'/%3E%3Crect x='28' y='14' width='2' height='2' fill='%236b5238'/%3E%3Crect x='30' y='16' width='2' height='2' fill='%236b5238'/%3E%3Crect x='6' y='20' width='8' height='6' fill='%23d4c198'/%3E%3Crect x='6' y='20' width='2' height='6' fill='%233b2a1a'/%3E%3Crect x='12' y='20' width='2' height='6' fill='%233b2a1a'/%3E%3Crect x='8' y='20' width='2' height='2' fill='%236b5238'/%3E%3Crect x='10' y='22' width='2' height='2' fill='%236b5238'/%3E%3Crect x='26' y='20' width='8' height='6' fill='%23d4c198'/%3E%3Crect x='26' y='20' width='2' height='6' fill='%233b2a1a'/%3E%3Crect x='32' y='20' width='2' height='6' fill='%233b2a1a'/%3E%3Crect x='28' y='20' width='2' height='2' fill='%236b5238'/%3E%3Crect x='30' y='22' width='2' height='2' fill='%236b5238'/%3E%3C/svg%3E");--box:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6' shape-rendering='crispEdges'%3E%3Crect x='2' y='0' width='2' height='2' fill='%23a08660'/%3E%3Crect x='2' y='4' width='2' height='2' fill='%23a08660'/%3E%3Crect x='0' y='2' width='2' height='2' fill='%23a08660'/%3E%3Crect x='4' y='2' width='2' height='2' fill='%23a08660'/%3E%3C/svg%3E");--box-ink:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6' shape-rendering='crispEdges'%3E%3Crect x='2' y='0' width='2' height='2' fill='%233b2a1a'/%3E%3Crect x='2' y='4' width='2' height='2' fill='%233b2a1a'/%3E%3Crect x='0' y='2' width='2' height='2' fill='%233b2a1a'/%3E%3Crect x='4' y='2' width='2' height='2' fill='%233b2a1a'/%3E%3C/svg%3E");--box-blk:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6' shape-rendering='crispEdges'%3E%3Crect x='2' y='0' width='2' height='2' fill='%2317120d'/%3E%3Crect x='2' y='4' width='2' height='2' fill='%2317120d'/%3E%3Crect x='0' y='2' width='2' height='2' fill='%2317120d'/%3E%3Crect x='4' y='2' width='2' height='2' fill='%2317120d'/%3E%3C/svg%3E");--box-dim:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6' shape-rendering='crispEdges'%3E%3Crect x='2' y='0' width='2' height='2' fill='rgba%2859%2C42%2C26%2C.35%29'/%3E%3Crect x='2' y='4' width='2' height='2' fill='rgba%2859%2C42%2C26%2C.35%29'/%3E%3Crect x='0' y='2' width='2' height='2' fill='rgba%2859%2C42%2C26%2C.35%29'/%3E%3Crect x='4' y='2' width='2' height='2' fill='rgba%2859%2C42%2C26%2C.35%29'/%3E%3C/svg%3E");--box-cream:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6' shape-rendering='crispEdges'%3E%3Crect x='2' y='0' width='2' height='2' fill='rgba%28238%2C224%2C190%2C.4%29'/%3E%3Crect x='2' y='4' width='2' height='2' fill='rgba%28238%2C224%2C190%2C.4%29'/%3E%3Crect x='0' y='2' width='2' height='2' fill='rgba%28238%2C224%2C190%2C.4%29'/%3E%3Crect x='4' y='2' width='2' height='2' fill='rgba%28238%2C224%2C190%2C.4%29'/%3E%3C/svg%3E")}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -123,7 +123,7 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
 .chips{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
 .chips span{display:inline-flex;align-items:center;gap:4px}
 .opt b{display:block;font-size:16px}
-.opt span{display:block;font-size:13px;color:var(--ink2)}
+.opt span{display:block;font-size:var(--info);line-height:var(--info-lh);color:var(--ink2)}
 .opt i{display:block;font-style:normal;font-size:12px;color:var(--ink3);margin-top:2px}
 .opt.sel i{color:var(--ink)}
 @media(min-width:640px){.cards.c3{grid-template-columns:repeat(3,minmax(0,1fr))}.cards.c2{grid-template-columns:repeat(2,minmax(0,1fr))}.cards.c4{grid-template-columns:repeat(4,minmax(0,1fr))}.cards.c5{grid-template-columns:repeat(5,minmax(0,1fr))}.cards.c3 .opt,.cards.c4 .opt,.cards.c5 .opt{flex-direction:column;align-items:flex-start;padding:14px}}
@@ -217,17 +217,17 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
 .bx svg{width:16px;height:16px}
 .bx.none{background:transparent;border-image:var(--box-cream) 2;color:var(--cream3)}
 .bx.on{border-image:var(--box-blk) 2;box-shadow:inset 0 0 0 2px var(--blk)}
-#boxInfo{min-height:36px;font-size:13px;line-height:18px;color:var(--cream2)}
+#boxInfo{min-height:40px;font-size:var(--info);line-height:var(--info-lh);color:var(--cream2)}
 #bookMore{display:none}
 .bkd{display:flex;align-items:center;gap:12px;padding:10px 12px;font-size:15px;font-weight:700}
-.bkd .d{display:block;font-size:13px;font-weight:500;color:var(--ink2)}
+.bkd .d{display:block;font-size:var(--info);line-height:var(--info-lh);font-weight:500;color:var(--ink2)}
 #bag{position:fixed;inset:0;z-index:5;background:rgba(20,13,8,.72);display:flex;align-items:flex-end;justify-content:center}
 .bagcard{width:100%;max-width:440px;max-height:94%;overflow:auto;padding:4px 6px calc(env(safe-area-inset-bottom,0px) + 6px);display:flex;flex-direction:column;gap:10px;animation:rise .22s ease-out}
 @keyframes rise{from{transform:translateY(40px);opacity:0}}
 #bag .bagcard,#book .bagcard{height:min(92%,680px);overflow:hidden;gap:8px}
 .sbody{flex:1;min-height:0;overflow:auto;margin:0 -6px;padding:0 6px 4px}
 .sbody h3{margin:12px 0 6px}.sbody>h3:first-child{margin-top:0}
-.sinfo{flex:none;min-height:36px;margin:0;font-size:13px;line-height:18px;color:var(--ink)}
+.sinfo{flex:none;min-height:40px;margin:0;font-size:var(--info);line-height:var(--info-lh);color:var(--ink)}
 .bagstage{position:relative;flex:none;height:158px;display:flex;align-items:flex-end;justify-content:center}
 .bagpic.big{width:132px;height:156px;background-size:1188px 168px;background-position:0 -6px;transform-origin:50% 100%}
 .bagpic.big.still{background-position:-1056px -6px}
@@ -243,7 +243,7 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
 .mat b{position:absolute;right:5px;top:3px;font-size:13px;color:var(--ink)}
 .mat span{text-align:center}
 .mat.on,.rcp.on{border-image:var(--box-blk) 2;box-shadow:inset 0 0 0 2px var(--blk)}
-#wandList,#boonList{font-size:13px;color:var(--ink2)}
+#wandList,#boonList{font-size:var(--info);line-height:var(--info-lh);color:var(--ink2)}
 @media(min-width:900px){
   .mapgrid{flex-direction:row;gap:28px}
   .side{width:340px;flex:none;padding-top:8px;gap:12px}
@@ -285,9 +285,18 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
 #isay .who{font:400 24px/1 'Jacquard 12',serif;color:var(--ink)}
 #isay p{margin:0;min-height:62px;font-size:16px;line-height:1.35;color:var(--ink)}
 #isayGo{align-self:flex-end;min-width:140px;height:44px;padding:0 16px;font-weight:700;font-size:16px;border:2px solid transparent;background-clip:padding-box}
-#ihalls{gap:6px}#ihalls .opt{padding:6px 4px}#ihalls .opt span{font-size:11px}
+#ihalls{gap:6px}#ihalls .opt{padding:6px 4px}
 #imap{position:absolute;left:50%;top:max(4%,env(safe-area-inset-top,0px));transform:translateX(-50%);opacity:0;pointer-events:none;filter:drop-shadow(0 6px 0 rgba(0,0,0,.35))}
 #imap.on{opacity:1}#imap .fold3{top:0;height:100%}#boot:has(#imap.on) #iscene{filter:brightness(.55)}
+#igift{position:absolute;left:50%;top:12%;display:flex;align-items:flex-end;justify-content:center;gap:4px;transform:translateX(-50%) scale(.3);opacity:0;pointer-events:none;filter:drop-shadow(0 6px 0 rgba(0,0,0,.35))}
+#igift.pop{animation:igift .6s cubic-bezier(.3,1.6,.5,1) forwards}#igift .px{--s:160px}#igift .bagpic.big{width:132px;height:156px}
+#igift .gpot{position:absolute;left:50%;top:-30px;margin-left:-36px;opacity:0;animation:gpot .5s 1s cubic-bezier(.3,1.6,.5,1) forwards}#igift .gpot .px{--s:72px}
+@keyframes igift{to{opacity:1;transform:translateX(-50%) scale(1)}}@keyframes gpot{from{opacity:0;transform:translateY(60px)}to{opacity:1;transform:translateY(-40px)}}
+#ipbook{position:absolute;left:50%;top:0;margin-left:-144px;width:288px;height:288px;image-rendering:pixelated;opacity:0;pointer-events:none;transition:opacity .4s}
+#ighost{position:absolute;left:50%;top:max(290px,34%);margin-left:-64px;width:128px;height:128px;background:url(art/shapes.png) 0 0/1280px 128px no-repeat;image-rendering:pixelated;opacity:.6;pointer-events:none;animation:ighost 1.4s ease-in-out infinite;filter:drop-shadow(0 0 6px rgba(255,240,200,.6))}
+@keyframes ighost{50%{opacity:.95}}
+#ipad{position:absolute;inset:0;width:100%;height:100%;z-index:1;display:none;touch-action:none}
+#boot.learn #ipbook{opacity:1}#boot.learn #ipad{display:block}#boot.learn #iscene{filter:brightness(.5)}#isay{z-index:2}
 #ibook{position:absolute;left:50%;top:50%;image-rendering:pixelated;transform:translate(-50%,-50%);transition:transform .7s cubic-bezier(.6,0,.4,1);opacity:0}
 #boot.book #ibook{opacity:1;animation:ibook .5s cubic-bezier(.3,1.5,.5,1)}
 @keyframes ibook{from{opacity:0;margin-top:40px}}
@@ -300,9 +309,8 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
 #ibtns #iClear{background:transparent;color:var(--ink);border-image:var(--box-ink) 2}
 #iSkip{position:absolute;background:none;border:0;color:var(--ink2);font-size:14px;padding:8px;opacity:0;pointer-events:none;z-index:3}
 #boot.ask #iSkip{opacity:1;pointer-events:auto}
-@media (prefers-reduced-motion:reduce){#boot *{transition:none!important;animation:none!important}#boot.book #ibook{opacity:1}}
-.owner{display:flex;align-items:center;justify-content:center;gap:8px;margin:-4px 0 2px;color:var(--ink3);font-size:12px}.owner img{height:34px;max-width:60%;image-rendering:pixelated}
-#setSig{min-height:56px;display:grid;place-items:center;border:2px solid transparent;border-image:var(--box-ink) 2;color:var(--ink3);font-size:14px}#setSig img{max-height:70px;max-width:100%;image-rendering:pixelated}
+@media (prefers-reduced-motion:reduce){#boot *{transition:none!important;animation:none!important}#boot.book #ibook{opacity:1}#igift.pop{opacity:1;transform:translateX(-50%)}#igift .gpot{opacity:1}}
+.owner canvas{width:200px;height:44px;image-rendering:pixelated}.owner{display:flex;align-items:center;justify-content:center;gap:8px;margin:-4px 0 2px;color:var(--ink3);font-size:12px}.owner img{height:34px;max-width:60%;image-rendering:pixelated}
 #settings h3{margin:4px 0 -6px;font-size:13px;color:var(--ink3)}
 #letter{position:fixed;inset:0;pointer-events:none;z-index:20;overflow:hidden}
 .env{position:absolute;width:152px;height:104px;margin:-52px 0 0 -76px;perspective:420px}
@@ -431,7 +439,7 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
 .cards.tiles .opt{position:relative;background:transparent}.cards.tiles .opt.sel{background:var(--paper2)}.cards.tiles .opt.sel::after{content:'';position:absolute;right:6px;top:6px;width:8px;height:8px;background:var(--blk)}
 .cards.tiles .opt:not(.sel):hover{border-image:var(--box) 2;box-shadow:none}
 .cards.tiles .opt span,.cards.tiles .opt i{display:none}.cards.tiles .opt b{font-size:13px}
-#chInfo{min-height:36px;margin:0;font-size:13px;line-height:18px;color:var(--ink)}
+#chInfo{min-height:40px;margin:0;font-size:var(--info);line-height:var(--info-lh);color:var(--ink)}
 @media(prefers-reduced-motion:reduce){.bookpic.big,#book.go #bookBody *,#book.shut,#book .bagcard.shut{animation:none!important}}
 </style>
 
@@ -439,7 +447,7 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
 <body>
 <div id="boot" role="dialog" aria-label="Quickwand" hidden>
 <div id="iload"><img src="art/logo.png" alt=""><div class="iname">Quickwand</div><div class="ibar"><i id="ibarI"></i></div><span id="iloadT">Loading…</span></div>
-<canvas id="iscene" aria-hidden="true"></canvas><div id="imap" aria-label="The school map"></div>
+<canvas id="iscene" aria-hidden="true"></canvas><div id="imap" aria-label="The school map"></div><div id="igift" aria-hidden="true"></div><canvas id="ipbook" width="288" height="288" aria-hidden="true"></canvas><div id="ighost" hidden></div><canvas id="ipad" aria-label="Draw the spell here"></canvas>
 <div id="isay" class="bagcard" aria-live="polite"><b class="who">Headmistress Wren</b><p id="isayT"></p><div id="ihalls" class="cards c3" hidden></div><button class="big" id="isayGo">Next</button></div>
 <canvas id="ipage" aria-label="Write your name here"></canvas><canvas id="ibook" width="96" height="96"></canvas>
 <div id="ibtns"><button id="iClear">Clear</button><button id="iOk" disabled>OK</button></div><button id="iSkip">Skip</button></div>
@@ -490,15 +498,8 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
   <section class="scr dim" id="settings" hidden>
     <div class="card">
       <h1>Settings</h1>
-      <h3>Your name</h3>
-      <div id="setSig"></div>
-      <button class="ghost" id="setSign">Sign your spellbook again</button>
-      <h3>Your hall</h3>
-      <div class="cards c3" id="setHalls"></div>
-      <p class="small" id="setHallNote"></p>
-      <button class="ghost" id="setWelcome">Watch the welcome again</button>
-      <button class="ghost" id="schoolBtn">Reset everything</button>
-      <p class="small">Reset everything: back to a new student in Year 1 with no hall and no name, and the welcome plays again. To restart only the year you are in, use the map's menu.</p>
+      <button class="ghost" id="schoolBtn">Reset account</button>
+      <p class="small">Back to the very start: the logo, the welcome with Headmistress Wren, a new hall, your name, and Year 1 again. Everything you have is lost. To restart only the year you are in, use the map's menu.</p>
       <button class="big" id="setBack">Back</button>
     </div>
   </section>
@@ -555,7 +556,7 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
     </div>
     <div id="book" hidden>
       <div class="bagcard bookcard" role="dialog" aria-label="Your spellbook">
-        <div class="tomestage"><span class="bookpic big" id="tome"><canvas id="tomeInk" width="96" height="96" aria-hidden="true"></canvas></span></div><div class="owner" id="bookOwner" hidden><span>This spellbook belongs to</span><img alt="your signature"></div>
+        <div class="tomestage"><span class="bookpic big" id="tome"><canvas id="tomeInk" width="192" height="192" aria-hidden="true"></canvas></span></div><div class="owner" id="bookOwner" hidden><span>This spellbook belongs to</span><canvas id="ownerInk" width="200" height="44" aria-label="your signature"></canvas><img alt="your signature" hidden></div>
         <div class="sbody" id="bookBody"></div>
         <p class="sinfo" id="bookInfo"></p>
         <button class="ghost" id="bookClose">Close the book</button>
@@ -1528,34 +1529,35 @@ function paintBook(){
     else if(t==='u')tx=v?SPELLS[v].name+', a map spell: '+SPELLS[v].desc+' '+SPELLS[v].how+'.':'A map spell you have not learned yet. Unlock is taught in Spell class from Year 2.';
     $('bookInfo').textContent=tx});
 }
-let bookT=0,inkRaf=0;
-// Once the book lies open, the strokes of the spells in your spellbook write themselves on its pages in ink, one pixel at a
-// time with a gold spark at the pen (his request, 2026-12-06: "when the book opens, spells being drawn at the same time").
-// Book pixels (96 px frames): the left page is x 19-48, the right x 56-84, both y 34-61; spells alternate left, right.
+let bookT=0,inkRaf=0,ownerRaf=0;
+// Once the book lies open, the spells of your spellbook write themselves on its pages in ink, with a gold spark at the pen (his
+// request, 2026-12-06). Each one is its own icon from art/shapes-ink.png, the same picture as in the spell boxes (his note,
+// 2026-12-07: "the spells must be identical page to spell"), revealed along the spell's stroke. #tomeInk is 192 px = the book at 2x:
+// the left page is x 38-96, the right x 112-168, both y 68-122; spells alternate left, right, two to a page at most.
+const SHI=new Image();SHI.src='art/shapes-ink.png';
+function inkIcon(c,shape,x,y,s,f){
+  const i=SHAPE_IDS.indexOf(shape);if(i<0||!SHI.complete||!SHI.naturalWidth||f<=0)return;c.imageSmoothingEnabled=false;
+  if(f>=1){c.drawImage(SHI,i*64,0,64,64,x,y,s,s);return}
+  const P=densePts(shape),n=Math.max(1,Math.round(f*(P.length-1))),r=s*.18,m=s*.12,q=s-2*m;c.save();c.beginPath();
+  for(let j=0;j<=n;j++)c.rect(x+m+P[j][0]*q-r,y+m+P[j][1]*q-r,2*r,2*r);c.clip();c.drawImage(SHI,i*64,0,64,64,x,y,s,s);c.restore();
+  const t=P[n],u=Math.max(1,Math.round(s/32)),px=Math.round(x+m+t[0]*q),py=Math.round(y+m+t[1]*q);c.fillStyle='#f0c060';c.fillRect(px-u,py-3*u,2*u,6*u);c.fillRect(px-3*u,py-u,6*u,2*u);
+}
 function inkPlan(){
   const ids=RUN.book.filter(id=>!SPELLS[id].util),pages=[[],[]];ids.forEach((id,k)=>pages[k%2].push(id));const out=[];
-  pages.forEach((list,pg)=>list.forEach((id,j)=>{const x0=pg?56:19,one=list.length<2,sz=one?20:12,bx=x0+Math.round((29-sz)/2),by=one?38:(j?49:35);
-    const P=shapePts(SPELLS[id].shape).map(([u,v])=>[bx+u*sz,by+v*sz]),seg=[];let L=0;
-    for(let i=1;i<P.length;i++){const d=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);seg.push([P[i-1],P[i],L,d]);L+=d}
-    out.push({seg,L})}));return out;
+  pages.forEach((list,pg)=>list.forEach((id,j)=>{const cx=pg?140:67,cy=list.length<2?95:(j?110:80);out.push({sh:SPELLS[id].shape,x:cx-16,y:cy-16})}));return out;
 }
-function inkAt(c,st,f){const want=st.L*f;for(const [a,b,l0,d] of st.seg){if(l0>want)break;const t=Math.min(1,(want-l0)/Math.max(d,1e-6)),n=Math.ceil(d*t*2)+1;
-  for(let k=0;k<=n;k++){const q=t*k/n;c.fillRect(Math.round(a[0]+(b[0]-a[0])*q),Math.round(a[1]+(b[1]-a[1])*q),1,1)}}}
-function inkTip(st,f){const want=st.L*f;for(const [a,b,l0,d] of st.seg)if(want<=l0+d){const t=(want-l0)/Math.max(d,1e-6);return [Math.round(a[0]+(b[0]-a[0])*t),Math.round(a[1]+(b[1]-a[1])*t)]}return null}
 function writeInk(delay){
-  cancelAnimationFrame(inkRaf);const cv=$('tomeInk'),c=cv.getContext('2d'),plan=inkPlan(),t0=performance.now()+delay,D=380,G=170;c.clearRect(0,0,96,96);
-  const frame=now=>{c.clearRect(0,0,96,96);c.fillStyle='#3b2a1a';let busy=false;
-    plan.forEach((st,k)=>{const f=Math.max(0,Math.min(1,(now-t0-k*G)/D));if(f>0)inkAt(c,st,f);if(f>0&&f<1){busy=true;const p=inkTip(st,f);if(p){c.fillStyle='#f0d9a0';c.fillRect(p[0],p[1]-1,1,3);c.fillRect(p[0]-1,p[1],3,1);c.fillStyle='#3b2a1a'}}if(f<1)busy=true});
-    if(busy)inkRaf=requestAnimationFrame(frame)};
-  if(delay<0){c.fillStyle='#3b2a1a';plan.forEach(st=>inkAt(c,st,1));return}
+  cancelAnimationFrame(inkRaf);const c=$('tomeInk').getContext('2d'),plan=inkPlan(),t0=performance.now()+delay,D=520,G=220;c.clearRect(0,0,192,192);
+  if(delay<0){plan.forEach(p=>inkIcon(c,p.sh,p.x,p.y,32,1));return}
+  const frame=now=>{c.clearRect(0,0,192,192);let busy=false;plan.forEach((p,k)=>{const f=Math.max(0,Math.min(1,(now-t0-k*G)/D));inkIcon(c,p.sh,p.x,p.y,32,f);if(f<1)busy=true});if(busy)inkRaf=requestAnimationFrame(frame)};
   inkRaf=requestAnimationFrame(frame);
 }
-function clearInk(){cancelAnimationFrame(inkRaf);$('tomeInk').getContext('2d').clearRect(0,0,96,96)}
+function clearInk(){cancelAnimationFrame(inkRaf);$('tomeInk').getContext('2d').clearRect(0,0,192,192)}
 function openBook(){
-  wake();paintBook();{const s=sigURL(),o=$('bookOwner');o.hidden=!s;if(s)o.querySelector('img').src=s}const b=$('book'),t=$('tome');b.hidden=false;b.classList.remove('shut');b.querySelector('.bagcard').classList.remove('shut');$('bookInfo').textContent='Tap anything to read about it.';
+  wake();paintBook();ownerInk(calm?-1:900);const b=$('book'),t=$('tome');b.hidden=false;b.classList.remove('shut');b.querySelector('.bagcard').classList.remove('shut');$('bookInfo').textContent='Tap anything to read about it.';
   t.classList.remove('open','close','still');b.classList.remove('go');clearInk();if(calm){t.classList.add('still');writeInk(-1);return}void t.offsetWidth;t.classList.add('open');b.classList.add('go');sfx.cast();writeInk(800);
 }
-function resetBook(){clearTimeout(bookT);clearInk();const b=$('book');b.hidden=true;b.classList.remove('shut','go');b.querySelector('.bagcard').classList.remove('shut');$('tome').classList.remove('open','close')}
+function resetBook(){clearTimeout(bookT);clearInk();cancelAnimationFrame(ownerRaf);const b=$('book');b.hidden=true;b.classList.remove('shut','go');b.querySelector('.bagcard').classList.remove('shut');$('tome').classList.remove('open','close')}
 function closeBook(){
   const b=$('book');if(b.hidden||b.classList.contains('shut'))return;if(calm){resetBook();return}
   b.classList.remove('go');$('bookBody').scrollTop=0;clearInk();const t=$('tome');t.classList.remove('open');void t.offsetWidth;t.classList.add('close');b.classList.add('shut');b.querySelector('.bagcard').classList.add('shut');
@@ -2353,21 +2355,12 @@ $('restartBtn').onclick=()=>{const b=$('restartBtn');if(!b.dataset.arm){b.datase
 // Reset school (his request, 2026-12-07): back to a new student in Year 1: only Spark and Parry, the first ingredients,
 // no years passed, no wand, no combos, the guided first duel again. Asks with a second tap. The Test lab's picks stay.
 let schoolT=0;
-$('schoolBtn').onclick=()=>{const b=$('schoolBtn');if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Tap again: everything back to Year 1';clearTimeout(schoolT);schoolT=setTimeout(()=>{delete b.dataset.arm;b.textContent='Reset everything'},3000);return}
-  clearTimeout(schoolT);delete b.dataset.arm;b.textContent='Reset everything';clearRun();RUN=null;META={passed:0,known:START_KNOWN.slice(),book:START_KNOWN.slice(),mats:Object.assign({},START_MATS)};saveMeta();selYear=1;
-  try{localStorage.removeItem('quickwand.sig');localStorage.removeItem('quickwand.intro')}catch(e){}goTitle();if(!navigator.webdriver)bootStart({welcome:true})};
-// Settings (his request, 2026-12-07): your signature and Sign again, your hall (changeable), Watch the welcome again, Reset everything
-// (it replaced Reset school on the title). Restart this year stays in the map's menu.
-function paintSettings(){
-  const s=sigURL(),b=$('setSig');b.innerHTML='';if(s){const im=new Image();im.src=s;im.alt='your signature';b.appendChild(im)}else b.textContent='Not signed yet.';
-  $('setSign').textContent=s?'Sign your spellbook again':'Sign your spellbook';
-  const H=$('setHalls');H.innerHTML='';for(const k of Object.keys(SCHOOL_HALLS)){const o=document.createElement('button');o.className='opt';o.dataset.hall=k;o.classList.toggle('sel',hallIs(k));o.setAttribute('aria-pressed',hallIs(k));
-    o.innerHTML=crest(k)+'<div><b></b><span></span></div>';o.querySelector('b').textContent=SCHOOL_HALLS[k].name;o.querySelector('span').textContent=SCHOOL_HALLS[k].perk;
-    o.onclick=()=>{META.hall=k;saveMeta();paintSettings();paintTitle()};H.appendChild(o)}
-  $('setHallNote').textContent=SCHOOL_HALLS[META.hall]?SCHOOL_HALLS[META.hall].desc+(META.hall==='lantern'?' Counts from the next year you start.':''):'No hall yet: you pick one when you start a year.';
-}
-$('setBtn').onclick=()=>{paintSettings();show('settings')};$('setBack').onclick=goTitle;
-$('setSign').onclick=()=>bootStart({sign:true});$('setWelcome').onclick=()=>bootStart({welcome:true});
+$('schoolBtn').onclick=()=>{const b=$('schoolBtn');if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Tap again: start over from the beginning';clearTimeout(schoolT);schoolT=setTimeout(()=>{delete b.dataset.arm;b.textContent='Reset account'},3000);return}
+  clearTimeout(schoolT);delete b.dataset.arm;b.textContent='Reset account';clearRun();RUN=null;META={passed:0,known:START_KNOWN.slice(),book:START_KNOWN.slice(),mats:Object.assign({},START_MATS)};saveMeta();selYear=1;
+  try{['sig','sigpts','intro'].forEach(k=>localStorage.removeItem('quickwand.'+k))}catch(e){}goTitle();if(!navigator.webdriver)bootStart({reset:true})};
+// Settings (his request, 2026-12-07; simplified the same day: "remove the name and hall, rename Reset account so it starts from the
+// logo and the teacher"): only Reset account. Restart this year stays in the map's menu.
+$('setBtn').onclick=()=>show('settings');$('setBack').onclick=goTitle;
 $('quitBtn').onclick=()=>{clearTimeout(resetT);if(S&&pauseFrom==='duel')S.paused=true;if(RUN&&RUN.lab)labOpen2();else goTitle()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&screen==='duel'&&S.phase==='fight')setPause(true)});
 document.addEventListener('keydown',e=>{
@@ -2620,7 +2613,7 @@ $('contBtn').onclick=()=>{wake();RUN=loadRun();if(RUN)showMap();else startYear(s
 goTitle();
 // ---------- launch: the loading screen, the welcome and the signing of the spellbook (his requests, 2026-12-07) ----------
 // Every launch: the logo (two crossed wands) over a loading bar that takes its time on purpose (about 3 s) while the art loads.
-// First visit (or "Watch the welcome again" in Settings): the classroom, Headmistress Wren appears and talks (tap Next):
+// First visit (or after Settings, Reset account): the classroom, Headmistress Wren appears and talks (tap Next):
 // welcome, pick your hall (each gift explained), take this spellbook and sign it (the book opens, zooms to a full page with the
 // map's wall round it, "What is your name?" writes itself, you write your name in ink, OK closes it), take this map, finish the
 // seven years as the best and fastest duellist, losing a year is fine. Settings also has "Sign again" (the book only).
@@ -2655,7 +2648,7 @@ function bootPage(){   // the paper, the wall round it and the question, each on
   for(let y=0;y<th;y++)for(let x=0;x<tw;x++)if(a[(y*tw+x)*4+3]>110)xc.fillRect(qx+x*2,qy+y*2,2,2);
   const ly=Math.round(H*.56),lh=Math.round(Math.min(W*.34,300));xc.fillStyle=PL.mid;for(let x=W/2-lh;x<W/2+lh;x+=8)xc.fillRect(x,ly,4,2);
   $('iSkip').style.top=$('iSkip').style.right=(M+WL+12)+'px';
-  Object.assign(BOOT,{c,W,H,paper,wall,txt,sig:mk(),M,WL,qx,qw:tw*2,qy,qh:th*2});
+  Object.assign(BOOT,{strokes:[],c,W,H,paper,wall,txt,sig:mk(),M,WL,qx,qw:tw*2,qy,qh:th*2});
 }
 function pageDraw(tw,tq){   // tw, tq: how much of the wall and of the question are written, 0 to 1
   const I=BOOT,c=I.c,{W,H,M}=I;c.drawImage(I.paper,0,0);
@@ -2674,11 +2667,11 @@ function inkDot(x,y){   // a round nib on a 3 px grid
 (function(){
   const cv=$('ipage');let last=null;
   const at=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)*BOOT.W/r.width,(e.clientY-r.top)*BOOT.H/r.height]};
-  cv.onpointerdown=e=>{if(!BOOT.ask)return;cv.setPointerCapture(e.pointerId);last=at(e);inkDot(...last);pageDraw(1,1);$('iOk').disabled=false};
+  cv.onpointerdown=e=>{if(!BOOT.ask)return;cv.setPointerCapture(e.pointerId);last=at(e);BOOT.strokes.push([last.map(Math.round)]);inkDot(...last);pageDraw(1,1);$('iOk').disabled=false};
   cv.onpointermove=e=>{if(!BOOT.ask||!last)return;const p=at(e),d=Math.hypot(p[0]-last[0],p[1]-last[1]),n=Math.max(1,Math.ceil(d/1.5));
-    for(let i=1;i<=n;i++)inkDot(last[0]+(p[0]-last[0])*i/n,last[1]+(p[1]-last[1])*i/n);last=p;pageDraw(1,1)};
+    for(let i=1;i<=n;i++)inkDot(last[0]+(p[0]-last[0])*i/n,last[1]+(p[1]-last[1])*i/n);last=p;BOOT.strokes[BOOT.strokes.length-1].push(p.map(Math.round));pageDraw(1,1)};
   cv.onpointerup=cv.onpointercancel=()=>{last=null};
-  $('iClear').onclick=()=>{BOOT.sig.getContext('2d').clearRect(0,0,BOOT.W,BOOT.H);$('iOk').disabled=true;pageDraw(1,1)};
+  $('iClear').onclick=()=>{BOOT.sig.getContext('2d').clearRect(0,0,BOOT.W,BOOT.H);BOOT.strokes=[];$('iOk').disabled=true;pageDraw(1,1)};
   $('iOk').onclick=()=>BOOT.signed&&BOOT.signed(true);$('iSkip').onclick=()=>BOOT.signed&&BOOT.signed(false);
   addEventListener('resize',()=>{if(BOOT.ask){bootPage();bookZoom(true);$('iOk').disabled=true;pageDraw(1,1)}if(BOOT.scene)sceneSize()});
 })();
@@ -2686,7 +2679,25 @@ function sigSave(){   // the signature, cropped to its ink
   const s=BOOT.sig,d=s.getContext('2d').getImageData(0,0,s.width,s.height).data;let x0=s.width,y0=s.height,x1=-1,y1=-1;
   for(let y=0;y<s.height;y+=3)for(let x=0;x<s.width;x+=3)if(d[(y*s.width+x)*4+3]){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}
   if(x1<0)return false;const o=document.createElement('canvas');o.width=x1-x0+3;o.height=y1-y0+3;o.getContext('2d').drawImage(s,-x0,-y0);
-  try{localStorage.setItem('quickwand.sig',o.toDataURL())}catch(e){}return true;
+  const pts={w:x1-x0+3,h:y1-y0+3,s:BOOT.strokes.map(st=>st.map(([x,y])=>[x-x0,y-y0]))};
+  try{localStorage.setItem('quickwand.sig',o.toDataURL());localStorage.setItem('quickwand.sigpts',JSON.stringify(pts))}catch(e){}return true;
+}
+const sigPts=()=>{try{const p=JSON.parse(localStorage.getItem('quickwand.sigpts')||'null');return p&&p.s&&p.s.length?p:null}catch(e){return null}};
+// Your name under the spellbook is written again in ink, stroke by stroke, each time the book opens (his note, 2026-12-07).
+
+function ownerInk(delay){
+  cancelAnimationFrame(ownerRaf);const o=$('bookOwner'),cv=$('ownerInk'),img=o.querySelector('img'),P=sigPts(),png=sigURL();o.hidden=!P&&!png;cv.hidden=!P;img.hidden=!!P||!png;
+  if(!P){if(png)img.src=png;return}
+  const c=cv.getContext('2d'),k=Math.min((cv.width-4)/P.w,(cv.height-4)/P.h),ox=(cv.width-P.w*k)/2,oy=(cv.height-P.h*k)/2,C=2;
+  const seg=[];let L=0;for(const st of P.s){for(let i=0;i<st.length;i++){const a=st[Math.max(0,i-1)],b=st[i],d=Math.hypot(b[0]-a[0],b[1]-a[1]);seg.push([a,b,L,d]);L+=d}}
+  const dot=(x,y)=>c.fillRect(Math.round((ox+x*k)/C)*C-1,Math.round((oy+y*k)/C)*C-1,C+2,C+2);
+  const upto=want=>{c.clearRect(0,0,cv.width,cv.height);c.fillStyle=PL.ink;let tip=null;
+    for(const [a,b,l0,d] of seg){if(l0>want)break;const t=Math.min(1,(want-l0)/Math.max(d,1e-6)),n=Math.ceil(d*k*t/1.5)+1;
+      for(let i=0;i<=n;i++){const q=t*i/n;dot(a[0]+(b[0]-a[0])*q,a[1]+(b[1]-a[1])*q)}tip=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]}
+    if(tip&&want<L){c.fillStyle='#f0c060';c.fillRect(Math.round(ox+tip[0]*k)-1,Math.round(oy+tip[1]*k)-3,2,6);c.fillRect(Math.round(ox+tip[0]*k)-3,Math.round(oy+tip[1]*k)-1,6,2)}};
+  if(delay<0){upto(L);return}
+  const t0=performance.now()+delay,D=Math.min(2200,600+L*2.2);upto(0);
+  const frame=now=>{const f=Math.max(0,Math.min(1,(now-t0)/D));upto(L*f);if(f<1)ownerRaf=requestAnimationFrame(frame)};ownerRaf=requestAnimationFrame(frame);
 }
 // The book: it pops up closed, opens, zooms until its pages fill the screen, asks your name and waits; then the reverse.
 async function signBook(){
@@ -2730,23 +2741,60 @@ function mapGift(on){
   const lf=(i,cls)=>{const d=document.createElement('div');d.className='lf '+cls;const fr=slice(i),bk=slice(i,1);fr.className='fr';bk.className='bk';d.append(fr,bk);return d};
   f.append(lf(0,'l'),slice(1),lf(2,'r'));box.appendChild(f);
 }
+// What she hands you: a picture that pops up above her (the wand, the bag with a potion coming out of it).
+function giftShow(html){const g=$('igift');g.innerHTML=html||'';g.classList.remove('pop');if(html){void g.offsetWidth;g.classList.add('pop')}}
+// Learning Spark and Parry: the open spellbook above, the shape glowing faintly in the middle; draw it anywhere above her words.
+// The game's own recognize() reads it. Right: the spell is inked on its page (the same icon as the spell boxes). Wrong: a hint.
+function practiceBook(){const c=$('ipbook').getContext('2d');c.imageSmoothingEnabled=false;c.clearRect(0,0,288,288);if(bookImg.complete)c.drawImage(bookImg,8*96,0,96,96,0,0,288,288);return c}
+async function practice(id,pg){
+  const el=$('boot'),pad=$('ipad'),sp=SPELLS[id],i=SHAPE_IDS.indexOf(sp.shape);el.classList.add('learn');
+  const ghost=$('ighost');ghost.style.backgroundPosition=(-i*128)+'px 0';ghost.hidden=false;
+  $('isayT').textContent=sp.name+': '+sp.how.toLowerCase()+'. Draw it anywhere above.';$('isayGo').hidden=true;$('ihalls').hidden=true;
+  pad.width=innerWidth;pad.height=innerHeight;const g=pad.getContext('2d');
+  await new Promise(res=>{let pts=null;
+    pad.onpointerdown=e=>{pad.setPointerCapture(e.pointerId);pts=[{x:e.clientX,y:e.clientY}];g.clearRect(0,0,pad.width,pad.height)};
+    pad.onpointermove=e=>{if(!pts)return;const p={x:e.clientX,y:e.clientY},q=pts[pts.length-1];pts.push(p);g.strokeStyle='#f0d9a0';g.lineWidth=6;g.lineCap='round';g.beginPath();g.moveTo(q.x,q.y);g.lineTo(p.x,p.y);g.stroke()};
+    pad.onpointerup=pad.onpointercancel=()=>{if(!pts)return;const r=recognize(pts);pts=null;setTimeout(()=>g.clearRect(0,0,pad.width,pad.height),250);
+      if(r.k===sp.shape){pad.onpointerdown=pad.onpointermove=pad.onpointerup=null;res()}
+      else $('isayT').textContent=(r.k&&SHAPE_IDS.includes(r.k)?'That is another spell. ':'Not quite. ')+sp.name+': '+sp.how.toLowerCase()+'. Try again.'};
+    BOOT.learn=res});
+  ghost.hidden=true;BOOT.learn=null;
+  const c=$('ipbook').getContext('2d'),x=pg?178:69,y=110;await animFor(800,f=>{practiceBook();for(const k of BOOT.inked)inkIcon(c,SPELLS[k.id].shape,k.x,k.y,64,1);inkIcon(c,sp.shape,x,y,64,f)});
+  BOOT.inked.push({id,x,y});sfx.cast&&sfx.cast();
+}
 async function welcome(){
   const el=$('boot');BOOT.bg=new Image();BOOT.bg.src='art/bg/class.png';sceneSize();BOOT.scene=true;BOOT.in=performance.now()+400;requestAnimationFrame(sceneDraw);
   el.classList.add('scene');await iwait(1100);el.classList.add('talk');
   await wrenSay('Ah, there you are. Welcome to Glyphwick Academy.');
   await wrenSay('I am Wren, head of this school. Here you learn to duel with a wand: draw a spell\'s shape faster than your rival, and it flies.');
-  const h=await wrenSay('Every student belongs to a hall. Each has its own emblem and its own gift. Lantern Hall: 3 more health every year. Tide Hall: your spells are ready 10% sooner. Thorn Hall: the moment for a perfect parry lasts 20% longer. Choose yours.',{halls:true});
+  // the halls, each told as the kind of student it suits (his note, 2026-12-07), then the choice shows what each one does
+  await wrenSay('Every student belongs to one of three halls. The hall that suits you will make you stronger.');
+  await wrenSay('Lantern Hall is for those who walk first into the dark so the others can follow. Steady, warm, a leader. Its gift: 3 more health every year.');
+  await wrenSay('Tide Hall is for the quick and restless, who never stand still and always find a way around. Its gift: your spells are ready 10% sooner.');
+  await wrenSay('Thorn Hall is for the patient and sharp: lovely to look at, dangerous to touch. They wait for the perfect moment. Its gift: a perfect parry lasts 20% longer.');
+  const h=await wrenSay('Which one sounds like you?',{halls:true});
   META.hall=h;saveMeta();paintTitle();
-  await wrenSay(SCHOOL_HALLS[h].name+'. '+{lantern:'Steady and warm. A fine choice.',tide:'Quick and restless. A fine choice.',thorn:'Patient and sharp. A fine choice.'}[h]);
-  await wrenSay('Take this book. It is your spellbook: every spell you learn is written in it. Sign your name on the first page.',{btn:'Open the book'});
+  await wrenSay(SCHOOL_HALLS[h].name+'. '+{lantern:'I thought so: you were the first one through my door.',tide:'I thought so: you have not stood still since you came in.',thorn:'I thought so: you have been watching me very carefully.'}[h]);
+  giftShow(pic('w_ash'));
+  await wrenSay('First, a wand. Plain ash, nothing fancy, but it is yours. You will find better ones on your way.',{btn:'Take the wand'});
+  giftShow();
+  await wrenSay('Now your spellbook. Every spell you learn is written in it. Sign your name on the first page.',{btn:'Open the book'});
   el.classList.remove('talk');const signed=await signBook();el.classList.add('talk');
-  await wrenSay(signed?'Good. Now it is yours, and only yours.':'No name yet? You can sign it later, in Settings.');
-  mapGift(true);
+  await wrenSay(signed?'Good. Now it is yours, and only yours.':'No name yet? Then it is a book with no owner. You can sign it next time.');
+  await wrenSay('Your first two spells: Spark and Parry. Draw each one once and your book will remember it.',{btn:'Show me'});
+  BOOT.inked=[];practiceBook();await practice('spark',0);
+  await wrenSay('Spark. Quick and small, and it stops a spell being charged. Now the shield.');
+  await practice('parry',1);
+  await wrenSay('Parry. Cast it just before a spell lands and it is perfect. Both are in your book now.');
+  el.classList.remove('learn');
+  giftShow('<span class="bagpic big go"></span><span class="gpot">'+pic('heal')+'</span>');
+  await wrenSay('Your bag, for potions and the ingredients you find. I put a healing potion in it. Drink it when a duel goes badly.',{btn:'Take the bag'});
+  giftShow();mapGift(true);
   await wrenSay('And take this map. Each year it shows the rooms ahead and who waits in them: classes, potions, duels, and something worse at the end.',{btn:'Take the map'});
   mapGift(false);
   await wrenSay('Seven years lie ahead. Finish all seven as the best and fastest duellist this school has seen.');
   await wrenSay('If you lose a year, that is fine. You start it again, you keep what you learned, and you come back stronger.');
-  await wrenSay('Your first class is waiting. Good luck.',{btn:'Begin'});
+  await wrenSay('Your first class is waiting. Pip will show you how a duel goes. Good luck.',{btn:'Begin'});
   try{localStorage.setItem('quickwand.intro','1')}catch(e){}
   el.classList.remove('talk');
 }
@@ -2763,15 +2811,13 @@ async function bootLoad(first){   // the logo and a slow loading bar; later visi
   bar.style.width='100%';el.onclick=null;await iwait(skip?0:350);el.classList.remove('load');await iwait(450);
 }
 async function bootEnd(){const el=$('boot');BOOT.scene=false;el.classList.add('out');await iwait(450);el.className='';el.hidden=true}
-async function bootStart(o){   // o: {welcome:true} replays the welcome, {sign:true} the book only (both from Settings)
+async function bootStart(o){   // o.reset: after Reset account, the loading and the welcome again
   o=o||{};const el=$('boot');if(BOOT.busy)return;
-  if(!o.welcome&&!o.sign&&navigator.webdriver&&location.hash!=='#intro'){el.hidden=true;return}
+  if(!o.reset&&navigator.webdriver&&location.hash!=='#intro'){el.hidden=true;return}
   BOOT.busy=true;el.hidden=false;el.className='on';
-  const first=o.welcome||location.hash==='#intro'||!localStorage.getItem('quickwand.intro');
-  if(o.sign){const s=await signBook();await bootEnd();BOOT.busy=false;paintSettings();return s}
-  if(!o.welcome)await bootLoad(first);
-  if(first)await welcome();
-  await bootEnd();BOOT.busy=false;if(o.welcome)paintSettings();
+  const first=o.reset||location.hash==='#intro'||!localStorage.getItem('quickwand.intro');
+  await bootLoad(first);if(first)await welcome();
+  await bootEnd();BOOT.busy=false;
 }
 bootStart();
 window.__qw={get S(){return S},perfect(){return PERFECT},foeDef(k){const d=blankDuel(k).e.def;return {hp:d.hp,par:d.par||0,cdx:d.cdx||1}},homeIcons(){return HOME.g?homeRooms(HOME.g).filter(r=>r.fits).map(r=>r.fig||'crest:'+r.crest):[]},homeHall(){const g=HOME.g;return g?{L:g.hallL,R:g.hallR,spots:HOME.nodes.filter(n=>n.room&&n.y>g.ctY1&&n.y<g.cbY0).length}:null},sim:{foes:LAB_FOES,load:labLoad,duel:labDuel,set(o){PR=o},update,hud,cast:castPlayer},get RUN(){return RUN},get LAB(){return LAB},get screen(){return screen},recognize,shapePts,SPELLS,FOE_DEFS,FOES,YEARS,BOONS,WANDS,POTIONS,MATS,DROPS,tip(){return tipPos()},art(){return !!artOf(S.e.def)},arts(){return Object.keys(FOE_DEFS).filter(k=>artOf(FOE_DEFS[k]))},fx(){return {ready:fxImg.complete&&fxImg.naturalWidth>0,names:Object.keys(FX),playing:S.fx.map(q=>q.k),missing:Object.values(FLY_FX).concat(Object.values(HIT_FX),['flash','heal','block','gust']).filter(k=>!FX[k])}},pix(){return {ready:pixImg.complete&&pixImg.naturalWidth>0,names:PIX.names.length,bg:S.bg,arena:AR.key,cam:AR.cam,all:Object.keys(SHOT_PIC).map(k=>SHOT_PIC[k]).concat(Object.keys(SPELLS),Object.keys(POTIONS),Object.keys(MATS),Object.keys(WANDS).map(k=>'w_'+k),Object.keys(BOONS).map(k=>'b_'+k),Object.values(NODE_PIC),['heart','chest_open']).filter(n=>PIXI[n]==null)}},place(f,a,b){return placeOf(f,!!a,b?{t:'boss'}:null)},pose(){return artPose(S.e)},myWand(){return Object.assign({hudTop},wandGeo())},findWand(id){wandScreen(id,showMap)},plan(){return {ready:inkImg.complete&&inkImg.naturalWidth>0,missing:Object.keys(FOE_DEFS).map(k=>FOE_DEFS[k].art).concat(['n_spell','n_potion','n_dorm','chest']).filter(k=>k&&!INK[k]),w:$('planCv')?$('planCv').width:0,go:document.querySelectorAll('#mapBox .fp.go').length,walked:document.querySelectorAll('#mapBox .fp:not(.go)').length}},get META(){return META},
