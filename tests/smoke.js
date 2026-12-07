@@ -637,6 +637,23 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   ok(br.quick,'battle: a Quick tonic makes the rival faster');
   ok(br.lane,'battle: words go to one lane under the rival; only numbers float');
   ok(br.bar,'battle: your health bar flashes and shows the part you lost');
+  // wizards use your spell list, and its effects hit you too (his rule, 2026-12-07)
+  const sp3=await L.evaluate(()=>{const Q=__qw.sim,D=__qw.FOE_DEFS,OK=['spark','spark2','ember','frost','hex','storm','mend','guard','ward'],r={};
+    r.lists=['pip','bram','odile','vell','vellx','sorrel','voss','kaja','idris','odilex','quill','ghost','wren','raider','vellk'].every(k=>Object.keys(D[k].p1).concat(Object.keys(D[k].p2)).every(x=>OK.includes(x)));
+    r.teach=['vell','vellx','sorrel','wren','quill','vellk'].every(k=>D[k].p2.mend);r.beast=D.troll.p1.rock&&D.wolf.p1.lunge&&!D.troll.p1.ember;
+    const o=Q.load();o.foe='sorrel';o.endless=true;o.still=true;Q.set(o);Q.duel();const S=__qw.S,e=S.e;S.phase='fight';const run=(n)=>{for(let i=0;i<n;i++)Q.update(1/60)};
+    const shot=(k,x)=>Object.assign({own:'foe',k,t:0.95,travel:1,dmg:1,col:'#fff',core:'#fff',dx:0,big:1,curse:0,heavy:false},x);
+    S.p.hp=20;S.shots.push(shot('frost',{freeze:1}));run(10);r.frozen=S.p.sleep>0.8&&S.p.zz==='Frozen';run(70);r.thaw=S.p.sleep<=0;
+    S.p.hp=20;S.shots.push(shot('ember',{burn:2}));run(10);const hb=S.p.hp;run(100);r.burn=hb===19&&S.p.hp===17&&S.p.burn===0;
+    S.shots.push(shot('ember',{burn:2}));run(10);S.cds.mend=0;__qw.RUN.book=['spark','parry','mend','ember'];Q.cast('mend');r.out=S.p.burn===0;
+    S.cds.spark=1;S.p.shieldAt=S.clock;S.shots.push(shot('hex',{dmg:0,hex:5}));run(10);r.hex=S.p.hex>4&&S.said.includes('Hexed: your spells recharge slowly');const c0=S.cds.spark;run(30);r.slow=Math.abs((c0-S.cds.spark)-0.25)<0.03;
+    __qw.RUN.still=false;e.hp=10;e.st='wind';e.spell='mend';e.windMax=1;e.t=0.01;run(2);r.mend=e.hp===12;
+    return r});
+  ok(sp3.lists&&sp3.teach&&sp3.beast,'rivals: students and teachers cast only your spells (Spark, Ember, Frost, Hex, Storm, Mend, Mirror) plus their Shield; teachers can Mend; creatures keep their own '+JSON.stringify(sp3));
+  ok(sp3.frozen&&sp3.thaw,'rivals: their Frost freezes your wand for a second: no drawing');
+  ok(sp3.burn&&sp3.out,'rivals: their Ember burns you for 2 more, and Mend puts the fire out');
+  ok(sp3.hex&&sp3.slow,'rivals: their Hex goes through Parry and your spells recharge at half speed');
+  ok(sp3.mend,'rivals: a teacher heals with Mend');
   // the guided first duel: Pip in Year 1, only the first time
   const G=await (await b.newContext({viewport:{width:412,height:800},reducedMotion:'reduce'})).newPage();watch(G);await G.goto(URL);await G.waitForTimeout(500);
   await G.click('#newBtn');await G.waitForFunction(()=>__qw.screen==='msg');await G.click('#msgBtn');await G.waitForFunction(()=>__qw.screen==='map');

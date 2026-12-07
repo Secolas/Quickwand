@@ -177,7 +177,9 @@ He shared two fan charts of wand motions from a famous wizard series. Only the i
 
 Order of work: 1, 2, 3, 4, 5. Each step is shown to him before the next.
 
-### 1. Character review sheet (free, no PixelLab)
+### 1. Character review sheet (free, no PixelLab) · done 2026-12-07
+
+- Built: `python3 art/review.py pip bram odile vell raider imp troll` writes `docs/review/<id>.png` (every row and frame at 2x, frame numbers, a red cross at the wand tip the game uses). Sent to him; waiting for his marks.
 
 - A page that shows every character, every row and every frame side by side, at 2x with a grid: idle, cast (and each creature attack), hurt, sleep, beaten, cheer. Each frame is marked with the wand-tip point the game uses (`tips`), so a spell or a parry circle that starts from the wrong hand shows at once.
 - Built from the sheets in `art/*.png` and `ART` in the game (a script, `art/review.py` or a test-lab tab "Characters"), published as a private page for him to check on his phone.
@@ -190,7 +192,9 @@ Order of work: 1, 2, 3, 4, 5. Each step is shown to him before the next.
 - Every new row starts from the character's own idle frame as the reference (style anchor, see `docs/art-guide.md`), same palette, same hand holding the wand, same size and ground line. Each frame is checked by eye before it goes in; the wand tip is marked per frame.
 - Cost: about 1 generation per row per character with `animate-with-text`; 20 characters x 6 rows is about 120, plus redoing the wrong frames from step 1. Check the balance first; do the six Year 1 characters (Pip, Bram, Odile, Vell, raider, imp) first and show them.
 
-### 3. Wizards use the same spell list as you
+### 3. Wizards use the same spell list as you · built 2026-12-07
+
+- Built as below, except Shield (still rival-only until he answers) and the per-rival growing `book` (the p1/p2 tables play that part). Rival Storm is heavy (Parry blocks half, a perfect parry all), not unparryable like yours. Simulated: Years 1 and 2 barely change (careless bot 70% / 75%); Years 3 to 7 were already too easy because of Storm (section Z) and are a little easier now.
 
 - Students and teachers cast only spells from your list (`SPELLS`), drawn with the same strokes; creatures keep their own attacks (bite, breath, venom and so on).
 - Replacing the wizard-only attacks: Fireball becomes **Ember** (burns you over time), Hail becomes **Frost** (freezes you: no drawing for about 1 s), the sleep curse becomes **Hex** (slows your recharge, goes through Parry), Meteor becomes **Storm** (heavy, Parry blocks half), Twin sparks become **2 Sparks**, the shield stays as **Shield** (a rival-only defence, or give you a Shield spell too), Mirror stays **Mirror**. Healing: teachers may cast **Mend**.
@@ -206,7 +210,7 @@ Order of work: 1, 2, 3, 4, 5. Each step is shown to him before the next.
   - **Thorn Hall**, plum trim: the perfect parry window is 20% longer.
 - You pick a hall when you start the school (Year 1, or after Reset school). Rivals' robes are recoloured by palette swap from their sprite (no new generation needed if the trim colours are separate in the palette; check per sprite).
 
-### 5. A living title and map
+### 5. A living title and map · built 2026-12-07
 
 - Title: the walking footsteps come back, but only for "You": one set of steps with your name banner walks between the rooms of the plan, and the rivals stand still in their rooms as now.
 - The rooms on the title show their icons (bed in the Dormitory, book in the Spell Classroom, cauldron in the Potions Cellar, chest in the Vault) at every screen size (now only when a row is at least 88 px tall).
