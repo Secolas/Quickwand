@@ -513,7 +513,7 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
       <ul class="tips">
         <li>Draw a spell's shape anywhere on the screen to cast it. Tap a spell button to see its shape.</li>
         <li>Watch your rival's wand: it goes up while a spell is charging and snaps forward when the spell leaves.</li>
-        <li>Finisher: the second bar under your health fills as you hit, get hit and parry perfectly. Full: draw a star for Disarm, big damage through any block. If the rival's bar is full too they can answer, and the beams clash: tap as fast as you can. Their finisher works the same way, and you can answer it.</li>
+        <li>Finisher: learn Disarm in Spell class (Year 1). Then the second bar under your health fills as you hit, get hit and parry perfectly. Full: draw a star for Disarm, big damage through any block. If the rival's bar is full too they can answer, and the beams clash: tap as fast as you can. Their finisher works the same way, and you can answer it.</li>
         <li>Parry to block a spell. Block just before it lands for a perfect block: flick Spark at once to counter, which stuns the rival for 1.5 seconds but does no damage. Parry is ready again and the parry meter under your health fills; full, the next perfect parry bounces the spell back. It drains slowly, faster when you are hit, and a counter empties it: stun now, or save up for the bounce. Watch for spells that stop in mid-air. Parry only, and your rival reads you: after three parries in a row its next attack is a curse, a heavy blow or a wide volley. Attack to keep it guessing.</li>
         <li>Most rivals carry a healing potion and drink it when badly hurt. Hit them while they drink and it spills.</li>
         <li>Spark your rival while they are charging to stop the spell. They brace after that: Spark will not stop their next spell, so parry it.</li>
@@ -552,6 +552,7 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
         <div class="boxrow">
           <div class="grp"><h3>Spells</h3><div class="boxes" id="bookList"></div></div>
           <div class="grp"><h3>Potions</h3><div class="boxes" id="potList"></div></div>
+          <div class="grp"><h3>Finisher</h3><div class="boxes" id="finList"></div></div>
           <div class="grp"><h3>Map spells</h3><div class="boxes" id="utilList"></div></div>
         </div>
         <p id="boxInfo"></p>
@@ -773,8 +774,15 @@ const SPELLS={
   hex:{name:'Hex',shape:'spiral',how:'Spiral, 2 turns',cd:9,dmg:0,travel:0.5,col:'#b07cff',desc:'Slows your rival for 5 seconds.'},
   mirror:{name:'Mirror',shape:'tri',how:'Triangle',cd:10,desc:'For 3 seconds, sends back the next spell, even a curse.'},
   mend:{name:'Mend',shape:'down',how:'Flick down',cd:10,desc:'Heals 2 health.'},
-  unlock:{name:'Unlock',util:1,shape:'ell',how:'An L: down, then across',cd:4,desc:'Opens locked chests. It is always with you and takes no place in your spellbook.'}
+  unlock:{name:'Unlock',util:1,shape:'ell',how:'An L: down, then across',cd:4,desc:'Opens locked chests. It is always with you and takes no place in your spellbook.'},
+  disarm:{name:'Disarm',fin:1,shape:'star',how:'Star, 5 points',cd:0,col:'#fff1a8',desc:'Your finisher, in its own place in your spellbook. When the finisher meter under your health is full, draw it: big damage through any block, and the rival\'s wand flies away for 2 seconds. If their meter is full too, they can answer and the beams clash: tap fast.'}
 };
+// Knowledge points (his request, 2026-12-07): every spell but Spark and Parry, and every recipe but the healing potion, is
+// bought in class with knowledge, earned by winning duels and kept for good, even after a lost year.
+const KP_SPELL={mend:1,gust:1,disarm:3,unlock:2,frost:3,ember:3,storm:5,hex:6,mirror:7},KP_RECIPE={sleep:1,fire:3,quick:4,bark:5};
+const kpOf=id=>KP_SPELL[id]||0,kpHave=()=>META.kp||0;
+const kindOf=id=>SPELLS[id].util?'map':SPELLS[id].fin?'fin':'duel';
+const recipeKnown=k=>!KP_RECIPE[k]||(META.recipes||[]).includes(k);
 const EL={fire:'fire',ice:'ice',storm:'lightning'};
 // type badges, like a monster game's: a pixel icon and the element on its own colour (his request, 2026-12-05)
 const PXI={
@@ -889,7 +897,7 @@ Object.assign(FOE_DEFS,{
     p1:{spark:3,ember:3,spark2:3,hex:2,guard:1,ward:1},p2:{spark:2,spark2:3,frost:2,hex:2,storm:2,ward:2,mend:1,guard:1},intro:'"Six years ago a child cost me this school. Look at you now. Shall we finish it?"',win:'His wand snaps. The raiders at the gate see it, and run.'}
 });
 const YEARS=[
-  {slots:2,hp:24,pool:['mend','gust'],amb:['raider','imp'],spar:'bram',duels:[['pip'],['odile',1.15],['troll']],boss:'vellx',title:'First year',
+  {slots:2,hp:24,pool:['mend','gust','disarm'],amb:['raider','imp'],spar:'bram',duels:[['pip'],['odile',1.15],['troll']],boss:'vellx',title:'First year',
     story:'You arrive at Glyphwick knowing two spells: Spark and Parry. Things keep going missing from the cellars, and masked raiders have been seen on the grounds.',
     win:'Prof. Vell led the raiders all along. The Headmistress shakes your hand.'},
   {slots:3,hp:26,pool:['frost','ember','unlock'],amb:['raider','imp','wisp'],spar:'pip',duels:[['bram'],['odile',1.2],['sorrel']],boss:'serpent',title:'Second year',
@@ -912,7 +920,7 @@ const YEARS=[
     win:'The gate holds. You graduate from Glyphwick, top of your year.'}
 ];
 const BUILT=YEARS.length,START_KNOWN=['spark','parry'];
-const duelOnly=a=>(a||[]).filter(id=>SPELLS[id]&&!SPELLS[id].util);   // map spells (Unlock) never sit in the spellbook
+const duelOnly=a=>(a||[]).filter(id=>SPELLS[id]&&kindOf(id)==='duel');   // map spells (Unlock) never sit in the spellbook
 // Potions. Each one is taught from Year `year`, needs two ingredients (`needs`) and is brewed its own way (`brew`).
 const POTIONS={
   heal:{name:'Healing potion',icon:'potion',short:'Heal',brew:'stir',verb:'drink',col:'#b0506a',year:1,needs:['sunleaf','water'],amt:[4,6,9],desc:q=>'Heals '+POTIONS.heal.amt[q]+' health.'},
@@ -982,11 +990,11 @@ window.addEventListener('deviceorientation',e=>{if(e.beta==null)return;tilt.has=
 let RUN=null,S=null,LAB=null,screen='title';
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 let META=loadMeta(),selYear=1;
-function loadMeta(){try{const m=JSON.parse(localStorage.getItem('quickwand.meta'));if(m&&Array.isArray(m.known)&&m.passed>=0){if(!m.mats)m.mats=Object.assign({},START_MATS);m.book=duelOnly(m.book);return m}}catch(e){}return {passed:0,known:START_KNOWN.slice(),book:START_KNOWN.slice(),mats:Object.assign({},START_MATS)}}
+function loadMeta(){try{const m=JSON.parse(localStorage.getItem('quickwand.meta'));if(m&&Array.isArray(m.known)&&m.passed>=0){if(!m.mats)m.mats=Object.assign({},START_MATS);m.book=duelOnly(m.book);if(!m.recipes)m.recipes=m.passed>0?Object.keys(KP_RECIPE).filter(k=>POTIONS[k].year<=m.passed+1):[];return m}}catch(e){}return {passed:0,known:START_KNOWN.slice(),book:START_KNOWN.slice(),mats:Object.assign({},START_MATS)}}
 function saveMeta(){try{localStorage.setItem('quickwand.meta',JSON.stringify(META))}catch(e){}}
 const openYear=()=>Math.min(BUILT,META.passed+1);
 const matN=k=>(META.mats&&META.mats[k])||0;
-const taught=k=>!RUN||POTIONS[k].year<=RUN.year;
+const taught=k=>(!RUN||POTIONS[k].year<=RUN.year)&&recipeKnown(k);
 const addMat=(m,n)=>{if(!META.mats)META.mats={};META.mats[m]=matN(m)+n};
 const canBrew=k=>taught(k)&&POTIONS[k].needs.every(m=>matN(m)>0);
 const matLine=o=>Object.keys(MATS).filter(m=>o[m]>0).map(m=>o[m]+' '+MATS[m]).join(', ');
@@ -1066,7 +1074,7 @@ function show(id){
   if(!move)return;const nc=SCREENS.includes(id)?$(id).querySelector(':scope > .card'):null;
   if(nc)letterOpen(nc);else if(snap)letterClose(snap.el,snap.r);
 }
-function spellCard(id,on){const s=SPELLS[id];return {svg:duo(id),name:nameOf(id),desc:s.desc,note:s.util?s.how+' · map spell · takes no spellbook place':s.how+' · wait '+cdOf(id)+' s'+(s.el?' · '+EL[s.el]:''),on,kind:'spell'}}
+function spellCard(id,on){const s=SPELLS[id];return {svg:duo(id),name:nameOf(id),desc:s.desc,note:s.fin?s.how+' · finisher · its own place':s.util?s.how+' · map spell · takes no spellbook place':s.how+' · wait '+cdOf(id)+' s'+(s.el?' · '+EL[s.el]:''),on,kind:'spell'}}
 function choice(o){
   $('chK').textContent=o.kicker||'';$('chT').textContent=o.title;$('chP').textContent=o.text||'';$('chP').hidden=!o.text;
   const box=$('chCards');box.className=o.tiles?'cards tiles':'cards c'+(o.cols||o.cards.length);box.innerHTML='';
@@ -1457,7 +1465,8 @@ function paintBoxes(){
   let a='',b='';
   for(let i=0;i<RUN.slots;i++){const id=RUN.book[i];a+=id?bx('bk',duo(id),nameOf(id),'s:'+id):bx('none','','Empty place in your spellbook','s:')}
   for(let i=0;i<3;i++){const p=RUN.potions[i];b+=p?bx('',pic(p.k),potLine(p),'p:'+i):bx('none','','Room for a potion','p:')}
-  const us=META.known.filter(id=>SPELLS[id].util);
+  const us=META.known.filter(id=>kindOf(id)==='map'),fs=META.known.filter(id=>kindOf(id)==='fin');
+  $('finList').innerHTML=fs.length?fs.map(id=>bx('',duo(id),SPELLS[id].name,'f:'+id)).join(''):bx('none',ico(LOCK_ICO),'Finisher, not learned yet','f:');
   $('bookList').innerHTML=a;$('potList').innerHTML=b;
   $('utilList').innerHTML=us.length?us.map(id=>bx('',duo(id),SPELLS[id].name,'u:'+id)).join(''):bx('none',ico(LOCK_ICO),'Map spell, not learned yet','u:');
   $('bookMore').innerHTML=RUN.book.map(id=>'<div class="bkd pbox">'+duo(id)+'<div>'+nameOf(id)+'<span class="d">'+SPELLS[id].desc+'</span></div></div>').join('');
@@ -1520,12 +1529,14 @@ $('bagBtn').onclick=openBag;$('bagClose').onclick=closeBag;$('bag').onclick=e=>{
 // Opens like a book (the cover swings open, the boxes pop in) and closes the same way backwards, like the bag.
 function paintBook(){
   let i=0;const T=(inner,label,key,cls,n)=>'<button class="mat '+(cls||'')+'" data-k="'+key+'" style="--i:'+(i++)+'">'+inner+(n!=null?'<b>'+n+'</b>':'')+'<span>'+label+'</span></button>';
-  const lock='<em class="pxbox">'+pxIco('lock',24)+'</em>',all=Object.keys(SPELLS),duel=all.filter(id=>!SPELLS[id].util),util=all.filter(id=>SPELLS[id].util),mm=META.mats||{};
+  const lock='<em class="pxbox">'+pxIco('lock',24)+'</em>',all=Object.keys(SPELLS),duel=all.filter(id=>kindOf(id)==='duel'),util=all.filter(id=>kindOf(id)==='map'),fins=all.filter(id=>kindOf(id)==='fin'),mm=META.mats||{};
   let h='<h3>In your spellbook · '+RUN.book.length+' of '+RUN.slots+'</h3><div class="matgrid">';
   for(let k=0;k<RUN.slots;k++){const id=RUN.book[k];h+=id?T(duo(id),nameOf(id),'s:'+id,'on'):T('<em class="pxbox"></em>','Empty','s:','none')}
   h+='</div><h3>Spells you know · '+duel.filter(id=>META.known.includes(id)).length+' of '+duel.length+'</h3><div class="matgrid">';
   for(const id of duel)h+=META.known.includes(id)?T(duo(id),nameOf(id),'s:'+id,RUN.book.includes(id)?'on':''):T(lock,'?','x:'+id,'none');
-  h+='</div><h3>Map spells</h3><div class="matgrid">';
+  h+='</div><h3>Finisher · 1 place</h3><div class="matgrid">';
+  for(const id of fins)h+=META.known.includes(id)?T(duo(id),SPELLS[id].name,'f:'+id,'on'):T(lock,'?','f:','none');
+  h+='</div><h3>Map spells · 1 place</h3><div class="matgrid">';
   for(const id of util)h+=META.known.includes(id)?T(duo(id),SPELLS[id].name,'u:'+id):T(lock,'?','u:','none');
   const cmb=META.combos||[];h+='</div><h3>Combos · '+cmb.length+' of '+Object.keys(COMBOS).length+'</h3><div class="rcps">';
   for(const k of Object.keys(COMBOS)){const C=COMBOS[k],got=cmb.includes(k),both=META.known.includes(C.a)&&META.known.includes(C.b);
@@ -1535,7 +1546,8 @@ function paintBook(){
     $('bookBody').querySelectorAll('.on2').forEach(o=>o.classList.remove('on2'));el.classList.add('on2');
     const [t,v]=el.dataset.k.split(':');let tx='';
     if(t==='s')tx=v?nameOf(v)+': '+SPELLS[v].desc+' '+SPELLS[v].how+', wait '+cdOf(v)+' s.'+(RUN.book.includes(v)?' In your spellbook.':' Left at school this year.'):'An empty place. Spells are learned in Spell class.';
-    else if(t==='x')tx='A spell you have not learned yet. Spell class teaches new ones each year.';
+    else if(t==='x')tx='A spell you have not learned yet. Spell class teaches it for '+kpOf(v)+' knowledge.';
+    else if(t==='f')tx=v?SPELLS[v].name+': '+SPELLS[v].desc+' '+SPELLS[v].how+'.':'A finisher you have not learned yet. Disarm is taught in Spell class from Year 1, for '+kpOf('disarm')+' knowledge.';
     else if(t==='c'){const C=COMBOS[v],got=(META.combos||[]).includes(v),both=META.known.includes(C.a)&&META.known.includes(C.b);tx=got?C.name+': '+C.desc:both?'A combo you have not found yet: try '+nameOf(C.a)+', then '+nameOf(C.b)+'.':'A combo for spells you do not know yet.'}
     else if(t==='u')tx=v?SPELLS[v].name+', a map spell: '+SPELLS[v].desc+' '+SPELLS[v].how+'.':'A map spell you have not learned yet. Unlock is taught in Spell class from Year 2.';
     $('bookInfo').textContent=tx});
@@ -1624,7 +1636,7 @@ function paintTitle(){
   $('yearRow').querySelectorAll('.yr').forEach(b=>b.onclick=()=>{selYear=+b.dataset.y;paintTitle()});
   $('yearNote').textContent='You know '+META.known.length+' of '+Object.keys(SPELLS).length+' spells. In Year '+selYear+' your spellbook holds '+YEARS[selYear-1].slots+'.'+(META.passed>=BUILT?(BUILT<7?' Years '+(BUILT+1)+' to 7 are coming.':' You have graduated. Any year can be played again.'):'');
   $('newBtn').textContent='Start Year '+selYear;
-  const h=SCHOOL_HALLS[META.hall];$('hallLine').hidden=!h;$('hallLine').innerHTML=h?crest(META.hall,1)+'<span>'+h.name+' · '+h.perk+'</span>':'';
+  const h=SCHOOL_HALLS[META.hall];$('hallLine').hidden=!h;$('hallLine').innerHTML=h?crest(META.hall,1)+'<span>'+h.name+' · '+h.perk+' · '+kpHave()+' knowledge</span>':'';
   $('contBtn').hidden=!run;if(run)$('contBtn').textContent='Continue Year '+run.year+' · step '+(run.row+1);
 }
 const elSpell=el=>SPELLS[Object.keys(SPELLS).find(id=>SPELLS[id].el===el)].name;
@@ -1671,6 +1683,7 @@ function chestLoot(then,perm){
 }
 function learnSpell(id,then){
   learnForGood(id);
+  if(SPELLS[id].fin){msg('Spell class',SPELLS[id].name+' learned','Your finisher. It has its own place in your spellbook. Hit, get hit and parry perfectly to fill the finisher meter under your health; when it is full, draw a star.',then);return}
   if(SPELLS[id].util){msg('Spell class',SPELLS[id].name+' learned','A map spell: it is always with you and takes no place in your spellbook. Draw the L at a locked chest. It is not used in duels.',then);return}
   if(RUN.book.length<RUN.slots){RUN.book.push(id);then();return}
   choice({kicker:'You know '+SPELLS[id].name+' for good. This year your spellbook holds '+RUN.slots+'.',title:'Swap one for '+SPELLS[id].name+'?',cols:RUN.slots,
@@ -1681,25 +1694,29 @@ function rewardScreen(foe){   // a beaten rival leaves ingredients and nothing e
   const boss=RUN.rows[RUN.row][RUN.cur].t==='boss',d=FOE_DEFS[foe],got=S.got||{};
   const use=m=>{const k=Object.keys(POTIONS).filter(p=>POTIONS[p].needs.includes(m));return m==='water'?'Goes into every potion.':'For the '+POTIONS[k[0]].name.toLowerCase()+'.'};
   const cards=Object.keys(got).map(m=>({svg:pic(m),name:got[m]+' '+MATS[m],desc:use(m),kind:'loot'}));
-  choice({kicker:'You beat '+d.name,title:'You pick up',text:d.win+(boss?'':' You catch your breath: +'+REST+' health.'),cards,cols:cards.length,skip:{label:'Carry on',big:1,on:nextNode}});
+  choice({kicker:'You beat '+d.name,title:'You pick up',text:d.win+(boss?'':' You catch your breath: +'+REST+' health.')+(S.kpGot?' +'+S.kpGot+' knowledge ('+kpHave()+').':''),cards,cols:cards.length,skip:{label:'Carry on',big:1,on:nextNode}});
 }
 function addPotion(p){if(RUN.potions.length<3){RUN.potions.push(p);return true}
   let w=0;RUN.potions.forEach((x,i)=>{if(x.q<RUN.potions[w].q)w=i});if(RUN.potions[w].q<p.q){RUN.potions[w]=p;return true}return false}
 function spellClass(){
-  const Y=YEARS[RUN.year-1],fresh=shuffle(unknown()).slice(0,3);
+  const Y=YEARS[RUN.year-1],kp=kpHave(),all=unknown(),fin=all.filter(id=>kindOf(id)==='fin'),fresh=all.filter(id=>kindOf(id)!=='fin').sort((x,y)=>kpOf(x)-kpOf(y)).slice(0,3);
   const up=Y.master?shuffle(RUN.book.filter(id=>!mastered(id))).slice(0,3-fresh.length):[];
   const old=shuffle(duelOnly(META.known).filter(id=>!RUN.book.includes(id))).slice(0,3-fresh.length-up.length);
-  if(!fresh.length&&!up.length&&!old.length){RUN.maxHp+=2;RUN.hp=Math.min(RUN.maxHp,RUN.hp+2);msg('Spell class','Nothing new this year','You already know every spell taught in Year '+RUN.year+'. You help the teacher instead: +2 max health.',nextNode);return}
-  const cards=fresh.map(id=>spellCard(id,()=>traceLab(id)))
+  if(!fresh.length&&!fin.length&&!up.length&&!old.length){RUN.maxHp+=2;RUN.hp=Math.min(RUN.maxHp,RUN.hp+2);msg('Spell class','Nothing new this year','You already know every spell taught in Year '+RUN.year+'. You help the teacher instead: +2 max health.',nextNode);return}
+  // a new spell costs knowledge points: taken when you start tracing it, so the price is paid only for what you pick
+  const buy=id=>{const c=spellCard(id,()=>{META.kp=kpHave()-kpOf(id);saveMeta();traceLab(id)});c.note=kpOf(id)+' knowledge · '+c.note;c.off=kpOf(id)>kp;if(kindOf(id)==='fin')c.kind='fin';return c};
+  const cards=fresh.map(buy).concat(fin.map(buy))
     .concat(up.map(id=>{const c=spellCard(id,()=>traceLab(id,true));c.name='Master '+SPELLS[id].name;c.desc='Ready 30% sooner'+(SPELLS[id].dmg>0?', and +1 damage.':id==='mend'?', and heals 5.':'.');c.note='Draw it 3 times from memory';c.kind='master';return c}))
     .concat(old.map(id=>{const c=spellCard(id,()=>learnSpell(id,nextNode));c.note='You know it · swap it in';return c}));
-  choice({kicker:'Spell class · Year '+RUN.year,title:fresh.length?'Pick one spell to learn':up.length?'Pick one spell to master':'Nothing new this year. Swap a spell in?',text:fresh.length||up.length?'You keep it for good, even if you lose.':'',cols:Math.max(2,cards.length),cards,skip:{label:'Skip class',on:nextNode}});
+  const news=fresh.length+fin.length;
+  choice({kicker:'Spell class · Year '+RUN.year+' · '+kp+' knowledge',title:news?'Learn a spell with knowledge':up.length?'Pick one spell to master':'Nothing new this year. Swap a spell in?',text:news?'Win duels to earn knowledge (1 a student, 2 a teacher, 3 a boss). You keep it, and what you learn, even if you lose.':up.length?'You keep it for good, even if you lose.':'',cols:Math.max(2,Math.min(4,cards.length)),cards,skip:{label:'Skip class',on:nextNode}});
 }
 function potionClass(left){
   const all=Object.keys(POTIONS),any=all.some(canBrew);
   const mk=k=>{const P=POTIONS[k],ok=canBrew(k),miss=P.needs.filter(m=>!matN(m));
+    if(P.year<=RUN.year&&!recipeKnown(k)){const c=KP_RECIPE[k];return {svg:pic(k),name:P.name,desc:P.desc(1),note:'Learn the recipe · '+c+' knowledge',kind:'recipe',off:c>kpHave(),on:()=>{META.kp=kpHave()-c;(META.recipes=META.recipes||[]).push(k);saveMeta();sfx.good&&sfx.good();potionClass(left)}}}
     return {svg:pic(k),name:P.name,desc:P.desc(1),note:!taught(k)?'Taught in Year '+P.year:ok?'Uses '+P.needs.map(m=>MATS[m]).join(' + ')+' · you '+BREW[P.brew][0].toLowerCase()+' it':'Missing: '+miss.map(m=>MATS[m]).join(', '),kind:'potion',off:!ok,on:()=>brewLab(k,left)}};
-  choice({kicker:'Potions class · '+left+' brew'+(left>1?'s':'')+' left',title:any?'What will you brew?':'Nothing to brew with',
+  choice({kicker:'Potions class · '+left+' brew'+(left>1?'s':'')+' left · '+kpHave()+' knowledge',title:any?'What will you brew?':'Nothing to brew with',
     text:'You have '+(matLine(META.mats||{})||'no ingredients')+'. Everyone you beat drops some. You can carry 3 potions.',cols:all.length,cards:all.map(mk),skip:{label:left===2?'Skip class':'Done',on:nextNode}});
 }
 
@@ -2067,7 +2084,8 @@ function renderHud(){
 function endDuel(win){
   if(S.phase==='end')return;
   if(!win&&RUN.lab&&RUN.endless){S.p.hp=S.p.max;float('Endless health',W/2,H*0.6,'#f0d9a0',26);return}
-  S.phase='end';S.drink=null;$('coach').hidden=true;S.tut=null;$('drink').hidden=true;const foe=S.foe;
+  S.phase='end';S.drink=null;$('coach').hidden=true;
+  if(win&&!RUN.lab){const d=S.e.def,nd=RUN.rows[RUN.row]&&RUN.rows[RUN.row][RUN.cur],n=(nd&&nd.t==='boss'&&!S.ambush?3:canFin(d)&&foeRank(d)==='teacher'?2:1)+(S.kpBonus||0);META.kp=kpHave()+n;S.kpGot=n;saveMeta()}S.tut=null;$('drink').hidden=true;const foe=S.foe;
   if(win&&RUN.lab){RUN.stats.duels++;float('You win!',W/2,H*0.6,'#f0d9a0',40);sfx.good()}
   else if(win){S.got=dropMats(foe,!S.ambush&&RUN.rows[RUN.row][RUN.cur].t==='boss');RUN.stats.duels++;RUN.hp=Math.min(RUN.maxHp,Math.max(1,S.p.hp)+REST);float('You win!',W/2,H*0.6,'#f0d9a0',40);sfx.good()}
   else float('Defeated',W/2,H*0.6,'#ff8a8a',40);
@@ -2268,19 +2286,20 @@ function hitFoe(s){
 }
 
 // Finisher and clash (his request, 2026-12-07: "a finisher that needs a full meter; if the rival's is full too they can answer
-// and both beams meet, whoever taps faster wins, like the famous beam struggles"). Disarm is the finisher, known from Year 1.
+// and both beams meet, whoever taps faster wins, like the famous beam struggles"). Disarm is the finisher, bought in Spell class from Year 1.
 // The meter under each health bar fills as you deal damage (7 a point), take it (3 a point) or parry perfectly (12); it does
 // not drain. Full: draw a star. Time stops (S.fin): if the rival's meter is full too it may answer and the beams clash, else
 // it lands: 5 + year damage through any parry or shield, and the rival is disarmed (can not cast) for 2 s. A rival's finisher
 // works the same way: with your meter full you get a moment to tap and answer. In a clash every tap pushes the meeting point;
 // the rival taps at its own speed (students slower, teachers and bosses faster). Win: 1.5x the damage. Both meters empty.
 const FIN={deal:7,take:3,par:12,call:1.0,answer:1.4,clash:4,push:0.035,disarm:2};
-const FINISHER={name:'Disarm',shape:'star',how:'Star',col:'#fff1a8'};
+const FINISHER=SPELLS.disarm;
 const canFin=d=>!!(d&&d.wand);
+const finOn=()=>!!RUN&&(!!RUN.lab||META.known.includes('disarm'));
 const finDmg=()=>5+(RUN?RUN.year:1);
 const finBoss=()=>{const nd=RUN&&RUN.rows&&RUN.rows[RUN.row]&&RUN.rows[RUN.row][RUN.cur];return !!(nd&&nd.t==='boss')};
 const finRate=()=>(foeRank(S.e.def)==='student'?4.3:5.6)+(finBoss()?1.2:0)+(RUN?RUN.year*0.15:0);
-function finGain(side,n){if(!S||S.fin||S.phase!=='fight'||!(n>0))return;const o=side==='p'?S.p:S.e;if(side==='e'&&(!canFin(S.e.def)||S.tut))return;
+function finGain(side,n){if(!S||S.fin||S.phase!=='fight'||!(n>0))return;const o=side==='p'?S.p:S.e;if(side==='e'&&(!canFin(S.e.def)||S.tut))return;if(side==='p'&&!finOn())return;
   const was=o.fin||0;o.fin=Math.min(100,was+n);if(was>=100||o.fin<100)return;
   if(side==='p'){say('Finisher ready: draw a star','#fff1a8');sfx.perfect();if(!META.finSeen){META.finSeen=1;saveMeta();S.ghost={k:'fin',t:3}}}
   else{S.e.finAt=S.clock;say((S.e.def.short||S.e.def.name)+'\'s finisher is ready','#ff9a9a')}}
@@ -2300,7 +2319,7 @@ function finTick(dt){const F=S.fin;F.t+=dt;
     else if((S.p.fin||0)>=100){F.ph='answer';F.t=0}else finLand('foe')}
   else if(F.ph==='answer'&&F.t>=FIN.answer)finLand('foe');
   else if(F.ph==='clash'){F.acc+=dt*finRate()*(0.8+Math.random()*0.4);while(F.acc>=1){F.acc--;F.ftaps++;F.pos=Math.max(0,F.pos-FIN.push)}
-    if(F.pos<=0.06||F.pos>=0.94||F.t>=FIN.clash){if(Math.abs(F.pos-0.5)<0.02){say('Even! Both beams fade','#f4ead2');S.fin=null;return}finLand(F.pos>0.5?'me':'foe',true)}}
+    if(F.pos<=0.06||F.pos>=0.94||F.t>=FIN.clash){if(Math.abs(F.pos-0.5)<0.02){say('Even! Both beams fade','#f4ead2');S.fin=null;return}if(F.pos>0.5)S.kpBonus=1;finLand(F.pos>0.5?'me':'foe',true)}}
   else if(F.ph==='land'&&F.t>=0.45){const n=Math.round(finDmg()*(F.big?1.5:1)),e=S.e;
     if(F.win==='me'){RUN.stats.finHit=(RUN.stats.finHit||0)+1;hurtFoe(n,FINISHER.col);if(e.hp>0){e.st='stagger';e.t=FIN.disarm;e.spell=null;e.brace=false;const f=foePos();float('Disarmed!',f.x+f.w/2,f.y-10,'#fff1a8',24)}}
     else{const p=S.p;hurtBar(p.hp,n);p.hp=Math.max(0,p.hp-n);S.shake=0.25;S.red=0.3;sfx.hit();buzz(140);const im=impact();float('-'+n,im.x,im.y-120,'#ff8a8a',26);
@@ -2335,7 +2354,7 @@ cv.addEventListener('pointermove',e=>{if(S.stroke)S.stroke.push({x:e.clientX,y:e
 const finish=()=>{
   if(!S.stroke)return;const pts=S.stroke;S.stroke=null;
   const r=recognize(pts),end=pts[pts.length-1];let col='#8a7558';
-  if(r.k==='star'){if(S.p.fin>=100){startFin('me');col=FINISHER.col}else{float('Finisher not ready: fill the meter',end.x,end.y-30,'#c2ab84',16);sfx.fizzle()}}
+  if(r.k==='star'){if(!finOn()){float('Learn Disarm in Spell class first',end.x,end.y-30,'#c2ab84',16);sfx.fizzle()}else if(S.p.fin>=100){startFin('me');col=FINISHER.col}else{float('Finisher not ready: fill the meter',end.x,end.y-30,'#c2ab84',16);sfx.fizzle()}}
   else if(r.k){const id=RUN.book.find(b=>SPELLS[b].shape===r.k);
     if(id){if(castPlayer(id))col=SPELLS[id].col||'#f0d9a0'}
     else{const u=Object.keys(SPELLS).find(k=>SPELLS[k].util&&SPELLS[k].shape===r.k&&META.known.includes(k));float(u?SPELLS[u].name+' is a map spell':'Not in your spellbook',end.x,end.y-30,'#c2ab84',16);sfx.fizzle()}}
@@ -2375,14 +2394,14 @@ function usePotion(){
 const LAB_FOES=['pip','bram','odile','voss','kaja','idris','odilex','raider','imp','wisp','troll','serpent','wolf','drake','sorrel','vellx','quill','wren','ghost','vellk'];
 let PR=null;
 function labLoad(){let o={};try{o=JSON.parse(localStorage.getItem('quickwand.lab'))||{}}catch(e){}
-  const sp=Object.keys(SPELLS).filter(id=>!SPELLS[id].util);
+  const sp=Object.keys(SPELLS).filter(id=>kindOf(id)==='duel');
   return {foe:LAB_FOES.includes(o.foe)?o.foe:'pip',book:(o.book||['spark','parry','frost','storm']).filter(id=>sp.includes(id)).slice(0,4),
     pots:(o.pots||['heal','sleep','fire']).filter(k=>POTIONS[k]).slice(0,3),wand:WANDS[o.wand]?o.wand:'ash',endless:!!o.endless,still:!!o.still}}
 function labSave(){try{localStorage.setItem('quickwand.lab',JSON.stringify(PR))}catch(e){}}
 const foeYear=foe=>{const i=YEARS.findIndex(Y=>Y.boss===foe||Y.duels.some(d=>d[0]===foe)||Y.amb.includes(foe)||Y.spar===foe);return i<0?1:i+1};
 function labOpen2(note){wake();if(!PR)PR=labLoad();RUN=null;paintLab(note||'');show('practice')}
 function paintLab(note){
-  const sp=Object.keys(SPELLS).filter(id=>!SPELLS[id].util),tile=(on,attr,inner,label)=>'<button class="mat'+(on?' on2':'')+'" '+attr+' aria-pressed="'+on+'">'+inner+'<span>'+label+'</span></button>';
+  const sp=Object.keys(SPELLS).filter(id=>kindOf(id)==='duel'),tile=(on,attr,inner,label)=>'<button class="mat'+(on?' on2':'')+'" '+attr+' aria-pressed="'+on+'">'+inner+'<span>'+label+'</span></button>';
   $('prFoes').innerHTML=LAB_FOES.map(k=>{const d=FOE_DEFS[k],g=INK[d.art]||[0,0,0],sh=d.short||d.name.replace(/^The /,'').split(',')[0];
     return tile(PR.foe===k,'data-f="'+k+'"','<i class="inkp" style="width:'+g[1]+'px;height:'+g[2]+'px;background-position:-'+g[0]+'px 0"></i>',sh+(k==='odilex'?' (final)':k==='vellx'?' (boss)':k==='vellk'?' (King)':''))}).join('');
   $('prSpH').textContent='Spells · '+PR.book.length+' of 4';
@@ -2645,7 +2664,7 @@ function draw(){
 }
 function hud(){
   if(screen!=='duel')return;const e=S.e;hudTop=document.querySelector('#hud .bot').getBoundingClientRect().top;hudBot=document.querySelector('#hud .top').getBoundingClientRect().bottom;
-  $('eHp').style.width=(e.hp/e.def.hp*100)+'%';{const m=S.p.meter||0;$('pMeter').style.width=m+'%';$('pMeter').parentElement.classList.toggle('full',m>=100)}{const a=S.p.fin||0,b=S.e.fin||0;$('pFin').style.width=a+'%';$('pFin').parentElement.classList.toggle('full',a>=100);$('eFin').style.width=b+'%';$('eFinBox').classList.toggle('full',b>=100);$('eFinBox').hidden=!canFin(e.def)}$('eTxt').textContent=e.hp+' / '+e.def.hp;
+  $('eHp').style.width=(e.hp/e.def.hp*100)+'%';{const m=S.p.meter||0;$('pMeter').style.width=m+'%';$('pMeter').parentElement.classList.toggle('full',m>=100)}{const a=S.p.fin||0,b=S.e.fin||0;$('pFin').style.width=a+'%';$('pFin').parentElement.classList.toggle('full',a>=100);$('pFin').parentElement.hidden=!finOn();$('eFin').style.width=b+'%';$('eFinBox').classList.toggle('full',b>=100);$('eFinBox').hidden=!canFin(e.def)}$('eTxt').textContent=e.hp+' / '+e.def.hp;
   $('pName').textContent=['You'].concat(S.p.poison>0?'poisoned':[],S.p.burn>0?'burning':[],S.p.hex>0?'hexed':[],S.p.quick>0?'quick':[],S.p.bark>0?'ironbark':[]).join(' · ');
   $('pHp').style.width=(S.p.hp/S.p.max*100)+'%';$('pTxt').textContent=S.p.hp+' / '+S.p.max;
   const fx=[];if(e.pots.length)fx.push(e.pots.length+(e.pots.length>1?' potions':' potion'));if(e.bark>0)fx.push('Ironbark');if(e.quick>0)fx.push('Quick');if(e.brace&&e.st==='wind')fx.push('Braced');if(e.wide&&e.st==='wind')fx.push('Spread');if(e.burn>0)fx.push('Burning');if(e.slow>0)fx.push('Slowed');if(e.st==='frozen')fx.push(e.asleep?'Asleep':'Frozen');const fh=typeRow(e.def,1)+(fx.length?'<span class="st">'+fx.join(' · ')+'</span>':'');if($('eFx').dataset.h!==fh){$('eFx').dataset.h=fh;$('eFx').innerHTML=fh}
@@ -2942,8 +2961,8 @@ async function bootStart(o){   // o.reset: after Reset account, the loading and 
   await bootEnd();BOOT.busy=false;
 }
 bootStart();
-window.__qw={get S(){return S},perfect(){return PERFECT},lanternHp,foeDef(k){const d=blankDuel(k).e.def;return {hp:d.hp,par:d.par||0,cdx:d.cdx||1}},homeIcons(){return HOME.g?homeRooms(HOME.g).filter(r=>r.fits).map(r=>r.fig||'crest:'+r.crest):[]},homeHall(){const g=HOME.g;return g?{L:g.hallL,R:g.hallR,spots:HOME.nodes.filter(n=>n.room&&n.y>g.ctY1&&n.y<g.cbY0).length}:null},sim:{foes:LAB_FOES,load:labLoad,duel:labDuel,set(o){PR=o},update,hud,cast:castPlayer},get RUN(){return RUN},get LAB(){return LAB},get screen(){return screen},recognize,shapePts,SPELLS,FOE_DEFS,FOES,YEARS,BOONS,WANDS,POTIONS,MATS,DROPS,tip(){return tipPos()},art(){return !!artOf(S.e.def)},arts(){return Object.keys(FOE_DEFS).filter(k=>artOf(FOE_DEFS[k]))},fx(){return {ready:fxImg.complete&&fxImg.naturalWidth>0,names:Object.keys(FX),playing:S.fx.map(q=>q.k),missing:Object.values(FLY_FX).concat(Object.values(HIT_FX),['flash','heal','block','gust']).filter(k=>!FX[k])}},pix(){return {ready:pixImg.complete&&pixImg.naturalWidth>0,names:PIX.names.length,bg:S.bg,arena:AR.key,cam:AR.cam,all:Object.keys(SHOT_PIC).map(k=>SHOT_PIC[k]).concat(Object.keys(SPELLS),Object.keys(POTIONS),Object.keys(MATS),Object.keys(WANDS).map(k=>'w_'+k),Object.keys(BOONS).map(k=>'b_'+k),Object.values(NODE_PIC),['heart','chest_open']).filter(n=>PIXI[n]==null)}},place(f,a,b){return placeOf(f,!!a,b?{t:'boss'}:null)},pose(){return artPose(S.e)},myWand(){return Object.assign({hudTop},wandGeo())},findWand(id){wandScreen(id,showMap)},plan(){return {ready:inkImg.complete&&inkImg.naturalWidth>0,missing:Object.keys(FOE_DEFS).map(k=>FOE_DEFS[k].art).concat(['n_spell','n_potion','n_dorm','chest']).filter(k=>k&&!INK[k]),w:$('planCv')?$('planCv').width:0,go:document.querySelectorAll('#mapBox .fp.go').length,walked:document.querySelectorAll('#mapBox .fp:not(.go)').length}},get META(){return META},
-  setMeta(m){META=Object.assign({passed:0,known:START_KNOWN.slice(),book:START_KNOWN.slice(),master:[],hall:'-'},m);saveMeta();goTitle()},
+window.__qw={get S(){return S},potionClass,spellClass,perfect(){return PERFECT},lanternHp,foeDef(k){const d=blankDuel(k).e.def;return {hp:d.hp,par:d.par||0,cdx:d.cdx||1}},homeIcons(){return HOME.g?homeRooms(HOME.g).filter(r=>r.fits).map(r=>r.fig||'crest:'+r.crest):[]},homeHall(){const g=HOME.g;return g?{L:g.hallL,R:g.hallR,spots:HOME.nodes.filter(n=>n.room&&n.y>g.ctY1&&n.y<g.cbY0).length}:null},sim:{foes:LAB_FOES,load:labLoad,duel:labDuel,set(o){PR=o},update,hud,cast:castPlayer},get RUN(){return RUN},get LAB(){return LAB},get screen(){return screen},recognize,shapePts,SPELLS,FOE_DEFS,FOES,YEARS,BOONS,WANDS,POTIONS,MATS,DROPS,tip(){return tipPos()},art(){return !!artOf(S.e.def)},arts(){return Object.keys(FOE_DEFS).filter(k=>artOf(FOE_DEFS[k]))},fx(){return {ready:fxImg.complete&&fxImg.naturalWidth>0,names:Object.keys(FX),playing:S.fx.map(q=>q.k),missing:Object.values(FLY_FX).concat(Object.values(HIT_FX),['flash','heal','block','gust']).filter(k=>!FX[k])}},pix(){return {ready:pixImg.complete&&pixImg.naturalWidth>0,names:PIX.names.length,bg:S.bg,arena:AR.key,cam:AR.cam,all:Object.keys(SHOT_PIC).map(k=>SHOT_PIC[k]).concat(Object.keys(SPELLS).filter(k=>!SPELLS[k].fin),Object.keys(POTIONS),Object.keys(MATS),Object.keys(WANDS).map(k=>'w_'+k),Object.keys(BOONS).map(k=>'b_'+k),Object.values(NODE_PIC),['heart','chest_open']).filter(n=>PIXI[n]==null)}},place(f,a,b){return placeOf(f,!!a,b?{t:'boss'}:null)},pose(){return artPose(S.e)},myWand(){return Object.assign({hudTop},wandGeo())},findWand(id){wandScreen(id,showMap)},plan(){return {ready:inkImg.complete&&inkImg.naturalWidth>0,missing:Object.keys(FOE_DEFS).map(k=>FOE_DEFS[k].art).concat(['n_spell','n_potion','n_dorm','chest']).filter(k=>k&&!INK[k]),w:$('planCv')?$('planCv').width:0,go:document.querySelectorAll('#mapBox .fp.go').length,walked:document.querySelectorAll('#mapBox .fp:not(.go)').length}},get META(){return META},
+  setMeta(m){META=Object.assign({passed:0,known:START_KNOWN.slice(),book:START_KNOWN.slice(),master:[],hall:'-',kp:99,recipes:Object.keys(KP_RECIPE)},m);saveMeta();goTitle()},
   open(t,foe,chest){RUN.cur=0;RUN.ambDone[RUN.row]=1;RUN.rows[RUN.row]=[foe?{t,foe,chest:!!chest}:{t}];enterNode(0)},ambush(foe){RUN.amb[RUN.row]=foe;delete RUN.ambDone[RUN.row];showMap()}};
 }
 </script>

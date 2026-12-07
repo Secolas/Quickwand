@@ -28,6 +28,8 @@ Suggested build order: 4, 1, 5, 2, 3. The reasons are under each item.
 
 ### 1. Finisher · built 2026-12-07 as Disarm, with the clash
 
+- Knowledge points (2026-12-07, his request): Disarm is now bought in Spell class in Year 1 for 3 knowledge, and has its own Finisher place in the spellbook. Every other spell but Spark and Parry, and every recipe but healing, costs knowledge earned by winning duels. See CLAUDE.md, Knowledge points. Untested: whether the prices and earn rates feel right across a real run.
+
 - Built (his request, 2026-12-07: "a finisher that needs the meter; if both are full, a beam struggle where whoever taps more wins"): Disarm, a five-point star, known from Year 1 (he: "available when the disarming spell is taught, Year 1"). See CLAUDE.md, Finisher and clash. Not built from the notes below: the per-wand finishers (C) and a new animated effect (the beams are drawn in code). Untested in real play: the meter's fill rates, the damage (5 + year, 1.5x for a clash) and the rivals' tap speeds (students 4.3 a second, teachers 5.6, bosses +1.2, +0.15 a year).
 
 

@@ -9,7 +9,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   const watch=p=>{p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
     p.on('request',r=>{const u=r.url();if(!u.startsWith('file:')&&!u.includes('fonts.g'))reqs.push(u)})};
   const ctx=await b.newContext({viewport:{width:412,height:800},reducedMotion:'reduce'});
-  const p=await ctx.newPage();watch(p);await p.goto(URL);await p.evaluate(()=>{__qw.META.tutDone=1});
+  const p=await ctx.newPage();watch(p);await p.goto(URL);await p.evaluate(()=>{__qw.META.tutDone=1;__qw.META.kp=99;__qw.META.recipes=['sleep','fire','quick','bark']});
   const E=(f,a)=>p.evaluate(f,a);
   const scr=name=>p.waitForFunction(n=>__qw.screen===n,name,{timeout:8000});
   async function stroke(pts,steps=3){await p.mouse.move(pts[0][0],pts[0][1]);await p.mouse.down();for(const q of pts.slice(1))await p.mouse.move(q[0],q[1],{steps});await p.mouse.up()}
@@ -107,6 +107,8 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   ok(await E(()=>__qw.RUN.stats.thorn>0),'Thorn Hall: a perfect parry stings the rival for 1');
   // the finisher: Disarm, drawn as a star with a full meter; a clash when both meters are full
   await E(()=>{const S=__qw.S;S.e.st='idle';S.e.t=99;S.shots=[];S.pend=[];S.p.fin=50;S.e.fin=0;S.p.sleep=0;S.p.hp=S.p.max=60;S.e.hp=40});
+  await E(()=>{__qw.S.p.fin=100});await shape('star');ok(await E(()=>!__qw.S.fin&&__qw.S.p.fin===100&&!document.getElementById('pFin').parentElement.offsetParent),'before Disarm is learned in class there is no finisher meter, and a star does nothing');
+  await E(()=>{__qw.META.known.push('disarm');__qw.S.p.fin=50});
   await shape('star');ok(await E(()=>!__qw.S.fin),'a star does nothing while the finisher meter is not full');
   await E(()=>{__qw.S.p.fin=100});const fh=await E(()=>__qw.S.e.hp);await shape('star');
   ok(await E(()=>!!__qw.S.fin&&__qw.S.fin.by==='me'),'a full meter and a star start the finisher, and the duel stops');
@@ -121,9 +123,10 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   await E(()=>{const S=__qw.S;S.e.st='idle';S.e.t=0;S.p.fin=0;S.e.fin=100});await p.waitForFunction(()=>__qw.S.fin&&__qw.S.fin.by==='foe',null,{timeout:8000});
   const ph0=await E(()=>__qw.S.p.hp);await p.waitForFunction(()=>!__qw.S.fin,null,{timeout:5000});
   ok(await E(h=>__qw.S.p.hp===h-6&&__qw.S.p.zz==='Disarmed',ph0),'a rival with a full meter uses its finisher; with yours empty you can not answer and are disarmed');
-  await E(()=>{__qw.S.p.sleep=0});
+  await E(()=>{__qw.S.p.sleep=0;__qw.META.known=__qw.META.known.filter(k=>k!=='disarm')});
   await E(()=>{__qw.S.p.hp=20;__qw.S.p.max=24});
   await win();await scr('choice');
+  ok(await E(()=>__qw.META.kp===101&&__qw.S.kpGot===2)&&(await p.textContent('#chP')).includes('+2 knowledge (101)'),'a win earns knowledge: 1 for a student, +1 for the clash won '+await E(()=>__qw.META.kp));
   ok((await p.textContent('#chT'))==='You pick up'&&await p.locator('#chCards [data-kind=loot]').count()===2&&await p.locator('#chCards [data-kind=spell]').count()===0&&await p.locator('#chCards [data-kind=heart]').count()===0,'a beaten rival leaves only ingredients: no spell and no boost to pick');
   ok(await E(()=>__qw.RUN.hp===24&&__qw.RUN.maxHp===24),'and you get 6 health back');
   ok((await p.locator('#chCards [data-kind=loot] b').allTextContents()).join(', ')==='1 spring water, 1 moth wing'&&await E(()=>__qw.META.mats.moth===1&&__qw.META.mats.water===4),'Pip drops a moth wing and spring water');
@@ -143,8 +146,11 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   ok(await E(()=>__qw.RUN.maxHp===24&&__qw.RUN.hp===24&&__qw.RUN.row===1),'max health is unchanged (no heart reward any more) and the map moves on');
 
   await p.click('.node.open[data-t=spell]');await scr('choice');
-  ok(await p.locator('#chCards [data-kind=spell]').count()===2,'spell class offers the 2 spells of Year 1');
-  await p.click('#chCards .opt');await scr('lab');
+  ok(await p.locator('#chCards [data-kind=spell]').count()===2&&await p.locator('#chCards [data-kind=fin]').count()===1,'spell class offers the 2 spells of Year 1 and the finisher Disarm');
+  await E(()=>{__qw.META.kp=1;__qw.spellClass()});await scr('choice');
+  const sc=await E(()=>[...document.querySelectorAll('#chCards .opt')].map(b=>({k:b.dataset.kind,off:b.disabled,n:b.querySelector('i').textContent})));
+  ok(sc.length===3&&sc[0].n.startsWith('1 knowledge')&&!sc[0].off&&sc[2].k==='fin'&&sc[2].off&&sc[2].n.startsWith('3 knowledge')&&(await p.textContent('#chK')).includes('1 knowledge'),'each new spell has a price in knowledge; what you can not pay for is greyed '+JSON.stringify(sc));
+  await p.click('#chCards .opt');ok(await E(()=>__qw.META.kp===0),'learning a spell spends its knowledge');await scr('lab');
   const learn=await E(()=>__qw.LAB.spell);
   const mb=await p.locator('#mini').boundingBox(),box={x:mb.x+mb.width*0.16,y:mb.y+mb.width*0.16,s:mb.width*0.68};
   for(let i=0;i<3;i++){await shape(await E(i=>__qw.SPELLS[i].shape,learn),box);await p.waitForTimeout(150)}
@@ -154,7 +160,11 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   ok(await E(l=>__qw.RUN.book[3]===l&&__qw.RUN.row===2,learn),'the new spell replaces the chosen one');
   ok(await E(l=>__qw.META.known.join()==='spark,parry,'+l,learn),'and it is known for good');
 
-  await E(()=>__qw.open('potion'));await scr('choice');
+  await E(()=>{__qw.META.recipes=[];__qw.META.kp=0;__qw.open('potion')});await scr('choice');
+  ok((await p.locator('#chCards .opt i').nth(1).textContent())==='Learn the recipe · 1 knowledge'&&await p.locator('#chCards .opt').nth(1).isDisabled()&&!(await p.locator('#chCards .opt i').nth(0).textContent()).includes('knowledge'),'the healing recipe is free; the sleep draught recipe costs 1 knowledge');
+  await E(()=>{__qw.META.kp=1;__qw.potionClass(2)});await scr('choice');await p.locator('#chCards .opt').nth(1).click();
+  ok(await E(()=>__qw.META.kp===0&&__qw.META.recipes.join()==='sleep'&&__qw.screen==='choice'&&__qw.RUN.potions.length===1),'learning a recipe spends knowledge and brews nothing yet');
+  await E(()=>{__qw.META.kp=99;__qw.META.recipes=['sleep','fire','quick','bark'];__qw.open('potion')});await scr('choice');
   ok(await p.locator('#chCards .opt').count()===5&&await p.locator('#chCards .opt:disabled').count()===3,'potions class lists 5 potions; 3 are missing an ingredient');
   ok((await p.locator('#chCards .opt i').nth(1).textContent()).includes('moth wing + spring water')&&(await p.locator('#chCards .opt i').nth(2).textContent())==='Taught in Year 2','each potion names its ingredients, and later potions wait for their year');
   await p.click('#chCards .opt');await scr('lab');
@@ -477,7 +487,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   const d=await (await b.newContext({viewport:{width:1440,height:900},reducedMotion:'reduce'})).newPage();watch(d);await d.goto(URL);await d.evaluate(()=>{__qw.META.tutDone=1});
   await d.click('#newBtn');await d.click('#chCards [data-kind="hall"]:last-child');await d.click('#msgBtn');
   const mapR=await d.locator('#mapBox').boundingBox(),side=await d.locator('.side').boundingBox();
-  ok(side.x>=mapR.x+mapR.width&&await d.isVisible('#bookMore .d')&&await d.locator('.side .bx').count()===6,'desktop: the boxes and the spellbook sit beside the map, with descriptions');
+  ok(side.x>=mapR.x+mapR.width&&await d.isVisible('#bookMore .d')&&await d.locator('.side .bx').count()===7,'desktop: the boxes (with the finisher box) and the spellbook sit beside the map, with descriptions');
   await d.screenshot({path:path.join(__dirname,'shot-desktop-map.png')});
   // desktop review (2026-12-07): the map grows, a room under the mouse is described, keys open the bag, book and menu
   ok(await d.evaluate(()=>(document.getElementById('mapBox')._s||1)>1.05&&/scale/.test(document.querySelector('#mapBox .mapin').style.transform)),'desktop: the map grows to fill the height');
