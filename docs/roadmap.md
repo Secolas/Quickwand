@@ -2,7 +2,13 @@
 
 What is planned and not built yet. Nothing here is in the game. Numbers are first guesses to tune by playing.
 
-Last updated 2026-12-06.
+Last updated 2026-12-07.
+
+**Design rule (Laz, 2026-12-07):** base spells stay plain and weak. Power comes from what you find in the run: wands, charms, mastery, combos, potions, and new abilities (a longer parry window, a stronger shield). New spells start modest, and every boost should feel like a big step. Spark went from 2 to 1 damage for this reason.
+
+## Z. Base spell review (to do)
+
+Check the other base spells against that rule before adding more boosts: Storm (6 damage), Ember (5 over 3 s), Mend (3 health), and the bounce (up to 4). Simulate each year before changing them, as was done for Spark.
 
 ## A. New duel mechanics
 
