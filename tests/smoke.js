@@ -538,6 +538,15 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
     // a plain block also opens the counter, for a shorter time; after it closes Spark is a plain Spark
     S.shots.length=0;e.st='frozen';e.frozen=9;S.p.riposte=0;S.shots.push({own:'foe',k:'fire',t:0.95,travel:1,dmg:4,col:'#f80',core:'#fff',dx:0,big:1,curse:0,heavy:false});S.p.shieldAt=S.clock-0.5;
     run(10);r.plain=S.p.ripStun===1&&S.clock<S.p.riposte;run(90);S.cds.spark=0;e.st='idle';e.frozen=0;e.t=9;const n0=S.said.length;Q.cast('spark');r.late=!S.shots.some(s=>s.riposte)&&!S.pend.some(s=>s.riposte);run(30);r.late=r.late&&!S.said.slice(n0).includes('Counter!');S.shots.length=0;S.pend.length=0;
+    // streaks: a perfect parry makes Parry ready at once; the third perfect in a row bounces the spell back and stuns
+    const fb=()=>{S.shots.push({own:'foe',k:'fire',t:0.95,travel:1,dmg:4,col:'#f80',core:'#fff',dx:0,big:1,curse:0,heavy:false});S.p.shieldAt=S.clock;run(10)};
+    S.p.streak=0;e.st='frozen';e.frozen=9;S.cds.parry=1;fb();r.ready=S.cds.parry===0&&S.p.streak===1;fb();r.two=S.p.streak===2&&!S.shots.some(s=>s.bounce);
+    fb();const bs=S.shots.find(s=>s.bounce);r.bounce=!!bs&&S.p.streak===0&&S.said.includes('3 perfect! Bounce!');
+    e.st='idle';e.frozen=0;e.t=9;e.hp=30;run(40,()=>e.st==='stagger');r.bstun=e.st==='stagger'&&e.hp===26&&e.t>1.5;S.shots.length=0;
+    // a plain block or a hit breaks the streak
+    S.p.streak=2;e.st='frozen';e.frozen=9;S.shots.push({own:'foe',k:'fire',t:0.95,travel:1,dmg:4,col:'#f80',core:'#fff',dx:0,big:1,curse:0,heavy:false});S.p.shieldAt=S.clock-0.5;run(10);r.broke=S.p.streak===0;
+    // a feint stops in mid-air for half a second
+    S.shots.length=0;S.shots.push({own:'foe',k:'fire',t:0.5,travel:1,dmg:4,col:'#f80',core:'#fff',dx:0,big:1,curse:0,heavy:false,hang:0.5});run(9);const fs=S.shots[0];r.feint=!!fs&&fs.hold>0&&fs.t<0.6;run(30);r.feint=r.feint&&fs.hold<=0&&fs.t>0.56;S.shots.length=0;e.st='idle';e.t=0;
     // a heavy blow parried perfectly is stopped, not sent back
     S.shots.length=0;S.shots.push({own:'foe',k:'meteor',t:0.95,travel:1,dmg:8,col:'#f80',core:'#fff',dx:0,big:1,curse:0,heavy:true});S.p.shieldAt=S.clock;const hp0=S.p.hp;
     run(10);r.heavy=!S.shots.some(s=>s.own==='me'&&s.k==='reflect')&&S.p.hp===hp0;
@@ -561,6 +570,10 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
     return r});
   ok(br.block&&br.glow,'battle: a perfect parry blocks, sends nothing back, and Spark glows for the counter '+JSON.stringify(br));
   ok(br.stun,'battle: Spark right after a block is a Counter: 4 damage and the rival is stunned');
+  ok(br.ready&&br.two,'battle: a perfect parry makes Parry ready again and counts a streak');
+  ok(br.bounce&&br.bstun,'battle: the third perfect parry in a row bounces the spell back and stuns the rival for 2 s');
+  ok(br.broke,'battle: a plain block breaks the streak');
+  ok(br.feint,'battle: a feint stops in mid-air for half a second, then comes on');
   ok(br.plain&&br.late,'battle: a plain block opens a shorter counter; after it closes Spark is plain');
   ok(br.heavy,'battle: a heavy blow parried perfectly is stopped, not sent back');
   ok(br.shield,'battle: a parried spell is blocked by the rival\'s Shield and does not break it');
