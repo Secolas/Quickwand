@@ -2418,7 +2418,7 @@ const ESP_SHAPE={spark:'up',spark2:'up',parry:'circle',ward:'tri'};
 // every other attack is an ink pixel icon in the same style as the strokes (his request, 2026-12-07: "follow the same style
 // of spell lines drawing"); the coloured pictures stay for the spells in flight
 const ESP_PX={fire:'fire',twin:'a_twin',hail:'a_hail',curse:'a_curse',meteor:'a_meteor',rock:'a_rock',club:'a_club',venom:'a_venom',gaze:'a_gaze',tail:'a_tail',lunge:'a_lunge',howl:'howl',bite:'a_bite',breath:'fire',wing:'a_wing',guard:'guard',dodge:'a_dodge'};
-function espIcon(k,sz){return k==='spark2'?'<span class="x2">'+shapePic('up')+'<sup>×2</sup></span>':ESP_SHAPE[k]?shapePic(ESP_SHAPE[k]):ESP_PX[k]?pxIco(ESP_PX[k],sz||27):'<em class="sw" style="background:'+(FOES[k]&&FOES[k].col||'#f4ead2')+'"></em>'}
+function espIcon(k,sz){return k==='spark2'?'<em class="x2">'+shapePic('up')+'<sup>×2</sup></em>':ESP_SHAPE[k]?shapePic(ESP_SHAPE[k]):ESP_PX[k]?pxIco(ESP_PX[k],sz||27):'<em class="sw" style="background:'+(FOES[k]&&FOES[k].col||'#f4ead2')+'"></em>'}
 function espKeys(e){const d=e.def,t=e.hp<d.hp/2?d.p2:d.p1,ks=Object.keys(t).filter(k=>FOES[k]&&(FOES[k].volley||k==='guard'||k==='ward'));if(d.par)ks.push('parry');if(d.dodge)ks.push('dodge');return ks}
 function espCd(e,k){const t=k==='parry'?(e.parNext||0)-S.clock:k==='dodge'?(e.dgNext||0)-S.clock:e.cds[k]||0,m=k==='parry'||k==='dodge'?2.4:(FOE_CD[k]||2)/Math.max(0.5,e.def.speed);return [Math.max(0,t),Math.min(1,Math.max(0,t)/m)]}
 function espPaint(){if(screen!=='duel'||!S||!S.e)return;const e=S.e,box=$('eSp'),ks=espKeys(e),key=ks.join();
