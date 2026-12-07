@@ -5,9 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#1a120b">
 <title>Quickwand</title>
+<link rel="icon" type="image/png" href="art/logo.png">
+<link rel="apple-touch-icon" href="art/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
 <style>
+@font-face{font-family:'QW Script';src:url(art/fonts/fell-italic.woff2) format('woff2');font-display:block}
 @font-face{font-family:'Jacquard 12';src:url(art/fonts/jacquard12.woff2) format('woff2');font-display:swap}
 /* Pixelify Sans draws 5 like S and 2 like 8 at small sizes (his note, 2026-12-06): clear digits on its own grid, put first in
    every font list as 'QW Digits' for 0-9 only (art/digits.py); every other character falls through to Pixelify Sans. */
@@ -265,6 +268,28 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
 @keyframes fpfade{0%{opacity:0}5%{opacity:1}50%{opacity:1}100%{opacity:0}}
 .tag{position:absolute;pointer-events:none;image-rendering:pixelated;transition:left .36s linear,top .36s linear}
 /* the letter: every menu comes out of an envelope and unfolds; going back folds it up and seals it again */
+/* the intro book (see introStart) */
+#boot{position:fixed;inset:0;z-index:40;background:var(--deep);overflow:hidden;touch-action:none;opacity:0;transition:opacity .45s}
+#boot.on{opacity:1}#boot.out{opacity:0;pointer-events:none}
+#ibook{position:absolute;left:50%;top:50%;image-rendering:pixelated;transform:translate(-50%,-50%);transition:transform .7s cubic-bezier(.6,0,.4,1)}
+#boot.on:not(.first) #ibook,#boot.load #ibook{animation:ibob 1.2s steps(2) infinite}
+@keyframes ibob{50%{margin-top:-4px}}
+#ipage{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;opacity:0;transition:opacity .45s;cursor:crosshair}
+#boot.paper #ipage{opacity:1}#ipage{z-index:2}#ibtns,#iSkip{z-index:3}
+#ititle{position:absolute;left:0;right:0;top:calc(50% + var(--bh,0px));text-align:center;font:400 46px 'Jacquard 12',serif;color:var(--cream);transition:opacity .3s}
+#boot.opening #ititle,#boot.load #ititle{opacity:0}
+#iload{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 18%);display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--cream2);font-size:15px;opacity:0;transition:opacity .3s}
+#iload img{width:96px;height:96px;image-rendering:pixelated;animation:ispark .5s steps(2) infinite}
+@keyframes ispark{50%{filter:brightness(1.25)}}
+#boot.load #iload{opacity:1}#boot.load #ititle{opacity:0}
+#ibtns{position:absolute;left:0;right:0;top:calc(56% + 34px);display:flex;gap:12px;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s}
+#boot.ask #ibtns{opacity:1;pointer-events:auto}
+#ibtns button{width:min(36vw,150px);height:46px;font-weight:700;font-size:17px;border:2px solid transparent;background-clip:padding-box}
+#ibtns #iOk{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 2}#iOk:disabled{opacity:.4}
+#ibtns #iClear{background:transparent;color:var(--ink);border-image:var(--box-ink) 2}
+#iSkip{position:absolute;background:none;border:0;color:var(--ink2);font-size:14px;padding:8px;opacity:0;pointer-events:none}
+#boot.ask #iSkip{opacity:1;pointer-events:auto}
+@media (prefers-reduced-motion:reduce){#boot,#ibook,#ipage,#ititle,#iload,#ibtns{transition:none!important;animation:none!important}#iload img,#ibook{animation:none!important}}
 #letter{position:fixed;inset:0;pointer-events:none;z-index:20;overflow:hidden}
 .env{position:absolute;width:152px;height:104px;margin:-52px 0 0 -76px;perspective:420px}
 .env i{position:absolute;left:0;top:0;width:152px;height:104px;background:url(art/env.png) 0 0/608px 104px no-repeat;image-rendering:pixelated}
@@ -398,6 +423,7 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
 
 </head>
 <body>
+<div id="boot" role="dialog" aria-label="Quickwand"><canvas id="ipage" aria-label="Write your name here"></canvas><canvas id="ibook" width="64" height="64"></canvas><div id="ititle">Quickwand</div><div id="iload"><img src="art/logo.png" alt=""><span>Loading…</span></div><div id="ibtns"><button id="iClear">Clear</button><button id="iOk" disabled>OK</button></div><button id="iSkip">Skip</button></div>
 <div id="app">
   <canvas id="cv" aria-label="Duel arena"></canvas>
 
@@ -2545,6 +2571,97 @@ $('newBtn').onclick=()=>startYear(selYear);
 $('homeBtn').onclick=goTitle;
 $('contBtn').onclick=()=>{wake();RUN=loadRun();if(RUN)showMap();else startYear(selYear)};
 goTitle();
+// ---------- the intro: the logo book opens, the page asks your name, you sign it in ink (his request, 2026-12-07) ----------
+// art/intro.png = 9 frames of 64 x 64 (PixelLab, art/intro.py). First visit: the closed book with the logo, it opens, zooms in until
+// its pages fill the screen, the map's wall draws itself round the edge, "What is your name?" writes itself (IM Fell English italic,
+// cut to hard pixels), you write your name with a finger or the mouse, OK (or Skip) zooms back out, the book closes, a short
+// loading, then the title. Later visits: the closed book and the loading only, a tap skips. Off under webdriver unless #intro.
+const INTRO={P:[27.5,30,55,40]};   // pages of the open frame: centre x, y and size, in frame pixels
+const introImg=new Image();introImg.src='art/intro.png';
+const iwait=ms=>new Promise(r=>setTimeout(r,ms));
+function introNeeded(){return location.hash==='#intro'||!navigator.webdriver}
+function introFrame(i){const c=$('ibook').getContext('2d');c.clearRect(0,0,64,64);if(introImg.complete&&introImg.naturalWidth)c.drawImage(introImg,i*64,0,64,64,0,0,64,64);INTRO.f=i}
+async function introPlay(a,b,ms){const s=a<b?1:-1;for(let i=a;i!==b+s;i+=s){introFrame(i);if(i!==b)await iwait(calm?0:ms)}}
+function introBookSize(){const k=Math.max(2,Math.floor(Math.min(innerWidth*.8,innerHeight*.55)/64));const b=$('ibook');b.style.width=b.style.height=64*k+'px';INTRO.k=k;$('boot').style.setProperty('--bh',32*k+8+'px')}
+function introZoom(on){
+  const b=$('ibook'),k=INTRO.k,[px,py,pw,ph]=INTRO.P;b.style.transformOrigin=(px/64*100)+'% '+(py/64*100)+'%';
+  if(!on){b.style.transform='translate(-50%,-50%)';return}
+  const s=Math.max(innerWidth/(pw*k),innerHeight/(ph*k))*1.1;b.style.transform='translate(-50%,-50%) translate('+(32-px)*k+'px,'+(32-py)*k+'px) scale('+s+')';
+}
+function introPage(){   // the paper, the wall round it and the question, each on its own layer so they can be revealed
+  const W=innerWidth,H=innerHeight,cv=$('ipage');cv.width=W;cv.height=H;const c=cv.getContext('2d');c.imageSmoothingEnabled=false;
+  const mk=()=>{const o=document.createElement('canvas');o.width=W;o.height=H;return o};
+  const paper=mk(),pc=paper.getContext('2d');pc.imageSmoothingEnabled=false;pc.drawImage(paperOf(W,H),0,0,W,H);
+  const wall=mk(),wc=wall.getContext('2d'),R=(col,x,y,w,h)=>{wc.fillStyle=col;wc.fillRect(x,y,w,h)},M=Math.round(Math.min(W,H)*.045)+6,WL=PL.WL;
+  const box=(x,y,w,h)=>{R(PL.pale,x,y,w,h);R(PL.ink,x,y,w,2);R(PL.ink,x,y+h-2,w,2);R(PL.ink,x,y,2,h);R(PL.ink,x+w-2,y,2,h)};
+  box(M,M,W-2*M,WL);box(M,H-M-WL,W-2*M,WL);box(M,M,WL,H-2*M);box(W-M-WL,M,WL,H-2*M);
+  wc.fillStyle=PL.mid;for(let x=M+4;x<W-M-4;x+=6){wc.fillRect(x,M+2,2,2);wc.fillRect(x+2,M+WL-4,2,2);wc.fillRect(x,H-M-WL+2,2,2);wc.fillRect(x+2,H-M-4,2,2)}
+  for(let y=M+4;y<H-M-4;y+=6){wc.fillRect(M+2,y,2,2);wc.fillRect(M+WL-4,y+2,2,2);wc.fillRect(W-M-WL+2,y,2,2);wc.fillRect(W-M-4,y+2,2,2)}
+  R(PL.ink,M+WL+6,M+WL+6,W-2*(M+WL+6),2);R(PL.ink,M+WL+6,H-M-WL-8,W-2*(M+WL+6),2);R(PL.ink,M+WL+6,M+WL+6,2,H-2*(M+WL+6));R(PL.ink,W-M-WL-8,M+WL+6,2,H-2*(M+WL+6));
+  for(const [x,y] of [[M-4,M-4],[W-M-WL-4,M-4],[M-4,H-M-WL-4],[W-M-WL-4,H-M-WL-4]]){box(x,y,WL+8,WL+8);R(PL.ink,x+5,y+5,WL-2,WL-2)}
+  // the question, drawn at half size and doubled so its pixels match the map's lettering
+  const q='What is your name?',fs=Math.round(Math.max(15,Math.min(30,W/2/11))),t=document.createElement('canvas'),tc=t.getContext('2d');
+  tc.font=fs+'px "QW Script",serif';const tw=Math.ceil(tc.measureText(q).width)+4,th=Math.ceil(fs*1.4);t.width=tw;t.height=th;tc.font=fs+'px "QW Script",serif';tc.fillText(q,2,Math.round(fs*1.05));
+  const a=tc.getImageData(0,0,tw,th).data,txt=mk(),xc=txt.getContext('2d'),qx=Math.round(W/2-tw),qy=Math.round(H*.3-th);xc.fillStyle=PL.ink;
+  for(let y=0;y<th;y++)for(let x=0;x<tw;x++)if(a[(y*tw+x)*4+3]>110)xc.fillRect(qx+x*2,qy+y*2,2,2);
+  const ly=Math.round(H*.56),lh=Math.round(Math.min(W*.34,300)),lx0=W/2-lh,lx1=W/2+lh;$('iSkip').style.top=$('iSkip').style.right=(M+WL+12)+'px';xc.fillStyle=PL.mid;for(let x=lx0;x<lx1;x+=8)xc.fillRect(x,ly,4,2);
+  const sig=mk();
+  Object.assign(INTRO,{c,W,H,paper,wall,txt,sig,M,WL,qx,qw:tw*2,qy,qh:th*2,ly,lx0,lx1,inked:0});
+}
+function introDraw(tw,tq){   // tw, tq: how much of the wall and of the question are written, 0 to 1
+  const I=INTRO,c=I.c,{W,H,M}=I;c.drawImage(I.paper,0,0);
+  const sides=[[M-4,M-4,W-2*M+8,I.WL+8,'r'],[W-M-I.WL-4,M-4,I.WL+8,H-2*M+8,'d'],[M-4,H-M-I.WL-4,W-2*M+8,I.WL+8,'l'],[M-4,M-4,I.WL+8,H-2*M+8,'u']];
+  sides.forEach(([x,y,w,h,d],i)=>{const p=Math.max(0,Math.min(1,tw*4-i));if(!p)return;c.save();c.beginPath();
+    if(d==='r')c.rect(x,y,w*p,h);else if(d==='d')c.rect(x,y,w,h*p);else if(d==='l')c.rect(x+w*(1-p),y,w*p,h);else c.rect(x,y+h*(1-p),w,h*p);c.clip();c.drawImage(I.wall,0,0);c.restore()});
+  if(tw>=1){c.drawImage(I.wall,0,0)}
+  if(tq>0){c.save();c.beginPath();c.rect(0,0,I.qx+I.qw*tq,H);c.clip();c.drawImage(I.txt,0,0);c.restore();
+    if(tq<1){c.fillStyle='#e0a040';const x=I.qx+I.qw*tq;for(let i=0;i<3;i++)c.fillRect(Math.round((x+Math.random()*6-3)/2)*2,Math.round((I.qy+I.qh*(.3+Math.random()*.5))/2)*2,2,2)}}
+  c.drawImage(I.sig,0,0);
+}
+async function introAnim(ms,fn){if(calm){fn(1);return}const t0=performance.now();for(;;){const p=Math.min(1,(performance.now()-t0)/ms);fn(p);if(p>=1)return;await new Promise(r=>requestAnimationFrame(r))}}
+function introInk(x,y){   // a round nib on a 3 px grid
+  const I=INTRO,g=I.sig.getContext('2d'),C=3,cx=Math.round(x/C),cy=Math.round(y/C);g.fillStyle=PL.ink;
+  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(!(dx&&dy))g.fillRect((cx+dx)*C,(cy+dy)*C,C,C);I.inked++;
+}
+function introWire(){
+  const cv=$('ipage');let last=null;
+  const at=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)*INTRO.W/r.width,(e.clientY-r.top)*INTRO.H/r.height]};
+  cv.onpointerdown=e=>{if(!INTRO.ask)return;cv.setPointerCapture(e.pointerId);last=at(e);introInk(...last);introDraw(1,1);$('iOk').disabled=false};
+  cv.onpointermove=e=>{if(!INTRO.ask||!last)return;const p=at(e),d=Math.hypot(p[0]-last[0],p[1]-last[1]),n=Math.max(1,Math.ceil(d/1.5));
+    for(let i=1;i<=n;i++)introInk(last[0]+(p[0]-last[0])*i/n,last[1]+(p[1]-last[1])*i/n);last=p;introDraw(1,1)};
+  cv.onpointerup=cv.onpointercancel=()=>{last=null};
+  $('iClear').onclick=()=>{INTRO.sig.getContext('2d').clearRect(0,0,INTRO.W,INTRO.H);INTRO.inked=0;$('iOk').disabled=true;introDraw(1,1)};
+  $('iOk').onclick=()=>introSign(true);$('iSkip').onclick=()=>introSign(false);
+}
+function introSave(){   // keep the signature, cropped to its ink
+  const s=INTRO.sig,g=s.getContext('2d'),d=g.getImageData(0,0,s.width,s.height).data;let x0=s.width,y0=s.height,x1=-1,y1=-1;
+  for(let y=0;y<s.height;y+=3)for(let x=0;x<s.width;x+=3)if(d[(y*s.width+x)*4+3]){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}
+  if(x1<0)return;const o=document.createElement('canvas');o.width=x1-x0+3;o.height=y1-y0+3;o.getContext('2d').drawImage(s,-x0,-y0);
+  try{localStorage.setItem('quickwand.sig',o.toDataURL())}catch(e){}
+}
+async function introSign(ok){
+  if(!INTRO.ask)return;INTRO.ask=false;if(ok)introSave();try{localStorage.setItem('quickwand.intro','1')}catch(e){}
+  const el=$('boot');el.classList.remove('ask');await iwait(calm?0:ok?700:0);
+  el.classList.remove('paper');introZoom(false);await iwait(calm?0:650);
+  await introPlay(8,0,80);introEnd();
+}
+async function introEnd(){
+  const el=$('boot');if(INTRO.done)return;INTRO.done=true;el.classList.add('load');await iwait(calm?200:1100);
+  el.classList.add('out');await iwait(calm?0:450);el.remove();
+}
+async function introStart(){
+  const el=$('boot');if(!introNeeded()){el.remove();return}
+  const first=location.hash==='#intro'||!localStorage.getItem('quickwand.intro');introBookSize();introZoom(false);
+  await new Promise(r=>{if(introImg.complete)r();else{introImg.onload=introImg.onerror=r}});introFrame(0);el.classList.add('on');
+  if(!first){el.onclick=introEnd;await iwait(calm?0:500);introEnd();return}
+  el.classList.add('first');try{await Promise.race([document.fonts.load('30px "QW Script"'),iwait(2500)])}catch(e){}
+  await iwait(calm?0:900);el.classList.add('opening');await introPlay(0,8,85);
+  introPage();introWire();introZoom(true);await iwait(calm?0:300);el.classList.add('paper');introDraw(0,0);await iwait(calm?0:450);
+  await introAnim(900,p=>introDraw(p,0));await introAnim(1300,p=>introDraw(1,p));introDraw(1,1);
+  INTRO.ask=true;el.classList.add('ask');
+  addEventListener('resize',()=>{if(INTRO.ask){introPage();introZoom(true);$('iOk').disabled=true;introDraw(1,1)}});
+}
+introStart();
 window.__qw={get S(){return S},perfect(){return PERFECT},foeDef(k){const d=blankDuel(k).e.def;return {hp:d.hp,par:d.par||0,cdx:d.cdx||1}},homeIcons(){return HOME.g?homeRooms(HOME.g).filter(r=>r.fits).map(r=>r.fig||'crest:'+r.crest):[]},homeHall(){const g=HOME.g;return g?{L:g.hallL,R:g.hallR,spots:HOME.nodes.filter(n=>n.room&&n.y>g.ctY1&&n.y<g.cbY0).length}:null},sim:{foes:LAB_FOES,load:labLoad,duel:labDuel,set(o){PR=o},update,hud,cast:castPlayer},get RUN(){return RUN},get LAB(){return LAB},get screen(){return screen},recognize,shapePts,SPELLS,FOE_DEFS,FOES,YEARS,BOONS,WANDS,POTIONS,MATS,DROPS,tip(){return tipPos()},art(){return !!artOf(S.e.def)},arts(){return Object.keys(FOE_DEFS).filter(k=>artOf(FOE_DEFS[k]))},fx(){return {ready:fxImg.complete&&fxImg.naturalWidth>0,names:Object.keys(FX),playing:S.fx.map(q=>q.k),missing:Object.values(FLY_FX).concat(Object.values(HIT_FX),['flash','heal','block','gust']).filter(k=>!FX[k])}},pix(){return {ready:pixImg.complete&&pixImg.naturalWidth>0,names:PIX.names.length,bg:S.bg,arena:AR.key,cam:AR.cam,all:Object.keys(SHOT_PIC).map(k=>SHOT_PIC[k]).concat(Object.keys(SPELLS),Object.keys(POTIONS),Object.keys(MATS),Object.keys(WANDS).map(k=>'w_'+k),Object.keys(BOONS).map(k=>'b_'+k),Object.values(NODE_PIC),['heart','chest_open']).filter(n=>PIXI[n]==null)}},place(f,a,b){return placeOf(f,!!a,b?{t:'boss'}:null)},pose(){return artPose(S.e)},myWand(){return Object.assign({hudTop},wandGeo())},findWand(id){wandScreen(id,showMap)},plan(){return {ready:inkImg.complete&&inkImg.naturalWidth>0,missing:Object.keys(FOE_DEFS).map(k=>FOE_DEFS[k].art).concat(['n_spell','n_potion','n_dorm','chest']).filter(k=>k&&!INK[k]),w:$('planCv')?$('planCv').width:0,go:document.querySelectorAll('#mapBox .fp.go').length,walked:document.querySelectorAll('#mapBox .fp:not(.go)').length}},get META(){return META},
   setMeta(m){META=Object.assign({passed:0,known:START_KNOWN.slice(),book:START_KNOWN.slice(),master:[],hall:'-'},m);saveMeta();goTitle()},
   open(t,foe,chest){RUN.cur=0;RUN.ambDone[RUN.row]=1;RUN.rows[RUN.row]=[foe?{t,foe,chest:!!chest}:{t}];enterNode(0)},ambush(foe){RUN.amb[RUN.row]=foe;delete RUN.ambDone[RUN.row];showMap()}};

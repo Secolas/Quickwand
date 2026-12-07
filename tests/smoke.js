@@ -680,6 +680,20 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   await G.evaluate(()=>{__qw.S.tut.k='stop';__qw.S.tut.tries=1;__qw.S.tut.wound=1;__qw.S.e.st='idle';__qw.S.e.t=5});await G.waitForTimeout(300);
   ok(await G.evaluate(()=>__qw.META.tutDone===1&&/Mix Spark and Parry/.test(document.getElementById('coach').textContent)),'tutorial: it ends with you on your own, and is not shown again');
 
+  // the intro book (#intro forces it under webdriver): it opens, asks your name, keeps what you write, closes, loads
+  {const I=await (await b.newContext({viewport:{width:412,height:800}})).newPage();watch(I);await I.goto(URL);
+  ok(await I.evaluate(()=>!document.getElementById('boot')),'intro: skipped under webdriver without #intro');
+  await I.goto(URL+'#intro');await I.reload();await I.waitForTimeout(300);
+  ok(await I.evaluate(()=>{const c=document.getElementById('ibook').getContext('2d').getImageData(0,0,64,64).data;let n=0;for(let i=3;i<c.length;i+=4)n+=c[i]>0;return n>600}),'intro: the logo book shows');
+  await I.waitForSelector('#boot.ask',{timeout:15000});
+  ok(await I.evaluate(()=>document.getElementById('iOk').disabled),'intro: OK waits for a name');
+  await I.mouse.move(120,450);await I.mouse.down();for(let i=0;i<30;i++)await I.mouse.move(120+i*5,450+Math.sin(i/2)*15);await I.mouse.up();
+  ok(await I.evaluate(()=>!document.getElementById('iOk').disabled),'intro: writing enables OK');
+  await I.click('#iOk');await I.waitForFunction(()=>!document.getElementById('boot'),null,{timeout:10000});
+  const sig=await I.evaluate(()=>({s:(localStorage.getItem('quickwand.sig')||'').slice(0,22),d:localStorage.getItem('quickwand.intro'),scr:__qw.screen}));
+  ok(sig.s==='data:image/png;base64,'&&sig.d==='1'&&sig.scr==='title','intro: the name is kept and the title follows '+JSON.stringify(sig));
+  await I.close()}
+
   ok(errs.length===0,'no page errors '+JSON.stringify(errs));
   ok(reqs.length===0,'no outside requests except fonts '+JSON.stringify(reqs));
   await b.close();

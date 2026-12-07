@@ -6,6 +6,10 @@ Last updated 2026-12-07.
 
 **Design rule (Laz, 2026-12-07):** base spells stay plain and weak. Power comes from what you find in the run: wands, charms, mastery, combos, potions, and new abilities (a longer parry window, a stronger shield). New spells start modest, and every boost should feel like a big step. Spark went from 2 to 1 damage for this reason.
 
+## Intro and name (built 2026-12-07, see CLAUDE.md)
+
+Next ideas, not built: show the signature on the "You" banner of the title plan and the run map, and on the end-of-year page; a "Sign again" button in How to duel; a typed name for screen readers.
+
 ## Z. Base spell review, Years 3 to 7 (to do)
 
 Years 1 and 2 were done on 2026-12-07 (Spark 1, Ember 3 in all, Mend 2). Still to do, simulated on 2026-12-07 with a bot that casts and parries, no potions or boosts:
