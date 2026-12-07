@@ -99,7 +99,7 @@ def actions(id):
      'idle':(F+'idle loop: '+p+' breathes calmly, blinks once'+(', '+P+' cloak sways a little' if hum else ', and shifts a little'),4,'loop'),
      'hurt':(F+p+' is hit hard, flinches backwards, head jerks back, eyes squeezed shut, mouth open in pain, then steadies again',6,'loop'),
      'sleep':(F+(c.get('sleep') or p+' falls asleep on '+P+' feet, '+P+' eyes close, '+P+' head droops forward, '+P+' arms hang limp and '+p+' sways gently'),6,None),
-     'beaten':(F+(c.get('beaten') or p+' is defeated, '+p+' drops to '+P+' knees, '+('lets '+P+' wand fall' if k=='wand' else 'leaning on '+P+' staff')+', lowers '+P+' head and looks sad'),8,None),
+     'beaten':(F+(c.get('beaten') or p+' is defeated, '+p+' drops to '+P+' knees, '+('still holding '+P+' wand in the same hand' if k=='wand' else 'leaning on '+P+' staff')+', lowers '+P+' head and looks sad'),8,None),
      'cheer':(F+(c.get('cheer') or (p+' wins, grins with joy and lifts '+P+' wand in triumph above '+P+' head' if k=='wand' else p+' wins: '+p+' laughs, throws '+P+' free arm up in the air and shakes '+P+' staff up and down in triumph, a bright spark on the top of the staff')),6,'loop'),
     }
     for m,v in c.get('moves',{}).items():
@@ -140,11 +140,30 @@ def hard(im):
         for x in range(im.width):
             p=px[x,y];px[x,y]=(p[0],p[1],p[2],255) if p[3]>=128 else (0,0,0,0)
     return im
+def solo(f):
+    f=f.copy();px=f.load();seen=set();parts=[]
+    for y in range(64):
+        for x in range(64):
+            if px[x,y][3]>0 and (x,y) not in seen:
+                st=[(x,y)];seen.add((x,y));part=[]
+                while st:
+                    a,b=st.pop();part.append((a,b))
+                    for dx in(-1,0,1):
+                        for dy in(-1,0,1):
+                            q=(a+dx,b+dy)
+                            if 0<=q[0]<64 and 0<=q[1]<64 and q not in seen and px[q][3]>0:seen.add(q);st.append(q)
+                parts.append(part)
+    parts.sort(key=len)
+    for part in parts[:-1]:
+        for q in part:px[q]=(0,0,0,0)
+    return f
 def build(id):
     d=os.path.join(RAW,id);cfg=json.load(open(os.path.join(d,'fix.json'))) if os.path.exists(os.path.join(d,'fix.json')) else {}
     g=lambda n:frames(os.path.join(d,n+'.png'))
     up,st,ch=g('raise'),g('strike'),g('cheer')
-    rows={'idle':[g('idle')[i] for i in cfg.get('idle',[0,1,2,3,4])],'cast':[up[i] for i in cfg.get('up',[0,1,2,4,5,6])]+[st[i] for i in cfg.get('out',[1,2,3,4])],'hurt':g('hurt')[:7],'sleep':g('sleep')[:7],'beaten':g('beaten')[:9],'cheer':[ch[i] for i in cfg.get('cheer',[0,1,2,3,4,6])]}
+    rows={'idle':[g('idle')[i] for i in cfg.get('idle',[0,1,2,3,4])],'cast':[up[i] for i in cfg.get('up',[0,1,2,4,5,6])]+[st[i] for i in cfg.get('out',[1,2,3,4])],'hurt':[g('hurt')[i] for i in cfg.get('hurt',range(7))],'sleep':[g('sleep')[i] for i in cfg.get('sleep',range(7))],'beaten':[g('beaten')[i] for i in cfg.get('beaten',range(9))],'cheer':[ch[i] for i in cfg.get('cheer',[0,1,2,3,4,6])]}
+    for k in cfg.get('clean',[]):   # stray marks drawn apart from the figure (a scribbled halo in Odile's hurt clip): keep only the biggest piece
+        rows[k]=[solo(f) for f in rows[k]]
     if cfg.get('idle_clear'):   # a stray mark above the head in the waiting clip
         top=rows['idle'][0].getbbox()[1]-1
         for f in rows['idle']:f.paste((0,0,0,0),(0,0,64,max(0,top)))
