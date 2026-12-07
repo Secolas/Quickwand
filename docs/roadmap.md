@@ -76,6 +76,7 @@ Suggested build order: 4, 1, 5, 2, 3. The reasons are under each item.
 5. ~~One look for the interface: pixel font only, pixel frames in place of thin borders.~~ Done 2026-12-05: the map's paper, ink and fonts everywhere (see CLAUDE.md, "The look").
 6. One animation per attack for the troll, the serpent and the Drake, as the Moon Wolf has.
 7. A chest opening animation.
+8. **Art in one size and style** (his pick "5", 2026-12-07): backgrounds are drawn at about 2.3x and rivals at 4 to 5x, so their pixels differ in size. Redo the backdrops at the rivals' pixel size and the Year 2 to 7 teachers and creatures in Pip's style, about 200 generations in all. Folds in items 1, 2 and 4.
 
 ## D. Beasts on the map (his ideas, 2026-12-05)
 

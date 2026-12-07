@@ -9,7 +9,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   const watch=p=>{p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
     p.on('request',r=>{const u=r.url();if(!u.startsWith('file:')&&!u.includes('fonts.g'))reqs.push(u)})};
   const ctx=await b.newContext({viewport:{width:412,height:800},reducedMotion:'reduce'});
-  const p=await ctx.newPage();watch(p);await p.goto(URL);
+  const p=await ctx.newPage();watch(p);await p.goto(URL);await p.evaluate(()=>{__qw.META.tutDone=1});
   const E=(f,a)=>p.evaluate(f,a);
   const scr=name=>p.waitForFunction(n=>__qw.screen===n,name,{timeout:8000});
   async function stroke(pts,steps=3){await p.mouse.move(pts[0][0],pts[0][1]);await p.mouse.down();for(const q of pts.slice(1))await p.mouse.move(q[0],q[1],{steps});await p.mouse.up()}
@@ -85,7 +85,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   await shape('v');await p.waitForFunction(()=>__qw.S.e.st==='frozen',null,{timeout:3000});
   ok(true,'V casts Frost and freezes him');
   await shape('zig');ok(await E(()=>__qw.S.cds.storm>0),'zigzag casts Storm');
-  await shape('spiral');ok(await E(()=>__qw.S.floats.some(f=>f.text==='Not in your spellbook')),'a shape that is not in the spellbook does nothing');
+  await shape('spiral');ok(await E(()=>__qw.S.said.includes('Not in your spellbook')),'a shape that is not in the spellbook does nothing');
   let perfect=false,why=[];
   const ring=(await p.evaluate(()=>__qw.shapePts('circle'))).map(q=>[136+q[0]*140,450+q[1]*140]);
   for(let i=0;i<12&&!perfect;i++){
@@ -94,7 +94,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
     await p.waitForFunction(()=>__qw.S.shots.some(s=>s.own==='foe'&&s.k!=='curse'&&s.travel-s.t<0.22),null,{timeout:25000,polling:'raf'});
     await p.mouse.up();await p.waitForTimeout(700);
     perfect=await E(()=>__qw.RUN.stats.perfect>0);
-    if(!perfect)why.push(await E(()=>__qw.S.floats.map(f=>f.text).join('|')));
+    if(!perfect)why.push(await E(()=>__qw.S.said.join('|')));
   }
   if(!perfect)console.log('parry tries:',why.join(' / '));
   ok(perfect,'a late circle is a perfect parry');
@@ -209,7 +209,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   await E(()=>{const S=__qw.S;__qw.RUN.book=['spark','parry'];S.cds.spark=0;S.e.st='wind';S.e.spell='fire';S.e.windMax=S.e.t=20;S.shots=[]});
   await shape('up');await p.waitForFunction(()=>__qw.S.e.st==='stagger'&&__qw.S.e.brace,null,{timeout:3000});ok(true,'Spark stops a spell being charged, and the rival braces');
   await E(()=>{const S=__qw.S;S.cds.spark=0;S.e.st='wind';S.e.spell='fire';S.e.windMax=S.e.t=20});
-  await shape('up');await p.waitForFunction(()=>__qw.S.floats.some(f=>f.text==='Braced!'),null,{timeout:3000});
+  await shape('up');await p.waitForFunction(()=>__qw.S.said.includes('Braced!'),null,{timeout:3000});
   ok(await E(()=>__qw.S.e.st==='wind'),'a second Spark in a row does not stop the next spell');
   await E(()=>{const S=__qw.S;S.e.t=0.01;S.p.bark=0});await p.waitForFunction(()=>__qw.S.e.st!=='wind',null,{timeout:3000});ok(await E(()=>!__qw.S.e.brace),'once that spell is cast the brace is gone');
   await E(()=>{const S=__qw.S;S.shots=[];S.pend=[];S.e.st='idle';S.e.t=9});
@@ -242,7 +242,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   await p.screenshot({path:path.join(__dirname,'shot-phone-weak.png')});
   await p.click('#inGo');await fight();
   await E(()=>{const S=__qw.S;S.p.hp=S.p.max=999;S.e.st='idle';S.e.t=30});
-  await shape('caret');await p.waitForFunction(()=>__qw.S.floats.some(f=>f.text==='Resists fire'),null,{timeout:3000});
+  await shape('caret');await p.waitForFunction(()=>__qw.S.said.includes('Resists fire'),null,{timeout:3000});
   ok(await E(()=>__qw.S.e.burn===0&&__qw.S.e.hp===12),'fire hardly works on the Cinder Imp: no burn, no damage');
   await shape('v');await p.waitForFunction(()=>__qw.S.e.st==='frozen',null,{timeout:3000});
   ok(await E(()=>__qw.S.e.hp===10&&__qw.S.e.frozen>3),'ice is its weakness: double damage and a longer freeze');
@@ -259,7 +259,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   await shape('up');await p.waitForFunction(()=>__qw.S.e.st==='parry',null,{timeout:3000});
   await E(()=>{__qw.S.e.parPerf=false});const php0=await E(()=>__qw.S.e.hp);
   await p.waitForFunction(()=>__qw.S.e.st!=='parry',null,{timeout:3000});
-  ok(await E(h=>__qw.S.e.hp===h&&__qw.S.floats.some(f=>f.text==='Parried'),php0),'Odile parries a Spark: a circle with her wand, no damage');
+  ok(await E(h=>__qw.S.e.hp===h&&__qw.S.said.includes('Parried'),php0),'Odile parries a Spark: a circle with her wand, no damage');
   await E(()=>{const e=__qw.S.e;e.st='idle';e.t=99;e.parNext=0;__qw.S.cds.spark=0});
   await shape('up');await p.waitForFunction(()=>__qw.S.e.st==='parry',null,{timeout:3000});
   await E(()=>{__qw.S.e.parPerf=true});
@@ -434,7 +434,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   await p.screenshot({path:path.join(__dirname,'shot-phone-title.png')});
 
   // desktop
-  const d=await (await b.newContext({viewport:{width:1440,height:900},reducedMotion:'reduce'})).newPage();watch(d);await d.goto(URL);
+  const d=await (await b.newContext({viewport:{width:1440,height:900},reducedMotion:'reduce'})).newPage();watch(d);await d.goto(URL);await d.evaluate(()=>{__qw.META.tutDone=1});
   await d.click('#newBtn');await d.click('#msgBtn');
   const mapR=await d.locator('#mapBox').boundingBox(),side=await d.locator('.side').boundingBox();
   ok(side.x>=mapR.x+mapR.width&&await d.isVisible('#bookMore .d')&&await d.locator('.side .bx').count()===6,'desktop: the boxes and the spellbook sit beside the map, with descriptions');
@@ -449,7 +449,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   await d.screenshot({path:path.join(__dirname,'shot-desktop-duel.png')});
 
   // the home plan with wandering footsteps, and the letter that opens and folds between menus (motion on)
-  const m=await (await b.newContext({viewport:{width:412,height:800}})).newPage();watch(m);await m.goto(URL);
+  const m=await (await b.newContext({viewport:{width:412,height:800}})).newPage();watch(m);await m.goto(URL);await m.evaluate(()=>{__qw.META.tutDone=1});
   await m.waitForTimeout(1500);
   const home=await m.evaluate(()=>({w:document.getElementById('homeCv').width,tags:[...document.querySelectorAll('#homeWalk canvas.tag')].map(t=>t.dataset.name),fp:document.querySelectorAll('#homeWalk .fp').length}));
   ok(home.w>=400,'home: the school plan is drawn behind the title ('+home.w+' px)');
@@ -540,15 +540,41 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
     // three parries in a row: the next attack is spread too wide for one parry
     S.shots.length=0;e.st='idle';e.frozen=0;e.t=0;e.read=3;run(2);r.read=e.st==='wind'&&e.spell==='twin'&&e.wide;
     // badly hurt, the rival drinks a healing potion
-    e.st='idle';e.spell=null;e.wide=false;e.t=0;e.hp=4;e.pots=1;run(240,()=>e.st==='drink');r.drinks=e.st==='drink';S.shots.length=0;S.pend.length=0;run(120,()=>e.st!=='drink');r.healed=e.hp>4&&e.pots===0;
+    e.st='idle';e.spell=null;e.wide=false;e.t=0;e.hp=4;e.pots=['heal'];run(240,()=>e.st==='drink');r.drinks=e.st==='drink';S.shots.length=0;S.pend.length=0;run(120,()=>e.st!=='drink');r.healed=e.hp>4&&e.pots.length===0;
     // a hit while drinking spills it
-    e.st='drink';e.t=e.drinkMax=1.3;e.pots=1;S.cds.spark=0;Q.cast('spark');run(120,()=>e.st!=='drink');r.spilt=e.spilt===1&&e.pots===0;
+    e.st='drink';e.drinkK='heal';e.t=e.drinkMax=1.3;e.pots=['heal'];S.cds.spark=0;Q.cast('spark');run(120,()=>e.st!=='drink');r.spilt=e.spilt===1&&e.pots.length===0;
+    // Ironbark tonic: your hits do half
+    e.st='drink';e.drinkK='bark';e.t=0;e.pots=['bark'];e.hp=20;run(2);const h1=e.hp;S.shots.length=0;S.pend.length=0;S.cds.storm=0;__qw.RUN.still=true;e.st='idle';Q.cast('storm');run(120,()=>e.hp<h1);r.bark=e.bark>0&&h1-e.hp===3;
+    // Quick tonic: faster spells
+    __qw.RUN.still=false;e.st='drink';e.drinkK='quick';e.t=0;e.pots=['quick'];e.frozen=0;run(2);r.quick=e.quick>0&&S.said.includes('Quick tonic: faster spells');
+    // words go to one lane under the rival, at most two lines; numbers still float
+    r.lane=S.lane.length>0&&S.lane.length<=2&&!S.floats.some(f=>/^[A-Z]/.test(f.text)&&f.text!=='You win!'&&f.text!=='Defeated');
+    // your health bar flashes and shows what you lost
+    S.shots.length=0;S.pend.length=0;e.st='frozen';e.frozen=9;S.p.shieldAt=-9;S.shots.push({own:'foe',k:'fire',t:0.95,travel:1,dmg:4,col:'#f80',core:'#fff',dx:0,big:1,curse:0,heavy:false});run(10);
+    r.bar=document.querySelector('.me .bar').classList.contains('hurt')&&parseFloat(document.getElementById('pLoss').style.width)>0;
     return r});
   ok(br.reflect===4,'battle: a perfect parry sends a spell back at its own strength '+JSON.stringify(br));
   ok(br.heavy,'battle: a heavy blow parried perfectly is stopped, not sent back');
   ok(br.read,'battle: after three parries in a row the rival spreads its next volley wider than one parry');
   ok(br.drinks&&br.healed,'battle: a badly hurt rival drinks a healing potion and gets health back');
   ok(br.spilt,'battle: a hit while the rival drinks spills the potion');
+  ok(br.bark,'battle: after an Ironbark tonic your Storm does half');
+  ok(br.quick,'battle: a Quick tonic makes the rival faster');
+  ok(br.lane,'battle: words go to one lane under the rival; only numbers float');
+  ok(br.bar,'battle: your health bar flashes and shows the part you lost');
+  // the guided first duel: Pip in Year 1, only the first time
+  const G=await (await b.newContext({viewport:{width:412,height:800},reducedMotion:'reduce'})).newPage();watch(G);await G.goto(URL);await G.waitForTimeout(500);
+  await G.click('#newBtn');await G.waitForFunction(()=>__qw.screen==='msg');await G.click('#msgBtn');await G.waitForFunction(()=>__qw.screen==='map');
+  await G.click('.node.open');await G.click('#inGo');await G.waitForFunction(()=>__qw.S.phase==='fight',null,{timeout:8000});
+  ok(await G.evaluate(()=>!document.getElementById('coach').hidden&&/glows/.test(document.getElementById('coach').textContent)),'tutorial: the first duel shows a note on what to do');
+  await G.waitForFunction(()=>/circle now/.test(document.getElementById('coach').textContent)&&__qw.S.tut.slow>0,null,{timeout:8000});
+  const gs=await G.evaluate(()=>({slow:__qw.S.tut&&__qw.S.tut.slow,ghost:__qw.S.ghost&&__qw.S.ghost.k,shots:__qw.S.shots.length}));
+  ok(gs.slow===0.25&&gs.ghost==='parry','tutorial: time slows and the Parry shape shows as the fireball lands '+JSON.stringify(gs));
+  const gp=await G.evaluate(()=>__qw.shapePts('circle'));await G.mouse.move(106+gp[0][0]*200,420+gp[0][1]*200);await G.mouse.down();for(const q of gp.slice(1))await G.mouse.move(106+q[0]*200,420+q[1]*200,{steps:2});await G.mouse.up();
+  await G.waitForFunction(()=>/Spark/.test(document.getElementById('coach').textContent),null,{timeout:8000}).catch(()=>{});
+  ok(await G.evaluate(()=>/line up to cast Spark|Too late/.test(document.getElementById('coach').textContent)),'tutorial: after the parry it moves on (or says it was late) '+await G.evaluate(()=>document.getElementById('coach').textContent));
+  await G.evaluate(()=>{__qw.S.tut.k='stop';__qw.S.tut.tries=1;__qw.S.tut.wound=1;__qw.S.e.st='idle';__qw.S.e.t=5});await G.waitForTimeout(300);
+  ok(await G.evaluate(()=>__qw.META.tutDone===1&&/Mix Spark and Parry/.test(document.getElementById('coach').textContent)),'tutorial: it ends with you on your own, and is not shown again');
 
   ok(errs.length===0,'no page errors '+JSON.stringify(errs));
   ok(reqs.length===0,'no outside requests except fonts '+JSON.stringify(reqs));
