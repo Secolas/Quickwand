@@ -497,13 +497,14 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   await m.click('#mapMenuBtn');await m.waitForTimeout(900);
   ok(await m.evaluate(()=>__qw.screen==='pause'&&document.getElementById('pauseT').textContent==='Menu'&&document.getElementById('restartBtn').textContent==='Restart Year '+__qw.RUN.year),'menu: the map has a menu with Restart this year');
   await m.click('#resumeBtn');await m.waitForTimeout(900);ok(await m.evaluate(()=>__qw.screen==='map'),'menu: Resume goes back to the map');
-  await m.evaluate(()=>{__qw.META.mats={water:9,sunleaf:3}});
+  const st0=await m.evaluate(()=>JSON.stringify(__qw.RUN.start));
+  await m.evaluate(()=>{__qw.META.mats={water:9,sunleaf:3};__qw.META.known.push('frost');__qw.META.combos=['shatter']});
   await m.click('#mapMenuBtn');await m.waitForTimeout(900);await m.click('#restartBtn');
   ok(await m.evaluate(()=>__qw.screen==='pause'&&/Tap again/.test(document.getElementById('restartBtn').textContent)),'menu: the first tap on Restart only asks again');
   await m.click('#restartBtn');await m.waitForTimeout(900);
   const r1=await m.evaluate(()=>({s:__qw.screen,y:__qw.RUN&&__qw.RUN.year,row:__qw.RUN&&__qw.RUN.row,known:__qw.META.known.length}));
   ok(r1.s!=='pause'&&r1.y===r0.y&&r1.row===0&&r1.known===r0.known,'menu: the second tap starts the year again from step 1 and keeps the spells '+JSON.stringify([r0,r1]));
-  ok(await m.evaluate(()=>Object.values(__qw.META.mats||{}).every(n=>!n)&&!/"water":9/.test(localStorage.getItem('quickwand.meta'))),'menu: restarting puts every ingredient back to 0');
+  ok(await m.evaluate(s0=>{const st=JSON.parse(s0),M=__qw.META;return !!st&&JSON.stringify(M.mats)===JSON.stringify(st.mats)&&JSON.stringify(M.known)===JSON.stringify(st.known)&&!(M.combos||[]).includes('shatter')&&!/"water":9/.test(localStorage.getItem('quickwand.meta'))},st0),'menu: restarting puts spells, spellbook, ingredients and combos back to how the year began');
   for(let k=0;k<3&&await m.evaluate(()=>__qw.screen!=='map');k++){const sc=await m.evaluate(()=>__qw.screen);await m.click(sc==='choice'?'#chSkip':'#msgBtn').catch(()=>{});await m.waitForTimeout(900)}
   if(await m.evaluate(()=>__qw.screen==='map')){await m.click('#mapMenuBtn');await m.waitForTimeout(900);await m.click('#quitBtn');await m.waitForTimeout(900);
     ok(await m.evaluate(()=>__qw.screen==='title'&&!document.getElementById('contBtn').hidden),'menu: Title goes to the title and the run can be continued')}
@@ -530,13 +531,21 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   ok(await L.evaluate(()=>__qw.screen==='practice'&&/You beat/.test(document.getElementById('prInfo').textContent)),'lab: winning goes back to the lab');
   ok(before===await L.evaluate(()=>JSON.stringify([__qw.META.mats,__qw.META.wand,__qw.META.known,localStorage.getItem('quickwand.run')])),'lab: ingredients, wand, spells and the saved run are untouched');
 
+  // Reset school: two taps, then a new student in Year 1 (Spark and Parry, the first ingredients, nothing passed)
+  {const R=await (await b.newContext({viewport:{width:412,height:800}})).newPage();watch(R);await R.goto(URL);
+   await R.evaluate(()=>__qw.setMeta({passed:3,known:['spark','parry','mend','gust','frost','ember'],book:['spark','parry','frost'],mats:{water:20},combos:['shatter'],wand:'oak',tutDone:1}));await R.waitForTimeout(300);
+   await R.click('#schoolBtn');const asked=await R.evaluate(()=>/Tap again/.test(document.getElementById('schoolBtn').textContent)&&__qw.META.passed===3);
+   await R.click('#schoolBtn');await R.waitForTimeout(200);
+   const M=await R.evaluate(()=>({M:__qw.META,yr:document.querySelector('#yearRow .yr.on').dataset.y,locked:document.querySelectorAll('#yearRow .yr[disabled]').length,btn:document.getElementById('newBtn').textContent}));
+   ok(asked&&M.M.passed===0&&M.M.known.join()==='spark,parry'&&M.M.mats.water===3&&!M.M.combos&&!M.M.wand&&!M.M.tutDone&&M.yr==='1'&&M.btn==='Start Year 1'&&M.locked>=1,'title: Reset school asks once, then goes back to a new Year 1 student '+JSON.stringify(M));
+   await R.close()}
   // battle rules against a parry-only player (his note, 2026-12-06: "if I use only parry I can win easily"; "rivals can use potions")
   const br=await L.evaluate(()=>{const Q=__qw.sim,o=Q.load();o.foe='odile';o.endless=true;o.still=false;Q.set(o);Q.duel();const S=__qw.S,e=S.e,r={};S.phase='fight';
     const run=(n,f)=>{for(let i=0;i<n&&!(f&&f());i++)Q.update(1/60)};
     // block, then counter: a perfect parry blocks and sends nothing back, and Spark right after stuns the rival
     S.shots.push({own:'foe',k:'fire',t:0.95,travel:1,dmg:4,col:'#f80',core:'#fff',dx:0,big:1,curse:0,heavy:false});S.p.shieldAt=S.clock;e.st='frozen';e.frozen=9;const hpb=S.p.hp;
     run(10);r.block=S.p.hp===hpb&&!S.shots.some(s=>s.own==='me')&&S.clock<S.p.riposte;Q.hud();r.glow=document.querySelector('.slot[data-k="spark"]').classList.contains('ctr');
-    e.st='idle';e.frozen=0;e.t=9;e.hp=30;S.cds.spark=0;Q.cast('spark');run(60,()=>e.st==='stagger');r.stun=e.st==='stagger'&&e.hp===26&&S.said.includes('Stunned');
+    S.p.meter=80;e.st='idle';e.frozen=0;e.t=9;e.hp=30;S.cds.spark=0;Q.cast('spark');r.mcounter=S.p.meter===0;run(60,()=>e.st==='stagger');r.stun=e.st==='stagger'&&e.hp===26&&S.said.includes('Stunned');
     // a plain block also opens the counter, for a shorter time; after it closes Spark is a plain Spark
     S.shots.length=0;e.st='frozen';e.frozen=9;S.p.riposte=0;S.shots.push({own:'foe',k:'fire',t:0.95,travel:1,dmg:4,col:'#f80',core:'#fff',dx:0,big:1,curse:0,heavy:false});S.p.shieldAt=S.clock-0.5;
     run(10);r.plain=S.p.ripStun===1&&S.clock<S.p.riposte;run(90);S.cds.spark=0;e.st='idle';e.frozen=0;e.t=9;const n0=S.said.length;Q.cast('spark');r.late=!S.shots.some(s=>s.riposte)&&!S.pend.some(s=>s.riposte);run(30);r.late=r.late&&!S.said.slice(n0).includes('Counter!');S.shots.length=0;S.pend.length=0;
@@ -573,7 +582,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
     r.bar=document.querySelector('.me .bar').classList.contains('hurt')&&parseFloat(document.getElementById('pLoss').style.width)>0;
     return r});
   ok(br.block&&br.glow,'battle: a perfect parry blocks, sends nothing back, and Spark glows for the counter '+JSON.stringify(br));
-  ok(br.stun,'battle: Spark right after a block is a Counter: 4 damage and the rival is stunned');
+  ok(br.stun&&br.mcounter,'battle: Spark right after a block is a Counter: 4 damage, the rival is stunned, and the parry meter empties');
   ok(br.ready&&br.full&&br.mbar,'battle: a perfect parry readies Parry and fills the meter 40 at a time; the bar shows it full');
   ok(br.bounce&&br.nostun,'battle: with the meter full the next perfect parry bounces the spell back, with no stun');
   ok(br.mblock&&br.mhit&&br.drain,'battle: a plain block takes 15 off, a hit 30, and it drains slowly after 2 s');
