@@ -293,8 +293,6 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
 #igift .gpot{position:absolute;left:50%;top:-30px;margin-left:-36px;opacity:0;animation:gpot .5s 1s cubic-bezier(.3,1.6,.5,1) forwards}#igift .gpot .px{--s:72px}
 @keyframes igift{to{opacity:1;transform:translateX(-50%) scale(1)}}@keyframes gpot{from{opacity:0;transform:translateY(60px)}to{opacity:1;transform:translateY(-40px)}}
 #ipbook{position:absolute;left:50%;top:0;margin-left:-144px;width:288px;height:288px;image-rendering:pixelated;opacity:0;pointer-events:none;transition:opacity .4s}
-#ighost{position:absolute;left:50%;top:max(290px,34%);margin-left:-64px;width:128px;height:128px;background:url(art/shapes.png) 0 0/1280px 128px no-repeat;image-rendering:pixelated;opacity:.6;pointer-events:none;animation:ighost 1.4s ease-in-out infinite;filter:drop-shadow(0 0 6px rgba(255,240,200,.6))}
-@keyframes ighost{50%{opacity:.95}}
 #ipad{position:absolute;inset:0;width:100%;height:100%;z-index:1;display:none;touch-action:none}
 #boot.learn #ipbook{opacity:1}#boot.learn #ipad{display:block}#boot.learn #iscene{filter:brightness(.5)}#isay{z-index:2}
 #iemb{position:absolute;left:50%;top:max(3%,env(safe-area-inset-top,0px));width:192px;height:192px;margin-left:-96px;image-rendering:pixelated;opacity:0;transition:opacity .3s;pointer-events:none;filter:drop-shadow(0 0 14px rgba(255,220,150,.25))}
@@ -453,7 +451,7 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
 <body>
 <div id="boot" role="dialog" aria-label="Quickwand" hidden>
 <div id="iload"><img src="art/logo.png" alt=""><div class="iname">Quickwand</div><div class="ibar"><i id="ibarI"></i></div><span id="iloadT">Loading…</span></div>
-<canvas id="iscene" aria-hidden="true"></canvas><div id="imap" aria-label="The school map"></div><div id="igift" aria-hidden="true"></div><canvas id="iemb" width="64" height="64" aria-hidden="true"></canvas><canvas id="ipbook" width="288" height="288" aria-hidden="true"></canvas><div id="ighost" hidden></div><canvas id="ipad" aria-label="Draw the spell here"></canvas>
+<canvas id="iscene" aria-hidden="true"></canvas><div id="imap" aria-label="The school map"></div><div id="igift" aria-hidden="true"></div><canvas id="iemb" width="64" height="64" aria-hidden="true"></canvas><canvas id="ipbook" width="288" height="288" aria-hidden="true"></canvas><canvas id="ipad" aria-label="Draw the spell here"></canvas>
 <div id="isay" class="bagcard" aria-live="polite"><div id="iembRow" aria-hidden="true"><i data-h="lantern"></i><i data-h="tide"></i><i data-h="thorn"></i></div><b class="who">Headmistress Wren</b><p id="isayT"></p><div id="ihalls" class="cards c3" hidden></div><button class="big" id="isayGo">Next</button></div>
 <canvas id="ipage" aria-label="Write your name here"></canvas><canvas id="ibook" width="96" height="96"></canvas>
 <div id="ibtns"><button id="iClear">Clear</button><button id="iOk" disabled>OK</button></div><button id="iSkip">Skip</button></div>
@@ -1006,12 +1004,15 @@ const YEAR_KEEP=['known','book','mats','master','combos','wand'],yearStart=()=>{
 // school's houses or a card show's dorms). You pick one when you start school; it lasts until Reset school. Crests are
 // PixelLab Pixen pictures, 48 x 48 (art/halls.png: Lantern seed 11, Tide seed 3, Thorn seed 11; the other candidates are in
 // art/raw/halls/). Rivals belong to one too (FOE_HALL), shown on their intro.
-const SCHOOL_HALLS={lantern:{name:'Lantern Hall',perk:'+3 health',trim:'amber',desc:'Steady and warm. You start every year with 3 more health.'},
-  tide:{name:'Tide Hall',perk:'Spells recharge 10% sooner',trim:'teal',desc:'Quick and restless. Every spell is ready again 10% sooner.'},
-  thorn:{name:'Thorn Hall',perk:'Perfect parry 20% longer',trim:'plum',desc:'Patient and sharp. The moment for a perfect parry lasts 20% longer.'}};
+// Balanced 2026-12-07 (his question, "are they fair, so nobody only picks the strongest?"): a flat +3 fell behind as health grows
+// (24 to 36), so Lantern grows with the years; Thorn helped only good parriers, so its window is 30% longer and each perfect parry hits back for 1.
+const lanternHp=y=>y<=2?3:y<=4?4:5;
+const SCHOOL_HALLS={lantern:{name:'Lantern Hall',perk:'+3 to +5 health',trim:'amber',desc:'Steady and warm. You start every year with more health: +3 in Years 1 and 2, +4 in Years 3 and 4, +5 from Year 5.'},
+  tide:{name:'Tide Hall',perk:'Spells recharge 10% sooner',trim:'teal',desc:'Quick and restless. Every spell recharges 10% faster, so you can cast again sooner.'},
+  thorn:{name:'Thorn Hall',perk:'Perfect parry 30% longer, hits back',trim:'plum',desc:'Patient and sharp. The moment for a perfect parry lasts 30% longer, and every perfect parry stings your rival for 1 damage.'}};
 // a rival gets its hall's gift too (his request, 2026-12-07: "each student or professor has qualities, like Lantern Pip gets
-// 3 more health"): Lantern +3 health, Tide spells back 10% sooner, Thorn parries 20% more often (Bram, who never parried, a little)
-const FOE_PERK={lantern:'+3 health',tide:'spells back 10% sooner',thorn:'parries more'};
+// 3 more health"): Lantern +3 to +5 health by year, Tide spells back 10% sooner, Thorn parries 30% more often (Bram, who never parried, a little)
+const FOE_PERK={get lantern(){return '+'+lanternHp(RUN?RUN.year:1)+' health'},tide:'spells back 10% sooner',thorn:'parries more'};
 const FOE_HALL={pip:'lantern',bram:'thorn',odile:'tide',odilex:'tide',voss:'thorn',sorrel:'tide',vell:'thorn',vellx:'thorn',quill:'lantern'};
 const hallIs=k=>META.hall===k,crest=(k,sm)=>SCHOOL_HALLS[k]?'<i class="crest '+k+(sm?' sm':'')+'" aria-hidden="true"></i>':'';
 function pickHall(then){
@@ -1025,7 +1026,7 @@ function newRun(y,book){
     return two.map(t=>{if(t==='spar'){spar=true;return {t:'duel',foe:Y.spar,spar:1,up:1+0.3*(y-1)}}if(t==='chest')chest=true;return {t}})};
   const D=i=>[{t:'duel',foe:Y.duels[i][0],up:Y.duels[i][1]||1}];
   RUN={year:y,slots:Y.slots,rows:[D(0),[{t:'spell'},{t:'potion'}],pick2(),D(1),pick2(true),D(2),[{t:'dorm'},{t:'potion'}],[{t:'boss',foe:Y.boss}]],
-    amb:ambushPlan(Y.amb),ambDone:{},row:0,cur:0,picks:[],hp:Y.hp+(hallIs('lantern')?3:0),maxHp:Y.hp+(hallIs('lantern')?3:0),book:duelOnly(book).slice(0,Y.slots),potions:[{k:'heal',q:1}],boons:[],stats:{duels:0,perfect:0,inter:0},start:yearStart()};
+    amb:ambushPlan(Y.amb),ambDone:{},row:0,cur:0,picks:[],hp:Y.hp+(hallIs('lantern')?lanternHp(y):0),maxHp:Y.hp+(hallIs('lantern')?lanternHp(y):0),book:duelOnly(book).slice(0,Y.slots),potions:[{k:'heal',q:1}],boons:[],stats:{duels:0,perfect:0,inter:0},start:yearStart()};
   save();
 }
 // A year starts with the spells you know. When you know more than the spellbook holds, you pick which to bring.
@@ -1994,22 +1995,26 @@ const WAND_LOOK={
 };
 function drawMyWand(){
   if(S.phase==='end'&&S.p.hp<=0)return;
-  const g=wandGeo(),u=4,n=Math.max(8,Math.round((g.by-g.ty)/u)),L=WAND_LOOK[myWand()]||WAND_LOOK.ash,y0=Math.round(g.ty/u)*u;
+  const g=wandGeo();paintWand(ctx,g,WAND_LOOK[myWand()]||WAND_LOOK.ash);
+  if(S.cast>0){const k=S.cast/0.18;glow(g.tx,g.ty,8+k*12,S.castCol,'#ffffff')}
+  else if(S.stroke){ctx.globalAlpha=0.6;glow(g.tx,g.ty,7,'#f0d9a0','#fff4dc');ctx.globalAlpha=1}
+}
+// The wand in your hand, from its tip (tx,ty) down to its base (bx,by), on any canvas (the duel, and Wren's lesson).
+function paintWand(ctx,g,L){
+  const u=4,n=Math.max(8,Math.round((g.by-g.ty)/u)),y0=Math.round(g.ty/u)*u;
   // one row of blocks per 4 px down the screen, so no two rows land on each other
   const at=i=>[Math.round((g.tx+(g.bx-g.tx)*i/n)/u)*u,y0+i*u];
   const run=(i,w,col,dark)=>{const [x,y]=at(i),x0=x-(w>>1)*u;ctx.fillStyle=col;ctx.fillRect(x0,y,w*u,u);if(dark){ctx.fillStyle=dark;ctx.fillRect(x0+(w-1)*u,y,u,u)}};
   for(let i=n;i>=0;i--){const w=L.w(i/n);run(i,w,L.sh[0],L.sh[1]);if(L.mk&&i%L.ev===2&&i<n-2){const [x,y]=at(i);ctx.fillStyle=L.mk;ctx.fillRect(x-(w>>1)*u,y,u,u)}}
   for(const st of L.st){const i0=Math.round(st.at*n);st.rows.forEach((row,r)=>{const [x,y]=at(i0+r),x0=x-(row.length>>1)*u;
     for(let k=0;k<row.length;k++){const col=st.c[row[k]];if(col){ctx.fillStyle=col;ctx.fillRect(x0+k*u,y,u,u)}}})}
-  if(S.cast>0){const k=S.cast/0.18;glow(g.tx,g.ty,8+k*12,S.castCol,'#ffffff')}
-  else if(S.stroke){ctx.globalAlpha=0.6;glow(g.tx,g.ty,7,'#f0d9a0','#fff4dc');ctx.globalAlpha=1}
 }
 
 // Where a duel happens: students and teachers in the duelling classroom; creatures (they have a `tip`), raiders, ambushes and the boss in the year's own place. The Cup year is all in the arena.
 function placeOf(foe,ambush,nd){const d=FOE_DEFS[foe],here=YEAR_BG[(RUN?RUN.year:1)-1]||'class';return ambush||(nd&&nd.t==='boss')||!!d.tip||foe==='raider'||(RUN&&RUN.year===4)?here:'class'}
 function blankDuel(foe,up){
   const d=Object.assign({},FOE_DEFS[foe]);if(up&&up!==1){d.hp=Math.round(d.hp*up);d.speed=d.speed*(1+(up-1)*0.25)}
-  const hl=FOE_HALL[foe];if(hl==='lantern')d.hp+=3;if(hl==='tide')d.cdx=0.9;if(hl==='thorn')d.par=(d.par||0.15)*1.2;
+  const hl=FOE_HALL[foe];if(hl==='lantern')d.hp+=lanternHp(RUN?RUN.year:1);if(hl==='tide')d.cdx=0.9;if(hl==='thorn')d.par=(d.par||0.15)*1.3;
   return {phase:'idle',foe,clock:0,count:0,paused:false,
     p:{hp:RUN?RUN.hp:24,max:RUN?RUN.maxHp:24,shieldAt:-9,wardUntil:-9,sleep:0,poison:0,poisonT:0,quick:0,bark:0,burn:0,burnT:0,hex:0},
     e:{def:d,hp:d.hp,cds:{},pots:(d.pots||[]).slice(),read:0,bark:0,quick:0,st:'idle',t:1.2,spell:null,windMax:1,flash:0,guard:0,frozen:0,asleep:false,slow:0,burn:0,burnT:0,flick:0,brace:false},
@@ -2017,7 +2022,7 @@ function blankDuel(foe,up){
 }
 S=blankDuel('vell');S.noFoe=1;S.bg='hall';
 function startDuel(foe,ambush){
-  wake();SHIELD=0.7+(has('shield')?0.3:0)+(wandIs('birch')?0.15:0);PERFECT=(0.32+(has('shield')?0.1:0)+(wandIs('birch')?0.08:0))*(hallIs('thorn')?1.2:1);const nd=RUN.rows[RUN.row][RUN.cur];S=blankDuel(foe,ambush?1+0.15*(RUN.year-1):nd&&nd.foe===foe?nd.up:1);S.ambush=!!ambush;S.bg=placeOf(foe,!!ambush,nd);S.phase='count';S.count=3.2;for(const id of RUN.book)S.cds[id]=0;
+  wake();SHIELD=0.7+(has('shield')?0.3:0)+(wandIs('birch')?0.15:0);PERFECT=(0.32+(has('shield')?0.1:0)+(wandIs('birch')?0.08:0))*(hallIs('thorn')?1.3:1);const nd=RUN.rows[RUN.row][RUN.cur];S=blankDuel(foe,ambush?1+0.15*(RUN.year-1):nd&&nd.foe===foe?nd.up:1);S.ambush=!!ambush;S.bg=placeOf(foe,!!ambush,nd);S.phase='count';S.count=3.2;for(const id of RUN.book)S.cds[id]=0;
   $('eName').textContent=S.e.def.name;renderHud();$('coach').hidden=true;
   if(!META.tutDone&&!RUN.lab&&RUN.year===1&&RUN.row===0&&foe==='pip'&&!ambush){S.tut={k:'',shown:0,tries:0};coach('watch')}
   show('duel');
@@ -2208,7 +2213,7 @@ function hitMe(s){
     if(since<=PERFECT){S.e.read=(S.e.read||0)+1;RUN.stats.perfect++;S.p.riposte=S.clock+COUNTER_WIN;S.cds.parry=0;
       if(p.meter>=100){p.meter=0;RUN.stats.bounce=(RUN.stats.bounce||0)+1;S.shots.push({own:'me',k:'reflect',t:0,travel:0.4,dmg:Math.min(BOUNCE_MAX,Math.max(1,s.dmg||1)),col:s.col,core:s.core,bounce:1});float('Bounce!',imp.x,imp.y-125,'#fff1a8',22)}
       else{p.meter=Math.min(100,(p.meter||0)+METER.gain);p.meterAt=S.clock;float(p.meter>=100?'Perfect! Meter full':'Perfect block! Counter!',imp.x,imp.y-125,'#f0d9a0',20)}
-      sfx.perfect();burst(imp.x,imp.y-60,'#f0d9a0',7);fx('block',imp.x,imp.y-60,100,false,0.7);return}
+      sfx.perfect();burst(imp.x,imp.y-60,'#f0d9a0',7);fx('block',imp.x,imp.y-60,100,false,0.7);if(hallIs('thorn')&&S.e.hp>0){RUN.stats.thorn=(RUN.stats.thorn||0)+1;hurtFoe(1,'#d06a8a')}return}
     p.meter=Math.max(0,(p.meter||0)-METER.block);
     if(!s.heavy){S.e.read=(S.e.read||0)+1;float('Blocked',imp.x,imp.y-125,'#f4ead2',18);sfx.parry();burst(imp.x,imp.y-60,'#c9c6d6',4,140);fx('block',imp.x,imp.y-60,80,false,0.55);return}
     dmg=Math.ceil(dmg/2);float('Too heavy! Half blocked',imp.x,imp.y-90,'#f4ead2',16);
@@ -2425,7 +2430,7 @@ function update(dt){
 }
 
 // drawing
-function glow(x,y,r,col,core){const g=ctx.createRadialGradient(x,y,0,x,y,r*2.2);g.addColorStop(0,core);g.addColorStop(0.25,col);g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r*2.2,0,TAU);ctx.fill()}
+function glow(x,y,r,col,core,c=ctx){const ctx=c;const g=ctx.createRadialGradient(x,y,0,x,y,r*2.2);g.addColorStop(0,core);g.addColorStop(0.25,col);g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r*2.2,0,TAU);ctx.fill()}
 const lerp=(a,b,t)=>a+(b-a)*t;
 const YEAR_BG=['cellar','well','forest','cup','hall','tower','gate'],bgImg={},AR={key:'',pad:30,cam:0,hz:0};
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -2555,7 +2560,7 @@ function drawGhost(){
   ctx.fillStyle='rgba(240,217,160,'+al+')';ctx.beginPath();ctx.arc(x0+pts[0][0]*s,y0+pts[0][1]*s,8,0,TAU);ctx.fill();
   ctx.font="700 18px 'QW Digits','Pixelify Sans',sans-serif";ctx.textAlign='center';ctx.fillStyle='rgba(255,244,220,'+al*0.9+')';ctx.fillText(sp.name+': '+sp.how,W/2,y0-14);
 }
-function drawStroke(pts,col,alpha,width){
+function drawStroke(pts,col,alpha,width,c=ctx){const ctx=c;
   if(!pts||pts.length<2)return;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=col;
   ctx.globalAlpha=alpha*0.25;ctx.lineWidth=width*3.5;ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke();
   ctx.globalAlpha=alpha;ctx.lineWidth=width;ctx.stroke();ctx.globalAlpha=1;
@@ -2762,24 +2767,56 @@ async function embFly(k){
 }
 // What she hands you: a picture that pops up above her (the wand, the bag with a potion coming out of it).
 function giftShow(html){const g=$('igift');g.innerHTML=html||'';g.classList.remove('pop');if(html){void g.offsetWidth;g.classList.add('pop')}}
-// Learning Spark and Parry: the open spellbook above, the shape glowing faintly in the middle; draw it anywhere above her words.
-// The game's own recognize() reads it. Right: the spell is inked on its page (the same icon as the spell boxes). Wrong: a hint.
+// The open spellbook above the lesson, its pages showing the spells inked so far.
 function practiceBook(){const c=$('ipbook').getContext('2d');c.imageSmoothingEnabled=false;c.clearRect(0,0,288,288);if(bookImg.complete)c.drawImage(bookImg,8*96,0,96,96,0,0,288,288);return c}
+// Learning Spark and Parry the way the duel teaches it (his note, 2026-12-07): the duel's own dashed guide with its start dot and name,
+// Wren draws it once first in the duel's stroke, then you draw it with the wand she just gave you (the duel's wand, its tip following
+// your finger, a glow at the tip). Your stroke and its fading trail are the duel's (gold if right, brown if not). Two misses: she shows it again.
 async function practice(id,pg){
-  const el=$('boot'),pad=$('ipad'),sp=SPELLS[id],i=SHAPE_IDS.indexOf(sp.shape);el.classList.add('learn');
-  const ghost=$('ighost');ghost.style.backgroundPosition=(-i*128)+'px 0';ghost.hidden=false;
-  $('isayT').textContent=sp.name+': '+sp.how.toLowerCase()+'. Draw it anywhere above.';$('isayGo').hidden=true;$('ihalls').hidden=true;
-  pad.width=innerWidth;pad.height=innerHeight;const g=pad.getContext('2d');
-  await new Promise(res=>{let pts=null;
-    pad.onpointerdown=e=>{pad.setPointerCapture(e.pointerId);pts=[{x:e.clientX,y:e.clientY}];g.clearRect(0,0,pad.width,pad.height)};
-    pad.onpointermove=e=>{if(!pts)return;const p={x:e.clientX,y:e.clientY},q=pts[pts.length-1];pts.push(p);g.strokeStyle='#f0d9a0';g.lineWidth=6;g.lineCap='round';g.beginPath();g.moveTo(q.x,q.y);g.lineTo(p.x,p.y);g.stroke()};
-    pad.onpointerup=pad.onpointercancel=()=>{if(!pts)return;const r=recognize(pts);pts=null;setTimeout(()=>g.clearRect(0,0,pad.width,pad.height),250);
-      if(r.k===sp.shape){pad.onpointerdown=pad.onpointermove=pad.onpointerup=null;res()}
-      else $('isayT').textContent=(r.k&&SHAPE_IDS.includes(r.k)?'That is another spell. ':'Not quite. ')+sp.name+': '+sp.how.toLowerCase()+'. Try again.'};
+  const el=$('boot'),pad=$('ipad'),sp=SPELLS[id],say=t=>{$('isayT').textContent=t};el.classList.add('learn');pad.dataset.spell=id;
+  $('isayGo').hidden=true;$('ihalls').hidden=true;
+  const W=pad.width=innerWidth,H=pad.height=innerHeight,g=pad.getContext('2d'),raw=shapePts(sp.shape);
+  const size=Math.min(W*0.5,220),bk=$('ipbook').getBoundingClientRect(),x0=W/2-size/2,y0=Math.max(bk.bottom+34,H*0.3);
+  const P=raw.map(p=>({x:x0+p[0]*size,y:y0+p[1]*size}));
+  // the demo stroke follows the shape at an even speed
+  const len=[0];for(let i=1;i<P.length;i++)len.push(len[i-1]+Math.hypot(P[i].x-P[i-1].x,P[i].y-P[i-1].y));
+  const upTo=f=>{const L=len[len.length-1]*f,o=[P[0]];for(let i=1;i<P.length;i++){if(len[i]<=L){o.push(P[i]);continue}const k=(L-len[i-1])/(len[i]-len[i-1]||1);o.push({x:lerp(P[i-1].x,P[i].x,k),y:lerp(P[i-1].y,P[i].y,k)});break}return o};
+  const st={demo:0,stroke:null,trail:null,cast:0,miss:0,done:false},DEMO=calm?0.01:Math.max(0.7,len[len.length-1]/300);
+  const show=()=>{st.demo=performance.now()/1000;say('Watch me first. '+sp.name+': '+sp.how.toLowerCase()+'.')};show();
+  const wandAt=()=>{const top=$('isay').getBoundingClientRect().top,now=performance.now()/1000,k=st.cast>0?st.cast/0.18:0;
+    let tx=W/2+Math.min(96,W*0.22)+Math.sin(now*2)*2-k*18,ty=top-92+Math.cos(now*1.6)*2-k*16;
+    if(st.stroke&&st.stroke.length){const q=st.stroke[st.stroke.length-1];tx+=Math.max(-20,Math.min(20,(q.x-tx)*0.1));ty+=Math.max(-20,Math.min(20,(q.y-ty)*0.1))}
+    return {tx,ty,bx:W/2+Math.min(96,W*0.22)+46,by:top+34}};
+  let last=performance.now()/1000,raf=0;
+  const frame=()=>{const now=performance.now()/1000,dt=Math.min(0.05,now-last);last=now;g.clearRect(0,0,W,H);
+    // the guide, exactly as in a duel
+    g.setLineDash([8,10]);g.strokeStyle='rgba(255,244,220,.8)';g.lineWidth=6;g.lineCap='round';g.lineJoin='round';g.beginPath();P.forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));g.stroke();g.setLineDash([]);
+    g.fillStyle='#f0d9a0';g.beginPath();g.arc(P[0].x,P[0].y,8,0,TAU);g.fill();
+    g.font="700 18px 'QW Digits','Pixelify Sans',sans-serif";g.textAlign='center';g.fillStyle='rgba(255,244,220,.9)';g.fillText(sp.name+': '+sp.how,W/2,y0-14);
+    // Wren draws it: the duel's stroke, a light running ahead of it, then it fades
+    if(st.demo){const t=now-st.demo,f=Math.min(1,t/DEMO),fade=t<DEMO+0.5?1:Math.max(0,1-(t-DEMO-0.5)/0.4),pts=upTo(f),q=pts[pts.length-1];
+      drawStroke(pts,'#fff4dc',fade,6,g);if(f<1)glow(q.x,q.y,7,'#f0d9a0','#fff4dc',g);
+      if(fade<=0){st.demo=0;if(!st.done)say('Your turn. Draw it with your wand: '+sp.how.toLowerCase()+'.')}}
+    if(st.trail){st.trail.t-=dt;drawStroke(st.trail.pts,st.trail.col,Math.max(0,st.trail.t/0.45),6,g);if(st.trail.t<=0)st.trail=null}
+    if(st.stroke)drawStroke(st.stroke,'#fff4dc',1,6,g);
+    const w=wandAt();paintWand(g,w,WAND_LOOK.ash);
+    if(st.cast>0){st.cast-=dt;const k=Math.max(0,st.cast)/0.18;glow(w.tx,w.ty,8+k*12,sp.col||'#f0d9a0','#ffffff',g)}
+    else if(st.stroke){g.globalAlpha=0.6;glow(w.tx,w.ty,7,'#f0d9a0','#fff4dc',g);g.globalAlpha=1}
+    raf=requestAnimationFrame(frame)};
+  raf=requestAnimationFrame(frame);
+  await new Promise(res=>{
+    pad.onpointerdown=e=>{if(st.done)return;pad.setPointerCapture(e.pointerId);if(st.demo){st.demo=0;say('Your turn. Draw it with your wand: '+sp.how.toLowerCase()+'.')}st.stroke=[{x:e.clientX,y:e.clientY}]};
+    pad.onpointermove=e=>{if(st.stroke)st.stroke.push({x:e.clientX,y:e.clientY})};
+    pad.onpointerup=pad.onpointercancel=()=>{if(!st.stroke)return;const pts=st.stroke;st.stroke=null;const r=recognize(pts),ok=r.k===sp.shape;
+      st.trail={pts,col:ok?(sp.col||'#f0d9a0'):'#8a7558',t:0.45};
+      if(ok){st.done=true;st.cast=0.18;sfx.cast&&sfx.cast();say('Yes! Just like that.');setTimeout(res,550);return}
+      if(r.why==='tap')return;st.miss++;
+      if(st.miss%2===0){say('Not quite. Watch once more.');setTimeout(show,500)}
+      else say((r.k&&SHAPE_IDS.includes(r.k)?'That is another spell. ':'Not quite. ')+sp.name+': '+sp.how.toLowerCase()+'. Start at the dot.')};
     BOOT.learn=res});
-  ghost.hidden=true;BOOT.learn=null;
+  pad.onpointerdown=pad.onpointermove=pad.onpointerup=pad.onpointercancel=null;cancelAnimationFrame(raf);delete pad.dataset.spell;g.clearRect(0,0,W,H);BOOT.learn=null;
   const c=$('ipbook').getContext('2d'),x=pg?178:69,y=110;await animFor(800,f=>{practiceBook();for(const k of BOOT.inked)inkIcon(c,SPELLS[k.id].shape,k.x,k.y,64,1);inkIcon(c,sp.shape,x,y,64,f)});
-  BOOT.inked.push({id,x,y});sfx.cast&&sfx.cast();
+  BOOT.inked.push({id,x,y});
 }
 async function welcome(){
   const el=$('boot');BOOT.bg=new Image();BOOT.bg.src='art/bg/class.png';sceneSize();BOOT.scene=true;BOOT.in=performance.now()+400;requestAnimationFrame(sceneDraw);
@@ -2790,9 +2827,9 @@ async function welcome(){
   // the halls, each told as the kind of student it suits (his note, 2026-12-07), then the choice shows what each one does
   $('iembRow').querySelectorAll('i').forEach(i=>i.innerHTML='');el.classList.add('emb');
   await wrenSay('Every student belongs to one of three halls. The hall that suits you will make you stronger.');
-  {const a=embPlay('lantern');await wrenSay('Lantern Hall is for those who walk first into the dark so the others can follow. Steady, warm, a leader. Its gift: 3 more health every year.');await a;await embFly('lantern')}
-  {const a=embPlay('tide');await wrenSay('Tide Hall is for the quick and restless, who never stand still and always find a way around. Its gift: your spells are ready 10% sooner.');await a;await embFly('tide')}
-  {const a=embPlay('thorn');await wrenSay('Thorn Hall is for the patient and sharp: lovely to look at, dangerous to touch. They wait for the perfect moment. Its gift: a perfect parry lasts 20% longer.');await a;await embFly('thorn')}
+  {const a=embPlay('lantern');await wrenSay('Lantern Hall is for those who walk first into the dark so the others can follow. Steady, warm, a leader. Its gift: more health every year, 3 at first and up to 5 in your last years.');await a;await embFly('lantern')}
+  {const a=embPlay('tide');await wrenSay('Tide Hall is for the quick and restless, who never stand still and always find a way around. Its gift: your spells recharge 10% faster, so you can cast again sooner.');await a;await embFly('tide')}
+  {const a=embPlay('thorn');await wrenSay('Thorn Hall is for the patient and sharp: lovely to look at, dangerous to touch. They wait for the perfect moment. Its gift: a perfect parry is 30% easier to time, and each one stings your rival for 1.');await a;await embFly('thorn')}
   el.classList.remove('emb');const h=await wrenSay('Which one sounds like you?',{halls:true});
   META.hall=h;saveMeta();paintTitle();
   await wrenSay(SCHOOL_HALLS[h].name+'. '+{lantern:'I thought so: you were the first one through my door.',tide:'I thought so: you have not stood still since you came in.',thorn:'I thought so: you have been watching me very carefully.'}[h]);
@@ -2841,7 +2878,7 @@ async function bootStart(o){   // o.reset: after Reset account, the loading and 
   await bootEnd();BOOT.busy=false;
 }
 bootStart();
-window.__qw={get S(){return S},perfect(){return PERFECT},foeDef(k){const d=blankDuel(k).e.def;return {hp:d.hp,par:d.par||0,cdx:d.cdx||1}},homeIcons(){return HOME.g?homeRooms(HOME.g).filter(r=>r.fits).map(r=>r.fig||'crest:'+r.crest):[]},homeHall(){const g=HOME.g;return g?{L:g.hallL,R:g.hallR,spots:HOME.nodes.filter(n=>n.room&&n.y>g.ctY1&&n.y<g.cbY0).length}:null},sim:{foes:LAB_FOES,load:labLoad,duel:labDuel,set(o){PR=o},update,hud,cast:castPlayer},get RUN(){return RUN},get LAB(){return LAB},get screen(){return screen},recognize,shapePts,SPELLS,FOE_DEFS,FOES,YEARS,BOONS,WANDS,POTIONS,MATS,DROPS,tip(){return tipPos()},art(){return !!artOf(S.e.def)},arts(){return Object.keys(FOE_DEFS).filter(k=>artOf(FOE_DEFS[k]))},fx(){return {ready:fxImg.complete&&fxImg.naturalWidth>0,names:Object.keys(FX),playing:S.fx.map(q=>q.k),missing:Object.values(FLY_FX).concat(Object.values(HIT_FX),['flash','heal','block','gust']).filter(k=>!FX[k])}},pix(){return {ready:pixImg.complete&&pixImg.naturalWidth>0,names:PIX.names.length,bg:S.bg,arena:AR.key,cam:AR.cam,all:Object.keys(SHOT_PIC).map(k=>SHOT_PIC[k]).concat(Object.keys(SPELLS),Object.keys(POTIONS),Object.keys(MATS),Object.keys(WANDS).map(k=>'w_'+k),Object.keys(BOONS).map(k=>'b_'+k),Object.values(NODE_PIC),['heart','chest_open']).filter(n=>PIXI[n]==null)}},place(f,a,b){return placeOf(f,!!a,b?{t:'boss'}:null)},pose(){return artPose(S.e)},myWand(){return Object.assign({hudTop},wandGeo())},findWand(id){wandScreen(id,showMap)},plan(){return {ready:inkImg.complete&&inkImg.naturalWidth>0,missing:Object.keys(FOE_DEFS).map(k=>FOE_DEFS[k].art).concat(['n_spell','n_potion','n_dorm','chest']).filter(k=>k&&!INK[k]),w:$('planCv')?$('planCv').width:0,go:document.querySelectorAll('#mapBox .fp.go').length,walked:document.querySelectorAll('#mapBox .fp:not(.go)').length}},get META(){return META},
+window.__qw={get S(){return S},perfect(){return PERFECT},lanternHp,foeDef(k){const d=blankDuel(k).e.def;return {hp:d.hp,par:d.par||0,cdx:d.cdx||1}},homeIcons(){return HOME.g?homeRooms(HOME.g).filter(r=>r.fits).map(r=>r.fig||'crest:'+r.crest):[]},homeHall(){const g=HOME.g;return g?{L:g.hallL,R:g.hallR,spots:HOME.nodes.filter(n=>n.room&&n.y>g.ctY1&&n.y<g.cbY0).length}:null},sim:{foes:LAB_FOES,load:labLoad,duel:labDuel,set(o){PR=o},update,hud,cast:castPlayer},get RUN(){return RUN},get LAB(){return LAB},get screen(){return screen},recognize,shapePts,SPELLS,FOE_DEFS,FOES,YEARS,BOONS,WANDS,POTIONS,MATS,DROPS,tip(){return tipPos()},art(){return !!artOf(S.e.def)},arts(){return Object.keys(FOE_DEFS).filter(k=>artOf(FOE_DEFS[k]))},fx(){return {ready:fxImg.complete&&fxImg.naturalWidth>0,names:Object.keys(FX),playing:S.fx.map(q=>q.k),missing:Object.values(FLY_FX).concat(Object.values(HIT_FX),['flash','heal','block','gust']).filter(k=>!FX[k])}},pix(){return {ready:pixImg.complete&&pixImg.naturalWidth>0,names:PIX.names.length,bg:S.bg,arena:AR.key,cam:AR.cam,all:Object.keys(SHOT_PIC).map(k=>SHOT_PIC[k]).concat(Object.keys(SPELLS),Object.keys(POTIONS),Object.keys(MATS),Object.keys(WANDS).map(k=>'w_'+k),Object.keys(BOONS).map(k=>'b_'+k),Object.values(NODE_PIC),['heart','chest_open']).filter(n=>PIXI[n]==null)}},place(f,a,b){return placeOf(f,!!a,b?{t:'boss'}:null)},pose(){return artPose(S.e)},myWand(){return Object.assign({hudTop},wandGeo())},findWand(id){wandScreen(id,showMap)},plan(){return {ready:inkImg.complete&&inkImg.naturalWidth>0,missing:Object.keys(FOE_DEFS).map(k=>FOE_DEFS[k].art).concat(['n_spell','n_potion','n_dorm','chest']).filter(k=>k&&!INK[k]),w:$('planCv')?$('planCv').width:0,go:document.querySelectorAll('#mapBox .fp.go').length,walked:document.querySelectorAll('#mapBox .fp:not(.go)').length}},get META(){return META},
   setMeta(m){META=Object.assign({passed:0,known:START_KNOWN.slice(),book:START_KNOWN.slice(),master:[],hall:'-'},m);saveMeta();goTitle()},
   open(t,foe,chest){RUN.cur=0;RUN.ambDone[RUN.row]=1;RUN.rows[RUN.row]=[foe?{t,foe,chest:!!chest}:{t}];enterNode(0)},ambush(foe){RUN.amb[RUN.row]=foe;delete RUN.ambDone[RUN.row];showMap()}};
 }

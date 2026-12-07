@@ -51,7 +51,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   ok((await p.textContent('#inName'))==='Pip Marlow'&&(await p.textContent('#inWand')).includes('hazel wand'),'the first duel is Pip, with his own wand');
   ok(await p.evaluate(()=>/Lantern Hall · \+3 health/.test(document.getElementById('inRole').textContent)&&!!document.querySelector('#inRole .crest.lantern')),'a rival\'s intro shows their hall and crest');
   await p.click('#inGo');await fight();
-  ok(await E(()=>Math.abs(__qw.perfect()-0.384)<0.001),'Thorn Hall: the perfect parry window is 20% longer');
+  ok(await E(()=>Math.abs(__qw.perfect()-0.416)<0.001),'Thorn Hall: the perfect parry window is 30% longer');
   ok(await p.locator('#slots .slot').count()===4,'the duel shows the spells of the spellbook');
   await E(()=>{__qw.S.p.hp=__qw.S.p.max=999});
   const tell=await E(()=>{const S=__qw.S,keep=[S.e.st,S.e.spell,S.e.t,S.e.windMax];S.e.st='idle';S.e.spell=null;const rest=__qw.tip().y;
@@ -104,6 +104,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   }
   if(!perfect)console.log('parry tries:',why.join(' / '));
   ok(perfect,'a late circle is a perfect parry');
+  ok(await E(()=>__qw.RUN.stats.thorn>0),'Thorn Hall: a perfect parry stings the rival for 1');
   await E(()=>{__qw.S.p.hp=20;__qw.S.p.max=24});
   await win();await scr('choice');
   ok((await p.textContent('#chT'))==='You pick up'&&await p.locator('#chCards [data-kind=loot]').count()===2&&await p.locator('#chCards [data-kind=spell]').count()===0&&await p.locator('#chCards [data-kind=heart]').count()===0,'a beaten rival leaves only ingredients: no spell and no boost to pick');
@@ -494,8 +495,8 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   { const dp=await (await b.newContext({viewport:{width:1440,height:900}})).newPage();watch(dp);await dp.goto(URL);await dp.waitForTimeout(1500);
     const dh=await dp.evaluate(()=>({hall:__qw.homeHall(),icons:__qw.homeIcons().length,figs:document.querySelectorAll('#homeWalk .inkf').length}));
     ok(dh.hall&&dh.hall.L&&dh.hall.R&&dh.hall.spots>=8&&dh.icons===12&&dh.figs===0,'home on a desktop: the Great Hall has doors and spots on both sides of the card, twelve room icons, no figures '+JSON.stringify(dh));
-    const pk=await dp.evaluate(()=>({pip:__qw.foeDef('pip').hp-__qw.FOE_DEFS.pip.hp,odile:__qw.foeDef('odile').cdx,bram:__qw.foeDef('bram').par,voss:__qw.foeDef('voss').par/__qw.FOE_DEFS.voss.par}));
-    ok(pk.pip===3&&pk.odile===0.9&&Math.abs(pk.bram-0.18)<1e-9&&Math.abs(pk.voss-1.2)<1e-9,'rivals get their hall\'s gift: Lantern +3 health, Tide recharge x0.9, Thorn parries 20% more '+JSON.stringify(pk));
+    const pk=await dp.evaluate(()=>({pip:__qw.foeDef('pip').hp-__qw.FOE_DEFS.pip.hp,odile:__qw.foeDef('odile').cdx,bram:__qw.foeDef('bram').par,voss:__qw.foeDef('voss').par/__qw.FOE_DEFS.voss.par,l5:__qw.lanternHp(5)}));
+    ok(pk.pip===3&&pk.odile===0.9&&Math.abs(pk.bram-0.195)<1e-9&&Math.abs(pk.voss-1.3)<1e-9&&pk.l5===5,'rivals get their hall\'s gift: Lantern +3 health (+5 from Year 5), Tide recharge x0.9, Thorn parries 30% more '+JSON.stringify(pk));
     await dp.close() }
   await m.waitForFunction(()=>document.querySelectorAll('#homeWalk .fp').length>=3,null,{timeout:20000}).catch(()=>{});
   ok(await m.evaluate(()=>document.querySelectorAll('#homeWalk .fp').length>=3),'home: You walk the plan and leave footprints');
@@ -688,7 +689,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   // walk the welcome: Next when it shows, the tide hall, a name, then draw Spark and Parry for real
   const seen={halls:0,sign:0,spark:0,parry:0,bag:0,map:0};
   for(let n=0;n<400;n++){
-    const st=await I.evaluate(()=>{const b=document.getElementById('boot');return {talk:b.classList.contains('talk')&&!b.classList.contains('learn'),gone:b.hidden,ask:b.classList.contains('ask'),learn:b.classList.contains('learn')&&!document.getElementById('ighost').hidden,
+    const st=await I.evaluate(()=>{const b=document.getElementById('boot');return {talk:b.classList.contains('talk')&&!b.classList.contains('learn'),gone:b.hidden,ask:b.classList.contains('ask'),learn:b.classList.contains('learn')&&document.getElementById('ipad').dataset.spell,
       halls:!document.getElementById('ihalls').hidden&&!!document.querySelector('#ihalls .opt'),go:!document.getElementById('isayGo').hidden&&b.classList.contains('talk'),t:document.getElementById('isayT').textContent,
       bag:!!document.querySelector('#igift .bagpic'),map:document.getElementById('imap').classList.contains('on')}});
     if(st.gone)break;
@@ -696,8 +697,8 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
     if(st.halls){seen.halls=await I.evaluate(()=>document.querySelectorAll('#ihalls .opt .crest').length);await I.click('#ihalls .opt[data-hall="tide"]')}
     else if(st.ask){seen.sign=await I.evaluate(()=>document.getElementById('iOk').disabled?1:0);
       await I.mouse.move(120,450);await I.mouse.down();for(let i=0;i<30;i++)await I.mouse.move(120+i*5,450+Math.sin(i/2)*15);await I.mouse.up();await I.click('#iOk')}
-    else if(st.learn&&/^Spark/.test(st.t)){await I.mouse.move(206,520);await I.mouse.down();for(let i=1;i<=12;i++)await I.mouse.move(206,520-i*16);await I.mouse.up();seen.spark=1}
-    else if(st.learn&&/^Parry/.test(st.t)){await I.mouse.move(276,420);await I.mouse.down();for(let i=1;i<=36;i++){const a=i/36*Math.PI*2.1;await I.mouse.move(206+70*Math.cos(a),420+70*Math.sin(a))}await I.mouse.up();seen.parry=1}
+    else if(st.learn==='spark'){await I.mouse.move(206,520);await I.mouse.down();for(let i=1;i<=12;i++)await I.mouse.move(206,520-i*16);await I.mouse.up();seen.spark=1}
+    else if(st.learn==='parry'){await I.mouse.move(276,420);await I.mouse.down();for(let i=1;i<=36;i++){const a=i/36*Math.PI*2.1;await I.mouse.move(206+70*Math.cos(a),420+70*Math.sin(a))}await I.mouse.up();seen.parry=1}
     else if(st.go)await I.click('#isayGo');
     else if(st.talk)await I.click('#isayT').catch(()=>{});
     await I.waitForTimeout(150)}
