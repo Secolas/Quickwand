@@ -173,6 +173,45 @@ He shared two fan charts of wand motions from a famous wizard series. Only the i
   - **Harder strokes for later years:** Year 1 strokes stay one simple line; later years get loops and curls, so drawing well is part of growing, like the boosts. First check each one with `tests/rec.js` against the current 10 (no mix-ups), then give it to a spell.
 - **To build:** the chart page (`#bookMore` or a new tab in the spellbook); a start dot and arrow on each stroke picture; the dashed boxes for spells not learned yet; new strokes in `recognize()` and `art/shapes-ink.png` one at a time, each with its rec test.
 
+## F. Clean characters, one spell list, school halls, a living title (his plan request, 2026-12-07)
+
+Order of work: 1, 2, 3, 4, 5. Each step is shown to him before the next.
+
+### 1. Character review sheet (free, no PixelLab)
+
+- A page that shows every character, every row and every frame side by side, at 2x with a grid: idle, cast (and each creature attack), hurt, sleep, beaten, cheer. Each frame is marked with the wand-tip point the game uses (`tips`), so a spell or a parry circle that starts from the wrong hand shows at once.
+- Built from the sheets in `art/*.png` and `ART` in the game (a script, `art/review.py` or a test-lab tab "Characters"), published as a private page for him to check on his phone.
+- He marks what is wrong (wrong arm, a frame out of style, a pose that makes no sense); the list goes into this section.
+- Seen already in his screenshots (2026-12-07): Prof. Vell's parry circle is drawn at his free hand, away from the staff, because there is no parry pose: the game uses the idle frame and a tip point that does not match the staff.
+
+### 2. Missing poses, then fix the wrong frames (PixelLab, estimate first)
+
+- Rows that do not exist yet and are faked with the idle frame: **parry** (drawing a circle with the wand), **shield** (wand up, holding), **drink** (a potion to the mouth), **healed** (a small glow, standing tall), **dodge** for creatures (a step to the side), **stunned** (dazed, after your counter). Emotions: a short **angry** frame when hit hard, a **smug** one when your spell is parried.
+- Every new row starts from the character's own idle frame as the reference (style anchor, see `docs/art-guide.md`), same palette, same hand holding the wand, same size and ground line. Each frame is checked by eye before it goes in; the wand tip is marked per frame.
+- Cost: about 1 generation per row per character with `animate-with-text`; 20 characters x 6 rows is about 120, plus redoing the wrong frames from step 1. Check the balance first; do the six Year 1 characters (Pip, Bram, Odile, Vell, raider, imp) first and show them.
+
+### 3. Wizards use the same spell list as you
+
+- Students and teachers cast only spells from your list (`SPELLS`), drawn with the same strokes; creatures keep their own attacks (bite, breath, venom and so on).
+- Replacing the wizard-only attacks: Fireball becomes **Ember** (burns you over time), Hail becomes **Frost** (freezes you: no drawing for about 1 s), the sleep curse becomes **Hex** (slows your recharge, goes through Parry), Meteor becomes **Storm** (heavy, Parry blocks half), Twin sparks become **2 Sparks**, the shield stays as **Shield** (a rival-only defence, or give you a Shield spell too), Mirror stays **Mirror**. Healing: teachers may cast **Mend**.
+- Each rival gets a spellbook like yours (`book`) that grows with the year, plus a wand and potions; their boxes under the health bar show the book.
+- What each one does to you needs your effects: frozen (no drawing), slowed (recharge), burning. Re-simulate every year after it.
+
+### 4. School halls (our own, not copied)
+
+- Three halls, each with its own name, colour on the robes' trim and one quality. Students and teachers belong to one; a few special characters (the headmistress, the champions from other schools) wear their own colours. Not Harry Potter's four houses (no lion, snake, badger or eagle, no red-gold, green-silver, yellow-black, blue-bronze pairs) and not a card show's dorms.
+- Draft (names and colours to decide with him):
+  - **Lantern Hall**, amber trim: +3 health.
+  - **Tide Hall**, teal trim: spells recharge 10% sooner.
+  - **Thorn Hall**, plum trim: the perfect parry window is 20% longer.
+- You pick a hall when you start the school (Year 1, or after Reset school). Rivals' robes are recoloured by palette swap from their sprite (no new generation needed if the trim colours are separate in the palette; check per sprite).
+
+### 5. A living title and map
+
+- Title: the walking footsteps come back, but only for "You": one set of steps with your name banner walks between the rooms of the plan, and the rivals stand still in their rooms as now.
+- The rooms on the title show their icons (bed in the Dormitory, book in the Spell Classroom, cauldron in the Potions Cellar, chest in the Vault) at every screen size (now only when a row is at least 88 px tall).
+- Run map: when you pick a room, your "You" marker walks there step by step along the corridor (footprints), then the room opens.
+
 ## C. Later
 
 - Creatures class: a search for a familiar, one kept per run (owl shows the next spell, toad takes a hit, fox boosts fire).
