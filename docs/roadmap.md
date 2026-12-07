@@ -26,7 +26,10 @@ Laz picked these five on 2026-12-05 from the research into other draw-to-cast ga
 
 Suggested build order: 4, 1, 5, 2, 3. The reasons are under each item.
 
-### 1. Finisher (working name: Nova)
+### 1. Finisher · built 2026-12-07 as Disarm, with the clash
+
+- Built (his request, 2026-12-07: "a finisher that needs the meter; if both are full, a beam struggle where whoever taps more wins"): Disarm, a five-point star, known from Year 1 (he: "available when the disarming spell is taught, Year 1"). See CLAUDE.md, Finisher and clash. Not built from the notes below: the per-wand finishers (C) and a new animated effect (the beams are drawn in code). Untested in real play: the meter's fill rates, the damage (5 + year, 1.5x for a clash) and the rivals' tap speeds (students 4.3 a second, teachers 5.6, bosses +1.2, +0.15 a year).
+
 
 **To discuss (2026-12-07):** he likes two kinds and may want both: (A) the focus meter and star below, and (C) a finisher per wand, so ash, willow, oak and the rest each end a duel their own way. Not decided yet; talk it over before building.
 
@@ -172,7 +175,7 @@ He shared two fan charts of wand motions from a famous wizard series. Only the i
 
 - **What the player sees:** a "Wand motions" page in the spellbook. It is a paper chart grouped by year, like the run: each spell you know shows its stroke in ink, with a dot where you start and an arrowhead where you finish, and its name and one line about it under it. Spells you have not learned yet show as a blank, dashed box with "Year 3", so you know there are more to find. Tapping a stroke plays it being drawn, slowly, and you can trace it to practise (the test lab tracer already does this).
 - **Same style everywhere:** the strokes on the chart are the ones on your spell buttons, on the rivals' boxes and in the class where you learn a spell (`art/shapes-ink.png`).
-- **New spells need new strokes.** We have 10 (`SHAPE_IDS`: up, down, side, V, caret, zigzag, L, triangle, circle, spiral). New spells from the roadmap (Finisher, Disarm, Cleanse, Shatter and more) need our own strokes, chosen for how well the recognizer tells them apart, not copied from any chart. Candidates to test: a loop (an "e"), an S, an M, two short lines, a hook (a "J"), a figure eight, a square, a wave. From his third chart (2026-12-07; again only stroke ideas, none of its names or pairings): a row of loops ("eee"), an "m" with curls, a figure eight lying down, a lightning bolt, an X, a check mark ("V" with a long arm), a spiral from the outside in (ours goes the other way), a four-leaf loop, a long wave, a triangle pointing down.
+- **New spells need new strokes.** We have 11 (`SHAPE_IDS`: up, down, side, V, caret, zigzag, L, triangle, circle, spiral, star). New spells from the roadmap (Finisher, Disarm, Cleanse, Shatter and more) need our own strokes, chosen for how well the recognizer tells them apart, not copied from any chart. Candidates to test: a loop (an "e"), an S, an M, two short lines, a hook (a "J"), a figure eight, a square, a wave. From his third chart (2026-12-07; again only stroke ideas, none of its names or pairings): a row of loops ("eee"), an "m" with curls, a figure eight lying down, a lightning bolt, an X, a check mark ("V" with a long arm), a spiral from the outside in (ours goes the other way), a four-leaf loop, a long wave, a triangle pointing down.
   - **Two-stroke shapes** (X, two lines, a cross): the recognizer reads one stroke now. Either accept a second stroke within about 0.4 s, or draw them as one stroke (an X as a "bowtie"). Decide when the first one is needed.
   - **Stroke order on the chart:** shapes with corners get small numbers (1, 2, 3) along the way and a dashed arrow beside each part, so the order and direction are clear.
   - **Harder strokes for later years:** Year 1 strokes stay one simple line; later years get loops and curls, so drawing well is part of growing, like the boosts. First check each one with `tests/rec.js` against the current 10 (no mix-ups), then give it to a spell.

@@ -105,6 +105,23 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   if(!perfect)console.log('parry tries:',why.join(' / '));
   ok(perfect,'a late circle is a perfect parry');
   ok(await E(()=>__qw.RUN.stats.thorn>0),'Thorn Hall: a perfect parry stings the rival for 1');
+  // the finisher: Disarm, drawn as a star with a full meter; a clash when both meters are full
+  await E(()=>{const S=__qw.S;S.e.st='idle';S.e.t=99;S.shots=[];S.pend=[];S.p.fin=50;S.e.fin=0;S.p.sleep=0;S.p.hp=S.p.max=60;S.e.hp=40});
+  await shape('star');ok(await E(()=>!__qw.S.fin),'a star does nothing while the finisher meter is not full');
+  await E(()=>{__qw.S.p.fin=100});const fh=await E(()=>__qw.S.e.hp);await shape('star');
+  ok(await E(()=>!!__qw.S.fin&&__qw.S.fin.by==='me'),'a full meter and a star start the finisher, and the duel stops');
+  await p.waitForFunction(()=>!__qw.S.fin,null,{timeout:5000});
+  const ld=await E(()=>({hp:__qw.S.e.hp,fin:__qw.S.p.fin,st:__qw.S.e.st,ph:__qw.S.phase}));ok(ld.hp===fh-6&&ld.fin===0&&ld.st==='stagger','it lands: 6 damage in Year 1 through anything, the rival is disarmed, the meter empties '+JSON.stringify(ld)+' from '+fh);
+  await E(()=>{const S=__qw.S;S.e.st='idle';S.e.t=99;S.e.hp=Math.max(S.e.hp,15);S.p.fin=100;S.e.fin=100;window._r=Math.random;Math.random=()=>0.1});await shape('star');
+  await p.waitForFunction(()=>__qw.S.fin&&__qw.S.fin.ph==='clash',null,{timeout:5000});await E(()=>{Math.random=window._r});
+  for(let i=0;i<150;i++){if(!(await E(()=>!!__qw.S.fin&&__qw.S.fin.ph==='clash')))break;await p.mouse.click(206,300)}
+  await p.waitForFunction(()=>!__qw.S.fin,null,{timeout:5000});
+  const cl=await E(()=>({st:__qw.RUN.stats,p:__qw.S.p.fin,e:__qw.S.e.fin}));
+  ok(cl.st.clash===1&&cl.st.finHit===2&&cl.p===0&&cl.e===0,'both meters full: the rival answers, the beams clash, fast tapping wins and both meters empty '+JSON.stringify(cl));
+  await E(()=>{const S=__qw.S;S.e.st='idle';S.e.t=0;S.p.fin=0;S.e.fin=100});await p.waitForFunction(()=>__qw.S.fin&&__qw.S.fin.by==='foe',null,{timeout:8000});
+  const ph0=await E(()=>__qw.S.p.hp);await p.waitForFunction(()=>!__qw.S.fin,null,{timeout:5000});
+  ok(await E(h=>__qw.S.p.hp===h-6&&__qw.S.p.zz==='Disarmed',ph0),'a rival with a full meter uses its finisher; with yours empty you can not answer and are disarmed');
+  await E(()=>{__qw.S.p.sleep=0});
   await E(()=>{__qw.S.p.hp=20;__qw.S.p.max=24});
   await win();await scr('choice');
   ok((await p.textContent('#chT'))==='You pick up'&&await p.locator('#chCards [data-kind=loot]').count()===2&&await p.locator('#chCards [data-kind=spell]').count()===0&&await p.locator('#chCards [data-kind=heart]').count()===0,'a beaten rival leaves only ingredients: no spell and no boost to pick');

@@ -92,11 +92,19 @@ Everything uses the map's look. Colours (CSS variables in `:root`): a near-black
 
 One layout for both. The duel canvas fills the window; the bars (`.in`) are centred at most 720 px wide. From 900 px wide the map shows the boxes and the spellbook with descriptions beside it (`.side`, `#bookMore`), choice cards sit in a row, and the arena draws four columns. Mouse draws spells; keys: Space = hold to use a potion, 1 2 3 = pick a potion, Esc or P = pause. Leaving the tab pauses a duel.
 
-### Spells (10 shapes, a spellbook of up to 4)
+### Spells (10 shapes plus the finisher's star, a spellbook of up to 4)
 
 `recognize()` (between `// REC-START` and `// REC-END`) is rule-based, one stroke, and returns a shape id; either drawing direction works. A straight line is `up`, `down` or `side` by its angle. More than 1.5 turns is `spiral`. A closed loop is `tri` with 2 or more sharp corners, else `circle` (a circle that overshoots its start still counts). One sharp corner (or a rounded U) is `v` when the corner is lowest and `caret` when highest. 2 to 6 corners is `zig`. One corner near a right angle with one arm upright and one level is `ell` (an L, any way round).
 
 `SPELLS` (shape, cooldown): Spark (up, 1.1 s, 2 damage, stops a charge once: see Brace), Parry (circle, 1.3 s, shield for `SHIELD` 0.7 s; cast within `PERFECT` 0.32 s of the hit it sends the spell back at its own strength, a heavy blow only stopped), Frost (v, 7 s, freezes 2.2 s), Storm (zig, 6 s, 6 damage, breaks a shield), Ember (caret, 5 s, 1 + 4 burn ticks), Gust (side, 6 s, removes every enemy spell in the air, curses too), Hex (spiral, 9 s, he and his spells are slower for 5 s), Mirror (tri, 10 s, for 3 s reflects the next spell, even a curse), Mend (down, 10 s, heals 3), Unlock (ell, 4 s, opens chests on the map; in a duel it opens the opponent's Shield or Mirror, no damage). `START_KNOWN` = Spark, Parry. A drawn shape casts the spell in `RUN.book` with that shape, else "Not in your spellbook". `shapePts(id)` is the one source for the guide drawings, icons and tests.
+
+### Finisher and clash (built 2026-12-07, his request)
+
+- **Disarm** is the finisher (`FINISHER`, not in `SPELLS`, takes no spellbook place, known from Year 1). Drawn as a five-point star (`star`, the 11th shape: `recognize()` reads a closed stroke with 4 or more sharp corners and more than 8 radians of turning as a star, checked before the spiral; icon `art/raw/shapes/star_3.png` made like the other strokes by `art/items.py shapes star`, 1 generation; `items.py build` and `plan.shapes_ink()` rebuilt `art/shapes.png` and `art/shapes-ink.png`, now 11 cells, so `.sh` uses `background-size:1100%`).
+- **Meters** `S.p.fin` / `S.e.fin` (0-100, shown as the second bar under each health bar, `#pFin`, `#eFin`; creatures have none: `canFin(def)` = has a wand). `finGain()`: 7 a point of damage dealt, 3 a point taken, 12 a perfect parry (yours) or a parry (theirs). No drain. A rival's meter does not fill in the guided first duel. The first time yours fills, the star guide shows (`META.finSeen`).
+- **`S.fin`** stops the duel (`update()` calls only `finTick()`): `call` 1 s (DISARM! and a glow at the caster's wand) → if the other side's meter is full it may answer (rivals: students 75%, teachers and bosses always; you: tap within 1.4 s, `answer`) → `clash` (two beams meet at `pos`, each of your taps +0.035, the rival taps at `finRate()`: students 4.3 a second, teachers 5.6, bosses +1.2, +0.15 a year; ends at either end or after 4 s, the side past the middle wins) → `land` (a beam, then `finDmg()` = 5 + year damage, 1.5x after a clash, through any parry, shield or mirror; the loser is disarmed for 2 s: rival `stagger`, you `sleep` with `zz` 'Disarmed'). A clash empties both meters. Taps: anywhere on the arena, or Space.
+- **Rivals** (`foeWantsFin()`): students fire soon after theirs fills; teachers and bosses keep it to answer yours, and fire when yours is not full or after 6 s.
+- Stats: `RUN.stats.fin` (yours started), `finHit` (yours landed), `clash`. Drawn by `drawFin()` / `beam()` in code, no PixelLab art.
 
 ### The run (`newRun()`, `RUN`)
 

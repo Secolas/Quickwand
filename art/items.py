@@ -99,6 +99,7 @@ SH={'up':[[.5,.9],[.5,.1]],'down':[[.5,.1],[.5,.9]],'side':[[.1,.5],[.9,.5]],'v'
  'zig':[[.08,.25],[.36,.8],[.64,.25],[.92,.8]],'ell':[[.25,.1],[.25,.85],[.85,.85]],'tri':[[.5,.1],[.9,.85],[.1,.85],[.5,.1]]}
 import math
 SH['circle']=[[.5+.4*math.sin(a/16*2*math.pi),.5-.4*math.cos(a/16*2*math.pi)] for a in range(17)]
+SH['star']=[[.2,.9],[.5,.08],[.8,.9],[.08,.38],[.92,.38],[.2,.9]]
 SH['spiral']=[[.5+(.06+.36*a/40)*math.cos(a/40*4*math.pi),.5+(.06+.36*a/40)*math.sin(a/40*4*math.pi)] for a in range(41)]
 os.makedirs(os.path.join(RAW,'items'),exist_ok=True);os.makedirs(os.path.join(RAW,'shapes'),exist_ok=True);os.makedirs(os.path.join(RAW,'bg'),exist_ok=True)
 def pixen(desc,w,h,seed,nobg=True,detail='low detail'):
@@ -152,7 +153,7 @@ def build():
         at.alpha_composite(a,((i%cols)*48+(48-a.width)//2,(i//cols)*48+(48-a.height)//2))
     at.quantize(255,method=Image.Quantize.FASTOCTREE,dither=Image.Dither.NONE).save(os.path.join(HERE,'items.png'),optimize=True)
     # the strokes, in the order SHAPE_IDS has in index.html
-    order=['up','down','side','v','caret','zig','ell','tri','circle','spiral'];sh=Image.new('RGBA',(64*len(order),64),(0,0,0,0))
+    order=['up','down','side','v','caret','zig','ell','tri','circle','spiral','star'];sh=Image.new('RGBA',(64*len(order),64),(0,0,0,0))
     for i,n in enumerate(order):sh.alpha_composite(Image.open(os.path.join(RAW,'shapes','%s_%d.png'%(n,P.get('shapes',{}).get(n,3)))).convert('RGBA'),(i*64,0))
     sh.quantize(63,method=Image.Quantize.FASTOCTREE,dither=Image.Dither.NONE).save(os.path.join(HERE,'shapes.png'),optimize=True)
     os.makedirs(os.path.join(HERE,'bg'),exist_ok=True)

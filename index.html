@@ -40,7 +40,7 @@ p{margin:0;color:var(--cream2)}
 .bar i{display:block;height:100%;width:100%;background:var(--cream);transition:width .2s}
 /* your health bar when you are hit (his request, 2026-12-07): the lost part shows red and drains, the bar flashes */
 .me .bar{position:relative}
-.pmeter{height:4px;margin-top:4px;background:var(--slate);box-shadow:0 0 0 2px var(--blk)}.pmeter i{display:block;height:100%;width:0;background:#f0d9a0}.pmeter.full i{background:#fff1a8;animation:ctr .5s infinite alternate}
+.pmeter{height:4px;margin-top:4px;background:var(--slate);box-shadow:0 0 0 2px var(--blk)}.fmeter{height:4px;margin-top:5px;background:var(--slate);box-shadow:0 0 0 2px var(--blk)}.fmeter i{display:block;height:100%;width:0;background:#e0a040;transition:width .2s}.fmeter.foe i{background:#d86a6a}.fmeter.full i{background:#fff1a8;animation:ctr .5s infinite alternate}.fmeter.foe.full i{background:#ff9a9a}.pmeter i{display:block;height:100%;width:0;background:#f0d9a0}.pmeter.full i{background:#fff1a8;animation:ctr .5s infinite alternate}
 .me .bar b{position:absolute;top:0;height:100%;width:0;background:#d85a5a}
 .me .bar.hurt{animation:barHit .45s ease-out}
 .me.hurt #pTxt{color:#ff8a8a}
@@ -118,7 +118,7 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
 .opt svg{width:36px;height:36px;flex:none;color:var(--ink)}
 .px{--s:32px;display:block;flex:none;width:var(--s);height:var(--s);background:url(art/items.png) no-repeat;image-rendering:pixelated;background-size:calc(var(--s)*12) calc(var(--s)*var(--pr)*1.5);background-position:calc(var(--s)*(-1.5*var(--c) - .25)) calc(var(--s)*(-1.5*var(--r) - .25))}
 .px.big{--s:48px;background-size:calc(var(--s)*8) calc(var(--s)*var(--pr));background-position:calc(var(--s)*-1*var(--c)) calc(var(--s)*-1*var(--r))}
-.sh{display:block;flex:none;width:32px;height:32px;background:url(art/shapes-ink.png) no-repeat;image-rendering:pixelated;background-size:1000% 100%;background-position:calc(var(--c)*-32px) 0}
+.sh{display:block;flex:none;width:32px;height:32px;background:url(art/shapes-ink.png) no-repeat;image-rendering:pixelated;background-size:1100% 100%;background-position:calc(var(--c)*-32px) 0}
 .duo{display:flex;align-items:center;gap:4px;flex:none}
 .chips{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
 .chips span{display:inline-flex;align-items:center;gap:4px}
@@ -461,7 +461,7 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
   <div id="hud" hidden>
     <header class="top"><div class="in">
       <div class="row"><span class="name" id="eName"></span><span class="row" style="align-items:center"><span class="small" id="eTxt"></span><button id="pauseBtn" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button></span></div>
-      <div class="bar"><i id="eHp"></i></div>
+      <div class="bar"><i id="eHp"></i></div><div class="fmeter foe" id="eFinBox" title="Finisher meter"><i id="eFin"></i></div>
       <div class="esp" id="eSp" aria-label="Rival spells"></div>
       <div class="small" id="eFx"></div>
     </div></header>
@@ -469,7 +469,7 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
     <footer class="bot"><div class="in">
       <div class="slots" id="slots"></div>
       <div class="row2">
-        <div class="me"><div class="row"><span class="small" id="pName">You</span><span class="small" id="pTxt"></span></div><div class="bar"><i id="pHp"></i><b id="pLoss"></b></div><div class="pmeter" title="Parry meter"><i id="pMeter"></i></div></div>
+        <div class="me"><div class="row"><span class="small" id="pName">You</span><span class="small" id="pTxt"></span></div><div class="bar"><i id="pHp"></i><b id="pLoss"></b></div><div class="pmeter" title="Parry meter"><i id="pMeter"></i></div><div class="fmeter" title="Finisher meter"><i id="pFin"></i></div></div>
         <div class="pots" id="pots"></div>
       </div>
       <div class="small" id="keyHint">Hold the mouse button and draw · point at a spell to see its shape · Space drink · 1 2 3 potions · Esc pause · F full screen</div>
@@ -513,6 +513,7 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
       <ul class="tips">
         <li>Draw a spell's shape anywhere on the screen to cast it. Tap a spell button to see its shape.</li>
         <li>Watch your rival's wand: it goes up while a spell is charging and snaps forward when the spell leaves.</li>
+        <li>Finisher: the second bar under your health fills as you hit, get hit and parry perfectly. Full: draw a star for Disarm, big damage through any block. If the rival's bar is full too they can answer, and the beams clash: tap as fast as you can. Their finisher works the same way, and you can answer it.</li>
         <li>Parry to block a spell. Block just before it lands for a perfect block: flick Spark at once to counter, which stuns the rival for 1.5 seconds but does no damage. Parry is ready again and the parry meter under your health fills; full, the next perfect parry bounces the spell back. It drains slowly, faster when you are hit, and a counter empties it: stun now, or save up for the bounce. Watch for spells that stop in mid-air. Parry only, and your rival reads you: after three parries in a row its next attack is a curse, a heavy blow or a wide volley. Attack to keep it guessing.</li>
         <li>Most rivals carry a healing potion and drink it when badly hurt. Hit them while they drink and it spills.</li>
         <li>Spark your rival while they are charging to stop the spell. They brace after that: Spark will not stop their next spell, so parry it.</li>
@@ -680,7 +681,7 @@ function resample(pts,n){
   while(out.length<n)out.push({x:pts[pts.length-1].x,y:pts[pts.length-1].y});
   return out;
 }
-// Returns {k: shape id} with k one of up, down, side, circle, tri, spiral, v, caret, zig, ell; or {k:null, why}.
+// Returns {k: shape id} with k one of up, down, side, circle, tri, spiral, v, caret, zig, ell, star; or {k:null, why}.
 function recognize(raw){
   if(raw.length<2)return {k:null,why:'tap'};
   let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const p of raw){x0=Math.min(x0,p.x);y0=Math.min(y0,p.y);x1=Math.max(x1,p.x);y1=Math.max(y1,p.y)}
@@ -695,11 +696,14 @@ function recognize(raw){
   const hd=[];for(let i=0;i<N-1;i++)hd.push(Math.atan2(R[i+1].y-R[i].y,R[i+1].x-R[i].x));
   let turn=0;for(let i=1;i<hd.length;i++)turn+=angDiff(hd[i],hd[i-1]);
   const at=Math.abs(turn);
-  if(at>9.4)return {k:'spiral'};
   const sharp=[];for(let i=3;i<N-3;i++){const a1=Math.atan2(R[i].y-R[i-3].y,R[i].x-R[i-3].x),a2=Math.atan2(R[i+3].y-R[i].y,R[i+3].x-R[i].x);sharp[i]=Math.abs(angDiff(a2,a1))}
   const peaks=[];for(let i=3;i<N-3;i++){const v=sharp[i];if(v>1.6&&v>=(sharp[i-1]||0)&&v>=(sharp[i+1]||0)){
     const last=peaks[peaks.length-1];if(last!==undefined&&i-last<5){if(v>sharp[last])peaks[peaks.length-1]=i}else peaks.push(i)}}
   let closed=chord<0.45*size;
+  // a five-point star (the finisher, 2026-12-07): it comes back to its start through four sharp points on the way; checked before
+  // the spiral, which turns as much but smoothly
+  if(closed&&peaks.length>=4&&at>8)return {k:'star'};
+  if(at>9.4)return {k:'spiral'};
   if(!closed&&at>5.5){for(let i=0;i<N/3;i++)if(dist(R[i],b)<0.3*size||dist(R[N-1-i],a)<0.3*size){closed=true;break}}
   if(closed){
     if(peaks.length>=2&&at>3.2)return {k:'tri'};
@@ -724,7 +728,7 @@ function shapePts(id){
   if(id==='spiral'){const o=[];for(let i=0;i<=60;i++){const t=i/60,a=t*TAU*2.25,r=0.05+t*0.39;o.push([0.5+Math.cos(a)*r,0.5+Math.sin(a)*r])}return o}
   return {up:[[.5,.92],[.5,.08]],down:[[.5,.08],[.5,.92]],side:[[.08,.5],[.92,.5]],
     v:[[.12,.15],[.5,.88],[.88,.15]],caret:[[.12,.85],[.5,.12],[.88,.85]],
-    zig:[[.08,.25],[.36,.8],[.64,.25],[.92,.8]],ell:[[.25,.1],[.25,.85],[.85,.85]],tri:[[.5,.1],[.9,.85],[.1,.85],[.5,.1]]}[id];
+    zig:[[.08,.25],[.36,.8],[.64,.25],[.92,.8]],ell:[[.25,.1],[.25,.85],[.85,.85]],tri:[[.5,.1],[.9,.85],[.1,.85],[.5,.1]],star:[[.2,.9],[.5,.08],[.8,.9],[.08,.38],[.92,.38],[.2,.9]]}[id];
 }
 // the same stroke as ~40 evenly spaced points, so it can be drawn bit by bit (a rival drawing its spell)
 const DENSE={};function densePts(id){if(DENSE[id])return DENSE[id];const P=shapePts(id),L=[0];for(let i=1;i<P.length;i++)L.push(L[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));
@@ -739,7 +743,7 @@ const PIXI={};PIX.names.forEach((n,i)=>PIXI[n]=i);
 const pixImg=new Image();pixImg.src='art/items.png';
 document.documentElement.style.setProperty('--pr',PIX.rows);
 const pic=n=>{const i=PIXI[n];return '<em class="px'+(PIX.big.includes(n)?' big':'')+'" style="--c:'+i%PIX.cols+';--r:'+Math.floor(i/PIX.cols)+'"></em>'};
-const SHAPE_IDS=['up','down','side','v','caret','zig','ell','tri','circle','spiral'];
+const SHAPE_IDS=['up','down','side','v','caret','zig','ell','tri','circle','spiral','star'];
 const shapePic=id=>'<em class="sh" style="--c:'+SHAPE_IDS.indexOf(id)+'"></em>';
 const duo=id=>'<em class="duo">'+shapePic(SPELLS[id].shape)+'</em>';   // a spell is shown as the stroke that casts it (its picture was removed at his request, 2026-12-05)
 function drawPic(c,n,x,y,size,rot,flip){
@@ -2016,8 +2020,8 @@ function blankDuel(foe,up){
   const d=Object.assign({},FOE_DEFS[foe]);if(up&&up!==1){d.hp=Math.round(d.hp*up);d.speed=d.speed*(1+(up-1)*0.25)}
   const hl=FOE_HALL[foe];if(hl==='lantern')d.hp+=lanternHp(RUN?RUN.year:1);if(hl==='tide')d.cdx=0.9;if(hl==='thorn')d.par=(d.par||0.15)*1.3;
   return {phase:'idle',foe,clock:0,count:0,paused:false,
-    p:{hp:RUN?RUN.hp:24,max:RUN?RUN.maxHp:24,shieldAt:-9,wardUntil:-9,sleep:0,poison:0,poisonT:0,quick:0,bark:0,burn:0,burnT:0,hex:0},
-    e:{def:d,hp:d.hp,cds:{},pots:(d.pots||[]).slice(),read:0,bark:0,quick:0,st:'idle',t:1.2,spell:null,windMax:1,flash:0,guard:0,frozen:0,asleep:false,slow:0,burn:0,burnT:0,flick:0,brace:false},
+    p:{hp:RUN?RUN.hp:24,max:RUN?RUN.maxHp:24,fin:0,shieldAt:-9,wardUntil:-9,sleep:0,poison:0,poisonT:0,quick:0,bark:0,burn:0,burnT:0,hex:0},
+    e:{def:d,hp:d.hp,fin:0,cds:{},pots:(d.pots||[]).slice(),read:0,bark:0,quick:0,st:'idle',t:1.2,spell:null,windMax:1,flash:0,guard:0,frozen:0,asleep:false,slow:0,burn:0,burnT:0,flick:0,brace:false},
     shots:[],pend:[],parts:[],fx:[],floats:[],lane:[],said:[],cds:{},stroke:null,trail:null,ghost:null,shake:0,red:0,gust:0,drink:null,recent:[],cast:0,castCol:'#f0d9a0'};
 }
 S=blankDuel('vell');S.noFoe=1;S.bg='hall';
@@ -2138,6 +2142,7 @@ function enemyAI(dt){
     else F.volley.forEach((dx,i)=>{if(i===0)launchFoe(k,dx);else S.pend.push({at:S.clock+i*gap,k,dx})});
     e.st='idle';e.spell=null;e.brace=false;e.flick=0.22;e.t=(F.quick?0.5+Math.random()*0.4:0.9+Math.random()*0.9)/sp/(p2?1.15:1);return}
   if(e.st==='idle'&&e.t<=0){
+    if(foeWantsFin()){startFin('foe');e.t=1.2;return}
     S.recent=S.recent.filter(t=>S.clock-t<2.2);const tbl=p2?d.p2:d.p1;
     // a rival badly hurt drinks a healing potion (his idea, 2026-12-06: "rivals can use potions"); a hit while drinking spills it
     const want=e.pots.find(k=>POT_WANT[k](e,d));if(want&&Math.random()<0.7){e.st='drink';e.drinkK=want;e.t=e.drinkMax=1.3;e.spell=null;return}
@@ -2213,14 +2218,14 @@ function hitMe(s){
     if(since<=PERFECT){S.e.read=(S.e.read||0)+1;RUN.stats.perfect++;S.p.riposte=S.clock+COUNTER_WIN;S.cds.parry=0;
       if(p.meter>=100){p.meter=0;RUN.stats.bounce=(RUN.stats.bounce||0)+1;S.shots.push({own:'me',k:'reflect',t:0,travel:0.4,dmg:Math.min(BOUNCE_MAX,Math.max(1,s.dmg||1)),col:s.col,core:s.core,bounce:1});float('Bounce!',imp.x,imp.y-125,'#fff1a8',22)}
       else{p.meter=Math.min(100,(p.meter||0)+METER.gain);p.meterAt=S.clock;float(p.meter>=100?'Perfect! Meter full':'Perfect block! Counter!',imp.x,imp.y-125,'#f0d9a0',20)}
-      sfx.perfect();burst(imp.x,imp.y-60,'#f0d9a0',7);fx('block',imp.x,imp.y-60,100,false,0.7);if(hallIs('thorn')&&S.e.hp>0){RUN.stats.thorn=(RUN.stats.thorn||0)+1;hurtFoe(1,'#d06a8a')}return}
+      finGain('p',FIN.par);sfx.perfect();burst(imp.x,imp.y-60,'#f0d9a0',7);fx('block',imp.x,imp.y-60,100,false,0.7);if(hallIs('thorn')&&S.e.hp>0){RUN.stats.thorn=(RUN.stats.thorn||0)+1;hurtFoe(1,'#d06a8a')}return}
     p.meter=Math.max(0,(p.meter||0)-METER.block);
     if(!s.heavy){S.e.read=(S.e.read||0)+1;float('Blocked',imp.x,imp.y-125,'#f4ead2',18);sfx.parry();burst(imp.x,imp.y-60,'#c9c6d6',4,140);fx('block',imp.x,imp.y-60,80,false,0.55);return}
     dmg=Math.ceil(dmg/2);float('Too heavy! Half blocked',imp.x,imp.y-90,'#f4ead2',16);
   }
   p.meter=Math.max(0,(p.meter||0)-METER.hit);if(p.bark>0)dmg=Math.ceil(dmg/2);
   if(since<SHIELD&&(s.curse||s.hex))float(s.thru||'Curses go through parry!',imp.x,imp.y-90,'#b07cff',16);
-  if(dmg>0){hurtBar(p.hp,dmg);p.hp=Math.max(0,p.hp-dmg);S.shake=0.12;S.red=0.22;sfx.hit();buzz(dmg>=4?120:60);float('-'+dmg,imp.x,imp.y-120,'#ff8a8a',24)}
+  if(dmg>0){hurtBar(p.hp,dmg);p.hp=Math.max(0,p.hp-dmg);finGain('e',dmg*FIN.deal);finGain('p',dmg*FIN.take);S.shake=0.12;S.red=0.22;sfx.hit();buzz(dmg>=4?120:60);float('-'+dmg,imp.x,imp.y-120,'#ff8a8a',24)}
   burst(imp.x,imp.y-60,s.col,6,150);fx(HIT_FX[s.k]||'spark_hit',imp.x+(s.dx||0)*Math.min(W,720),imp.y-60,96,false,0.6);   // kept small and above the drawing area, like the parry (his note: the battle has to stay clean)
   if(s.poison&&p.hp>0){p.poison=s.poison;p.poisonT=1;float('Poisoned',W/2,H*0.6,'#8fe07a',24)}
   if(s.curse){p.sleep=s.curse;p.zz=s.zz||'Zzz';S.stroke=null;float(s.word||'Asleep',W/2,H*0.6,'#b07cff',26)}
@@ -2231,7 +2236,7 @@ function hitMe(s){
   if(p.hp<=0)endDuel(false);
 }
 function hurtFoe(n,col){const e=S.e,f=foePos(),cx=f.x+f.w/2,cy=f.y+f.h*0.45;if(n<=0)return;if(e.bark>0&&n>1)n=Math.ceil(n/2);
-  e.hp=Math.max(0,e.hp-n);e.flash=0.18;sparkle(cx,cy,col,Math.min(12,5+n));float('-'+n,cx+40+Math.random()*20,cy,'#f4ead2',24);tone(300,0.15,'square',0.08,150);
+  e.hp=Math.max(0,e.hp-n);finGain('p',n*FIN.deal);finGain('e',n*FIN.take);e.flash=0.18;sparkle(cx,cy,col,Math.min(12,5+n));float('-'+n,cx+40+Math.random()*20,cy,'#f4ead2',24);tone(300,0.15,'square',0.08,150);
   if(e.hp<=0)endDuel(true)}
 function hitFoe(s){
   const e=S.e,f=foePos(),cx=f.x+f.w/2,cy=f.y+f.h*0.45;let dmg=s.dmg;
@@ -2239,7 +2244,7 @@ function hitFoe(s){
   if(e.st==='parry'&&PARRYABLE(s)&&e.parT<e.parDraw){e.st='idle';e.t=0.5;float('Too slow',cx,f.y-10,'#c2ab84',20)}
   else if(e.st==='parry'&&PARRYABLE(s)){e.st='idle';e.t=0.5;const tp=tipPos(1);
     // rivals' parries only block (his rule, 2026-12-07); sending spells back is Mirror's job
-    float('Parried',cx,f.y-10,'#c2ab84',20);burst(tp.x,tp.y,'#c9c6d6',8,140);fx('block',tp.x,tp.y,f.h*0.8,false,0.55);sfx.parry();return}
+    finGain('e',FIN.par);float('Parried',cx,f.y-10,'#c2ab84',20);burst(tp.x,tp.y,'#c9c6d6',8,140);fx('block',tp.x,tp.y,f.h*0.8,false,0.55);sfx.parry();return}
   if(e.st==='drink'){e.st='idle';e.t=0.5;e.pots.splice(e.pots.indexOf(e.drinkK),1);e.spilt=(e.spilt||0)+1;float('Spilled!',cx,f.y-10,'#f0a0b8',24);burst(cx,cy,'#b0506a',12,170)}
   if(e.st==='guard'){
     if(s.k==='storm'){e.st='idle';e.t=0.8;e.guard=0;float('Shield broken!',cx,f.y-10,'#fff1a8',22);dmg=Math.ceil(dmg/2)}
@@ -2262,9 +2267,65 @@ function hitFoe(s){
   hurtFoe(dmg,s.col);   // no big hit effect on the rival (his note: it hid the next spell); hurtFoe twinkles a few sparkles
 }
 
+// Finisher and clash (his request, 2026-12-07: "a finisher that needs a full meter; if the rival's is full too they can answer
+// and both beams meet, whoever taps faster wins, like the famous beam struggles"). Disarm is the finisher, known from Year 1.
+// The meter under each health bar fills as you deal damage (7 a point), take it (3 a point) or parry perfectly (12); it does
+// not drain. Full: draw a star. Time stops (S.fin): if the rival's meter is full too it may answer and the beams clash, else
+// it lands: 5 + year damage through any parry or shield, and the rival is disarmed (can not cast) for 2 s. A rival's finisher
+// works the same way: with your meter full you get a moment to tap and answer. In a clash every tap pushes the meeting point;
+// the rival taps at its own speed (students slower, teachers and bosses faster). Win: 1.5x the damage. Both meters empty.
+const FIN={deal:7,take:3,par:12,call:1.0,answer:1.4,clash:4,push:0.035,disarm:2};
+const FINISHER={name:'Disarm',shape:'star',how:'Star',col:'#fff1a8'};
+const canFin=d=>!!(d&&d.wand);
+const finDmg=()=>5+(RUN?RUN.year:1);
+const finBoss=()=>{const nd=RUN&&RUN.rows&&RUN.rows[RUN.row]&&RUN.rows[RUN.row][RUN.cur];return !!(nd&&nd.t==='boss')};
+const finRate=()=>(foeRank(S.e.def)==='student'?4.3:5.6)+(finBoss()?1.2:0)+(RUN?RUN.year*0.15:0);
+function finGain(side,n){if(!S||S.fin||S.phase!=='fight'||!(n>0))return;const o=side==='p'?S.p:S.e;if(side==='e'&&(!canFin(S.e.def)||S.tut))return;
+  const was=o.fin||0;o.fin=Math.min(100,was+n);if(was>=100||o.fin<100)return;
+  if(side==='p'){say('Finisher ready: draw a star','#fff1a8');sfx.perfect();if(!META.finSeen){META.finSeen=1;saveMeta();S.ghost={k:'fin',t:3}}}
+  else{S.e.finAt=S.clock;say((S.e.def.short||S.e.def.name)+'\'s finisher is ready','#ff9a9a')}}
+// students fire as soon as they can; teachers and bosses keep theirs to answer yours, unless yours is not full or 6 s pass
+function foeWantsFin(){const e=S.e;if(S.fin||S.tut||!canFin(e.def)||(e.fin||0)<100)return false;
+  if(foeRank(e.def)==='student'&&!finBoss())return Math.random()<0.6;return (S.p.fin||0)<100||S.clock-(e.finAt||0)>6}
+function startFin(by){const me=by==='me';(me?S.p:S.e).fin=0;S.stroke=null;S.fin={by,ph:'call',t:0,pos:0.5,taps:0,ftaps:0,acc:0};
+  RUN.stats.fin=(RUN.stats.fin||0)+(me?1:0);sfx.charge();buzz(30)}
+function clashStart(){const F=S.fin;F.ph='clash';F.t=0;F.pos=0.5;F.acc=0;RUN.stats.clash=(RUN.stats.clash||0)+1;sfx.perfect();buzz(60)}
+function finTap(){const F=S.fin;if(!F)return;
+  if(F.ph==='answer'){S.p.fin=0;clashStart();return}
+  if(F.ph==='clash'){F.taps++;F.pos=Math.min(1,F.pos+FIN.push);buzz(8);if(F.taps%3===0)tone(500+F.pos*300,0.05,'square',0.04)}}
+function finLand(win,clash){const F=S.fin;F.ph='land';F.t=0;F.win=win;F.big=!!clash}
+function finTick(dt){const F=S.fin;F.t+=dt;
+  if(F.ph==='call'&&F.t>=FIN.call){
+    if(F.by==='me'){if((S.e.fin||0)>=100&&canFin(S.e.def)&&Math.random()<(foeRank(S.e.def)==='student'&&!finBoss()?0.75:1)){S.e.fin=0;clashStart()}else finLand('me')}
+    else if((S.p.fin||0)>=100){F.ph='answer';F.t=0}else finLand('foe')}
+  else if(F.ph==='answer'&&F.t>=FIN.answer)finLand('foe');
+  else if(F.ph==='clash'){F.acc+=dt*finRate()*(0.8+Math.random()*0.4);while(F.acc>=1){F.acc--;F.ftaps++;F.pos=Math.max(0,F.pos-FIN.push)}
+    if(F.pos<=0.06||F.pos>=0.94||F.t>=FIN.clash){if(Math.abs(F.pos-0.5)<0.02){say('Even! Both beams fade','#f4ead2');S.fin=null;return}finLand(F.pos>0.5?'me':'foe',true)}}
+  else if(F.ph==='land'&&F.t>=0.45){const n=Math.round(finDmg()*(F.big?1.5:1)),e=S.e;
+    if(F.win==='me'){RUN.stats.finHit=(RUN.stats.finHit||0)+1;hurtFoe(n,FINISHER.col);if(e.hp>0){e.st='stagger';e.t=FIN.disarm;e.spell=null;e.brace=false;const f=foePos();float('Disarmed!',f.x+f.w/2,f.y-10,'#fff1a8',24)}}
+    else{const p=S.p;hurtBar(p.hp,n);p.hp=Math.max(0,p.hp-n);S.shake=0.25;S.red=0.3;sfx.hit();buzz(140);const im=impact();float('-'+n,im.x,im.y-120,'#ff8a8a',26);
+      if(p.hp>0){p.sleep=Math.max(p.sleep||0,FIN.disarm);p.zz='Disarmed';say('Disarmed! Your wand flew','#ff9a9a')}}
+    if(F.big){S.p.fin=0;S.e.fin=0}
+    S.fin=null;if(S.p.hp<=0)endDuel(false)}}
+function beam(a,b,col,w,al){ctx.save();ctx.lineCap='round';ctx.strokeStyle=col;ctx.globalAlpha=al*0.3;ctx.lineWidth=w*3;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+  ctx.globalAlpha=al;ctx.lineWidth=w;ctx.stroke();ctx.strokeStyle='#ffffff';ctx.lineWidth=Math.max(2,w*0.35);ctx.stroke();ctx.restore()}
+function drawFin(){const F=S&&S.fin;if(!F)return;const A=meOrigin(),B=tipPos(1),me=F.by==='me',big=t=>{ctx.font="700 "+t[1]+"px 'QW Digits','Pixelify Sans',sans-serif";ctx.textAlign='center';ctx.lineWidth=6;ctx.strokeStyle='#140d08';ctx.strokeText(noLig(t[0]),W/2,t[2]);ctx.fillStyle=t[3];ctx.fillText(noLig(t[0]),W/2,t[2])};
+  ctx.fillStyle='rgba(10,6,3,'+(F.ph==='clash'?0.35:0.25)+')';ctx.fillRect(0,0,W,H);
+  if(F.ph==='call'||F.ph==='answer'){const c=me?A:B,k=Math.min(1,F.t/FIN.call);glow(c.x,c.y,8+k*16,me?FINISHER.col:'#ff9a9a','#ffffff');big(['DISARM!',44,H*0.5,me?FINISHER.col:'#ff9a9a'])}
+  if(F.ph==='answer'){const pulse=1+0.08*Math.sin(F.t*18);ctx.save();ctx.translate(W/2,H*0.6);ctx.scale(pulse,pulse);ctx.translate(-W/2,-H*0.6);big(['Answer! Tap!',30,H*0.6,'#fff1a8']);ctx.restore();
+    ctx.fillStyle='#fff1a8';ctx.fillRect(W*0.3,H*0.6+16,W*0.4*(1-F.t/FIN.answer),5)}
+  if(F.ph==='clash'){const M={x:A.x+(B.x-A.x)*F.pos,y:A.y+(B.y-A.y)*F.pos},wob=2*Math.sin(F.t*40);
+    beam(A,M,FINISHER.col,7+wob,1);beam(B,M,'#ff8a8a',7-wob,1);glow(M.x,M.y,18+6*Math.sin(F.t*25),'#ffd9a0','#ffffff');
+    for(let i=0;i<3;i++){const a=Math.random()*TAU,v=60+Math.random()*120;S.parts.push({x:M.x,y:M.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:0.25,col:Math.random()<0.5?FINISHER.col:'#ff8a8a',s:3})}
+    big(['TAP! TAP! TAP!',30,H*0.58,'#fff1a8']);const bw=W*0.6,x0=W*0.2,y0=H*0.58+14;ctx.fillStyle='#2a1f14';ctx.fillRect(x0,y0,bw,8);ctx.fillStyle='#ff8a8a';ctx.fillRect(x0,y0,bw,8);ctx.fillStyle=FINISHER.col;ctx.fillRect(x0,y0,bw*F.pos,8);
+    ctx.fillStyle='#f4ead2';ctx.fillRect(x0+bw*(1-Math.min(1,F.t/FIN.clash))-1,y0-4,2,16)}
+  if(F.ph==='land'){const a=F.win==='me'?A:B,b=F.win==='me'?{x:B.x,y:B.y+40}:impact(),al=1-F.t/0.45;beam(a,b,F.win==='me'?FINISHER.col:'#ff8a8a',F.big?12:9,al)}
+}
+
 // input: drawing
 cv.addEventListener('pointerdown',e=>{
   if(screen!=='duel'||S.phase!=='fight'||S.paused)return;
+  if(S.fin){finTap();return}
   if(S.p.sleep>0){float(S.p.zz==='Stone'?'Stone...':S.p.zz==='Frozen'?'Frozen...':'Asleep...',e.clientX,e.clientY-30,'#b07cff',18);return}
   if(S.drink)return;
   try{cv.setPointerCapture(e.pointerId)}catch(_){}
@@ -2274,7 +2335,8 @@ cv.addEventListener('pointermove',e=>{if(S.stroke)S.stroke.push({x:e.clientX,y:e
 const finish=()=>{
   if(!S.stroke)return;const pts=S.stroke;S.stroke=null;
   const r=recognize(pts),end=pts[pts.length-1];let col='#8a7558';
-  if(r.k){const id=RUN.book.find(b=>SPELLS[b].shape===r.k);
+  if(r.k==='star'){if(S.p.fin>=100){startFin('me');col=FINISHER.col}else{float('Finisher not ready: fill the meter',end.x,end.y-30,'#c2ab84',16);sfx.fizzle()}}
+  else if(r.k){const id=RUN.book.find(b=>SPELLS[b].shape===r.k);
     if(id){if(castPlayer(id))col=SPELLS[id].col||'#f0d9a0'}
     else{const u=Object.keys(SPELLS).find(k=>SPELLS[k].util&&SPELLS[k].shape===r.k&&META.known.includes(k));float(u?SPELLS[u].name+' is a map spell':'Not in your spellbook',end.x,end.y-30,'#c2ab84',16);sfx.fizzle()}}
   else if(r.why==='open'){float('Close the circle',end.x,end.y-30,'#c2ab84',18);sfx.fizzle()}
@@ -2384,6 +2446,7 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape'||e.key==='p'||e.key==='P'){if(screen==='duel')setPause(true);else if(screen==='pause')setPause(false);return}
   if(e.key==='Enter'&&screen!=='duel'&&screen!=='title'&&screen!=='map'&&!(document.activeElement&&document.activeElement.tagName==='BUTTON')){const b=$(screen)&&[...$(screen).querySelectorAll('button.big')].find(x=>x.offsetParent&&!x.disabled);if(b){e.preventDefault();b.click()}return}
   if(screen!=='duel')return;
+  if(e.key===' '&&S.fin){e.preventDefault();if(!e.repeat)finTap();return}
   if(e.key===' '){e.preventDefault();if(!S.drink&&RUN.potions.length)openPotion(0);holding=true}
   else if(e.key>='1'&&e.key<='3')openPotion(+e.key-1);
 });
@@ -2405,6 +2468,7 @@ function update(dt){
   if(S.tut){tutTick(dt);if(S.tut&&S.tut.slow)dt*=S.tut.slow}
   if(S.phase==='count'){S.count-=dt;if(S.count<=0){S.phase='fight';S.e.t=1.0}}
   if(S.phase!=='fight')return;
+  if(S.fin){finTick(dt);return}   // a finisher stops the duel until it is over
   S.clock+=dt;const e=S.e;
   for(const k in S.cds)S.cds[k]=Math.max(0,S.cds[k]-dt*(S.p.quick>0?2:1)*(S.p.hex>0?0.5:1));S.p.hex=Math.max(0,(S.p.hex||0)-dt);S.p.quick=Math.max(0,S.p.quick-dt);S.p.bark=Math.max(0,S.p.bark-dt);
   S.p.sleep=Math.max(0,S.p.sleep-dt);
@@ -2554,7 +2618,7 @@ function drawShots(){
     for(let i=0;i<5;i++){const y=H*0.5+i*H*0.06,x=lerp(W*0.1,W*0.6,k)+(i%2)*40;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+W*0.25,y-20);ctx.stroke()}}
 }
 function drawGhost(){
-  if(!S.ghost)return;const sp=SPELLS[S.ghost.k],pts=shapePts(sp.shape),s=Math.min(W*0.5,220),x0=W/2-s/2,y0=H*0.5,al=Math.min(1,S.ghost.t);
+  if(!S.ghost)return;const sp=S.ghost.k==='fin'?FINISHER:SPELLS[S.ghost.k],pts=shapePts(sp.shape),s=Math.min(W*0.5,220),x0=W/2-s/2,y0=H*0.5,al=Math.min(1,S.ghost.t);
   ctx.setLineDash([8,10]);ctx.strokeStyle='rgba(255,244,220,'+al*0.8+')';ctx.lineWidth=6;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();
   pts.forEach((p,i)=>i?ctx.lineTo(x0+p[0]*s,y0+p[1]*s):ctx.moveTo(x0+p[0]*s,y0+p[1]*s));ctx.stroke();ctx.setLineDash([]);
   ctx.fillStyle='rgba(240,217,160,'+al+')';ctx.beginPath();ctx.arc(x0+pts[0][0]*s,y0+pts[0][1]*s,8,0,TAU);ctx.fill();
@@ -2568,7 +2632,7 @@ function drawStroke(pts,col,alpha,width,c=ctx){const ctx=c;
 function draw(){
   ctx.setTransform(DPR,0,0,DPR,0,0);ctx.save();
   if(S.shake>0)ctx.translate((Math.random()-0.5)*16*S.shake,(Math.random()-0.5)*16*S.shake);
-  drawArena();if(!S.noFoe){ctx.save();ctx.translate(-AR.cam*8,0);drawFoe();ctx.restore()}if(screen==='duel'||screen==='pause')drawMyWand();drawShots();drawFx();drawGhost();
+  drawArena();if(!S.noFoe){ctx.save();ctx.translate(-AR.cam*8,0);drawFoe();ctx.restore()}if(screen==='duel'||screen==='pause')drawMyWand();drawShots();drawFx();drawGhost();drawFin();
   for(const p of S.parts){ctx.globalAlpha=Math.min(1,p.t*2);ctx.fillStyle=p.col;if(p.star){const k=p.s*(Math.sin(p.t*28+p.ph)>-0.2?1:0.6)|0,x=p.x|0,y=p.y|0;ctx.fillRect(x-k,y,k*3,k);ctx.fillRect(x,y-k,k,k*3)}else ctx.fillRect(p.x,p.y,p.s,p.s)}ctx.globalAlpha=1;
   if(S.trail)drawStroke(S.trail.pts,S.trail.col,S.trail.t/0.45,6);
   if(S.stroke)drawStroke(S.stroke,'#fff4dc',1,6);
@@ -2581,7 +2645,7 @@ function draw(){
 }
 function hud(){
   if(screen!=='duel')return;const e=S.e;hudTop=document.querySelector('#hud .bot').getBoundingClientRect().top;hudBot=document.querySelector('#hud .top').getBoundingClientRect().bottom;
-  $('eHp').style.width=(e.hp/e.def.hp*100)+'%';{const m=S.p.meter||0;$('pMeter').style.width=m+'%';$('pMeter').parentElement.classList.toggle('full',m>=100)}$('eTxt').textContent=e.hp+' / '+e.def.hp;
+  $('eHp').style.width=(e.hp/e.def.hp*100)+'%';{const m=S.p.meter||0;$('pMeter').style.width=m+'%';$('pMeter').parentElement.classList.toggle('full',m>=100)}{const a=S.p.fin||0,b=S.e.fin||0;$('pFin').style.width=a+'%';$('pFin').parentElement.classList.toggle('full',a>=100);$('eFin').style.width=b+'%';$('eFinBox').classList.toggle('full',b>=100);$('eFinBox').hidden=!canFin(e.def)}$('eTxt').textContent=e.hp+' / '+e.def.hp;
   $('pName').textContent=['You'].concat(S.p.poison>0?'poisoned':[],S.p.burn>0?'burning':[],S.p.hex>0?'hexed':[],S.p.quick>0?'quick':[],S.p.bark>0?'ironbark':[]).join(' · ');
   $('pHp').style.width=(S.p.hp/S.p.max*100)+'%';$('pTxt').textContent=S.p.hp+' / '+S.p.max;
   const fx=[];if(e.pots.length)fx.push(e.pots.length+(e.pots.length>1?' potions':' potion'));if(e.bark>0)fx.push('Ironbark');if(e.quick>0)fx.push('Quick');if(e.brace&&e.st==='wind')fx.push('Braced');if(e.wide&&e.st==='wind')fx.push('Spread');if(e.burn>0)fx.push('Burning');if(e.slow>0)fx.push('Slowed');if(e.st==='frozen')fx.push(e.asleep?'Asleep':'Frozen');const fh=typeRow(e.def,1)+(fx.length?'<span class="st">'+fx.join(' · ')+'</span>':'');if($('eFx').dataset.h!==fh){$('eFx').dataset.h=fh;$('eFx').innerHTML=fh}
