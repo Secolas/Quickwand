@@ -1,0 +1,29 @@
+# The six effects of the spells added 2026-12-08 (Lift, Undo, Smoke, Muddle, Guardian, Bulwark), made the same way as the
+# others (POST /v2/vfx, artist lite, 1 generation each): python3 vfx_new.py [name...] -> raw/fx/<name>.png/.json/.resp.json,
+# then python3 fx.py packs them. The key is never in a file: the environment's proxy adds it.
+import sys,json,urllib.request,os
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)),'raw','fx'))
+from make import call,wait,bal
+from concurrent.futures import ThreadPoolExecutor
+END=' Chunky retro pixel art with few flat colours, hard pixel edges and a dark outline, 64x64 canvas, transparent background.'
+LOOP=' Seamless loop, 8 frames.';ONCE=' Plays once, about 10 frames, the last frame is empty.'
+J={
+ 'lift':'A lifting spell: a swirl of pale blue wind spirals upward from the bottom of the canvas, carrying small dust specks and white sparkles up with it, then fades at the top.'+ONCE,
+ 'undo':'A cleansing spell: a soft mint green ripple ring washes outward from the centre, small white sparkles pop along it, then it fades away.'+ONCE,
+ 'smoke':'A thick puff of grey and soft violet smoke billows out from the centre into big round rolling clouds, then thins out and vanishes.'+ONCE,
+ 'muddle':'A confusion spell: a big bright pink and violet spiral swirl spins in the centre, with chunky little stars orbiting it in a ring, then it spins out and fades.'+ONCE,
+ 'guardian':'A golden shield spell: a curved arc of warm gold light forms across the centre like a shield, its edge glowing with small sparkles, then fades.'+ONCE,
+ 'bulwark':'A barrier spell: a wide flat glowing rectangle of cream and white light grows up from the bottom edge across the whole width like a wall of light, shimmers with a bright top edge, then fades to nothing. Plain glow, no letters, no symbols.'+ONCE,
+}
+def one(k):
+    if os.path.exists('%s.resp.json'%k):return
+    try:
+        r=wait(call('POST','/vfx',dict(description=J[k]+END,artist='lite',name='qw_'+k)));lr=r.get('last_response',r);json.dump(lr,open('%s.resp.json'%k,'w'))
+        for n,u in lr['files'].items():
+            if n.endswith('.png') or n.endswith('.json'):open('%s.%s'%(k,n.rsplit('.',1)[1]),'wb').write(urllib.request.urlopen(urllib.request.Request(u,headers={'Authorization':'Bearer proxy'}),timeout=120).read())
+        print('ok',k,lr.get('frames'),lr.get('fps'),lr.get('canvas'),flush=True)
+    except Exception as e:print('FAILED',k,str(e)[:300],flush=True)
+ks=sys.argv[1:] or list(J)
+print('bal',bal(),flush=True)
+with ThreadPoolExecutor(3) as ex:list(ex.map(one,ks))
+print('bal',bal(),flush=True)
