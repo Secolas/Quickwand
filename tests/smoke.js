@@ -430,7 +430,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   await p.waitForFunction(()=>__qw.S.p.poison>0,null,{timeout:8000});
   await p.screenshot({path:path.join(__dirname,'shot-phone-venom.png')});
   const hp0=await E(()=>__qw.S.p.hp);await p.waitForFunction(h=>__qw.S.p.hp<h,hp0,{timeout:4000});
-  ok((await p.textContent('#pName'))==='You · poisoned','venom poisons: health keeps dropping after the hit');
+  ok(await E(()=>!!document.querySelector('#pSt .stc[data-s="poison"]')&&document.getElementById('pName').textContent==='You'),'venom poisons: health keeps dropping after the hit, and a poison icon shows by your life bar');
   await E(()=>{const S=__qw.S;S.shots=[];S.pend=[];S.e.st='idle';S.e.t=9;S.p.poison=3;S.cds.mend=0});
   await shape('down');ok(await E(()=>__qw.S.p.poison===0&&__qw.S.cds.mend>0),'Mend cures the poison');
   await winBoss();const be=await bossEnd();
@@ -692,11 +692,22 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
     // Bulwark has health: 10 points or 6 seconds; a curse counts as 3
     still();S.cds.bulwark=0;Q.cast('bulwark');r.wallHp=S.p.wallHp===10&&S.p.wallUntil>S.clock+5&&__qw.SPELLS.bulwark.cd===20;const p2=S.p.hp;shot();run(10);shot({curse:2,dmg:1});run(10);r.holds=S.p.hp===p2&&S.p.wallHp===3&&S.p.wallUntil>S.clock;
     shot();run(10);r.falls=S.p.hp===p2&&!(S.p.wallUntil>S.clock);shot();run(10);r.open=S.p.hp<p2;
-    // Boost: the star casts it now that the finisher is put away
+    // the wall stands until its health is gone, and its recharge waits for the fall
+    still();S.p.wallUntil=-9;S.cds.bulwark=0;Q.cast('bulwark');const c0=S.cds.bulwark;run(600);r.stays=S.p.wallUntil>S.clock&&S.cds.bulwark===c0;S.p.wallUntil=-9;run(60);r.recharge=S.cds.bulwark<c0;
+    // a snake that meets a wall gnaws it down, then bites
+    still();S.pets.length=0;e.poison=0;e.wallUntil=S.clock+1e6;e.wallHp=3;const e4=e.hp;S.cds.viper=0;Q.cast('viper');run(200);r.atWall=S.pets.length===1&&S.pets[0].atWall===1&&e.hp===e4;run(80);r.gnaw=e.wallHp<3&&e.wallHp>0&&e.hp===e4;run(600,()=>!S.pets.length);r.through=!(e.wallUntil>S.clock)&&e.hp===e4-1;
+    still();e.poison=0;S.p.wallUntil=S.clock+1e6;S.p.wallHp=10;__qw.foeAct('viper');const p4=S.p.hp;run(200);r.myWall=S.pets.length===1&&S.pets[0].atWall===1&&S.p.wallHp<10&&S.p.hp===p4;S.pets.length=0;S.p.wallUntil=-9;
+    // status icons by the life bars; a toad shows only its nibble
+    S.p.poison=3;S.p.burn=2;S.p.sleep=2;S.p.zz='Frozen';e.poison=3;e.st='frozen';e.frozen=2;e.asleep=false;Q.hud();const has=(q,k)=>!!document.querySelector(q+' .stc[data-s="'+k+'"]');
+    r.chips=has('#pSt','poison')&&has('#pSt','burn')&&has('#pSt','frozen')&&has('#eSt','poison')&&has('#eSt','frozen')&&!has('#pSt','sleep');const cr=document.querySelector('#eSt .stc').getBoundingClientRect(),br=document.getElementById('eHp').parentElement.getBoundingClientRect();r.right=cr.right>br.right-60&&cr.top>=br.bottom;S.p.poison=S.p.burn=S.p.sleep=0;e.poison=0;
+    e.st='idle';e.frozen=0;e.morph=2;Q.hud();r.toad=[...document.querySelectorAll('#eSp .eslot')].map(x=>x.dataset.k).join()==='nibble';e.morph=0;Q.hud();r.back=document.querySelectorAll('#eSp .eslot').length>1;
+    const F=__qw.fx().fly;r.lines=!F.dread&&!F.nibble&&!F.hollow;
     return r});
   ok(vp.spell&&vp.out&&vp.one&&vp.slow&&vp.bite&&vp.poison,'Viper: S casts a snake that walks slowly to the rival, bites for 1 and poisons for 3 more; only one at a time '+JSON.stringify(vp));
   ok(vp.foe&&vp.aim&&vp.kill&&vp.gust&&vp.bitten&&vp.swat&&vp.swatKill,'Viper: a rival sends one too; your Spark goes at it and kills it, Gust blows it away, left alone it bites and poisons you, and a rival\'s Spark can kill yours '+JSON.stringify(vp));
-  ok(vp.wallHp&&vp.holds&&vp.falls&&vp.open,'Bulwark has health: 10 points or 6 seconds, a curse counts as 3, the spell that breaks it is still stopped '+JSON.stringify(vp));
+  ok(vp.wallHp&&vp.holds&&vp.falls&&vp.open&&vp.stays&&vp.recharge,'Bulwark has health: it stands until 10 damage is done (a curse counts as 3), the spell that breaks it is still stopped, and it recharges only once it has fallen '+JSON.stringify(vp));
+  ok(vp.atWall&&vp.gnaw&&vp.through&&vp.myWall,'Viper: a snake that meets a wall stays and gnaws it down, then bites; a rival\'s snake does the same to yours '+JSON.stringify(vp));
+  ok(vp.chips&&vp.right&&vp.toad&&vp.back&&vp.lines,'status icons show by both life bars, the rival\'s at the right under the health number; a toad shows only Nibble; the Dread Curse and the nibble fly as their own drawings '+JSON.stringify(vp));
   ok(await L.evaluate(()=>{const Y=__qw.YEARS;return Y[2].pool.includes('lift')&&Y[3].pool.includes('undo')&&Y[3].pool.includes('blast')&&Y[4].pool.includes('smoke')&&Y[5].pool.join()==='muddle,guardian,morph'&&Y[6].pool.join()==='bulwark,glow'&&Y[1].pool.includes('bind')&&Y[4].pool.includes('reveal')}),'new spells: each year from 3 to 7 teaches its new ones');
   // rivals cast the new spells too (2026-12-08): only from the year that teaches them, and each does what it says to you
   const rv=await L.evaluate(()=>{const Q=__qw.sim,r={},moves=(foe,y)=>{const o=Q.load();o.foe=foe;o.year=y;o.book=['spark','parry','undo','frost'];o.endless=true;o.still=false;Q.set(o);Q.duel();const d=__qw.S.e.def;return [...new Set([...Object.keys(d.p1),...Object.keys(d.p2)])]};
