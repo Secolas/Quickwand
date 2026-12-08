@@ -1031,7 +1031,7 @@ function lootLine(L){if(!L)return '';const p=[matLine(L.got)];if(L.kp)p.push(L.k
 const has=k=>!!(RUN&&RUN.boons&&RUN.boons.includes(k));
 const mastered=id=>!!(META.master&&META.master.includes(id));
 const nameOf=id=>SPELLS[id].name+(mastered(id)?'+':'');
-const cdOf=id=>Math.round(SPELLS[id].cd*(mastered(id)?0.7:1)*(hallIs('tide')?0.9:1)*(has('quick')?0.85:1)*(wandIs('willow')?0.9:wandIs('storm')?0.8:1)*10)/10;
+const cdOf=id=>Math.round(SPELLS[id].cd*(mastered(id)?0.7:1)*(hallIs('tide')?HALL_K.tideCd:1)*(has('quick')?0.85:1)*(wandIs('willow')?0.9:wandIs('storm')?0.8:1)*10)/10;
 const dmgOf=id=>(SPELLS[id].dmg||0)+(mastered(id)&&SPELLS[id].dmg>0?1:0)+(id==='spark'&&has('spark')?1:0)+(id==='storm'&&has('storm')?2:0)+(SPELLS[id].dmg>0&&wandIs('oak')?1:0);
 function masterSpell(id){META.master=META.master||[];if(!META.master.includes(id)){META.master.push(id);saveMeta()}}
 function learnForGood(id){if(!META.known.includes(id)){META.known.push(id);saveMeta()}}
@@ -1044,14 +1044,29 @@ const YEAR_KEEP=['known','book','mats','master','combos','wand','kp','recipes','
 // PixelLab Pixen pictures, 48 x 48 (art/halls.png: Lantern seed 11, Tide seed 3, Thorn seed 11; the other candidates are in
 // art/raw/halls/). Rivals belong to one too (FOE_HALL), shown on their intro.
 // Balanced 2026-12-07 (his question, "are they fair, so nobody only picks the strongest?"): a flat +3 fell behind as health grows
-// (24 to 36), so Lantern grows with the years; Thorn helped only good parriers, so its window is 30% longer and each perfect parry hits back for 1.
-const lanternHp=y=>y<=2?3:y<=4?4:5;
-const SCHOOL_HALLS={lantern:{name:'Lantern Hall',perk:'Your health grows every year',trim:'amber',desc:'Steady and warm. Your boost: your health grows every year (+3 in Years 1 and 2, +4 in Years 3 and 4, +5 from Year 5).'},
-  tide:{name:'Tide Hall',perk:'Your spells recharge 10% faster',trim:'teal',desc:'Quick and restless. Your boost: every spell recharges 10% faster, so you can cast again sooner.'},
-  thorn:{name:'Thorn Hall',perk:'Easier perfect parry, hits back for 1',trim:'plum',desc:'Patient and sharp. Your boost: the moment for a perfect parry lasts 30% longer, and every perfect parry hits your rival back for 1 damage.'}};
+// (24 to 36), so Lantern grows with the years. Retuned 2026-12-08 with the duel simulator (see the ladder below).
+const lanternHp=y=>y<=2?5:y<=4?6:7;
+// The hall ladder (his request, 2026-12-08: "make each hall boost fair, rivals stronger each year as well"): a hall's boost
+// grows a level each year up to Year 3, and a rival of that hall gets the same level for the year you meet them.
+// Lantern: 1 health (+5 in Years 1-2, +6 in 3-4, +7 from 5), 2 healing potions heal 2 more, 3 second wind (once a duel, the first drop below a quarter heals 4).
+// Tide: 1 spells recharge 12% faster, 2 potions drunk 30% faster, 3 spells fly 15% faster.
+// Thorn: 1 perfect parry window 15% longer and every third perfect parry hits back for 1, 2 a perfect parry fills the meter 50 (not 40), 3 the Counter stuns 2 s.
+// Rivals have no meter or Counter, so Thorn rivals: 1 parry 30% more often and every third parry hits back 1, 2 parry again sooner (1.8 s, not 2.4), 3 parry 50% more often.
+// Tuned with the simulator (Years 1-3, careless and good bots): a hit back on every perfect parry made Thorn win 44% against
+// Prof. Vell for a careless player and the others 4-8%; now 30-42%, and every year's overall win rate is within 3 points.
+const HALL_LV=()=>Math.min(3,RUN&&RUN.year||1),hallLv=k=>META.hall===k?HALL_LV():0,foeLv=(foe,k)=>FOE_HALL[foe]===k?HALL_LV():0;
+const WIND_AT=0.25,WIND_HP=4,HALL_HEAL=2;
+// the numbers the duel simulator tunes (__qw.sim.K): Thorn's perfect window, Tide's recharge, every how many (perfect) parries Thorn hits back, Thorn's Year 2 meter
+const HALL_K={thornWin:1.15,tideCd:0.88,thornEvery:3,thornMeter:50};
+const SCHOOL_HALLS={lantern:{name:'Lantern Hall',perk:'More health',trim:'amber',short:['more health','stronger heals','second wind'],lv:['More health (+5, growing each year)','Healing potions heal 2 more','Second wind: once a duel, heal 4 when you drop below a quarter'],desc:'Steady and warm. Your boost grows each year. Year 1: more health (+5, up to +7 later). Year 2: healing potions heal 2 more. Year 3: second wind, once a duel you heal 4 when your health drops below a quarter.'},
+  tide:{name:'Tide Hall',perk:'Spells recharge 12% faster',trim:'teal',short:['faster recharge','faster drinking','faster spells'],lv:['Spells recharge 12% faster','Potions drunk 30% faster','Spells fly 15% faster'],desc:'Quick and restless. Your boost grows each year. Year 1: spells recharge 12% faster. Year 2: you drink potions 30% faster. Year 3: your spells fly 15% faster.'},
+  thorn:{name:'Thorn Hall',perk:'Easier perfect parry, it stings back',trim:'plum',short:['easier perfect parry','more meter','longer Counter'],lv:['Easier perfect parry, every third one hits back 1','Perfect parry fills the meter more','Counter stuns for 2 seconds'],desc:'Patient and sharp. Your boost grows each year. Year 1: the moment for a perfect parry lasts 15% longer, and every third perfect parry hits your rival back for 1. Year 2: a perfect parry fills more of your meter (50, not 40). Year 3: your Counter stuns for 2 seconds, not 1.5.'}};
+// what a hall gives right now, for the map line and the rival intro: every level reached so far
+const hallNow=(k,lv)=>SCHOOL_HALLS[k].short.slice(0,lv).join(', ');
 // a rival gets its hall's gift too (his request, 2026-12-07: "each student or professor has qualities, like Lantern Pip gets
-// 3 more health"): Lantern +3 to +5 health by year, Tide spells back 10% sooner, Thorn parries 30% more often (Bram, who never parried, a little)
-const FOE_PERK={get lantern(){return '+'+lanternHp(RUN?RUN.year:1)+' health'},tide:'spells back 10% sooner',thorn:'parries more'};
+// 3 more health"): the same ladder as yours for the year you meet them (FOE_LV); Bram, who never parried, parries a little as a Thorn
+const FOE_LV={lantern:[()=>'+'+lanternHp(RUN?RUN.year:1)+' health','stronger healing potions','second wind'],tide:['spells back 12% sooner','drinks faster','faster spells'],thorn:['parries more, stings back','parries again sooner','parries even more']};
+const FOE_PERK=k=>FOE_LV[k].slice(0,HALL_LV()).map(x=>typeof x==='function'?x():x).join(' · ');
 const FOE_HALL={pip:'lantern',bram:'thorn',odile:'tide',odilex:'tide',voss:'thorn',sorrel:'tide',vell:'thorn',vellx:'thorn',quill:'lantern'};
 const hallIs=k=>META.hall===k,crest=(k,sm)=>SCHOOL_HALLS[k]?'<i class="crest '+k+(sm?' sm':'')+'" aria-hidden="true"></i>':'';
 function pickHall(then){
@@ -1071,7 +1086,8 @@ function newRun(y,book){
 // A year starts with the spells you know. When you know more than the spellbook holds, you pick which to bring.
 function startYear(y){
   wake();if(!META.hall){pickHall(()=>startYear(y));return}const Y=YEARS[y-1],known=duelOnly(META.known);
-  const go=book=>{newRun(y,book);backdrop('hall');msg('Glyphwick · Year '+y,Y.title,Y.story,showMap,'Open the map')};
+  const hb=SCHOOL_HALLS[META.hall],grew=hb&&y>=2&&y<=3?' Your '+hb.name+' boost grew: '+hb.lv[y-1].charAt(0).toLowerCase()+hb.lv[y-1].slice(1)+'.':'';
+  const go=book=>{newRun(y,book);backdrop('hall');msg('Glyphwick · Year '+y,Y.title,Y.story+grew,showMap,'Open the map')};
   if(known.length<=Y.slots){go(known);return}
   let sel=(META.book||[]).filter(id=>known.includes(id)).slice(0,Y.slots);for(const id of known)if(sel.length<Y.slots&&!sel.includes(id))sel.push(id);
   let last=null;const tell=id=>nameOf(id)+': '+SPELLS[id].desc+' '+SPELLS[id].how+', wait '+cdOf(id)+' s.';
@@ -1664,12 +1680,12 @@ function paintTitle(){
   $('yearRow').querySelectorAll('.yr').forEach(b=>b.onclick=()=>{selYear=+b.dataset.y;paintTitle()});
   $('yearNote').textContent='You know '+META.known.length+' of '+Object.keys(SPELLS).length+' spells. In Year '+selYear+' your spellbook holds '+YEARS[selYear-1].slots+'.'+(META.passed>=BUILT?(BUILT<7?' Years '+(BUILT+1)+' to 7 are coming.':' You have graduated. Any year can be played again.'):'');
   $('newBtn').textContent='Start Year '+selYear;
-  const h=SCHOOL_HALLS[META.hall];$('hallLine').hidden=!h;$('hallLine').innerHTML=h?crest(META.hall,1)+'<span>'+h.name+' · '+h.perk+' · '+kpHave()+' knowledge</span>':'';
+  const h=SCHOOL_HALLS[META.hall];$('hallLine').hidden=!h;$('hallLine').innerHTML=h?crest(META.hall,1)+'<span>'+h.name+' · '+hallNow(META.hall,Math.min(3,selYear))+' · '+kpHave()+' knowledge</span>':'';
   $('contBtn').hidden=!run;if(run)$('contBtn').textContent='Continue Year '+run.year+' · step '+(run.row+1);
 }
 const elSpell=el=>SPELLS[Object.keys(SPELLS).find(id=>SPELLS[id].el===el)].name;
 function introScreen(foe,ambush){
-  const d=FOE_DEFS[foe],hl=SCHOOL_HALLS[FOE_HALL[foe]];$('inRole').innerHTML='';$('inRole').append(d.role+(hl?' · '+hl.name+' · '+FOE_PERK[FOE_HALL[foe]]:''));if(hl)$('inRole').insertAdjacentHTML('afterbegin',crest(FOE_HALL[foe],1)+' ');$('inGo').textContent=ambush||d.spr?'Fight':'Duel';$('inName').textContent=d.name;$('inWand').textContent=d.wand?d.wand[2]+'.':'';$('inWand').hidden=!d.wand;$('inLine').textContent=d.intro;
+  const d=FOE_DEFS[foe],hl=SCHOOL_HALLS[FOE_HALL[foe]];$('inRole').innerHTML='';$('inRole').append(d.role+(hl?' · '+hl.name+' · '+FOE_PERK(FOE_HALL[foe]):''));if(hl)$('inRole').insertAdjacentHTML('afterbegin',crest(FOE_HALL[foe],1)+' ');$('inGo').textContent=ambush||d.spr?'Fight':'Duel';$('inName').textContent=d.name;$('inWand').textContent=d.wand?d.wand[2]+'.':'';$('inWand').hidden=!d.wand;$('inLine').textContent=d.intro;
   const keys=[...new Set([...Object.keys(d.p1),...Object.keys(d.p2)])];if(d.par||FOE_HALL[foe]==='thorn')keys.push('fparry');if(d.dodge)keys.push('fdodge');if(d.pots)for(const k of new Set(d.pots))keys.push({heal:'fpot',bark:'fbark',quick:'fquick'}[k]);keys.push('fread');
   $('inTypes').innerHTML=typeRow(d);$('inTypes').hidden=!d.weak&&!d.resist;
   $('inTypes').title=[d.weak?'Weak to '+EL[d.weak]+': '+elSpell(d.weak)+' does double damage and works longer.':'',d.resist?'Resists '+EL[d.resist]+': '+elSpell(d.resist)+' does half damage and hardly works.':''].join(' ');
@@ -2073,15 +2089,15 @@ function paintWand(ctx,g,L){
 function placeOf(foe,ambush,nd){const d=FOE_DEFS[foe],here=YEAR_BG[(RUN?RUN.year:1)-1]||'class';return ambush||(nd&&nd.t==='boss')||!!d.tip||foe==='raider'||(RUN&&RUN.year===4)?here:'class'}
 function blankDuel(foe,up){
   const d=Object.assign({},FOE_DEFS[foe]);if(up&&up!==1){d.hp=Math.round(d.hp*up);d.speed=d.speed*(1+(up-1)*0.25)}
-  const hl=FOE_HALL[foe];if(hl==='lantern')d.hp+=lanternHp(RUN?RUN.year:1);if(hl==='tide')d.cdx=0.9;if(hl==='thorn')d.par=(d.par||0.15)*1.3;
+  const hl=FOE_HALL[foe];if(hl==='lantern')d.hp+=lanternHp(RUN?RUN.year:1);if(hl==='tide')d.cdx=HALL_K.tideCd;if(hl==='thorn')d.par=(d.par||0.15)*(foeLv(foe,'thorn')>=3?1.5:1.3);
   return {phase:'idle',foe,clock:0,count:0,paused:false,
-    p:{hp:RUN?RUN.hp:24,max:RUN?RUN.maxHp:24,fin:0,shieldAt:-9,wardUntil:-9,sleep:0,poison:0,poisonT:0,quick:0,bark:0,burn:0,burnT:0,hex:0},
-    e:{def:d,hp:d.hp,fin:0,cds:{},pots:(d.pots||[]).slice(),read:0,bark:0,quick:0,st:'idle',t:1.2,spell:null,windMax:1,flash:0,guard:0,frozen:0,asleep:false,slow:0,burn:0,burnT:0,flick:0,brace:false},
+    p:{thornN:0,hp:RUN?RUN.hp:24,max:RUN?RUN.maxHp:24,fin:0,shieldAt:-9,wardUntil:-9,sleep:0,poison:0,poisonT:0,quick:0,bark:0,burn:0,burnT:0,hex:0},
+    e:{thornN:0,def:d,hp:d.hp,fin:0,cds:{},pots:(d.pots||[]).slice(),read:0,bark:0,quick:0,st:'idle',t:1.2,spell:null,windMax:1,flash:0,guard:0,frozen:0,asleep:false,slow:0,burn:0,burnT:0,flick:0,brace:false},
     shots:[],pend:[],parts:[],fx:[],floats:[],lane:[],said:[],cds:{},stroke:null,trail:null,ghost:null,shake:0,red:0,gust:0,drink:null,recent:[],cast:0,castCol:'#f0d9a0'};
 }
 S=blankDuel('vell');S.noFoe=1;S.bg='hall';
 function startDuel(foe,ambush,rounds){
-  wake();SHIELD=0.7+(has('shield')?0.3:0)+(wandIs('birch')?0.15:0);PERFECT=(0.32+(has('shield')?0.1:0)+(wandIs('birch')?0.08:0))*(hallIs('thorn')?1.3:1);const nd=RUN.rows[RUN.row][RUN.cur];S=blankDuel(foe,ambush?1+0.15*(RUN.year-1):nd&&nd.foe===foe?nd.up:1);S.ambush=!!ambush;S.bg=placeOf(foe,!!ambush,nd);S.phase='count';S.count=rounds?2.2:3.2;for(const id of RUN.book)S.cds[id]=0;
+  wake();SHIELD=0.7+(has('shield')?0.3:0)+(wandIs('birch')?0.15:0);PERFECT=(0.32+(has('shield')?0.1:0)+(wandIs('birch')?0.08:0))*(hallIs('thorn')?HALL_K.thornWin:1);const nd=RUN.rows[RUN.row][RUN.cur];S=blankDuel(foe,ambush?1+0.15*(RUN.year-1):nd&&nd.foe===foe?nd.up:1);S.ambush=!!ambush;S.bg=placeOf(foe,!!ambush,nd);S.phase='count';S.count=rounds?2.2:3.2;for(const id of RUN.book)S.cds[id]=0;
   S.bo3=!RUN.lab&&!ambush&&!!nd&&nd.t==='boss'&&nd.foe===foe;S.rounds=rounds||[];   // a boss is best of 3 (his choice, 2026-12-08); each round starts from the health you came in with
   $('eName').textContent=S.e.def.name;renderHud();$('coach').hidden=true;
   if(!META.tutDone&&!RUN.lab&&RUN.year===1&&RUN.row===0&&foe==='pip'&&!ambush){S.tut={k:'',shown:0,tries:0};coach('watch')}
@@ -2159,7 +2175,7 @@ const pickW=t=>{let s=0;for(const k in t)s+=t[k];let r=Math.random()*s;for(const
 const COMBOS={
   shatter:{name:'Shatter',a:'frost',b:'storm',col:'#7fd8ff',desc:'Storm on a frozen rival: double damage, and the ice breaks.'},
   wildfire:{name:'Wildfire',a:'ember',b:'gust',col:'#ff8a3d',desc:'Gust on a burning rival fans the fire: 2 damage now and it burns 4 seconds longer.'},
-  riposte:{name:'Counter',a:'parry',b:'spark',col:'#fff4dc',desc:'Spark within 1.5 seconds of a perfect parry: no damage, but it flies twice as fast, cannot be stopped or parried, and stuns the rival for 1.5 seconds. It empties your parry meter.'},
+  riposte:{name:'Counter',a:'parry',b:'spark',col:'#fff4dc',desc:'Spark within 1.5 seconds of a perfect parry: no damage, but it flies twice as fast, cannot be stopped or parried, and stuns the rival for 1.5 seconds. It costs 40 of your parry meter.'},
   deep:{name:'Deep freeze',a:'hex',b:'frost',col:'#b07cff',desc:'Frost on a slowed rival: frozen 2 seconds longer.'}
 };
 function combo(k){const C=COMBOS[k],f=foePos(),cx=f.x+f.w/2;META.combos=META.combos||[];const fresh=!META.combos.includes(k);
@@ -2175,13 +2191,13 @@ function castPlayer(id){
   else if(id==='gust'){const n=S.shots.filter(s=>s.own==='foe').length+S.pend.length;S.shots=S.shots.filter(s=>s.own!=='foe');S.pend=[];S.gust=0.45;fx('gust',W/2,H*0.56,Math.min(W*1.1,520));
     float(n?'Blown away!':S.e.burn>0?'':'Nothing to blow away',imp.x,imp.y-70,n?'#f4ead2':'#c2ab84',20);sfx.cast();
     if(S.e.burn>0){S.e.burn+=4;hurtFoe(2,'#ff8a3d');combo('wildfire')}}
-  else{S.e.read=0;const rip=id==='spark'&&S.clock<(S.p.riposte||0);if(rip){S.p.riposte=0;S.p.meter=0;combo('riposte')}
-    S.shots.push({own:'me',k:id,t:0,travel:sp.travel*(wandIs('yew')?0.7:1)*(rip?0.5:1),dmg:rip?0:dmgOf(id),col:sp.col,core:'#ffffff',riposte:rip,stun:rip?COUNTER_STUN:0});if(id==='spark')S.recent.push(S.clock);sfx.cast();const mo=meOrigin();fx('flash',mo.x,mo.y,84);burst(mo.x,mo.y,sp.col,8,150)}
+  else{S.e.read=0;const rip=id==='spark'&&S.clock<(S.p.riposte||0);if(rip){S.p.riposte=0;S.p.meter=Math.max(0,(S.p.meter||0)-COUNTER_COST);combo('riposte')}
+    S.shots.push({own:'me',k:id,t:0,travel:sp.travel*(wandIs('yew')?0.7:1)*(rip?0.5:1)*(hallLv('tide')>=3?0.85:1),dmg:rip?0:dmgOf(id),col:sp.col,core:'#ffffff',riposte:rip,stun:rip?(hallLv('thorn')>=3?2:COUNTER_STUN):0});if(id==='spark')S.recent.push(S.clock);sfx.cast();const mo=meOrigin();fx('flash',mo.x,mo.y,84);burst(mo.x,mo.y,sp.col,8,150)}
   return true;
 }
 function launchFoe(k,dx){const F=FOES[k],e=S.e,d=e.def,p2=e.hp<d.hp/2,tp=tipPos(1);if(!F.look){fx('flash',tp.x,tp.y,90*(F.big||1));burst(tp.x,tp.y,F.col,8,160)}   // a thrown rock or a swung club gets no magic flash
   
-  S.shots.push({own:'foe',k,ox:tp.x,oy:tp.y,t:0,travel:F.travel/(d.speed*(p2?1.1:1)*(e.quick>0?1.2:1)),dmg:F.dmg?Math.max(1,Math.round(F.dmg*d.pow)):0,burn:F.burn||0,freeze:F.freeze||0,hex:F.hex||0,col:F.col,core:F.core,dx,big:F.big||1,curse:F.curse||0,heavy:!!F.heavy,glyph:F.glyph,word:F.word,zz:F.zz,thru:F.thru,look:F.look,poison:F.poison||0,hang:Math.random()<feintP()?FEINT:0})}
+  S.shots.push({own:'foe',k,ox:tp.x,oy:tp.y,t:0,travel:F.travel/(d.speed*(p2?1.1:1)*(e.quick>0?1.2:1))*(foeLv(S.foe,'tide')>=3?0.85:1),dmg:F.dmg?Math.max(1,Math.round(F.dmg*d.pow)):0,burn:F.burn||0,freeze:F.freeze||0,hex:F.hex||0,col:F.col,core:F.core,dx,big:F.big||1,curse:F.curse||0,heavy:!!F.heavy,glyph:F.glyph,word:F.word,zz:F.zz,thru:F.thru,look:F.look,poison:F.poison||0,hang:Math.random()<feintP()?FEINT:0})}
 // Feints (his request, 2026-12-07): from Year 2 some rival spells stop in mid-air for half a second, then come on, so a
 // circle drawn on the usual rhythm is early: a plain block (no streak) or a hit. The rival is no slower, only the spell.
 const FEINT=0.5,feintP=()=>!RUN||S.foe==='pip'?0:Math.min(0.35,0.04*RUN.year+0.06);
@@ -2194,7 +2210,7 @@ function enemyAI(dt){
   e.t-=dt;
   if(e.st==='stagger'){if(e.t<=0){e.st='idle';e.t=0.5}return}
   if(e.st==='drink'){if(e.t<=0){const k=e.drinkK||'heal',f=foePos();e.pots.splice(e.pots.indexOf(k),1);e.drank=(e.drank||0)+1;
-      if(k==='heal'){const n=Math.min(d.hp-e.hp,Math.round(d.hp*0.25));e.hp+=n;float('+'+n,f.x+f.w/2+40,f.y+f.h*0.45,'#8fe07a',26)}
+      if(k==='heal'){const n=Math.min(d.hp-e.hp,Math.round(d.hp*0.25)+(foeLv(S.foe,'lantern')>=2?HALL_HEAL:0));e.hp+=n;float('+'+n,f.x+f.w/2+40,f.y+f.h*0.45,'#8fe07a',26)}
       else if(k==='bark'){e.bark=8;say('Ironbark: your hits do half',POT_COL.bark)}else{e.quick=7;say('Quick tonic: faster spells',POT_COL.quick)}
       sparkle(f.x+f.w/2,f.y+f.h*0.45,POT_COL[k],8);sfx.drink();e.st='idle';e.t=0.7}return}
   const p2=e.hp<d.hp/2,sp=d.speed*(p2?1.15:1)*(e.quick>0?1.35:1);
@@ -2207,7 +2223,7 @@ function enemyAI(dt){
     if(foeWantsFin()){startFin('foe');e.t=1.2;return}
     S.recent=S.recent.filter(t=>S.clock-t<2.2);const tbl=p2?d.p2:d.p1;
     // a rival badly hurt drinks a healing potion (his idea, 2026-12-06: "rivals can use potions"); a hit while drinking spills it
-    const want=e.pots.find(k=>POT_WANT[k](e,d));if(want&&Math.random()<0.7){e.st='drink';e.drinkK=want;e.t=e.drinkMax=1.3;e.spell=null;return}
+    const want=e.pots.find(k=>POT_WANT[k](e,d));if(want&&Math.random()<0.7){e.st='drink';e.drinkK=want;e.t=e.drinkMax=1.3*(foeLv(S.foe,'tide')>=2?0.7:1);e.spell=null;return}
     if(tbl.guard&&!(e.cds.guard>0)&&S.recent.length>=2&&Math.random()<0.55){e.st='guard';e.guard=1.6;e.ward=false;e.cds.guard=FOE_CD.guard/sp;S.recent=[];return}
     const ready={};for(const x in tbl)if(!(e.cds[x]>0)&&!(x==='mend'&&e.hp>d.hp*0.75))ready[x]=tbl[x];if(!Object.keys(ready).length){e.t=0.15;return}
     let k=pickW(ready);
@@ -2260,11 +2276,11 @@ function foeParry(){
   for(const s of S.shots){if(s.own!=='me'||s.pd)continue;s.pd=1;
     if(e.st!=='idle'||!PARRYABLE(s)||S.clock<(e.parNext||0))continue;
     if(Math.random()<d.par*Math.pow(0.55,s.rally||0)){const re=D.react[0]+Math.random()*(D.react[1]-D.react[0]);
-      e.st='parry';e.parDraw=D.par;e.parT=-re;e.parMax=e.par=s.travel-s.t+0.25;e.parNext=S.clock+2.4;sfx.charge()}}
+      e.st='parry';e.parDraw=D.par;e.parT=-re;e.parMax=e.par=s.travel-s.t+0.25;e.parNext=S.clock+(foeLv(S.foe,'thorn')>=2?1.8:2.4);sfx.charge()}}
 }
 // The counter (his review, 2026-12-07: "parrying and stun is a cheat code"): only after a perfect parry, and it does no
 // damage, it only stuns. A plain block opens nothing.
-const COUNTER_WIN=1.5,COUNTER_STUN=1.5,BOUNCE_MAX=4,METER={gain:40,block:15,hit:30,drain:5,hold:2};   // meter: +40 a perfect parry, -15 a plain block, -30 a hit, -5 a second from 2 s after the last perfect   // a bounce does at most 4: a perfect parry-only bot won 10 of 20 duels when heavy blows bounced at 8   // [after a plain block, after a perfect one], in seconds
+const COUNTER_WIN=1.5,COUNTER_STUN=1.5,COUNTER_COST=40,BOUNCE_MAX=4,METER={gain:40,block:15,hit:30,drain:5,hold:2};   // meter: +40 a perfect parry, -15 a plain block, -30 a hit, -5 a second from 2 s after the last perfect   // a bounce does at most 4: a perfect parry-only bot won 10 of 20 duels when heavy blows bounced at 8   // [after a plain block, after a perfect one], in seconds
 function reflect(s,mult){S.shots.push({own:'me',k:'reflect',t:0,travel:0.4,dmg:Math.min(12,Math.max(1,Math.round(s.dmg*mult))),col:s.col,core:s.core,sleep:!!s.curse,rally:s.rally||0})}
 function hitMe(s){
   const p=S.p,since=S.clock-p.shieldAt,imp=impact();let dmg=s.dmg;
@@ -2279,8 +2295,8 @@ function hitMe(s){
     // (no stun) and empties it.
     if(since<=PERFECT){S.e.read=(S.e.read||0)+1;RUN.stats.perfect++;S.p.riposte=S.clock+COUNTER_WIN;S.cds.parry=0;
       if(p.meter>=100){p.meter=0;RUN.stats.bounce=(RUN.stats.bounce||0)+1;S.shots.push({own:'me',k:'reflect',t:0,travel:0.4,dmg:Math.min(BOUNCE_MAX,Math.max(1,s.dmg||1)),col:s.col,core:s.core,bounce:1});float('Bounce!',imp.x,imp.y-125,'#fff1a8',22)}
-      else{p.meter=Math.min(100,(p.meter||0)+METER.gain);p.meterAt=S.clock;float(p.meter>=100?'Perfect! Meter full':'Perfect block! Counter!',imp.x,imp.y-125,'#f0d9a0',20)}
-      finGain('p',FIN.par);sfx.perfect();burst(imp.x,imp.y-60,'#f0d9a0',7);fx('block',imp.x,imp.y-60,100,false,0.7);if(hallIs('thorn')&&S.e.hp>0){RUN.stats.thorn=(RUN.stats.thorn||0)+1;hurtFoe(1,'#d06a8a')}return}
+      else{p.meter=Math.min(100,(p.meter||0)+(hallLv('thorn')>=2?HALL_K.thornMeter:METER.gain));p.meterAt=S.clock;float(p.meter>=100?'Perfect! Meter full':'Perfect block! Counter!',imp.x,imp.y-125,'#f0d9a0',20)}
+      finGain('p',FIN.par);sfx.perfect();burst(imp.x,imp.y-60,'#f0d9a0',7);fx('block',imp.x,imp.y-60,100,false,0.7);if(hallIs('thorn')&&S.e.hp>0&&++p.thornN%HALL_K.thornEvery===0){RUN.stats.thorn=(RUN.stats.thorn||0)+1;hurtFoe(1,'#d06a8a')}return}
     p.meter=Math.max(0,(p.meter||0)-METER.block);
     if(!s.heavy){S.e.read=(S.e.read||0)+1;float('Blocked',imp.x,imp.y-125,'#f4ead2',18);sfx.parry();burst(imp.x,imp.y-60,'#c9c6d6',4,140);fx('block',imp.x,imp.y-60,80,false,0.55);return}
     dmg=Math.ceil(dmg/2);float('Too heavy! Half blocked',imp.x,imp.y-90,'#f4ead2',16);
@@ -2297,6 +2313,13 @@ function hitMe(s){
   if(S.drink&&!has('steady')){S.drink=null;$('drink').hidden=true;float('Spilled!',W/2,H*0.66,'#ff8a8a',18)}
   if(p.hp<=0)endDuel(false);
 }
+// Thorn rivals hit back for 1 on every third parry (the hall ladder, 2026-12-08), like your perfect parries do
+function thornBack(){const p=S.p,im=impact();hurtBar(p.hp,1);p.hp=Math.max(0,p.hp-1);S.red=0.15;float('-1 thorn',im.x+50,im.y-60,'#d06a8a',20);burst(im.x,im.y-40,'#d06a8a',5,120);if(p.hp<=0)endDuel(false)}
+// Lantern second wind (Year 3 on): once a duel, the first time health drops below a quarter (and you are still standing), heal 4
+function secondWind(){
+  const p=S.p,e=S.e;
+  if(hallLv('lantern')>=3&&!p.wind&&p.hp>0&&p.hp<p.max*WIND_AT){p.wind=1;const n=Math.min(WIND_HP,p.max-p.hp);p.hp+=n;RUN.stats.wind=(RUN.stats.wind||0)+1;float('Second wind +'+n,W/2,H*0.7,'#f0d9a0',26);burst(W/2,H*0.78,'#f0d9a0',16,170)}
+  if(foeLv(S.foe,'lantern')>=3&&!e.wind&&e.hp>0&&e.hp<e.def.hp*WIND_AT){e.wind=1;const f=foePos(),n=Math.min(WIND_HP,e.def.hp-e.hp);e.hp+=n;float('Second wind +'+n,f.x+f.w/2+40,f.y+f.h*0.45,'#8fe07a',24)}}
 function hurtFoe(n,col){const e=S.e,f=foePos(),cx=f.x+f.w/2,cy=f.y+f.h*0.45;if(n<=0)return;if(e.bark>0&&n>1)n=Math.ceil(n/2);
   e.hp=Math.max(0,e.hp-n);finGain('p',n*FIN.deal);finGain('e',n*FIN.take);e.flash=0.18;sparkle(cx,cy,col,Math.min(12,5+n));float('-'+n,cx+40+Math.random()*20,cy,'#f4ead2',24);tone(300,0.15,'square',0.08,150);
   if(e.hp<=0)endDuel(true)}
@@ -2306,7 +2329,8 @@ function hitFoe(s){
   if(e.st==='parry'&&PARRYABLE(s)&&e.parT<e.parDraw){e.st='idle';e.t=0.5;float('Too slow',cx,f.y-10,'#c2ab84',20)}
   else if(e.st==='parry'&&PARRYABLE(s)){e.st='idle';e.t=0.5;const tp=tipPos(1);
     // rivals' parries only block (his rule, 2026-12-07); sending spells back is Mirror's job
-    finGain('e',FIN.par);float('Parried',cx,f.y-10,'#c2ab84',20);burst(tp.x,tp.y,'#c9c6d6',8,140);fx('block',tp.x,tp.y,f.h*0.8,false,0.55);sfx.parry();return}
+    finGain('e',FIN.par);float('Parried',cx,f.y-10,'#c2ab84',20);burst(tp.x,tp.y,'#c9c6d6',8,140);fx('block',tp.x,tp.y,f.h*0.8,false,0.55);sfx.parry();
+    if(foeLv(S.foe,'thorn')&&S.p.hp>0&&++e.thornN%HALL_K.thornEvery===0)thornBack();return}
   if(e.st==='drink'){e.st='idle';e.t=0.5;e.pots.splice(e.pots.indexOf(e.drinkK),1);e.spilt=(e.spilt||0)+1;float('Spilled!',cx,f.y-10,'#f0a0b8',24);burst(cx,cy,'#b0506a',12,170)}
   if(e.st==='guard'){
     if(s.k==='storm'){e.st='idle';e.t=0.8;e.guard=0;float('Shield broken!',cx,f.y-10,'#fff1a8',22);dmg=Math.ceil(dmg/2)}
@@ -2425,7 +2449,7 @@ hb.addEventListener('pointerdown',e=>{holding=true;try{hb.setPointerCapture(e.po
 ['pointerup','pointercancel','pointerleave'].forEach(n=>hb.addEventListener(n,()=>holding=false));
 function usePotion(){
   const p=RUN.potions.splice(S.drink.i,1)[0];S.drink=null;$('drink').hidden=true;renderHud();sfx.drink();
-  if(p.k==='heal'){const n=Math.min(POTIONS.heal.amt[p.q]+(has('brew')?3:0)+(wandIs('rowan')?2:0),S.p.max-S.p.hp);S.p.hp+=n;if(S.p.poison>0){S.p.poison=0;float('Poison cured',W/2,H*0.64,'#8fe07a',18)}S.p.burn=0;float('+'+n,W/2,H*0.7,'#f0d9a0',28);burst(W/2,H*0.78,'#f0d9a0',20,180)}
+  if(p.k==='heal'){const n=Math.min(POTIONS.heal.amt[p.q]+(has('brew')?3:0)+(wandIs('rowan')?2:0)+(hallLv('lantern')>=2?HALL_HEAL:0),S.p.max-S.p.hp);S.p.hp+=n;if(S.p.poison>0){S.p.poison=0;float('Poison cured',W/2,H*0.64,'#8fe07a',18)}S.p.burn=0;float('+'+n,W/2,H*0.7,'#f0d9a0',28);burst(W/2,H*0.78,'#f0d9a0',20,180)}
   else if(p.k==='sleep'){const e=S.e,f=foePos();e.st='frozen';e.frozen=POTIONS.sleep.amt[p.q];e.asleep=true;e.spell=null;float('Asleep',f.x+f.w/2,f.y-10,'#b07cff',22);burst(f.x+f.w/2,f.y+f.h*0.4,'#5f6bd6',22,180)}
   else if(p.k==='fire')hitFoe({k:'flask',el:'fire',dmg:POTIONS.fire.amt[p.q],col:'#ff8a3d'});
   else if(p.k==='quick'){S.p.quick=POTIONS.quick.amt[p.q];float('Quick!',W/2,H*0.7,'#fff1a8',28);burst(W/2,H*0.78,'#fff1a8',20,180)}
@@ -2470,8 +2494,8 @@ function paintLab(note){
   $('prRules').querySelectorAll('.mat').forEach(b=>b.onclick=()=>{const r=b.dataset.r;PR[r]=!PR[r];labSave();paintLab(r==='endless'?(PR.endless?'You cannot lose: your health fills up again at 0.':'You can lose.'):(PR.still?'The rival does not cast or parry, so you can try every spell in peace.':'The rival fights back.'))});
 }
 function labDuel(){
-  if(!PR.book.length)return;const y=foeYear(PR.foe),hp=YEARS[y-1].hp;
-  RUN={lab:1,year:y,slots:4,rows:[[{t:'duel',foe:PR.foe}]],row:0,cur:0,picks:[],amb:{},ambDone:{},hp,maxHp:hp,book:PR.book.slice(),potions:PR.pots.map(k=>({k,q:1})),boons:[],stats:{duels:0,perfect:0,inter:0},
+  if(!PR.book.length)return;const y=PR.year||foeYear(PR.foe),hp=YEARS[y-1].hp+(hallIs('lantern')?lanternHp(y):0);
+  RUN={lab:1,year:y,slots:4,rows:[[{t:'duel',foe:PR.foe,up:PR.up||1}]],row:0,cur:0,picks:[],amb:{},ambDone:{},hp,maxHp:hp,book:PR.book.slice(),potions:PR.pots.map(k=>({k,q:1})),boons:[],stats:{duels:0,perfect:0,inter:0},
     wand:PR.wand,endless:PR.endless,still:PR.still};
   startDuel(PR.foe);
 }
@@ -2548,9 +2572,10 @@ function update(dt){
   foeParry();foeDodge();if(S.e.dg>0)S.e.dg=Math.max(0,S.e.dg-dt);meterTick(dt);
   const done=S.shots.filter(s=>s.t>=s.travel);S.shots=S.shots.filter(s=>s.t<s.travel);
   for(const s of done){if(S.phase!=='fight')break;if(s.own==='foe')hitMe(s);else hitFoe(s)}
+  if(S.phase==='fight')secondWind();
   if(S.drink&&S.phase==='fight'){
     const d=S.drink;let go=holding;if(d.live)go=go||Math.abs(tilt.b-d.b)>25||Math.abs(tilt.g-d.g)>25;
-    if(go)d.p+=dt/(has('steady')?0.38:0.75);
+    if(go)d.p+=dt/((has('steady')?0.38:0.75)*(hallLv('tide')>=2?0.7:1));
     $('drinkBar').style.width=Math.min(100,d.p*100)+'%';
     if(d.p>=1)usePotion();
   }
@@ -2955,9 +2980,9 @@ async function welcome(){
   // the halls, each told as the kind of student it suits (his note, 2026-12-07), then the choice shows what each one does
   $('iembRow').querySelectorAll('i').forEach(i=>i.innerHTML='');el.classList.add('emb');
   await wrenSay('Every student belongs to one of three halls. The hall that suits you will make you stronger.');
-  {const a=embPlay('lantern');await wrenSay('Lantern Hall is for those who walk first into the dark so the others can follow. Steady, warm, a leader. Your boost: your health grows every year.');await a;await embFly('lantern')}
-  {const a=embPlay('tide');await wrenSay('Tide Hall is for the quick and restless, who never stand still and always find a way around. Your boost: your spells recharge 10% faster, so you can cast again sooner.');await a;await embFly('tide')}
-  {const a=embPlay('thorn');await wrenSay('Thorn Hall is for the patient and sharp: lovely to look at, dangerous to touch. They wait for the perfect moment. Your boost: a perfect parry is 30% easier to time, and each one hits your rival back for 1 damage.');await a;await embFly('thorn')}
+  {const a=embPlay('lantern');await wrenSay('Lantern Hall is for those who walk first into the dark so the others can follow. Steady, warm, a leader. Your boost: more health, and it grows: from Year 2 your healing potions heal more, from Year 3 you get a second wind.');await a;await embFly('lantern')}
+  {const a=embPlay('tide');await wrenSay('Tide Hall is for the quick and restless, who never stand still and always find a way around. Your boost: your spells recharge 12% faster. From Year 2 you drink potions faster, from Year 3 your spells fly faster.');await a;await embFly('tide')}
+  {const a=embPlay('thorn');await wrenSay('Thorn Hall is for the patient and sharp: lovely to look at, dangerous to touch. They wait for the perfect moment. Your boost: a perfect parry is easier to time, and every third one hits your rival back for 1. From Year 2 it fills more of your meter, from Year 3 your Counter stuns longer.');await a;await embFly('thorn')}
   el.classList.remove('emb');const h=await wrenSay('Which one sounds like you?',{halls:true});
   META.hall=h;saveMeta();paintTitle();
   await wrenSay(SCHOOL_HALLS[h].name+'. '+{lantern:'I thought so: you were the first one through my door.',tide:'I thought so: you have not stood still since you came in.',thorn:'I thought so: you have been watching me very carefully.'}[h]);
@@ -3006,7 +3031,7 @@ async function bootStart(o){   // o.reset: after Reset account, the loading and 
   await bootEnd();BOOT.busy=false;
 }
 bootStart();
-window.__qw={get S(){return S},startYear,endRun,endDuel,potionClass,spellClass,rollLoot,chestLoot,setRoll(v){ROLL=v==null?null:typeof v==='function'?v:()=>v},perfect(){return PERFECT},lanternHp,foeDef(k){const d=blankDuel(k).e.def;return {hp:d.hp,par:d.par||0,cdx:d.cdx||1}},homeIcons(){return HOME.g?homeRooms(HOME.g).filter(r=>r.fits).map(r=>r.fig||'crest:'+r.crest):[]},homeHall(){const g=HOME.g;return g?{L:g.hallL,R:g.hallR,spots:HOME.nodes.filter(n=>n.room&&n.y>g.ctY1&&n.y<g.cbY0).length}:null},sim:{foes:LAB_FOES,load:labLoad,duel:labDuel,set(o){PR=o},update,hud,cast:castPlayer},get RUN(){return RUN},get LAB(){return LAB},get screen(){return screen},recognize,shapePts,SPELLS,FOE_DEFS,FOES,YEARS,BOONS,WANDS,POTIONS,MATS,DROPS,tip(){return tipPos()},art(){return !!artOf(S.e.def)},arts(){return Object.keys(FOE_DEFS).filter(k=>artOf(FOE_DEFS[k]))},fx(){return {ready:fxImg.complete&&fxImg.naturalWidth>0,names:Object.keys(FX),playing:S.fx.map(q=>q.k),missing:Object.values(FLY_FX).concat(Object.values(HIT_FX),['flash','heal','block','gust']).filter(k=>!FX[k])}},pix(){return {ready:pixImg.complete&&pixImg.naturalWidth>0,names:PIX.names.length,bg:S.bg,arena:AR.key,cam:AR.cam,all:Object.keys(SHOT_PIC).map(k=>SHOT_PIC[k]).concat(Object.keys(SPELLS).filter(k=>!SPELLS[k].fin),Object.keys(POTIONS),Object.keys(MATS),Object.keys(WANDS).map(k=>'w_'+k),Object.keys(BOONS).map(k=>'b_'+k),Object.values(NODE_PIC),['heart','chest_open']).filter(n=>PIXI[n]==null)}},place(f,a,b){return placeOf(f,!!a,b?{t:'boss'}:null)},pose(){return artPose(S.e)},myWand(){return Object.assign({hudTop},wandGeo())},findWand(id){wandScreen(id,showMap)},plan(){return {ready:inkImg.complete&&inkImg.naturalWidth>0,missing:Object.keys(FOE_DEFS).map(k=>FOE_DEFS[k].art).concat(['n_spell','n_potion','n_dorm','chest']).filter(k=>k&&!INK[k]),w:$('planCv')?$('planCv').width:0,go:document.querySelectorAll('#mapBox .fp.go').length,walked:document.querySelectorAll('#mapBox .fp:not(.go)').length}},get META(){return META},
+window.__qw={get S(){return S},startYear,endRun,endDuel,potionClass,spellClass,rollLoot,chestLoot,setRoll(v){ROLL=v==null?null:typeof v==='function'?v:()=>v},perfect(){return PERFECT},lanternHp,foeDef(k){const d=blankDuel(k).e.def;return {hp:d.hp,par:d.par||0,cdx:d.cdx||1}},homeIcons(){return HOME.g?homeRooms(HOME.g).filter(r=>r.fits).map(r=>r.fig||'crest:'+r.crest):[]},homeHall(){const g=HOME.g;return g?{L:g.hallL,R:g.hallR,spots:HOME.nodes.filter(n=>n.room&&n.y>g.ctY1&&n.y<g.cbY0).length}:null},sim:{K:HALL_K,foes:LAB_FOES,load:labLoad,duel:labDuel,set(o){PR=o},drink:openPotion,hold(v){holding=v},meta(k,v){META[k]=v},update,hud,cast:castPlayer},get RUN(){return RUN},get LAB(){return LAB},get screen(){return screen},recognize,shapePts,SPELLS,FOE_DEFS,FOES,YEARS,BOONS,WANDS,POTIONS,MATS,DROPS,tip(){return tipPos()},art(){return !!artOf(S.e.def)},arts(){return Object.keys(FOE_DEFS).filter(k=>artOf(FOE_DEFS[k]))},fx(){return {ready:fxImg.complete&&fxImg.naturalWidth>0,names:Object.keys(FX),playing:S.fx.map(q=>q.k),missing:Object.values(FLY_FX).concat(Object.values(HIT_FX),['flash','heal','block','gust']).filter(k=>!FX[k])}},pix(){return {ready:pixImg.complete&&pixImg.naturalWidth>0,names:PIX.names.length,bg:S.bg,arena:AR.key,cam:AR.cam,all:Object.keys(SHOT_PIC).map(k=>SHOT_PIC[k]).concat(Object.keys(SPELLS).filter(k=>!SPELLS[k].fin),Object.keys(POTIONS),Object.keys(MATS),Object.keys(WANDS).map(k=>'w_'+k),Object.keys(BOONS).map(k=>'b_'+k),Object.values(NODE_PIC),['heart','chest_open']).filter(n=>PIXI[n]==null)}},place(f,a,b){return placeOf(f,!!a,b?{t:'boss'}:null)},pose(){return artPose(S.e)},myWand(){return Object.assign({hudTop},wandGeo())},findWand(id){wandScreen(id,showMap)},plan(){return {ready:inkImg.complete&&inkImg.naturalWidth>0,missing:Object.keys(FOE_DEFS).map(k=>FOE_DEFS[k].art).concat(['n_spell','n_potion','n_dorm','chest']).filter(k=>k&&!INK[k]),w:$('planCv')?$('planCv').width:0,go:document.querySelectorAll('#mapBox .fp.go').length,walked:document.querySelectorAll('#mapBox .fp:not(.go)').length}},get META(){return META},
   setMeta(m){META=Object.assign({passed:0,known:START_KNOWN.slice(),book:START_KNOWN.slice(),master:[],hall:'-',kp:99,recipes:Object.keys(KP_RECIPE),studied:Object.keys(KP_RECIPE)},m);saveMeta();goTitle()},
   open(t,foe,chest){RUN.cur=0;RUN.ambDone[RUN.row]=1;RUN.rows[RUN.row]=[foe?{t,foe,chest:!!chest}:{t}];enterNode(0)},ambush(foe){RUN.amb[RUN.row]=foe;delete RUN.ambDone[RUN.row];showMap()}};
 }

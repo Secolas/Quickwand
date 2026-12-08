@@ -218,9 +218,10 @@ Order of work: 1, 2, 3, 4, 5. Each step is shown to him before the next.
 
 - Three halls, each with its own name, colour on the robes' trim and one quality. Students and teachers belong to one; a few special characters (the headmistress, the champions from other schools) wear their own colours. Not Harry Potter's four houses (no lion, snake, badger or eagle, no red-gold, green-silver, yellow-black, blue-bronze pairs) and not a card show's dorms.
 - Draft (names and colours to decide with him):
-  - **Lantern Hall**, amber trim: +3 health in Years 1-2, +4 in 3-4, +5 in 5-7 (rebalanced 2026-12-07).
-  - **Tide Hall**, teal trim: spells recharge 10% sooner.
-  - **Thorn Hall**, plum trim: the perfect parry window is 30% longer, and each perfect parry hits the rival for 1 (rebalanced 2026-12-07).
+  - **Lantern Hall**, amber trim: Year 1 +5 health (+6 in 3-4, +7 in 5-7), Year 2 healing potions heal 2 more, Year 3 a second wind (the hall ladder, 2026-12-08).
+  - **Tide Hall**, teal trim: Year 1 spells recharge 12% sooner, Year 2 potions drunk 30% faster, Year 3 spells fly 15% faster.
+  - **Thorn Hall**, plum trim: Year 1 the perfect parry window is 15% longer and every third perfect parry hits the rival for 1, Year 2 a perfect parry fills 50 of the meter, Year 3 the Counter stuns 2 s.
+  - Rivals of a hall climb the same ladder for the year you meet them. Tuned with the duel simulator (see CLAUDE.md, "The hall ladder"). Still to check: Years 4-7, where the ladder stops at level 3.
 - You pick a hall when you start the school (Year 1, or after Reset school). Rivals' robes are recoloured by palette swap from their sprite (no new generation needed if the trim colours are separate in the palette; check per sprite).
 
 - **Uniforms in the hall's colours** (his request, 2026-12-07: "make the uniform the same colour as each emblem, for each student, except teachers"). Every student's robe (Pip, Bram, Odile, Kaja, Quill, the raiders and the other students in `FOE_HALL`) is recoloured to their hall: Lantern amber and brass, Tide teal and sea blue, Thorn plum and rose red with leaf green. Teachers (Prof. Sorrel, Prof. Vell, Headmistress Wren, Voss) keep their own robes. Your own figure, if one is ever shown, wears your hall. First try a palette swap per sprite (free); where the robe shares colours with hair or skin, regenerate the base with PixelLab and rebuild its clips (about 20 generations each). Show before and after per character.

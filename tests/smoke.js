@@ -51,9 +51,9 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
 
   await p.click('.node.open');await scr('intro');
   ok((await p.textContent('#inName'))==='Pip Marlow'&&(await p.textContent('#inWand')).includes('hazel wand'),'the first duel is Pip, with his own wand');
-  ok(await p.evaluate(()=>/Lantern Hall · \+3 health/.test(document.getElementById('inRole').textContent)&&!!document.querySelector('#inRole .crest.lantern')),'a rival\'s intro shows their hall and crest');
+  ok(await p.evaluate(()=>/Lantern Hall · \+5 health/.test(document.getElementById('inRole').textContent)&&!!document.querySelector('#inRole .crest.lantern')),'a rival\'s intro shows their hall and crest');
   await p.click('#inGo');await fight();
-  ok(await E(()=>Math.abs(__qw.perfect()-0.416)<0.001),'Thorn Hall: the perfect parry window is 30% longer');
+  ok(await E(()=>Math.abs(__qw.perfect()-0.368)<0.001),'Thorn Hall: the perfect parry window is 15% longer');
   ok(await p.locator('#slots .slot').count()===4,'the duel shows the spells of the spellbook');
   await E(()=>{__qw.S.p.hp=__qw.S.p.max=999});
   const tell=await E(()=>{const S=__qw.S,keep=[S.e.st,S.e.spell,S.e.t,S.e.windMax];S.e.st='idle';S.e.spell=null;const rest=__qw.tip().y;
@@ -106,7 +106,10 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   }
   if(!perfect)console.log('parry tries:',why.join(' / '));
   ok(perfect,'a late circle is a perfect parry');
-  ok(await E(()=>__qw.RUN.stats.thorn>0),'Thorn Hall: a perfect parry hits the rival back for 1');
+  const th1=await E(()=>({n:__qw.S.p.thornN,t:__qw.RUN.stats.thorn||0}));
+  await E(()=>{const S=__qw.S;S.p.thornN=2;S.shots.push({own:'foe',k:'fire',t:0.95,travel:1,dmg:4,col:'#f80',core:'#fff',dx:0,big:1,curse:0,heavy:false});S.p.shieldAt=S.clock});await p.waitForTimeout(400);
+  const th2=await E(()=>({n:__qw.S.p.thornN,t:__qw.RUN.stats.thorn||0}));
+  ok(th1.n===1&&th1.t===0&&th2.n===3&&th2.t===1,'Thorn Hall: every third perfect parry hits the rival back for 1 '+JSON.stringify([th1,th2]));
   // the finisher: Disarm, drawn as a star with a full meter; a clash when both meters are full
   await E(()=>{const S=__qw.S;S.e.st='idle';S.e.t=99;S.shots=[];S.pend=[];S.p.fin=50;S.e.fin=0;S.p.sleep=0;S.p.hp=S.p.max=60;S.e.hp=40});
   await E(()=>{__qw.S.p.fin=100});await shape('star');ok(await E(()=>!__qw.S.fin&&__qw.S.p.fin===100&&!document.getElementById('pFin').parentElement.offsetParent),'before Disarm is learned in class there is no finisher meter, and a star does nothing');
@@ -524,7 +527,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
     const dh=await dp.evaluate(()=>({hall:__qw.homeHall(),icons:__qw.homeIcons().length,figs:document.querySelectorAll('#homeWalk .inkf').length}));
     ok(dh.hall&&dh.hall.L&&dh.hall.R&&dh.hall.spots>=8&&dh.icons===12&&dh.figs===0,'home on a desktop: the Great Hall has doors and spots on both sides of the card, twelve room icons, no figures '+JSON.stringify(dh));
     const pk=await dp.evaluate(()=>({pip:__qw.foeDef('pip').hp-__qw.FOE_DEFS.pip.hp,odile:__qw.foeDef('odile').cdx,bram:__qw.foeDef('bram').par,voss:__qw.foeDef('voss').par/__qw.FOE_DEFS.voss.par,l5:__qw.lanternHp(5)}));
-    ok(pk.pip===3&&pk.odile===0.9&&Math.abs(pk.bram-0.195)<1e-9&&Math.abs(pk.voss-1.3)<1e-9&&pk.l5===5,'rivals get their hall\'s gift: Lantern +3 health (+5 from Year 5), Tide recharge x0.9, Thorn parries 30% more '+JSON.stringify(pk));
+    ok(pk.pip===5&&pk.odile===0.88&&Math.abs(pk.bram-0.195)<1e-9&&Math.abs(pk.voss-1.3)<1e-9&&pk.l5===7,'rivals get their hall\'s gift: Lantern +5 health (+7 from Year 5), Tide recharge x0.88, Thorn parries 30% more '+JSON.stringify(pk));
     await dp.close() }
   await m.waitForFunction(()=>document.querySelectorAll('#homeWalk .fp').length>=3,null,{timeout:20000}).catch(()=>{});
   ok(await m.evaluate(()=>document.querySelectorAll('#homeWalk .fp').length>=3),'home: You walk the plan and leave footprints');
@@ -626,7 +629,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
     // block, then counter: a perfect parry blocks and sends nothing back, and Spark right after stuns the rival
     S.shots.push({own:'foe',k:'fire',t:0.95,travel:1,dmg:4,col:'#f80',core:'#fff',dx:0,big:1,curse:0,heavy:false});S.p.shieldAt=S.clock;e.st='frozen';e.frozen=9;const hpb=S.p.hp;
     run(10);r.block=S.p.hp===hpb&&!S.shots.some(s=>s.own==='me')&&S.clock<S.p.riposte;Q.hud();r.glow=document.querySelector('.slot[data-k="spark"]').classList.contains('ctr');
-    S.p.meter=80;e.st='idle';e.frozen=0;e.t=9;e.hp=30;S.cds.spark=0;Q.cast('spark');r.mcounter=S.p.meter===0;run(60,()=>e.st==='stagger');r.stun=e.st==='stagger'&&e.hp===30&&e.t>1.3&&S.said.includes('Stunned');
+    S.p.meter=80;e.st='idle';e.frozen=0;e.t=9;e.hp=30;S.cds.spark=0;Q.cast('spark');r.mcounter=S.p.meter===40;run(60,()=>e.st==='stagger');r.stun=e.st==='stagger'&&e.hp===30&&e.t>1.3&&S.said.includes('Stunned');
     // a plain block also opens the counter, for a shorter time; after it closes Spark is a plain Spark
     S.shots.length=0;e.st='frozen';e.frozen=9;S.p.riposte=0;S.shots.push({own:'foe',k:'fire',t:0.95,travel:1,dmg:4,col:'#f80',core:'#fff',dx:0,big:1,curse:0,heavy:false});S.p.shieldAt=S.clock-0.5;
     run(10);r.plain=S.clock>=(S.p.riposte||0)&&S.said.includes('Blocked');run(90);S.cds.spark=0;e.st='idle';e.frozen=0;e.t=9;const n0=S.said.length;Q.cast('spark');r.late=!S.shots.some(s=>s.riposte)&&!S.pend.some(s=>s.riposte);run(30);r.late=r.late&&!S.said.slice(n0).includes('Counter!');S.shots.length=0;S.pend.length=0;
@@ -663,8 +666,32 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
     r.bar=document.querySelector('.me .bar').classList.contains('hurt')&&parseFloat(document.getElementById('pLoss').style.width)>0;
     return r});
   ok(br.block&&br.glow,'battle: a perfect parry blocks, sends nothing back, and Spark glows for the counter '+JSON.stringify(br));
-  ok(br.stun&&br.mcounter,'battle: Spark right after a perfect parry is a Counter: no damage, a 1.5 s stun, and the parry meter empties');
+  ok(br.stun&&br.mcounter,'battle: Spark right after a perfect parry is a Counter: no damage, a 1.5 s stun, and it costs 40 of the parry meter');
   ok(br.ready&&br.full&&br.mbar,'battle: a perfect parry readies Parry and fills the meter 40 at a time; the bar shows it full');
+  // the hall ladder (2026-12-08): each hall's boost grows a level a year up to Year 3, and rivals of a hall get the same level
+  const lad=await L.evaluate(()=>{const Q=__qw.sim,r={},hall0=__qw.META.hall;
+    const go=(hall,foe,year)=>{Q.meta('hall',hall);const o=Q.load();Object.assign(o,{foe,year,up:1,book:['spark','parry'],pots:['heal','heal'],endless:false,still:true,wand:'ash'});Q.set(o);Q.duel();const S=__qw.S;S.phase='fight';S.e.st='frozen';S.e.frozen=99;return S};
+    const run=(S,n,f)=>{for(let i=0;i<n&&!(f&&f());i++)Q.update(1/60)};
+    const perfect=S=>{S.shots.push({own:'foe',k:'fire',t:0.95,travel:1,dmg:4,col:'#f80',core:'#fff',dx:0,big:1,curse:0,heavy:false});S.p.shieldAt=S.clock;run(S,10)};
+    // Lantern: Year 2 healing potions heal 2 more; Year 3 second wind once
+    let S=go('lantern','pip',2);S.p.hp=5;Q.drink(0);Q.hold(true);run(S,120,()=>!S.drink);Q.hold(false);r.heal2=S.p.hp===5+6+2;
+    S.p.hp=3;run(S,2);r.noWind2=S.p.hp===3;
+    S=go('lantern','pip',3);r.lhp=S.p.max===28+6;S.p.hp=7;run(S,2);r.wind=S.p.hp===11&&S.p.wind===1;S.p.hp=5;run(S,2);r.windOnce=S.p.hp===5;
+    // Tide: Year 2 potions drunk 30% faster (0.525 s), Year 3 spells fly 15% faster
+    S=go('tide','pip',2);S.p.hp=5;Q.drink(0);Q.hold(true);let f=0;run(S,120,()=>{f++;return !S.drink});Q.hold(false);r.drink=f>=30&&f<=34;
+    S=go('tide','pip',3);S.cds.spark=0;Q.cast('spark');const sh=S.shots.find(x=>x.own==='me');r.fly=!!sh&&Math.abs(sh.travel-0.42*0.85)<1e-9;
+    // Thorn: Year 2 a perfect parry fills 50; Year 3 the Counter stuns 2 s and costs 40
+    S=go('thorn','pip',2);S.p.meter=0;perfect(S);r.m50=S.p.meter===50;
+    S=go('thorn','pip',3);S.p.meter=50;perfect(S);S.cds.spark=0;Q.cast('spark');const c=S.shots.find(x=>x.riposte);r.stun2=!!c&&c.stun===2&&S.p.meter===60;
+    // rivals: Odile (Tide) in Year 2 drinks faster; Bram (Thorn) hits back 1 when he parries; Pip (Lantern) in Year 3 has a second wind
+    S=go('none','odile',2);__qw.RUN.still=false;S.e.st='idle';S.e.frozen=0;S.e.t=0;S.e.hp=4;S.e.pots=['heal'];run(S,600,()=>S.e.st==='drink');r.fdrink=Math.abs(S.e.drinkMax-0.91)<1e-9;
+    S=go('none','bram',1);S.e.st='parry';S.e.parT=9;S.e.parDraw=0;S.e.par=S.e.parMax=9;S.e.thornN=2;const ph=S.p.hp;S.shots.push({own:'me',k:'spark',t:0.41,travel:0.42,dmg:1,col:'#fff',core:'#fff'});run(S,3);r.fthorn=S.p.hp===ph-1&&S.said.includes('Parried');
+    S=go('none','pip',3);const ehp=S.e.def.hp;S.e.hp=Math.floor(ehp*0.2);run(S,2);r.fwind=S.e.hp===Math.floor(ehp*0.2)+4;
+    Q.meta('hall',hall0);return r});
+  ok(lad.heal2&&lad.noWind2&&lad.lhp&&lad.wind&&lad.windOnce,'Lantern ladder: Year 2 potions heal 2 more, Year 3 a second wind of 4 once a duel '+JSON.stringify(lad));
+  ok(lad.drink&&lad.fly,'Tide ladder: Year 2 potions drunk 30% faster, Year 3 spells fly 15% faster');
+  ok(lad.m50&&lad.stun2,'Thorn ladder: Year 2 a perfect parry fills 50, Year 3 the Counter stuns 2 s; it costs 40 meter');
+  ok(lad.fdrink&&lad.fthorn&&lad.fwind,'rivals climb the same ladder: Tide drinks faster, Thorn hits back on every third parry, Lantern second wind in Year 3');
   ok(br.bounce&&br.nostun,'battle: with the meter full the next perfect parry bounces the spell back, with no stun');
   ok(br.mblock&&br.mhit&&br.drain,'battle: a plain block takes 15 off, a hit 30, and it drains slowly after 2 s');
   ok(br.feint,'battle: a feint stops in mid-air for half a second, then comes on');
