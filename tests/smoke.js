@@ -278,13 +278,15 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   await p.screenshot({path:path.join(__dirname,'shot-phone-map.png')});
 
   // weaknesses
-  await E(()=>{__qw.RUN.book=['ember','frost','spark','storm'];__qw.open('duel','imp')});await scr('intro');
+  // (in Year 2, where a creature has room for its dodge: 3 moves)
+  const yi0=await E(()=>__qw.RUN.year);await E(()=>{__qw.RUN.year=2;__qw.RUN.book=['ember','frost','spark','storm'];__qw.open('duel','imp')});await scr('intro');
   const ty=await E(()=>({t:document.getElementById('inTypes').textContent,weak:!!document.querySelector('#inTypes .tyk + .ty.ice'),res:!!document.querySelector('#inTypes .ty.fire'),icons:document.querySelectorAll('#inMoves li .px, #inMoves li .pxi').length,moves:document.querySelectorAll('#inMoves li').length}));
   ok(ty.t.startsWith('Weak')&&ty.weak&&ty.res,'a creature shows its weakness and resistance as type badges before the fight '+JSON.stringify(ty));
   ok(ty.moves>=2&&ty.icons===ty.moves,'every attack is listed with its picture');
   await p.screenshot({path:path.join(__dirname,'shot-phone-weak.png')});
   await p.click('#inGo');await fight();
   ok(await E(()=>!!document.querySelector('#eSp .eslot[data-k=dodge]')&&!document.querySelector('#eSp .eslot[data-k=parry]')),'a creature shows a dodge icon under its health, not a parry');
+  await E(y=>{__qw.RUN.year=y},yi0);
   await E(()=>{const S=__qw.S;S.p.hp=S.p.max=999;S.e.st='idle';S.e.t=30;S.e.def.dodge=0});
   await shape('caret');await p.waitForFunction(()=>__qw.S.said.includes('Not effective ×½'),null,{timeout:3000});
   ok(await E(()=>__qw.S.e.burn===0&&__qw.S.e.hp===12),'fire hardly works on the Cinder Imp: no burn, no damage');
@@ -308,8 +310,12 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   ok(await E(()=>[...document.querySelectorAll('#eSp .eslot')].map(i=>i.dataset.k).join()==='spark'&&!!document.querySelector('#eSp .eslot .sh')),'his spells show under his health as boxes like yours, Spark with its stroke');
   ok(await E(()=>__qw.S.e.cds.spark>0),'and his Spark recharges after he casts it, like yours');
   // stronger rivals parry: a circle with the wand; it only blocks, never sends the spell back
+  // a rival never has more moves than your spellbook holds: Year 1 Odile only attacks; from Year 2 she keeps her Parry
   await E(()=>{__qw.RUN.book=['spark','parry','storm'];__qw.open('duel','odile')});await scr('intro');
-  ok(await E(()=>[...document.querySelectorAll('#inMoves button')].some(b=>b.getAttribute('aria-label')==='Parry')),'Odile shows Parry among her moves');
+  ok(await E(()=>[...document.querySelectorAll('#inMoves button')].map(b=>b.getAttribute('aria-label')).filter(t=>!/potion/i.test(t)).join()==='Spark,Spark ×2'),'Year 1: Odile has 2 moves, like your 2 spell places (no Parry, no Shield)');
+  const yr0=await E(()=>__qw.RUN.year);await E(()=>{__qw.RUN.year=2;__qw.open('duel','odile')});await scr('intro');
+  ok(await E(()=>{const t=[...document.querySelectorAll('#inMoves button')].map(b=>b.getAttribute('aria-label')).filter(t=>!/potion/i.test(t));return t.length===3&&t.includes('Parry')}),'Year 2: Odile has 3 moves, Parry among them');
+  await E(y=>{__qw.RUN.year=y},yr0);
   await p.click('#inGo');await fight();
   await E(()=>{const e=__qw.S.e;e.def.par=1;e.st='idle';e.t=99;e.parNext=0;__qw.S.shots=[];__qw.S.pend=[]});
   await shape('up');await p.waitForFunction(()=>__qw.S.e.st==='parry',null,{timeout:3000});
