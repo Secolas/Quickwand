@@ -34,6 +34,10 @@ J={
  # his notes that evening: the parry arc and the Bulwark bar were plain lines drawn in code ("replace to pixel shield and need be fast", "the wall effect look confusing")
  'parry_up':'A magic parry shield seen from the front: one wide low arch of pale sky blue and silver light spanning the whole width of the canvas, like a flat rainbow or the top rim of a dome, open at the bottom and empty inside, with a bright white top edge. It is already fully formed in the very first frame, flashes bright white once, shimmers with a few small sparkles along the arch, then fades away. Only the arch band, nothing inside it, no hexagons, no letters.'+ONCE,
  'wall':'A magic barrier wall seen from the front: a low wide wall built of big glowing cream and pale gold stone blocks of light, three rows of bricks spanning the whole width of the canvas and sitting on the bottom edge, bright white mortar lines glowing between the bricks, a soft shimmer travelling along the top row. The wall stays in place the whole time. Only the brick wall, no letters, no symbols.'+LOOP,
+ # his next note (2026-12-08): "make it look good animation like pixel, diff effect for perfect parry and normal block". The circle is drawn in code
+ # in pixel cells; these two play where a spell meets it
+ 'parry_hit':'A magic shield blocking a hit: a big bold burst of chunky white and pale cream shards cracks outward from the centre like breaking glass, with a thick bright white ripple ring expanding around it and four short thick impact streaks, filling most of the canvas, then it fades. White, cream and light grey only, no gold, no blue, no letters.'+ONCE,   # the first take (raw/fx_old/parry_hit1) was a small grey puff
+ 'parry_perfect':'A perfect parry: a brilliant golden four pointed star flashes in the centre with a white hot core, a thin gold ring bursts outward from it, long straight gold rays shoot out in all directions with small twinkling stars at their ends, then it fades. Bright gold and white only, no letters.'+ONCE,
 }
 def one(k):
     if os.path.exists('%s.resp.json'%k):return

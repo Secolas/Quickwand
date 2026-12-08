@@ -85,7 +85,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   const fxs=await E(()=>__qw.fx());
   {const f=fxs,own=['blast','morph','disarm'].map(k=>f.fly[k]);ok(own.join()==='blast_fly,morph_fly,disarm_fly'&&!own.includes(f.fly.ember)&&!f.fly.hollow&&f.hit.disarm==='disarm_hit'&&f.hit.dread==='dread_hit'&&f.hit.hollow==='hollow_hit'&&f.hit.spark!=='block'&&f.stroke.dread==='dreadS'&&f.stroke.hollow==='hollowS',
     'his review of 2026-12-08: Blast, Morph and Disarm fly as their own effects (not Ember\'s fireball), the curses and Disarm hit with their own, Parry blocks with its own, Hollow flies as drawn lines, and the curses show a stroke nobody else can draw '+JSON.stringify({fly:own,hit:[f.hit.disarm,f.hit.dread,f.hit.hollow],st:[f.stroke.dread,f.stroke.hollow]}))}
-  ok(fxs.ready&&fxs.names.length===43&&fxs.missing.length===0,'the animated effects are loaded: every flying attack and every hit has one '+JSON.stringify(fxs.missing));
+  ok(fxs.ready&&fxs.names.length===46&&fxs.missing.length===0,'the animated effects are loaded: every flying attack and every hit has one '+JSON.stringify(fxs.missing));
   ok(px.bg==='class'&&px.arena.startsWith('class|')&&px.places==='class,cellar,cellar,cellar,class','students duel in the classroom; the troll, an ambush and the boss in the Year 1 cellar '+px.places);
   await p.waitForTimeout(100);const mw=await E(()=>__qw.myWand());
   ok(mw.hudTop>300&&mw.ty<mw.hudTop-60&&mw.tx>206&&mw.tx<412&&mw.by>mw.hudTop,'your own wand shows above the spell buttons, on the right');
@@ -109,8 +109,10 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   if(!perfect)console.log('parry tries:',why.join(' / '));
   ok(perfect,'a late circle is a perfect parry');
   const th1=await E(()=>({n:__qw.S.p.thornN,t:__qw.RUN.stats.thorn||0}));
-  await E(()=>{const S=__qw.S;S.p.thornN=2;S.shots.push({own:'foe',k:'fire',t:0.95,travel:1,dmg:4,col:'#f80',core:'#fff',dx:0,big:1,curse:0,heavy:false});S.p.shieldAt=S.clock;S.rings=[];window.__rg=0;const tk=setInterval(()=>{if((S.rings||[]).length)window.__rg=1},16);setTimeout(()=>clearInterval(tk),380)});await p.waitForTimeout(400);
-  {const g=await E(()=>Object.assign(__qw.fx().dome,{rg:window.__rg,up:!!__qw.fx().names.includes('parry_up')}));
+  await E(()=>{const S=__qw.S;S.p.thornN=2;S.shots.push({own:'foe',k:'fire',t:0.95,travel:1,dmg:4,col:'#f80',core:'#fff',dx:0,big:1,curse:0,heavy:false});S.p.shieldAt=S.clock;S.rings=[];window.__rg=0;window.__pf=[];const tk=setInterval(()=>{if((S.rings||[]).length)window.__rg=1;for(const q of S.fx)if(!window.__pf.includes(q.k))window.__pf.push(q.k)},16);setTimeout(()=>clearInterval(tk),380)});await p.waitForTimeout(400);
+  {const g=await E(()=>Object.assign(__qw.fx().dome,{rg:window.__rg,up:!!__qw.fx().names.includes('parry_up'),last:__qw.fx().ringLast,pf:window.__pf,looks:__qw.fx().ringLooks.join(),cols:__qw.fx().cols}));
+   ok(g.last==='perfect'&&g.pf.includes('parry_perfect')&&!g.pf.includes('block')&&!g.pf.includes('parry_hit')&&g.looks==='parry,perfect,guard','a perfect parry has its own look: the gold circle and the gold starburst, not the plain block '+JSON.stringify({last:g.last,pf:g.pf}));
+   ok(g.cols.storm==='#ffd23a'&&g.cols.foeStorm==='#ffd23a'&&g.cols.dread==='#5fd06a','Storm is yellow (the Dread Curse is the green one)');
    ok(g.rg===1&&!g.up&&g.me.y>g.H&&g.me.y-g.me.ry>g.imp.y&&g.me.y-g.me.ry<g.H-60&&g.foe.x-g.foe.rx<g.box.x&&g.foe.y-g.foe.ry<g.box.y&&g.foe.y+g.foe.ry>g.box.y+g.box.h,
      'Parry covers the caster in a circle, with no sprite: yours sits round you at the bottom of the screen (its top just under where spells land), the rival\'s goes round them, and a block makes it ring once '+JSON.stringify({rg:g.rg,me:g.me,imp:g.imp}))}
   const th2=await E(()=>({n:__qw.S.p.thornN,t:__qw.RUN.stats.thorn||0}));
@@ -662,11 +664,13 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
     S.p.hp=S.p.max;S.cds.smoke=0;Q.cast('smoke');r.smoke=e.smoke>0;e.st='idle';e.frozen=0;e.t=0;run(400,()=>S.shots.some(s=>s.own==='foe'));const w=S.shots.find(s=>s.own==='foe');r.smokeWide=!!w&&w.wide&&!(e.smoke>0);
     S.p.shieldAt=-9;const hp1=S.p.hp;run(200,()=>!S.shots.some(s=>s.own==='foe')&&!S.pend.length);r.smokeMiss=S.p.hp===hp1&&S.said.some(t=>/smoke/.test(t));
     // Guardian: blocks the next spell, even a curse, then is gone
-    e.st='frozen';e.frozen=99;S.shots.length=0;S.pend.length=0;S.cds.guardian=0;Q.cast('guardian');const hp2=S.p.hp;shot({curse:3});run(10);r.guard=S.p.hp===hp2&&!(S.p.sleep>0);shot();run(10);r.guardOnce=S.p.hp<hp2;
+    e.st='frozen';e.frozen=99;S.shots.length=0;S.pend.length=0;S.cds.guardian=0;Q.cast('guardian');const hp2=S.p.hp;S.fx.length=0;S.ringLast=null;shot({curse:3});run(10);r.guard=S.p.hp===hp2&&!(S.p.sleep>0);r.guardRing=S.ringLast==='guard'&&!S.fx.some(q=>q.k==='block'||q.k==='guardian');shot();run(10);r.guardOnce=S.p.hp<hp2;
+    // a plain (late) parry block: the pale circle and its own effect
+    S.fx.length=0;S.ringLast=null;S.p.guardUntil=-9;S.p.shieldAt=S.clock-0.5;shot({t:0.99});run(4);r.plainBlock=S.ringLast==='parry'&&S.fx.some(q=>q.k==='parry_hit')&&!S.fx.some(q=>q.k==='parry_perfect');S.shots.length=0;S.p.shieldAt=-9;
     // Muddle: the next attack hits the rival
     S.p.hp=S.p.max;e.muddle=6;e.st='idle';e.frozen=0;e.t=0;const eh=e.hp;run(400,()=>e.hp<eh||S.shots.some(s=>s.own==='foe'));r.muddle=e.hp<eh&&!S.shots.some(s=>s.own==='foe')&&!(e.muddle>0);
     // Bulwark: every spell blocked for 2 s
-    e.st='frozen';e.frozen=99;S.shots.length=0;S.pend.length=0;S.p.wallUntil=S.clock+2;const hp3=S.p.hp;shot();shot({heavy:true,dmg:8});shot({curse:2});run(10);r.wall=S.p.hp===hp3&&!(S.p.sleep>0);run(130);shot();run(10);r.wallEnds=S.p.hp<hp3;
+    e.st='frozen';e.frozen=99;S.shots.length=0;S.pend.length=0;S.p.wallUntil=S.clock+2;const hp3=S.p.hp;shot();shot({heavy:true,dmg:8});S.fx.length=0;shot({curse:2});run(10);r.wall=S.p.hp===hp3&&!(S.p.sleep>0);r.wallNoDome=!S.fx.some(q=>q.k==='block')&&S.p.wallHit>0;run(130);shot();run(10);r.wallEnds=S.p.hp<hp3;
     return r});
   ok(Object.values(ef).every(Boolean),'new spells: Lift, Undo, Smoke, Guardian, Muddle and Bulwark work '+JSON.stringify(ef));
   ok(await L.evaluate(()=>{const Y=__qw.YEARS;return Y[2].pool.includes('lift')&&Y[3].pool.includes('undo')&&Y[3].pool.includes('blast')&&Y[4].pool.includes('smoke')&&Y[5].pool.join()==='muddle,guardian,morph'&&Y[6].pool.join()==='bulwark,glow'&&Y[1].pool.includes('bind')&&Y[4].pool.includes('reveal')}),'new spells: each year from 3 to 7 teaches its new ones');
