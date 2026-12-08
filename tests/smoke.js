@@ -43,7 +43,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   ok(await p.locator('#potList .bx').count()===3&&await p.locator('#potList .bx.none').count()===2&&await p.locator('#utilList .bx.none').count()===1,'under the map: room for three potions, and a locked box for map spells');
   await p.click('#bookList .bx');ok((await p.textContent('#boxInfo')).startsWith('Spark: 1 damage'),'tapping a box says what it is');
   await p.click('#bagBtn');
-  ok(await p.isVisible('#bag')&&await p.locator('#matList .mat').count()===2&&(await p.textContent('#bagN'))==='5','tapping the bag opens it: the two starting ingredients, each in its own box');
+  ok(await p.isVisible('#bag')&&await p.locator('#matList .mat').count()===2&&await p.locator('#bagN').isHidden(),'tapping the bag opens it: the two starting ingredients, each in its own box');
   await p.click('#matList .mat[data-m=water]');ok((await p.textContent('#bagInfo'))==='Spring water: Goes into every potion. You have 3.','tapping an ingredient says what it is for');
   await p.click('#bagClose');ok(!(await p.isVisible('#bag')),'the bag closes');
   const amb=await E(()=>Object.keys(__qw.RUN.amb).length);
@@ -51,7 +51,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
 
   await p.click('.node.open');await scr('intro');
   ok((await p.textContent('#inName'))==='Pip Marlow'&&(await p.textContent('#inWand')).includes('hazel wand'),'the first duel is Pip, with his own wand');
-  ok(await p.evaluate(()=>/Lantern Hall · \+5 health/.test(document.getElementById('inRole').textContent)&&!!document.querySelector('#inRole .crest.lantern')),'a rival\'s intro shows their hall and crest');
+  ok(await p.evaluate(()=>/Lantern Hall$/.test(document.getElementById('inRole').textContent)&&!!document.querySelector('#inRole .crest.lantern')),'a rival\'s intro shows their hall and crest');
   await p.click('#inGo');await fight();
   ok(await E(()=>Math.abs(__qw.perfect()-0.368)<0.001),'Thorn Hall: the perfect parry window is 15% longer');
   ok(await p.locator('#slots .slot').count()===4,'the duel shows the spells of the spellbook');
@@ -110,7 +110,11 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   await E(()=>{const S=__qw.S;S.p.thornN=2;S.shots.push({own:'foe',k:'fire',t:0.95,travel:1,dmg:4,col:'#f80',core:'#fff',dx:0,big:1,curse:0,heavy:false});S.p.shieldAt=S.clock});await p.waitForTimeout(400);
   const th2=await E(()=>({n:__qw.S.p.thornN,t:__qw.RUN.stats.thorn||0}));
   ok(th1.n===1&&th1.t===0&&th2.n===3&&th2.t===1,'Thorn Hall: every third perfect parry hits the rival back for 1 '+JSON.stringify([th1,th2]));
-  // the finisher: Disarm, drawn as a star with a full meter; a clash when both meters are full
+  // the finisher is put away for now (2026-12-08): no meters, rivals never use one, a star does nothing
+  await E(()=>{const S=__qw.S;S.e.st='idle';S.e.t=99;S.shots=[];S.pend=[];S.p.fin=0;S.e.fin=0;S.p.sleep=0});await shape('star');
+  ok(await E(()=>{__qw.sim.hud();return !__qw.S.fin&&!document.getElementById('pFin').parentElement.offsetParent&&!document.getElementById('eFinBox').offsetParent&&!__qw.S.e.fin}),'the finisher is off: no meters, and a star does nothing');
+  // (turned back on for these checks) the finisher: Disarm, drawn as a star with a full meter; a clash when both meters are full
+  await E(()=>__qw.setFin(true));
   await E(()=>{const S=__qw.S;S.e.st='idle';S.e.t=99;S.shots=[];S.pend=[];S.p.fin=50;S.e.fin=0;S.p.sleep=0;S.p.hp=S.p.max=60;S.e.hp=40});
   await E(()=>{__qw.S.p.fin=100});await shape('star');ok(await E(()=>!__qw.S.fin&&__qw.S.p.fin===100&&!document.getElementById('pFin').parentElement.offsetParent),'before Disarm is learned in class there is no finisher meter, and a star does nothing');
   await E(()=>{__qw.META.known.push('disarm');__qw.S.p.fin=50});
@@ -128,7 +132,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   await E(()=>{const S=__qw.S;S.e.st='idle';S.e.t=0;S.p.fin=0;S.e.fin=100});await p.waitForFunction(()=>__qw.S.fin&&__qw.S.fin.by==='foe',null,{timeout:8000});
   const ph0=await E(()=>__qw.S.p.hp);await p.waitForFunction(()=>!__qw.S.fin,null,{timeout:5000});
   ok(await E(h=>__qw.S.p.hp===h-6&&__qw.S.p.zz==='Disarmed',ph0),'a rival with a full meter uses its finisher; with yours empty you can not answer and are disarmed');
-  await E(()=>{__qw.S.p.sleep=0;__qw.META.known=__qw.META.known.filter(k=>k!=='disarm')});
+  await E(()=>{__qw.S.p.sleep=0;__qw.META.known=__qw.META.known.filter(k=>k!=='disarm');__qw.setFin(false)});
   await E(()=>{__qw.S.p.hp=20;__qw.S.p.max=24});
   await win();await scr('choice');
   ok(await E(()=>__qw.META.kp===101&&__qw.S.kpGot===2)&&(await p.textContent('#chP')).includes('+2 knowledge (101)'),'a win earns knowledge: 1 for a student, +1 for the clash won '+await E(()=>__qw.META.kp));
@@ -151,10 +155,11 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   ok(await E(()=>__qw.RUN.maxHp===24&&__qw.RUN.hp===24&&__qw.RUN.row===1),'max health is unchanged (no heart reward any more) and the map moves on');
 
   await p.click('.node.open[data-t=spell]');await scr('choice');
-  ok(await p.locator('#chCards [data-kind=spell]').count()===2&&await p.locator('#chCards [data-kind=fin]').count()===1,'spell class offers the 2 spells of Year 1 and the finisher Disarm');
+  ok(await p.locator('#chCards [data-kind=spell]').count()===2&&await p.locator('#chCards [data-kind=fin]').count()===0,'spell class offers the 2 spells of Year 1 (no finisher for now)');
+  await E(()=>{__qw.META.kp=0;__qw.spellClass()});await scr('choice');
+  const sc=await E(()=>[...document.querySelectorAll('#chCards .opt')].map(b=>({k:b.dataset.kind,off:b.disabled,icons:b.querySelectorAll('.kpcost .px').length,n:b.querySelector('i').textContent})));
+  ok(sc.length===2&&sc.every(c=>c.icons===1&&c.off&&!/knowledge/.test(c.n))&&(await p.textContent('#chK')).includes('0 knowledge'),'each new spell shows its price as knowledge icons; what you can not pay for is greyed '+JSON.stringify(sc));
   await E(()=>{__qw.META.kp=1;__qw.spellClass()});await scr('choice');
-  const sc=await E(()=>[...document.querySelectorAll('#chCards .opt')].map(b=>({k:b.dataset.kind,off:b.disabled,n:b.querySelector('i').textContent})));
-  ok(sc.length===3&&sc[0].n.startsWith('1 knowledge')&&!sc[0].off&&sc[2].k==='fin'&&sc[2].off&&sc[2].n.startsWith('3 knowledge')&&(await p.textContent('#chK')).includes('1 knowledge'),'each new spell has a price in knowledge; what you can not pay for is greyed '+JSON.stringify(sc));
   await p.click('#chCards .opt');ok(await E(()=>__qw.META.kp===0),'learning a spell spends its knowledge');await scr('lab');
   const learn=await E(()=>__qw.LAB.spell);
   const mb=await p.locator('#mini').boundingBox(),box={x:mb.x+mb.width*0.16,y:mb.y+mb.width*0.16,s:mb.width*0.68};
@@ -293,16 +298,18 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   await p.screenshot({path:path.join(__dirname,'shot-phone-weak2.png')});
   await E(()=>__qw.open('duel','pip'));await scr('intro');
   ok(!(await p.isVisible('#inTypes'))&&await p.locator('#inMoves li .sh, #inMoves li .pxi').count()>=2,'students and teachers have no weakness, and their spells show ink pictures');
-  ok(await E(()=>!document.querySelector('#inMoves li [data-k]')&&![...document.querySelectorAll('#inMoves b')].some(b=>b.textContent==='Parry')&&!__qw.FOE_DEFS.pip.par&&!__qw.FOE_DEFS.troll.par),'Pip and the creatures never parry');
-  ok((await p.locator('#inMoves b').allTextContents()).slice(0,2).join()==='Spark,Spark ×2','Pip, a first-year, only knows Spark (twice in a row when hurt)');
+  ok(await E(()=>!document.querySelector('#inMoves li [data-k]')&&![...document.querySelectorAll('#inMoves button')].some(b=>b.getAttribute('aria-label')==='Parry')&&!__qw.FOE_DEFS.pip.par&&!__qw.FOE_DEFS.troll.par),'Pip and the creatures never parry');
+  ok(await E(()=>[...document.querySelectorAll('#inMoves button')].map(b=>b.getAttribute('aria-label')).join())==='Spark,Spark ×2','Pip, a first-year, only knows Spark (twice in a row when hurt)');
+  await p.click('#inMoves button[data-i="1"]');ok(/^Spark ×2: Spark cast twice/.test(await p.textContent('#inTip'))&&await E(()=>document.querySelector('#inMoves button[data-i="1"]').classList.contains('on')),'the rival\'s spells are one row of icons; tapping one shows what it does');
+  ok(await E(()=>!/health/.test(document.getElementById('inRole').textContent)),'the intro names the hall only, no health number');
   await p.click('#inGo');await fight();await E(()=>{__qw.S.p.hp=__qw.S.p.max=999});
   await p.waitForFunction(()=>__qw.S.shots.some(s=>s.own==='foe'),null,{timeout:8000});
-  ok(await E(()=>{const s=__qw.S.shots.find(s=>s.own==='foe');return s.k==='spark'&&s.dmg===1&&Math.abs(s.travel-__qw.SPELLS.spark.travel)<0.01}),'Pip\'s Spark is like yours: 1 damage, the same flight time');
+  ok(await E(()=>{const s=__qw.S.shots.find(s=>s.own==='foe');return s.k==='spark'&&s.dmg===1&&Math.abs(s.travel-__qw.SPELLS.spark.travel/0.75)<0.01}),'Pip\'s Spark is like yours, 1 damage, but slower in Year 1 (the first-year pace)');
   ok(await E(()=>[...document.querySelectorAll('#eSp .eslot')].map(i=>i.dataset.k).join()==='spark'&&!!document.querySelector('#eSp .eslot .sh')),'his spells show under his health as boxes like yours, Spark with its stroke');
   ok(await E(()=>__qw.S.e.cds.spark>0),'and his Spark recharges after he casts it, like yours');
   // stronger rivals parry: a circle with the wand; it only blocks, never sends the spell back
   await E(()=>{__qw.RUN.book=['spark','parry','storm'];__qw.open('duel','odile')});await scr('intro');
-  ok([...await p.locator('#inMoves b').allTextContents()].includes('Parry'),'Odile shows Parry among her moves');
+  ok(await E(()=>[...document.querySelectorAll('#inMoves button')].some(b=>b.getAttribute('aria-label')==='Parry')),'Odile shows Parry among her moves');
   await p.click('#inGo');await fight();
   await E(()=>{const e=__qw.S.e;e.def.par=1;e.st='idle';e.t=99;e.parNext=0;__qw.S.shots=[];__qw.S.pend=[]});
   await shape('up');await p.waitForFunction(()=>__qw.S.e.st==='parry',null,{timeout:3000});
@@ -378,7 +385,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   ok(await E(()=>__qw.META.wand==='willow'&&JSON.parse(localStorage.getItem('quickwand.meta')).wand==='willow')&&(await p.textContent('#wandList')).startsWith('Willow wand'),'taking it replaces your wand, for good');
   // a beaten rival leaves ingredients only: no chest (chests stand on the map)
   await E(()=>{__qw.META.known.push('unlock');__qw.open('duel','bram',true)});await scr('intro');await p.click('#inGo');await fight();await win();await scr('choice');
-  ok(!(await p.textContent('#chP')).includes('chest')&&(await p.textContent('#chSkip'))==='Carry on','a beaten rival drops no chest: the reward says Carry on');
+  ok(!(await p.textContent('#chP')).includes('chest')&&(await p.textContent('#chSkip'))==='Take all','a beaten rival drops no chest: the reward says Take all');
   await p.click('#chSkip');await scr('map');
   await E(()=>{__qw.RUN.boons=['spark','brew'];__qw.RUN.row=7;__qw.open('boss','serpent')});await scr('intro');
   ok((await p.textContent('#inName'))==='The Well Serpent','the Year 2 boss is the Well Serpent');
@@ -409,7 +416,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   await E(()=>{const S=__qw.S;S.shots=[];S.pend=[];S.e.st='idle';S.e.t=9;S.p.poison=3;S.cds.mend=0});
   await shape('down');ok(await E(()=>__qw.S.p.poison===0&&__qw.S.cds.mend>0),'Mend cures the poison');
   await winBoss();const be=await bossEnd();
-  ok(be.loot>=1&&be.chest===0&&be.skip==='Carry on','the boss drops ingredients and no chest');
+  ok(be.loot>=1&&be.chest===0&&be.skip==='Take all','the boss drops ingredients and no chest');
   ok((await p.textContent('#endT'))==='Year 2 passed'&&await E(()=>__qw.META.passed===2)&&(await p.textContent('#againBtn'))==='Start Year 3','beating the boss passes the year and opens Year 3');
   await p.click('#againBtn');await p.waitForFunction(()=>__qw.screen==='choice'||__qw.screen==='msg');
   if(await E(()=>__qw.screen==='choice'))await p.click('#chSkip');
@@ -650,7 +657,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
     // a spell sent back by a parry is blocked by the rival's Shield and never breaks it (his rule, 2026-12-07)
     S.shots.length=0;e.st='guard';e.guard=9;e.ward=false;const eh=e.hp;S.shots.push({own:'me',k:'reflect',t:0.38,travel:0.4,dmg:6,col:'#f80',core:'#fff',rally:0});run(6);r.shield=e.st==='guard'&&e.hp===eh&&!S.shots.length;
     // three parries in a row: the next attack is spread too wide for one parry
-    S.shots.length=0;e.st='idle';e.frozen=0;e.t=0;e.read=3;run(2);r.read=e.st==='wind'&&e.spell==='spark2'&&e.wide;
+    S.shots.length=0;e.st='idle';e.frozen=0;e.t=0;e.read=3;run(2);r.read=!e.wide&&!S.said.includes('Reads your parry');
     // badly hurt, the rival drinks a healing potion
     e.st='idle';e.spell=null;e.wide=false;e.t=0;e.hp=4;e.pots=['heal'];run(600,()=>e.st==='drink');r.drinks=e.st==='drink';S.shots.length=0;S.pend.length=0;run(120,()=>e.st!=='drink');r.healed=e.hp>4&&e.pots.length===0;
     // a hit while drinking spills it
@@ -698,7 +705,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   ok(br.plain&&br.late,'battle: a plain block opens no counter; after the window Spark is plain');
   ok(br.heavy,'battle: a heavy blow parried perfectly is stopped, not sent back');
   ok(br.shield,'battle: a parried spell is blocked by the rival\'s Shield and does not break it');
-  ok(br.read,'battle: after three parries in a row the rival spreads its next volley wider than one parry');
+  ok(br.read,'battle: rivals no longer "read your parry" (removed): three parries in a row change nothing');
   ok(br.drinks&&br.healed,'battle: a badly hurt rival drinks a healing potion and gets health back');
   ok(br.spilt,'battle: a hit while the rival drinks spills the potion');
   ok(br.bark,'battle: after an Ironbark tonic your Storm does half');
