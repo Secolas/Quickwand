@@ -739,13 +739,13 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
     const S=__qw.S,e=S.e,d=e.def;S.phase='fight';d.par=0;d.dodge=0;e.hp=30;e.st='frozen';e.frozen=99;
     r.shape=__qw.SPELLS.soak.shape==='drop'&&__qw.recognize(__qw.shapePts('drop').map(q=>({x:100+q[0]*200,y:300+q[1]*200}))).k==='drop'&&__qw.YEARS[2].pool.includes('soak');
     r.art=['soak_fly','soak_hit'].every(k=>__qw.fx().names.includes(k))&&!__qw.fx().missing.length;
-    e.cds.spark=4;e.cds.ember=4;Q.cast('soak');run(60,()=>e.soak>0);r.hit=e.soak>7.5&&e.hp===28;const c0=e.cds.ember,k0=e.cds.spark;run(60);r.half=Math.abs((c0-e.cds.ember)-0.5)<0.05&&Math.abs((k0-e.cds.spark)-1)<0.05;__qw.sim.hud();r.chip=!!document.querySelector('#eSt [data-s=soak]');
+    e.cds.spark=4;e.cds.ember=4;e.cds.breath=4;e.cds.blast=4;Q.cast('soak');run(60,()=>e.soak>0);r.hit=e.soak>7.5&&e.hp===28;const c0=e.cds.ember,k0=e.cds.spark,b0=e.cds.breath+e.cds.blast;run(60);r.half=Math.abs((c0-e.cds.ember)-0.5)<0.05&&Math.abs((k0-e.cds.spark)-1)<0.05&&Math.abs(b0-e.cds.breath-e.cds.blast-1)<0.05;delete e.cds.breath;delete e.cds.blast;__qw.sim.hud();r.chip=!!document.querySelector('#eSt [data-s=soak]');
     e.soak=0;const c1=e.cds.ember;run(60);r.full=Math.abs((c1-e.cds.ember)-1)<0.05;
     S.shots.length=0;S.pend.length=0;S.p.hp=30;S.p.shieldAt=-9;S.cds.ember=4;S.cds.parry=4;S.shots.push({own:'foe',k:'soak',t:0.95,travel:1,dmg:2,soak:6,col:'#4aa8ff',core:'#fff',dx:0,big:1,curse:0,heavy:false});run(8);
     r.me=S.p.soak>5&&S.p.hp===28;const m0=S.cds.ember,q0=S.cds.parry;run(60);r.meHalf=Math.abs((m0-S.cds.ember)-0.5)<0.05&&Math.abs((q0-S.cds.parry)-1)<0.05;S.p.burn=2;r.noSoak=__qw.foeMay('soak')===false;S.p.burn=0;__qw.sim.hud();r.chipP=!!document.querySelector('#pSt [data-s=soak]');S.cds.undo=0;Q.cast('undo');r.undo=S.p.soak===0;
     const mv=(foe,y)=>{const o=Q.load();o.foe=foe;o.year=y;o.book=['spark','parry'];o.endless=true;o.still=false;Q.set(o);Q.duel();const d=__qw.S.e.def;return Object.keys(Object.assign({},d.p1,d.p2))};
     r.rival=!mv('sorrel',2).includes('soak')&&mv('sorrel',3).includes('soak');return r});
-  ok(sk.shape&&sk.art&&sk.hit&&sk.half&&sk.chip&&sk.full,'Soak: a water drop from Year 3; 2 damage and the rival\'s fire spells (only those) load at half speed for 8 seconds '+JSON.stringify(sk));
+  ok(sk.shape&&sk.art&&sk.hit&&sk.half&&sk.chip&&sk.full,'Soak: a water drop from Year 3; 2 damage and the rival\'s fire spells and fire attacks (Ember, Fire breath, Blast; not Spark) load at half speed for 8 seconds '+JSON.stringify(sk));
   ok(sk.me&&sk.meHalf&&sk.noSoak&&sk.chipP&&sk.undo&&sk.rival,'Soak on you: 2 damage and your fire spells load at half speed for 6 seconds, Undo clears it; Prof. Sorrel casts it in Year 3, but not while you burn '+JSON.stringify(sk));
   // Status combos with water (2026-12-08, his "Yesss combo status"): Conduct, Steam, Ice block; the same rules on you; fire creatures are weak to water
   const wc=await L.evaluate(()=>{const Q=__qw.sim,r={},run=(n,f)=>{for(let i=0;i<n&&!(f&&f());i++)Q.update(1/60)};
