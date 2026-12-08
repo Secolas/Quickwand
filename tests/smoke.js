@@ -1089,6 +1089,26 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
    await D.close()}
   ok(errs.length===0,'no page errors '+JSON.stringify(errs));
   ok(reqs.length===0,'no outside requests except fonts '+JSON.stringify(reqs));
+  // reward motion (2026-12-08, "a transition for drop and for pick one, rolling like other roguelike games"): motion on, phone height 735
+  {const W=await (await b.newContext({viewport:{width:412,height:735}})).newPage();watch(W);await W.goto(URL);await W.waitForTimeout(600);
+   await W.evaluate(()=>{__qw.setMeta({passed:0,known:['spark','parry'],book:['spark','parry'],combos:[],tutDone:1,kp:1});__qw.startYear(1)});
+   for(let i=0;i<6&&await W.evaluate(()=>__qw.screen!=='map');i++){const sc=await W.evaluate(()=>__qw.screen);await W.click(sc==='choice'?'#chSkip':'#msgBtn').catch(()=>{});await W.waitForTimeout(1200)}
+   await W.evaluate(()=>__qw.open('duel','pip'));await W.waitForFunction(()=>__qw.screen==='intro');await W.click('#inGo');await W.waitForFunction(()=>__qw.S&&__qw.S.phase==='fight',null,{timeout:15000});
+   await W.evaluate(()=>__qw.endDuel(true));await W.waitForFunction(()=>__qw.screen==='choice',null,{timeout:8000});
+   const dr=await W.evaluate(()=>({n:document.querySelectorAll('#chCards .opt.drop').length,all:document.querySelectorAll('#chCards .opt').length,d:[...document.querySelectorAll('#chCards .opt')].map(x=>parseInt(x.style.getPropertyValue('--d')))}));
+   ok(dr.n===dr.all&&dr.n>=2&&dr.d.every((x,i)=>!i||x>dr.d[i-1]),'reward motion: the loot cards drop in one after another '+JSON.stringify(dr));
+   await W.waitForTimeout(1800);await W.click('#chSkip');
+   const tk=await W.evaluate(()=>({take:document.querySelectorAll('#chCards .opt.take').length,t:document.getElementById('chT').textContent}));
+   await W.waitForFunction(()=>document.getElementById('chT').textContent==='Pick one',null,{timeout:3000});
+   const r0=await W.evaluate(()=>({roll:document.querySelectorAll('#chCards .opt.rolling').length,skip:document.getElementById('chSkip').disabled,h:Math.round(document.querySelector('#choice .card').getBoundingClientRect().height),p:document.getElementById('chP').hidden}));
+   await W.waitForFunction(()=>!document.querySelector('#chCards .opt.rolling')&&!document.getElementById('chSkip').disabled,null,{timeout:5000});
+   const r1=await W.evaluate(()=>({land:document.querySelectorAll('#chCards .opt.land').length,names:[...document.querySelectorAll('#chCards .opt b')].map(x=>x.textContent),kinds:[...document.querySelectorAll('#chCards .opt')].map(x=>x.dataset.kind).join(),h:Math.round(document.querySelector('#choice .card').getBoundingClientRect().height)}));
+   ok(tk.take>=2&&tk.t==='You pick up','reward motion: Take all sweeps the cards up before the pick shows '+JSON.stringify(tk));
+   ok(r0.roll===3&&r0.skip&&r0.p&&r1.land===3&&r1.kinds==='combo,combo,boon'&&r1.names.includes('Counter')&&r1.names.includes('Recharge')&&r1.h<=735,'reward motion: the pick rolls (Skip waits), each card stops on its own card, and the whole pick fits a phone screen '+JSON.stringify([r0,r1]));
+   await W.click('#chCards .opt');const g=await W.evaluate(()=>({got:document.querySelectorAll('#chCards .opt.got').length,gone:document.querySelectorAll('#chCards .opt.gone').length,s:__qw.screen,c:__qw.META.combos.length}));
+   await W.waitForFunction(()=>__qw.screen==='map',null,{timeout:4000});
+   ok(g.got===1&&g.gone===2&&g.s==='choice'&&g.c===0&&await W.evaluate(()=>__qw.META.combos.length===1),'reward motion: the card you take pops, the others fade, then it is yours '+JSON.stringify(g));
+   await W.close()}
   await b.close();
   console.log(fails?fails+' failed':'all passed');process.exit(fails?1:0);
 })().catch(e=>{console.error(e);process.exit(1)});
