@@ -80,7 +80,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   // every picture that is not a rival: icons, attacks, spell strokes and backdrops, all drawn by PixelLab
   const px=await E(()=>Object.assign(__qw.pix(),{slots:document.querySelectorAll('#slots .slot').length,slotPx:document.querySelectorAll('#slots .slot .duo .px').length,slotSh:document.querySelectorAll('#slots .slot .duo .sh').length,potPx:document.querySelectorAll('#pots .pot .px').length,pots:document.querySelectorAll('#pots .pot').length,
     places:[__qw.place('pip'),__qw.place('troll'),__qw.place('raider',true),__qw.place('vellx',false,true),__qw.place('sorrel')].join()}));
-  ok(px.ready&&px.names===59&&px.all.length===0,'the picture sheet is loaded and has every spell, potion, ingredient, wand, treasure, map step and attack '+JSON.stringify(px.all));
+  ok(px.ready&&px.names===59&&px.all.length===0,'the picture sheet is loaded and has every potion, ingredient, wand, treasure, map step and attack '+JSON.stringify(px.all)+' (every spell has its stroke)');
   ok(px.slots>0&&px.slotPx===0&&px.slotSh===px.slots&&px.potPx===px.pots,'each spell button shows its stroke (no spell picture, removed at his request), each potion its bottle');
   const fxs=await E(()=>__qw.fx());
   ok(fxs.ready&&fxs.names.length===21&&fxs.missing.length===0,'the animated effects are loaded: every flying attack and every hit has one '+JSON.stringify(fxs.missing));
@@ -472,6 +472,9 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   await p.click('#againBtn');await scr('choice');await p.click('#chSkip');await scr('msg');await p.click('#msgBtn');await scr('map');
   ok(await E(()=>__qw.RUN.year===6&&__qw.RUN.rows[7][0].foe==='drake'),'Year 6 ends with the Cinder Drake');
   await E(()=>__qw.open('spell'));await scr('choice');
+  {const t=await p.locator('#chCards b').allTextContents();ok(t.includes('Muddle')&&t.includes('Guardian'),'Year 6 spell class teaches Muddle and Guardian: '+t.join(', '))}
+  // the rest of this test is about mastery: with the new spells of Years 3 to 6 known, Mirror is the only new one left
+  await E(()=>{__qw.META.known.push('lift','undo','smoke','muddle','guardian');__qw.open('spell')});await scr('choice');
   ok((await p.locator('#chCards b').allTextContents()).includes('Mirror')&&await p.locator('#chCards [data-kind=master]').count()===2,'Year 6 spell class offers the spell skipped in Year 5, and 2 spells to master');
   await p.click('#chCards [data-kind=master]');await scr('lab');
   const ms=await E(()=>__qw.LAB.spell);
@@ -610,7 +613,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   const L=await (await b.newContext({viewport:{width:412,height:800},reducedMotion:'reduce'})).newPage();watch(L);await L.goto(URL);await L.waitForTimeout(600);
   const before=await L.evaluate(()=>JSON.stringify([__qw.META.mats,__qw.META.wand,__qw.META.known,localStorage.getItem('quickwand.run')]));
   await L.click('#labBtn');await L.waitForTimeout(300);
-  ok(await L.evaluate(()=>__qw.screen==='practice'&&document.querySelectorAll('#prFoes .mat').length===20&&document.querySelectorAll('#prSpells .mat').length===9),'lab: the test lab lists 20 rivals and all 9 duel spells');
+  ok(await L.evaluate(()=>__qw.screen==='practice'&&document.querySelectorAll('#prFoes .mat').length===20&&document.querySelectorAll('#prSpells .mat').length===15),'lab: the test lab lists 20 rivals and all 15 duel spells');
   await L.click('#prFoes [data-f="imp"]');await L.click('#prSpells [data-s="storm"]');await L.click('#prSpells [data-s="ember"]');
   await L.click('#prSlots [data-i="2"]');await L.click('#prPots [data-p="quick"]');await L.click('#prPots [data-p="bark"]');await L.click('#prWands [data-w="yew"]');await L.click('#prRules [data-r="endless"]');
   ok((await L.textContent('#prGo'))==='Duel Imp','lab: the button names the rival');
@@ -628,6 +631,35 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   ok(await L.evaluate(()=>__qw.screen==='practice'&&/You beat/.test(document.getElementById('prInfo').textContent)),'lab: winning goes back to the lab');
   ok(before===await L.evaluate(()=>JSON.stringify([__qw.META.mats,__qw.META.wand,__qw.META.known,localStorage.getItem('quickwand.run')])),'lab: ingredients, wand, spells and the saved run are untouched');
 
+  // the six spells added 2026-12-08 are in the lab, their strokes cast them, and each does what it says
+    ok(await L.evaluate(()=>['lift','undo','smoke','guardian','muddle','bulwark'].every(k=>document.querySelector('#prSpells [data-s="'+k+'"]'))),'lab: the six new spells can be picked');
+  const cast6={};
+  for(const book of [['lift','undo','smoke','guardian'],['muddle','bulwark']]){
+    await L.evaluate(bk=>{const o=__qw.sim.load();o.foe='odile';o.book=bk;o.endless=true;o.still=true;__qw.sim.set(o);__qw.sim.duel()},book);
+    await L.waitForFunction(()=>__qw.S.phase==='fight',null,{timeout:8000});
+    for(const id of book){const pts=await L.evaluate(i=>__qw.shapePts(__qw.SPELLS[i].shape),id);await L.mouse.move(106+pts[0][0]*200,420+pts[0][1]*200);await L.mouse.down();for(const q of pts.slice(1))await L.mouse.move(106+q[0]*200,420+q[1]*200,{steps:2});await L.mouse.up();
+      await L.waitForTimeout(150);cast6[id]=await L.evaluate(i=>__qw.S.cds[i]>0,id)}
+    await L.evaluate(()=>{__qw.endDuel(true)});await L.waitForFunction(()=>__qw.screen==='practice',null,{timeout:8000})}
+  ok(Object.values(cast6).every(Boolean),'new spells: drawing each stroke casts it '+JSON.stringify(cast6));
+  const ef=await L.evaluate(()=>{const Q=__qw.sim,o=Q.load();o.foe='odile';o.book=['lift','undo','smoke','guardian'];o.endless=true;o.still=false;Q.set(o);Q.duel();const S=__qw.S,e=S.e,r={};S.phase='fight';
+    const run=(n,f)=>{for(let i=0;i<n&&!(f&&f());i++)Q.update(1/60)};
+    const shot=x=>S.shots.push(Object.assign({own:'foe',k:'fire',t:0.95,travel:1,dmg:4,col:'#f80',core:'#fff',dx:0,big:1,curse:0,heavy:false},x||{}));
+    // Lift: a shield drops, no parry while lifted
+    e.st='guard';e.guard=9;S.cds.lift=0;Q.cast('lift');r.lift=e.st==='idle'&&e.lift>0;e.def.par=1;e.t=9;S.shots.length=0;S.shots.push({own:'me',k:'spark',t:0.2,travel:0.42,dmg:1,col:'#fff',core:'#fff'});const h0=e.hp;run(40);r.liftNoParry=e.hp===h0-1;
+    // Undo: burning, poison, hex gone; for 3 s nothing sticks
+    e.st='frozen';e.frozen=99;S.p.burn=3;S.p.poison=3;S.p.hex=4;S.cds.undo=0;Q.cast('undo');r.undo=!S.p.burn&&!S.p.poison&&!S.p.hex;shot({freeze:2,burn:3});run(10);r.undoSafe=!(S.p.sleep>0)&&!(S.p.burn>0);
+    // Smoke: the next attack misses
+    S.p.hp=S.p.max;S.cds.smoke=0;Q.cast('smoke');r.smoke=e.smoke>0;e.st='idle';e.frozen=0;e.t=0;run(400,()=>S.shots.some(s=>s.own==='foe'));const w=S.shots.find(s=>s.own==='foe');r.smokeWide=!!w&&w.wide&&!(e.smoke>0);
+    S.p.shieldAt=-9;const hp1=S.p.hp;run(200,()=>!S.shots.some(s=>s.own==='foe')&&!S.pend.length);r.smokeMiss=S.p.hp===hp1&&S.said.some(t=>/smoke/.test(t));
+    // Guardian: blocks the next spell, even a curse, then is gone
+    e.st='frozen';e.frozen=99;S.shots.length=0;S.pend.length=0;S.cds.guardian=0;Q.cast('guardian');const hp2=S.p.hp;shot({curse:3});run(10);r.guard=S.p.hp===hp2&&!(S.p.sleep>0);shot();run(10);r.guardOnce=S.p.hp<hp2;
+    // Muddle: the next attack hits the rival
+    S.p.hp=S.p.max;e.muddle=6;e.st='idle';e.frozen=0;e.t=0;const eh=e.hp;run(400,()=>e.hp<eh||S.shots.some(s=>s.own==='foe'));r.muddle=e.hp<eh&&!S.shots.some(s=>s.own==='foe')&&!(e.muddle>0);
+    // Bulwark: every spell blocked for 2 s
+    e.st='frozen';e.frozen=99;S.shots.length=0;S.pend.length=0;S.p.wallUntil=S.clock+2;const hp3=S.p.hp;shot();shot({heavy:true,dmg:8});shot({curse:2});run(10);r.wall=S.p.hp===hp3&&!(S.p.sleep>0);run(130);shot();run(10);r.wallEnds=S.p.hp<hp3;
+    return r});
+  ok(Object.values(ef).every(Boolean),'new spells: Lift, Undo, Smoke, Guardian, Muddle and Bulwark work '+JSON.stringify(ef));
+  ok(await L.evaluate(()=>{const Y=__qw.YEARS;return Y[2].pool.includes('lift')&&Y[3].pool.includes('undo')&&Y[4].pool.includes('smoke')&&Y[5].pool.join()==='muddle,guardian'&&Y[6].pool.join()==='bulwark'}),'new spells: each year from 3 to 7 teaches its new ones');
   // Reset school: two taps, then a new student in Year 1 (Spark and Parry, the first ingredients, nothing passed)
   {const R=await (await b.newContext({viewport:{width:412,height:800}})).newPage();watch(R);await R.goto(URL);
    await R.evaluate(()=>__qw.setMeta({passed:3,known:['spark','parry','mend','gust','frost','ember'],book:['spark','parry','frost'],mats:{water:20},combos:['shatter'],wand:'oak',tutDone:1}));await R.waitForTimeout(300);
@@ -767,7 +799,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
       await I.mouse.move(120,450);await I.mouse.down();for(let i=0;i<30;i++)await I.mouse.move(120+i*5,450+Math.sin(i/2)*15);await I.mouse.up();await I.click('#iOk')}
     else if(st.learn==='spark'){await I.mouse.move(206,520);await I.mouse.down();for(let i=1;i<=12;i++)await I.mouse.move(206,520-i*16);await I.mouse.up();seen.spark=1}
     else if(st.learn==='parry'){await I.mouse.move(276,420);await I.mouse.down();for(let i=1;i<=36;i++){const a=i/36*Math.PI*2.1;await I.mouse.move(206+70*Math.cos(a),420+70*Math.sin(a))}await I.mouse.up();seen.parry=1}
-    else if(st.go)await I.click('#isayGo');
+    else if(st.go)await I.click('#isayGo',{timeout:3000}).catch(()=>{});   // it can hide again between the look and the click
     else if(st.talk)await I.click('#isayT').catch(()=>{});
     await I.waitForTimeout(150)}
   ok(seen.halls===3&&seen.sign===1,'welcome: three halls with their emblems, and OK waits for a name '+JSON.stringify(seen));

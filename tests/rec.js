@@ -6,6 +6,13 @@ let seed=7;const rnd=()=>{seed=seed*16807%2147483647;return seed/2147483647};
 function poly(pts,n=60,j=3){const out=[];for(let s=0;s<pts.length-1;s++){const[a,b]=[pts[s],pts[s+1]];for(let i=0;i<n;i++){const t=i/n;out.push({x:a[0]+(b[0]-a[0])*t+(rnd()-.5)*j,y:a[1]+(b[1]-a[1])*t+(rnd()-.5)*j})}}const l=pts[pts.length-1];out.push({x:l[0],y:l[1]});return out}
 function circ(cx,cy,r,start,dir,sweep=6.4,ry=r){const o=[];for(let i=0;i<=80;i++){const a=start+dir*sweep*i/80;o.push({x:cx+Math.cos(a)*r+(rnd()-.5)*4,y:cy+Math.sin(a)*ry+(rnd()-.5)*4})}return o}
 function spiral(cx,cy,r,turns,dir,inward){const o=[];for(let i=0;i<=120;i++){let t=i/120;const a=dir*t*turns*6.2832;if(inward)t=1-t;o.push({x:cx+Math.cos(a)*(8+t*r)+(rnd()-.5)*3,y:cy+Math.sin(a)*(8+t*r)+(rnd()-.5)*3})}return o}
+// new strokes (2026-12-08): a figure eight, a line with one loop, a wave, an S, half a circle opening sideways, an M
+function lem(cx,cy,ax,ay,vert,dir,t0=0){const o=[];for(let i=0;i<=120;i++){const t=Math.PI/2+t0+dir*i/120*6.2832,u=Math.cos(t),v=Math.sin(t)*Math.cos(t);o.push({x:cx+(vert?v*2*ax:u*ax)+(rnd()-.5)*4,y:cy+(vert?u*ay:v*2*ay)+(rnd()-.5)*4})}return o}
+function troch(cx,cy,horiz,dir,k=1){const o=[];for(let i=0;i<=120;i++){const th=-Math.PI+i/120*6.2832,a=dir*(30*th-70*k*Math.sin(th)),b=-(30-70*k*Math.cos(th));o.push({x:cx+(horiz?a:b)+(rnd()-.5)*4,y:cy+(horiz?b:-a)+(rnd()-.5)*4})}return o}
+function sine(x0,y0,len,amp,per,ph=0){const o=[];for(let i=0;i<=100;i++){const t=i/100;o.push({x:x0+len*t+(rnd()-.5)*4,y:y0+amp*Math.sin((t*per+ph)*6.2832)+(rnd()-.5)*4})}return o}
+function ess(cx,cy,r,dir,sq=1){const o=[];const P=(x,y)=>o.push({x:cx+dir*(x-cx)+(rnd()-.5)*4,y:y+(rnd()-.5)*4});
+  for(let i=0;i<=60;i++){const a=-Math.PI/6-i/60*(4*Math.PI/3);P(cx+r*sq*Math.cos(a),cy+r*Math.sin(a))}
+  for(let i=0;i<=60;i++){const a=-Math.PI/2+i/60*(4*Math.PI/3);P(cx+r*sq*Math.cos(a),cy+2*r+r*Math.sin(a))}return o}
 const cases={
  up:[poly([[200,500],[205,300]]),poly([[200,500],[240,330]]),poly([[100,400],[110,330]],20,2)],
  down:[poly([[200,300],[200,500]]),poly([[200,300],[160,470]])],
@@ -18,6 +25,12 @@ const cases={
  zig:[poly([[50,300],[110,420],[170,300],[230,420]]),poly([[50,300],[250,300],[50,420],[250,420]]),poly([[60,300],[120,400],[180,300],[240,400],[300,300]]),poly([[200,250],[150,350],[230,350],[180,450]])],
  ell:[poly([[100,300],[100,450],[250,450]]),poly([[250,300],[250,450],[100,450]]),poly([[100,300],[260,300],[260,460]]),poly([[110,300],[95,440],[240,455]]),poly([[250,450],[100,450],[100,300]]),poly([[120,280],[125,470],[220,470]])],
  star:[poly([[160,480],[220,300],[280,480],[130,370],[310,370],[165,478]]),poly([[200,300],[260,480],[110,370],[290,370],[140,480],[198,305]]),poly([[150,470],[210,290],[270,470],[120,360],[300,365],[150,465]],60,5)],
+ eight:[lem(200,400,100,50,0,1),lem(200,400,100,50,0,-1),lem(200,400,50,100,1,1),lem(200,400,90,60,0,1,0.6)],
+ loop:[troch(200,400,1,1),troch(200,400,1,-1),troch(200,400,0,1),troch(200,400,0,-1,0.8)],
+ wave:[sine(100,400,200,45,1),sine(300,400,-200,45,1),sine(100,400,220,35,1.5),sine(100,400,200,50,1,0.5)],
+ ess:[ess(200,350,50,1),ess(200,350,50,-1),ess(200,350,40,1,1.3)],
+ cee:[circ(200,400,80,-Math.PI/2,-1,Math.PI),circ(200,400,80,-Math.PI/2,1,Math.PI),circ(200,400,70,Math.PI/2,1,3.4),circ(200,400,80,-1.7,-1,3.6,90)],
+ em:[poly([[100,450],[130,300],[200,410],[270,300],[300,450]]),poly([[300,450],[270,300],[200,400],[130,300],[100,450]]),poly([[110,460],[110,300],[200,420],[290,300],[290,460]]),poly([[100,450],[140,290],[195,380],[255,300],[305,455]],60,5)],
  none:[poly([[100,400],[300,540]]),poly([[100,300],[180,380],[260,300]],60,2),circ(200,400,80,0,1,4.7),circ(200,400,80,2,-1,5.0),circ(200,400,70,-1.5,1,5.1)]
 };
 let bad=0,n=0;for(const [want,list] of Object.entries(cases))list.forEach((p,i)=>{n++;const r=recognize(p);const got=r.k||'none';if(got!==want){bad++;console.log('MISS',want,i,'->',got,r.why||'')}});
