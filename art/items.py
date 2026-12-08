@@ -115,6 +115,7 @@ SH['rell']=[[.12,.2],[.8,.2],[.8,.9]]   # reverse L, Disarm
 SH['ell']=[[.2,.9],[.2,.15],[.85,.15]]   # ┌, Blast (an L any way round reads the same; 2026-12-08)
 SH['box']=[[.15,.15],[.85,.15],[.85,.85],[.15,.85],[.15,.15]]   # square, Morph
 SH['stun']=[[.78,.14],[.18,.86],[.88,.86]]   # slanted corner, Reveal (Stupefy's stroke, his request 2026-12-08)
+SH['dub']=[[.1,.12],[.27,.9],[.5,.4],[.73,.9],[.9,.12]]   # W, like two fangs: Viper (2026-12-08)
 def pixen(desc,w,h,seed,nobg=True,detail='low detail'):
     b=dict(description=desc,image_size=dict(width=w,height=h),outline='single color black outline',detail=detail,no_background=nobg,seed=seed)
     if nobg:b['view']='side'
@@ -166,7 +167,7 @@ def build():
         at.alpha_composite(a,((i%cols)*48+(48-a.width)//2,(i//cols)*48+(48-a.height)//2))
     at.quantize(255,method=Image.Quantize.FASTOCTREE,dither=Image.Dither.NONE).save(os.path.join(HERE,'items.png'),optimize=True)
     # the strokes, in the order SHAPE_IDS has in index.html
-    order=['up','down','side','v','caret','zig','ell','tri','circle','spiral','star','eight','loop','wave','ess','cee','em','cross','clover','phi','rell','stun','box'];sh=Image.new('RGBA',(64*len(order),64),(0,0,0,0))
+    order=['up','down','side','v','caret','zig','ell','tri','circle','spiral','star','eight','loop','wave','ess','cee','em','cross','clover','phi','rell','stun','box','dub'];sh=Image.new('RGBA',(64*len(order),64),(0,0,0,0))
     for i,n in enumerate(order):sh.alpha_composite(Image.open(os.path.join(RAW,'shapes','%s_%d.png'%(n,P.get('shapes',{}).get(n,3)))).convert('RGBA'),(i*64,0))
     sh.quantize(63,method=Image.Quantize.FASTOCTREE,dither=Image.Dither.NONE).save(os.path.join(HERE,'shapes.png'),optimize=True)
     os.makedirs(os.path.join(HERE,'bg'),exist_ok=True)

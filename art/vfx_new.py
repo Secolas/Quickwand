@@ -38,6 +38,9 @@ J={
  # in pixel cells; these two play where a spell meets it
  'parry_hit':'A magic shield blocking a hit: a big bold burst of chunky white and pale cream shards cracks outward from the centre like breaking glass, with a thick bright white ripple ring expanding around it and four short thick impact streaks, filling most of the canvas, then it fades. White, cream and light grey only, no gold, no blue, no letters.'+ONCE,   # the first take (raw/fx_old/parry_hit1) was a small grey puff
  'parry_perfect':'A perfect parry: a brilliant golden four pointed star flashes in the centre with a white hot core, a thin gold ring bursts outward from it, long straight gold rays shoot out in all directions with small twinkling stars at their ends, then it fades. Bright gold and white only, no letters.'+ONCE,
+ # his next asks (2026-12-08): a spell that sends a snake at the rival (ours is Viper), and Glow renamed Boost on the star stroke
+ 'viper_fly':'A small snake seen from directly above, slithering forward toward the top of the canvas: a lime green snake with a darker green zigzag pattern on its back, its long body bending in S curves from side to side as it moves, head at the top, a tiny red forked tongue flicking. Only the snake, no ground, no background fill, no letters.'+LOOP,
+ 'boost':'A power up spell: a bright gold five pointed star pops up in the centre, flashes white, and a ring of small gold stars and sparkles rises upward around it, then it fades. Gold and white only, no letters.'+ONCE,
 }
 def one(k):
     if os.path.exists('%s.resp.json'%k):return

@@ -85,7 +85,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   const fxs=await E(()=>__qw.fx());
   {const f=fxs,own=['blast','morph','disarm'].map(k=>f.fly[k]);ok(own.join()==='blast_fly,morph_fly,disarm_fly'&&!own.includes(f.fly.ember)&&!f.fly.hollow&&f.hit.disarm==='disarm_hit'&&f.hit.dread==='dread_hit'&&f.hit.hollow==='hollow_hit'&&f.hit.spark!=='block'&&f.stroke.dread==='dreadS'&&f.stroke.hollow==='hollowS',
     'his review of 2026-12-08: Blast, Morph and Disarm fly as their own effects (not Ember\'s fireball), the curses and Disarm hit with their own, Parry blocks with its own, Hollow flies as drawn lines, and the curses show a stroke nobody else can draw '+JSON.stringify({fly:own,hit:[f.hit.disarm,f.hit.dread,f.hit.hollow],st:[f.stroke.dread,f.stroke.hollow]}))}
-  ok(fxs.ready&&fxs.names.length===46&&fxs.missing.length===0,'the animated effects are loaded: every flying attack and every hit has one '+JSON.stringify(fxs.missing));
+  ok(fxs.ready&&fxs.names.length===47&&fxs.missing.length===0,'the animated effects are loaded: every flying attack and every hit has one '+JSON.stringify(fxs.missing));
   ok(px.bg==='class'&&px.arena.startsWith('class|')&&px.places==='class,cellar,cellar,cellar,class','students duel in the classroom; the troll, an ambush and the boss in the Year 1 cellar '+px.places);
   await p.waitForTimeout(100);const mw=await E(()=>__qw.myWand());
   ok(mw.hudTop>300&&mw.ty<mw.hudTop-60&&mw.tx>206&&mw.tx<412&&mw.by>mw.hudTop,'your own wand shows above the spell buttons, on the right');
@@ -486,7 +486,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   await E(()=>__qw.open('spell'));await scr('choice');
   {const t=await p.locator('#chCards b').allTextContents();ok(t.includes('Muddle')&&t.includes('Guardian'),'Year 6 spell class teaches Muddle and Guardian: '+t.join(', '))}
   // the rest of this test is about mastery: with the new spells of Years 3 to 6 known, Mirror is the only new one left
-  await E(()=>{__qw.META.known.push('lift','undo','smoke','muddle','guardian','bind','reveal','disarm','blast','morph');__qw.open('spell')});await scr('choice');
+  await E(()=>{__qw.META.known.push('lift','undo','smoke','muddle','guardian','bind','reveal','disarm','blast','morph','viper');__qw.open('spell')});await scr('choice');
   ok((await p.locator('#chCards b').allTextContents()).includes('Mirror')&&await p.locator('#chCards [data-kind=master]').count()===2,'Year 6 spell class offers the spell skipped in Year 5, and 2 spells to master');
   await p.click('#chCards [data-kind=master]');await scr('lab');
   const ms=await E(()=>__qw.LAB.spell);
@@ -625,7 +625,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   const L=await (await b.newContext({viewport:{width:412,height:800},reducedMotion:'reduce'})).newPage();watch(L);await L.goto(URL);await L.waitForTimeout(600);
   const before=await L.evaluate(()=>JSON.stringify([__qw.META.mats,__qw.META.wand,__qw.META.known,localStorage.getItem('quickwand.run')]));
   await L.click('#labBtn');await L.waitForTimeout(300);
-  ok(await L.evaluate(()=>__qw.screen==='practice'&&document.querySelectorAll('#prFoes .mat').length===20&&document.querySelectorAll('#prSpells .mat').length===21),'lab: the test lab lists 20 rivals and all 21 duel spells');
+  ok(await L.evaluate(()=>__qw.screen==='practice'&&document.querySelectorAll('#prFoes .mat').length===20&&document.querySelectorAll('#prSpells .mat').length===22),'lab: the test lab lists 20 rivals and all 22 duel spells');
   await L.click('#prFoes [data-f="imp"]');await L.click('#prSpells [data-s="storm"]');await L.click('#prSpells [data-s="ember"]');
   await L.click('#prSlots [data-i="2"]');await L.click('#prPots [data-p="quick"]');await L.click('#prPots [data-p="bark"]');await L.click('#prWands [data-w="yew"]');await L.click('#prRules [data-r="endless"]');
   ok((await L.textContent('#prGo'))==='Duel Imp','lab: the button names the rival');
@@ -670,9 +670,33 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
     // Muddle: the next attack hits the rival
     S.p.hp=S.p.max;e.muddle=6;e.st='idle';e.frozen=0;e.t=0;const eh=e.hp;run(400,()=>e.hp<eh||S.shots.some(s=>s.own==='foe'));r.muddle=e.hp<eh&&!S.shots.some(s=>s.own==='foe')&&!(e.muddle>0);
     // Bulwark: every spell blocked for 2 s
-    e.st='frozen';e.frozen=99;S.shots.length=0;S.pend.length=0;S.p.wallUntil=S.clock+2;const hp3=S.p.hp;shot();shot({heavy:true,dmg:8});S.fx.length=0;shot({curse:2});run(10);r.wall=S.p.hp===hp3&&!(S.p.sleep>0);r.wallNoDome=!S.fx.some(q=>q.k==='block')&&S.p.wallHit>0;run(130);shot();run(10);r.wallEnds=S.p.hp<hp3;
+    e.st='frozen';e.frozen=99;S.shots.length=0;S.pend.length=0;S.p.wallUntil=S.clock+2;S.p.wallHp=99;const hp3=S.p.hp;shot();shot({heavy:true,dmg:8});S.fx.length=0;shot({curse:2});run(10);r.wall=S.p.hp===hp3&&!(S.p.sleep>0);r.wallNoDome=!S.fx.some(q=>q.k==='block')&&S.p.wallHit>0;run(130);shot();run(10);r.wallEnds=S.p.hp<hp3;
     return r});
   ok(Object.values(ef).every(Boolean),'new spells: Lift, Undo, Smoke, Guardian, Muddle and Bulwark work '+JSON.stringify(ef));
+  // Viper (2026-12-08, his ask): a snake walks slowly to the rival, bites for 1 and poisons for 3; rivals cast it too; a Spark kills a snake on the way
+  const vp=await L.evaluate(()=>{const Q=__qw.sim,o=Q.load();o.foe='odile';o.book=['viper','gust','bulwark','glow'];o.endless=true;o.still=false;Q.set(o);Q.duel();const S=__qw.S,e=S.e,d=e.def,r={};S.phase='fight';d.par=0;d.dodge=0;
+    const run=(n,f)=>{for(let i=0;i<n&&!(f&&f());i++)Q.update(1/60)};
+    const shot=x=>S.shots.push(Object.assign({own:'foe',k:'fire',t:0.95,travel:1,dmg:4,col:'#f80',core:'#fff',dx:0,big:1,curse:0,heavy:false},x||{}));
+    const still=()=>{e.st='frozen';e.frozen=99;S.shots.length=0;S.pend.length=0};
+    r.spell=__qw.SPELLS.viper.shape==='ess'&&__qw.SPELLS.smoke.shape==='dub'&&__qw.SPELLS.glow.shape==='star'&&__qw.SPELLS.glow.name==='Boost'&&__qw.YEARS[2].pool.includes('viper');
+    still();S.cds.viper=0;const h0=e.hp;Q.cast('viper');r.out=S.pets.length===1&&S.pets[0].own==='me'&&!S.shots.length;
+    S.cds.viper=0;Q.cast('viper');r.one=S.pets.length===1;
+    run(60);r.slow=e.hp===h0&&S.pets.length===1;run(170);r.bite=e.hp===h0-1&&e.poison>0&&!S.pets.length;run(240);r.poison=e.hp===h0-4&&!(e.poison>0);
+    // theirs: it walks at you, your Spark goes at it and kills it
+    still();__qw.foeAct('viper');r.foe=S.pets.length===1&&S.pets[0].own==='foe'&&!__qw.foeMay('viper');const p0=S.p.hp,e0=e.hp;S.cds.spark=0;Q.cast('spark');r.aim=!!S.shots[0].petT;run(90,()=>!S.shots.length);r.kill=!S.pets.length&&e.hp===e0&&S.p.hp===p0&&S.petKills>=1&&__qw.foeMay('viper');
+    // theirs again: Gust blows it away; left alone it bites: 1 damage and poison
+    still();__qw.foeAct('viper');S.cds.gust=0;Q.cast('gust');run(2);r.gust=!S.pets.length;
+    still();S.p.poison=0;__qw.foeAct('viper');const p1=S.p.hp;run(400,()=>!S.pets.length);r.bitten=S.p.hp===p1-1&&S.p.poison>0;S.p.poison=0;
+    // a rival's Spark can go at your snake (chance; forced here)
+    still();S.cds.viper=0;Q.cast('viper');const R=Math.random,p3=S.p.hp;Math.random=()=>0;__qw.launchFoe('spark');Math.random=R;r.swat=!!S.shots[S.shots.length-1].petT;run(200,()=>!S.shots.length);r.swatKill=!S.pets.length&&S.p.hp===p3;S.pets.length=0;
+    // Bulwark has health: 10 points or 6 seconds; a curse counts as 3
+    still();S.cds.bulwark=0;Q.cast('bulwark');r.wallHp=S.p.wallHp===10&&S.p.wallUntil>S.clock+5&&__qw.SPELLS.bulwark.cd===20;const p2=S.p.hp;shot();run(10);shot({curse:2,dmg:1});run(10);r.holds=S.p.hp===p2&&S.p.wallHp===3&&S.p.wallUntil>S.clock;
+    shot();run(10);r.falls=S.p.hp===p2&&!(S.p.wallUntil>S.clock);shot();run(10);r.open=S.p.hp<p2;
+    // Boost: the star casts it now that the finisher is put away
+    return r});
+  ok(vp.spell&&vp.out&&vp.one&&vp.slow&&vp.bite&&vp.poison,'Viper: S casts a snake that walks slowly to the rival, bites for 1 and poisons for 3 more; only one at a time '+JSON.stringify(vp));
+  ok(vp.foe&&vp.aim&&vp.kill&&vp.gust&&vp.bitten&&vp.swat&&vp.swatKill,'Viper: a rival sends one too; your Spark goes at it and kills it, Gust blows it away, left alone it bites and poisons you, and a rival\'s Spark can kill yours '+JSON.stringify(vp));
+  ok(vp.wallHp&&vp.holds&&vp.falls&&vp.open,'Bulwark has health: 10 points or 6 seconds, a curse counts as 3, the spell that breaks it is still stopped '+JSON.stringify(vp));
   ok(await L.evaluate(()=>{const Y=__qw.YEARS;return Y[2].pool.includes('lift')&&Y[3].pool.includes('undo')&&Y[3].pool.includes('blast')&&Y[4].pool.includes('smoke')&&Y[5].pool.join()==='muddle,guardian,morph'&&Y[6].pool.join()==='bulwark,glow'&&Y[1].pool.includes('bind')&&Y[4].pool.includes('reveal')}),'new spells: each year from 3 to 7 teaches its new ones');
   // rivals cast the new spells too (2026-12-08): only from the year that teaches them, and each does what it says to you
   const rv=await L.evaluate(()=>{const Q=__qw.sim,r={},moves=(foe,y)=>{const o=Q.load();o.foe=foe;o.year=y;o.book=['spark','parry','undo','frost'];o.endless=true;o.still=false;Q.set(o);Q.duel();const d=__qw.S.e.def;return [...new Set([...Object.keys(d.p1),...Object.keys(d.p2)])]};
@@ -844,7 +868,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   ok(br.lane,'battle: words go to one lane under the rival; only numbers float');
   ok(br.bar,'battle: your health bar flashes and shows the part you lost');
   // wizards use your spell list, and its effects hit you too (his rule, 2026-12-07)
-  const sp3=await L.evaluate(()=>{const Q=__qw.sim,D=__qw.FOE_DEFS,OK=['spark','spark2','ember','frost','hex','storm','mend','guard','ward','lift','undo','smoke','muddle','guardian','bulwark','bind','reveal','glow','disarm','blast','dread','hollow'],r={};
+  const sp3=await L.evaluate(()=>{const Q=__qw.sim,D=__qw.FOE_DEFS,OK=['spark','spark2','ember','frost','hex','storm','mend','guard','ward','lift','undo','smoke','muddle','guardian','bulwark','bind','reveal','glow','disarm','blast','viper','dread','hollow'],r={};
     r.lists=['pip','bram','odile','vell','vellx','sorrel','voss','kaja','idris','odilex','quill','ghost','wren','raider','vellk'].every(k=>Object.keys(D[k].p1).concat(Object.keys(D[k].p2)).every(x=>OK.includes(x)));
     r.teach=['vell','vellx','sorrel','wren','quill','vellk'].every(k=>D[k].p2.mend);r.beast=D.troll.p1.rock&&D.wolf.p1.lunge&&!D.troll.p1.ember;
     const o=Q.load();o.foe='sorrel';o.endless=true;o.still=true;Q.set(o);Q.duel();const S=__qw.S,e=S.e;S.phase='fight';const run=(n)=>{for(let i=0;i<n;i++)Q.update(1/60)};
