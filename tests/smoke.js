@@ -18,6 +18,8 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   // after a boss: what it drops (ingredients, no chest), then the end screen
   const bossEnd=async()=>{await scr('choice');const r={loot:await p.locator('#chCards [data-kind=loot]').count(),chest:await p.locator('#chCards [data-kind=boon], #chCards [data-kind=wand]').count(),skip:await p.textContent('#chSkip')};
     await p.click('#chSkip');await scr('end');return r};
+  // a boss is best of 3: win round 1, then round 2 (the dots show both)
+  const winBoss=async()=>{await win();await p.waitForFunction(()=>__qw.S.rounds&&__qw.S.rounds.length===1&&__qw.S.phase==='fight',null,{timeout:12000,polling:'raf'});await win()};
   const win=async()=>{await E(()=>{const S=__qw.S;S.e.def.par=0;S.e.def.dodge=0;S.e.hp=1;S.e.st='idle';S.e.t=9;S.shots=[];S.pend=[];for(const k in S.cds)S.cds[k]=0;S.p.sleep=0;S.p.riposte=0});
     const id=await E(()=>__qw.RUN.book.find(k=>__qw.SPELLS[k].dmg>0));await shape(await E(i=>__qw.SPELLS[i].shape,id))};
 
@@ -104,7 +106,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   }
   if(!perfect)console.log('parry tries:',why.join(' / '));
   ok(perfect,'a late circle is a perfect parry');
-  ok(await E(()=>__qw.RUN.stats.thorn>0),'Thorn Hall: a perfect parry stuns the rival and deals 1 damage');
+  ok(await E(()=>__qw.RUN.stats.thorn>0),'Thorn Hall: a perfect parry hits the rival back for 1');
   // the finisher: Disarm, drawn as a star with a full meter; a clash when both meters are full
   await E(()=>{const S=__qw.S;S.e.st='idle';S.e.t=99;S.shots=[];S.pend=[];S.p.fin=50;S.e.fin=0;S.p.sleep=0;S.p.hp=S.p.max=60;S.e.hp=40});
   await E(()=>{__qw.S.p.fin=100});await shape('star');ok(await E(()=>!__qw.S.fin&&__qw.S.p.fin===100&&!document.getElementById('pFin').parentElement.offsetParent),'before Disarm is learned in class there is no finisher meter, and a star does nothing');
@@ -339,7 +341,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   const y2=await p.locator('#chCards b').allTextContents();
   ok(y2.includes('Frost')&&y2.includes('Ember')&&!y2.includes('Storm')&&!y2.includes('Hex'),'Year 2 spell class teaches Frost and Ember, nothing later: '+y2.join(', '));
   await p.click('#chSkip');await scr('map');
-  ok(await E(()=>__qw.RUN.rows.flat().filter(n=>n.t==='chest').length===1),'Year 2 has one chest on the map');
+  ok(await E(()=>__qw.RUN.rows.flat().filter(n=>n.t==='chest').length===2&&[2,4].every(r=>__qw.RUN.rows[r].some(n=>n.t==='chest'))),'Year 2 has two chests on the map, one in each choice row');
   await E(()=>__qw.open('chest'));await scr('msg');
   ok((await p.textContent('#msgT'))==='You cannot open it','without Unlock the chest stays shut');
   await p.click('#msgBtn');await scr('map');
@@ -403,7 +405,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   ok((await p.textContent('#pName'))==='You · poisoned','venom poisons: health keeps dropping after the hit');
   await E(()=>{const S=__qw.S;S.shots=[];S.pend=[];S.e.st='idle';S.e.t=9;S.p.poison=3;S.cds.mend=0});
   await shape('down');ok(await E(()=>__qw.S.p.poison===0&&__qw.S.cds.mend>0),'Mend cures the poison');
-  await win();const be=await bossEnd();
+  await winBoss();const be=await bossEnd();
   ok(be.loot>=1&&be.chest===0&&be.skip==='Carry on','the boss drops ingredients and no chest');
   ok((await p.textContent('#endT'))==='Year 2 passed'&&await E(()=>__qw.META.passed===2)&&(await p.textContent('#againBtn'))==='Start Year 3','beating the boss passes the year and opens Year 3');
   await p.click('#againBtn');await p.waitForFunction(()=>__qw.screen==='choice'||__qw.screen==='msg');
@@ -419,7 +421,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   await E(()=>{__qw.S.p.hp=__qw.S.p.max=999});
   await p.waitForFunction(()=>__qw.S.shots.some(s=>s.own==='foe'&&s.t>0.4),null,{timeout:20000});
   await p.screenshot({path:path.join(__dirname,'shot-phone-wolf.png')});
-  await win();await bossEnd();
+  await winBoss();await bossEnd();
   ok((await p.textContent('#endT'))==='Year 3 passed'&&(await p.textContent('#againBtn'))==='Start Year 4','passing Year 3 opens Year 4');
 
   // years 4 to 7
@@ -448,7 +450,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   await E(()=>{const S=__qw.S;S.shots=[];S.pend=[];S.e.st='guard';S.e.guard=6;S.e.ward=true;S.cds.storm=0});
   await shape('zig');await p.waitForFunction(()=>__qw.S.e.hp<__qw.S.e.def.hp&&__qw.S.e.st!=='guard',null,{timeout:3000});
   ok(true,'Storm breaks the Mirror');
-  await win();await bossEnd();
+  await winBoss();await bossEnd();
   ok((await p.textContent('#againBtn'))==='Start Year 6','passing Year 5 opens Year 6');
 
   await p.click('#againBtn');await scr('choice');await p.click('#chSkip');await scr('msg');await p.click('#msgBtn');await scr('map');
@@ -468,7 +470,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   await p.waitForFunction(()=>__qw.S.shots.filter(s=>s.own==='foe').length>=3,null,{timeout:8000,polling:'raf'});
   await p.screenshot({path:path.join(__dirname,'shot-phone-drake.png')});
   ok(true,'fire breath is a stream of shots');
-  await E(()=>{__qw.S.shots=[];__qw.S.pend=[]});await win();await bossEnd();
+  await E(()=>{__qw.S.shots=[];__qw.S.pend=[]});await winBoss();await bossEnd();
 
   await p.click('#againBtn');await scr('choice');await p.click('#chSkip');await scr('msg');
   ok((await p.textContent('#msgT'))==='Seventh year','Year 7 opens after the drake');
@@ -476,7 +478,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   await p.screenshot({path:path.join(__dirname,'shot-phone-map7.png')});
   await E(()=>{__qw.RUN.row=7;__qw.open('boss','vellk')});await scr('intro');
   await p.screenshot({path:path.join(__dirname,'shot-phone-vell.png')});
-  await p.click('#inGo');await fight();await E(()=>{__qw.S.p.hp=__qw.S.p.max=999});await win();await bossEnd();
+  await p.click('#inGo');await fight();await E(()=>{__qw.S.p.hp=__qw.S.p.max=999});await winBoss();await bossEnd();
   ok((await p.textContent('#endT'))==='Year 7 passed'&&(await p.textContent('#againBtn'))==='Back to the title'&&(await p.textContent('#endP')).includes('graduate'),'beating Vell in Year 7 ends the game: you graduate');
   await p.click('#againBtn');await scr('title');
   ok(await p.locator('.yr:disabled').count()===0,'all 7 years stay open on the title');
@@ -746,6 +748,19 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
    const ch=await D.evaluate(()=>[...document.querySelectorAll('#chCards .opt')].map(b=>b.dataset.kind+':'+b.dataset.rar));
    ok(ch.length===3&&ch[0]==='mats:0'&&ch[1].endsWith(':1')&&ch[2]==='wand:2','a chest shows its rarity: a Common pouch, a Rare find and, with luck, an Epic wand '+ch);
    await D.screenshot({path:path.join(__dirname,'shot-phone-epic.png')});
+   const dm=await D.evaluate(()=>{const q=__qw,a=q.META.mats.sunleaf||0,w=q.META.mats.water||0;q.open('dorm');return {s:(q.META.mats.sunleaf||0)-a,w:(q.META.mats.water||0)-w,t:document.getElementById('msgP').textContent}});
+   ok(dm.s===1&&dm.w===1&&dm.t.includes('1 sunleaf and 1 spring water'),'the dorm also gives 1 sunleaf and 1 spring water '+JSON.stringify(dm));
+   await D.evaluate(()=>{__qw.setRoll(0.3);__qw.open('boss','wolf')});await D.waitForFunction(()=>__qw.screen==='intro');await D.click('#inGo');
+   const dfight=()=>D.waitForFunction(()=>__qw.screen==='duel'&&__qw.S.phase==='fight',null,{timeout:12000,polling:'raf'});
+   await dfight();ok(await D.evaluate(()=>__qw.S.bo3&&!document.getElementById('rounds').hidden&&document.querySelectorAll('#rounds i').length===3),'a boss is best of 3, with three dots under its name');
+   await D.evaluate(()=>{__qw.S.p.hp=0});await D.waitForFunction(()=>__qw.S.rounds.length===1&&__qw.S.phase==='fight',null,{timeout:12000,polling:'raf'});
+   const r2=await D.evaluate(()=>({l:document.querySelectorAll('#rounds i.l').length,hp:__qw.S.p.hp,run:__qw.RUN.hp,scr:__qw.screen}));
+   ok(r2.l===1&&r2.hp===r2.run&&r2.scr==='duel','losing round 1 is not the end: a red dot, and round 2 starts with your health back '+JSON.stringify(r2));
+   await D.evaluate(()=>{__qw.S.e.hp=0;__qw.endDuel(true)});await D.waitForFunction(()=>__qw.S.rounds.length===2&&__qw.S.phase==='fight',null,{timeout:12000,polling:'raf'});
+   ok(await D.evaluate(()=>document.querySelectorAll('#rounds i.w').length===1&&document.querySelectorAll('#rounds i.l').length===1),'winning round 2 lights a gold dot: one each, round 3 decides');
+   await D.screenshot({path:path.join(__dirname,'shot-phone-rounds.png')});
+   await D.evaluate(()=>{__qw.S.e.hp=0;__qw.endDuel(true)});await D.waitForFunction(()=>__qw.screen==='choice',null,{timeout:12000});
+   ok(await D.evaluate(()=>document.getElementById('chT').textContent==='You pick up'&&__qw.S.rounds.join()==='0,1,1'),'winning 2 of 3 beats the boss');
    const lost=await D.evaluate(()=>{const q=__qw;q.setRoll(null);q.RUN.start={known:['spark','parry'],book:['spark','parry'],mats:{water:2},kp:4,recipes:[],studied:[]};q.META.kp=50;q.META.recipes=['fire'];q.META.known.push('frost');q.endRun(false);
      return {kp:q.META.kp,rec:q.META.recipes.join(),known:q.META.known.join(),w:q.META.mats.water,t:document.getElementById('endP').textContent}});
    ok(lost.kp===4&&lost.rec===''&&lost.known==='spark,parry'&&lost.w===2&&lost.t.includes('go back'),'losing a year takes back its knowledge, recipes, spells and ingredients '+JSON.stringify(lost));

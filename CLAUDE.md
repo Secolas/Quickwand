@@ -108,8 +108,11 @@ One layout for both. The duel canvas fills the window; the bars (`.in`) are cent
 
 ### Hall wording, Thorn stun, the game over screen (2026-12-08, his screenshots)
 
-- Hall cards in the welcome (`#ihalls`): crest on the left, name and boost left-aligned, the same in all three (`.opt .crest` was centred by `margin:0 auto`). Perks say "Your health grows every year", "Your spells recharge 10% faster", "Easier perfect parry, stun + 1 damage"; Wren and `SCHOOL_HALLS.desc` say "Your boost: ..." (was "Its gift").
-- **Thorn**: a perfect parry now also stuns the rival for `THORN_STUN` 0.6 s (stagger, drops their spell; not if frozen or already stunned longer), besides the 1 damage. Untested for balance.
+- Hall cards in the welcome (`#ihalls`): crest on the left, name and boost left-aligned, the same in all three (`.opt .crest` was centred by `margin:0 auto`). Perks say "Your health grows every year", "Your spells recharge 10% faster", "Easier perfect parry, hits back for 1"; Wren and `SCHOOL_HALLS.desc` say "Your boost: ..." (was "Its gift").
+- **Thorn**: a 0.6 s stun on every perfect parry was tried and dropped the same day (his choice: the Counter, Spark after a perfect parry, stays the only stun). Thorn = 30% wider perfect window + 1 damage back.
+- **Dorm** also gives 1 sunleaf and 1 spring water (his yes: the balance check showed 0.3 to 0.8 sunleaf a year).
+- **Two chests a year from Year 2**: `pick2()` puts a chest beside one other room in each of the two choice rows (rows 2 and 4). Year 1 has none (Unlock comes in Year 2).
+- **A boss is best of 3** (`S.bo3`, `S.rounds` of 1 won / 0 lost; `startDuel(foe,ambush,rounds)`). A round that does not decide it floats "Round N won/lost", waits 1.7 s and starts the next round (`startDuel` again, 2.2 s countdown): both sides back to full, you to the health you came in with (`RUN.hp`), meters and cooldowns reset, potions drunk stay gone. Three square dots under the rival's name (`#rounds`, `paintRounds()`): gold won, red lost. The map says "Best of 3 rounds". Untested: whether it makes bosses too easy or too long.
 - **Losing** (`endRun(false)`): "Game over" kicker (`#endK`) and "You failed this year" in dark red (`#end.lost`), a falling tone, the text says what goes back, and the button reads "Repeat the year".
 
 ### Knowledge points (built 2026-12-07, his request: "knowledge points that can unlock recipe potions from class, spells from spell book, since spark and parry was free")
