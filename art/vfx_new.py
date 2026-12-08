@@ -40,6 +40,9 @@ J={
  'parry_perfect':'A perfect parry: a brilliant golden four pointed star flashes in the centre with a white hot core, a thin gold ring bursts outward from it, long straight gold rays shoot out in all directions with small twinkling stars at their ends, then it fades. Bright gold and white only, no letters.'+ONCE,
  # his next asks (2026-12-08): a spell that sends a snake at the rival (ours is Viper), and Glow renamed Boost on the star stroke
  'viper_fly':'A small snake seen from directly above, slithering forward toward the top of the canvas: a lime green snake with a darker green zigzag pattern on its back, its long body bending in S curves from side to side as it moves, head at the top, a tiny red forked tongue flicking. Only the snake, no ground, no background fill, no letters.'+LOOP,
+ # Soak, the water spell (2026-12-08, his request)
+ 'soak_fly':'A ball of water floating alone: one round blob of clear bright blue water with a white shine on it, wobbling as it flies, with a few small blue droplets splashing off behind it. Only the water ball, no background fill, no face, no ice, no snowflake.'+LOOP,
+ 'soak_hit':'A water splash: a big burst of bright blue water splashes outward and upward from the centre with a white foam crown and chunky blue droplets flying up and falling back, then it drains away and fades. Blue and white only, no ice, no snowflake, no letters.'+ONCE,
  'boost':'A power up spell: a bright gold five pointed star pops up in the centre, flashes white, and a ring of small gold stars and sparkles rises upward around it, then it fades. Gold and white only, no letters.'+ONCE,
 }
 def one(k):

@@ -85,7 +85,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   const fxs=await E(()=>__qw.fx());
   {const f=fxs,own=['blast','morph','disarm'].map(k=>f.fly[k]);ok(own.join()==='blast_fly,morph_fly,disarm_fly'&&!own.includes(f.fly.ember)&&!f.fly.hollow&&f.hit.disarm==='disarm_hit'&&f.hit.dread==='dread_hit'&&f.hit.hollow==='hollow_hit'&&f.hit.spark!=='block'&&f.stroke.dread==='dreadS'&&f.stroke.hollow==='hollowS',
     'his review of 2026-12-08: Blast, Morph and Disarm fly as their own effects (not Ember\'s fireball), the curses and Disarm hit with their own, Parry blocks with its own, Hollow flies as drawn lines, and the curses show a stroke nobody else can draw '+JSON.stringify({fly:own,hit:[f.hit.disarm,f.hit.dread,f.hit.hollow],st:[f.stroke.dread,f.stroke.hollow]}))}
-  ok(fxs.ready&&fxs.names.length===47&&fxs.missing.length===0,'the animated effects are loaded: every flying attack and every hit has one '+JSON.stringify(fxs.missing));
+  ok(fxs.ready&&fxs.names.length===49&&fxs.missing.length===0,'the animated effects are loaded: every flying attack and every hit has one '+JSON.stringify(fxs.missing));
   ok(px.bg==='class'&&px.arena.startsWith('class|')&&px.places==='class,cellar,cellar,cellar,class','students duel in the classroom; the troll, an ambush and the boss in the Year 1 cellar '+px.places);
   await p.waitForTimeout(100);const mw=await E(()=>__qw.myWand());
   ok(mw.hudTop>300&&mw.ty<mw.hudTop-60&&mw.tx>206&&mw.tx<412&&mw.by>mw.hudTop,'your own wand shows above the spell buttons, on the right');
@@ -109,7 +109,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   if(!perfect)console.log('parry tries:',why.join(' / '));
   ok(perfect,'a late circle is a perfect parry');
   const th1=await E(()=>({n:__qw.S.p.thornN,t:__qw.RUN.stats.thorn||0}));
-  await E(()=>{const S=__qw.S;S.p.thornN=2;S.shots=S.shots.filter(s=>s.own!=='foe');S.pend.length=0;S.e.t=Math.max(S.e.t,1.5);S.shots.push({own:'foe',k:'fire',t:0.95,travel:1,dmg:4,col:'#f80',core:'#fff',dx:0,big:1,curse:0,heavy:false});S.p.shieldAt=S.clock;S.rings=[];window.__rg=0;window.__pf=[];const tk=setInterval(()=>{if((S.rings||[]).length)window.__rg=1;for(const q of S.fx)if(!window.__pf.includes(q.k))window.__pf.push(q.k)},16);setTimeout(()=>clearInterval(tk),380)});await p.waitForTimeout(400);
+  await E(()=>{const S=__qw.S;S.p.thornN=2;S.shots=S.shots.filter(s=>s.own!=='foe');S.pend.length=0;S.e.st='idle';S.e.spell=null;S.e.t=1.5;S.fx.length=0;S.shots.push({own:'foe',k:'fire',t:0.95,travel:1,dmg:4,col:'#f80',core:'#fff',dx:0,big:1,curse:0,heavy:false});S.p.shieldAt=S.clock;S.rings=[];window.__rg=0;window.__pf=[];const tk=setInterval(()=>{if((S.rings||[]).length)window.__rg=1;for(const q of S.fx)if(!window.__pf.includes(q.k))window.__pf.push(q.k)},16);setTimeout(()=>clearInterval(tk),380)});await p.waitForTimeout(400);
   {const g=await E(()=>Object.assign(__qw.fx().dome,{rg:window.__rg,up:!!__qw.fx().names.includes('parry_up'),last:__qw.fx().ringLast,pf:window.__pf,looks:__qw.fx().ringLooks.join(),cols:__qw.fx().cols}));
    ok(g.last==='perfect'&&g.pf.includes('parry_perfect')&&!g.pf.includes('block')&&!g.pf.includes('parry_hit')&&g.looks==='parry,perfect,guard','a perfect parry has its own look: the gold circle and the gold starburst, not the plain block '+JSON.stringify({last:g.last,pf:g.pf}));
    ok(g.cols.storm==='#ffd23a'&&g.cols.foeStorm==='#ffd23a'&&g.cols.dread==='#5fd06a','Storm is yellow (the Dread Curse is the green one)');
@@ -486,7 +486,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   await E(()=>__qw.open('spell'));await scr('choice');
   {const t=await p.locator('#chCards b').allTextContents();ok(t.includes('Muddle')&&t.includes('Guardian'),'Year 6 spell class teaches Muddle and Guardian: '+t.join(', '))}
   // the rest of this test is about mastery: with the new spells of Years 3 to 6 known, Mirror is the only new one left
-  await E(()=>{__qw.META.known.push('lift','undo','smoke','muddle','guardian','bind','reveal','disarm','blast','morph','viper');__qw.open('spell')});await scr('choice');
+  await E(()=>{__qw.META.known.push('lift','undo','smoke','muddle','guardian','bind','reveal','disarm','blast','morph','viper','soak');__qw.open('spell')});await scr('choice');
   ok((await p.locator('#chCards b').allTextContents()).includes('Mirror')&&await p.locator('#chCards [data-kind=master]').count()===2,'Year 6 spell class offers the spell skipped in Year 5, and 2 spells to master');
   await p.click('#chCards [data-kind=master]');await scr('lab');
   const ms=await E(()=>__qw.LAB.spell);
@@ -625,7 +625,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   const L=await (await b.newContext({viewport:{width:412,height:800},reducedMotion:'reduce'})).newPage();watch(L);await L.goto(URL);await L.waitForTimeout(600);
   const before=await L.evaluate(()=>JSON.stringify([__qw.META.mats,__qw.META.wand,__qw.META.known,localStorage.getItem('quickwand.run')]));
   await L.click('#labBtn');await L.waitForTimeout(300);
-  ok(await L.evaluate(()=>__qw.screen==='practice'&&document.querySelectorAll('#prFoes .mat').length===20&&document.querySelectorAll('#prSpells .mat').length===22),'lab: the test lab lists 20 rivals and all 22 duel spells');
+  ok(await L.evaluate(()=>__qw.screen==='practice'&&document.querySelectorAll('#prFoes .mat').length===20&&document.querySelectorAll('#prSpells .mat').length===23),'lab: the test lab lists 20 rivals and all 23 duel spells');
   await L.click('#prFoes [data-f="imp"]');await L.click('#prSpells [data-s="storm"]');await L.click('#prSpells [data-s="ember"]');
   await L.click('#prSlots [data-i="2"]');await L.click('#prPots [data-p="quick"]');await L.click('#prPots [data-p="bark"]');await L.click('#prWands [data-w="yew"]');await L.click('#prRules [data-r="endless"]');
   ok((await L.textContent('#prGo'))==='Duel Imp','lab: the button names the rival');
@@ -734,6 +734,19 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   ok(fl.count&&fl.mine&&fl.foe&&fl.held&&fl.notReady&&fl.sparkFirst&&fl.creature&&fl.wait&&fl.off,'first load: every spell and attack starts a duel unloaded (yours, the rival\'s, a creature\'s), nothing loads in the countdown, Spark is ready first '+JSON.stringify(fl));
   ok(fl.para&&fl.chipE&&fl.paraEnds&&fl.me&&fl.chipP&&fl.meEnds&&fl.parried,'Storm paralyses for 1 second: the rival loses its spell, you cannot draw; a parry stops it; both show the icon '+JSON.stringify(fl));
   ok(fl.plain&&fl.boosted,'a spell stops in mid-air only when boosted (the random stop is gone) '+JSON.stringify(fl));
+  // Soak, the water spell (2026-12-08, his request): a drop; 2 damage and the rival's spells load at half speed for 8 s; theirs does it to you for 6 s; Undo clears it
+  const sk=await L.evaluate(()=>{const Q=__qw.sim,r={},run=(n,f)=>{for(let i=0;i<n&&!(f&&f());i++)Q.update(1/60)};const o=Q.load();o.foe='odile';o.year=6;o.book=['spark','parry','soak','undo'];o.endless=true;o.still=false;Q.set(o);Q.duel();
+    const S=__qw.S,e=S.e,d=e.def;S.phase='fight';d.par=0;d.dodge=0;e.hp=30;e.st='frozen';e.frozen=99;
+    r.shape=__qw.SPELLS.soak.shape==='drop'&&__qw.recognize(__qw.shapePts('drop').map(q=>({x:100+q[0]*200,y:300+q[1]*200}))).k==='drop'&&__qw.YEARS[2].pool.includes('soak');
+    r.art=['soak_fly','soak_hit'].every(k=>__qw.fx().names.includes(k))&&!__qw.fx().missing.length;
+    e.cds.spark=4;Q.cast('soak');run(60,()=>e.soak>0);r.hit=e.soak>7.5&&e.hp===28;const c0=e.cds.spark;run(60);r.half=Math.abs((c0-e.cds.spark)-0.5)<0.05;__qw.sim.hud();r.chip=!!document.querySelector('#eSt [data-s=soak]');
+    e.soak=0;const c1=e.cds.spark;run(60);r.full=Math.abs((c1-e.cds.spark)-1)<0.05;
+    S.shots.length=0;S.pend.length=0;S.p.hp=30;S.p.shieldAt=-9;S.cds.spark=4;S.shots.push({own:'foe',k:'soak',t:0.95,travel:1,dmg:2,soak:6,col:'#4aa8ff',core:'#fff',dx:0,big:1,curse:0,heavy:false});run(8);
+    r.me=S.p.soak>5&&S.p.hp===28;const m0=S.cds.spark;run(60);r.meHalf=Math.abs((m0-S.cds.spark)-0.5)<0.05;__qw.sim.hud();r.chipP=!!document.querySelector('#pSt [data-s=soak]');S.cds.undo=0;Q.cast('undo');r.undo=S.p.soak===0;
+    const mv=(foe,y)=>{const o=Q.load();o.foe=foe;o.year=y;o.book=['spark','parry'];o.endless=true;o.still=false;Q.set(o);Q.duel();const d=__qw.S.e.def;return Object.keys(Object.assign({},d.p1,d.p2))};
+    r.rival=!mv('sorrel',2).includes('soak')&&mv('sorrel',3).includes('soak');return r});
+  ok(sk.shape&&sk.art&&sk.hit&&sk.half&&sk.chip&&sk.full,'Soak: a water drop from Year 3; 2 damage and the rival\'s spells load at half speed for 8 seconds '+JSON.stringify(sk));
+  ok(sk.me&&sk.meHalf&&sk.chipP&&sk.undo&&sk.rival,'Soak on you: 2 damage and your spells load at half speed for 6 seconds, Undo clears it; Prof. Sorrel casts it in Year 3 '+JSON.stringify(sk));
   // rivals cast the new spells too (2026-12-08): only from the year that teaches them, and each does what it says to you
   const rv=await L.evaluate(()=>{const Q=__qw.sim,r={},moves=(foe,y)=>{const o=Q.load();o.foe=foe;o.year=y;o.book=['spark','parry','undo','frost'];o.endless=true;o.still=false;Q.set(o);Q.duel();const d=__qw.S.e.def;return [...new Set([...Object.keys(d.p1),...Object.keys(d.p2)])]};
     r.odile3=moves('odile',3);r.odile6=moves('odile',6);r.wren7=moves('wren',7);r.sorrel2=moves('sorrel',2);r.pip1=moves('pip',1);
@@ -904,7 +917,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   ok(br.lane,'battle: words go to one lane under the rival; only numbers float');
   ok(br.bar,'battle: your health bar flashes and shows the part you lost');
   // wizards use your spell list, and its effects hit you too (his rule, 2026-12-07)
-  const sp3=await L.evaluate(()=>{const Q=__qw.sim,D=__qw.FOE_DEFS,OK=['spark','spark2','ember','frost','hex','storm','mend','guard','ward','lift','undo','smoke','muddle','guardian','bulwark','bind','reveal','glow','disarm','blast','viper','dread','hollow'],r={};
+  const sp3=await L.evaluate(()=>{const Q=__qw.sim,D=__qw.FOE_DEFS,OK=['spark','spark2','ember','frost','hex','storm','mend','guard','ward','lift','undo','smoke','muddle','guardian','bulwark','bind','reveal','glow','disarm','blast','viper','soak','dread','hollow'],r={};
     r.lists=['pip','bram','odile','vell','vellx','sorrel','voss','kaja','idris','odilex','quill','ghost','wren','raider','vellk'].every(k=>Object.keys(D[k].p1).concat(Object.keys(D[k].p2)).every(x=>OK.includes(x)));
     r.teach=['vell','vellx','sorrel','wren','quill','vellk'].every(k=>D[k].p2.mend);r.beast=D.troll.p1.rock&&D.wolf.p1.lunge&&!D.troll.p1.ember;
     const o=Q.load();o.foe='sorrel';o.endless=true;o.still=true;Q.set(o);Q.duel();const S=__qw.S,e=S.e;S.phase='fight';const run=(n)=>{for(let i=0;i<n;i++)Q.update(1/60)};
@@ -915,7 +928,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
     S.cds.spark=1;S.p.shieldAt=S.clock;S.shots.push(shot('hex',{dmg:0,hex:5}));run(10);r.hex=S.p.hex>4&&S.said.includes('Hexed: your spells recharge slowly');const c0=S.cds.spark;run(30);r.slow=Math.abs((c0-S.cds.spark)-0.25)<0.03;
     __qw.RUN.still=false;e.hp=10;e.st='wind';e.spell='mend';e.windMax=1;e.t=0.01;run(2);r.mend=e.hp===12;
     return r});
-  ok(sp3.lists&&sp3.teach&&sp3.beast,'rivals: students and teachers cast only your spells (Spark, Ember, Frost, Hex, Storm, Mend, Mirror, Disarm, Blast and the 9 new ones, and only villains the forbidden curses) plus their Shield; teachers can Mend; creatures keep their own '+JSON.stringify(sp3));
+  ok(sp3.lists&&sp3.teach&&sp3.beast,'rivals: students and teachers cast only your spells (Spark, Ember, Frost, Hex, Storm, Mend, Mirror, Disarm, Blast, Soak and the 9 new ones, and only villains the forbidden curses) plus their Shield; teachers can Mend; creatures keep their own '+JSON.stringify(sp3));
   ok(sp3.frozen&&sp3.thaw,'rivals: their Frost freezes your wand for a second: no drawing');
   ok(sp3.burn&&sp3.out,'rivals: their Ember burns you for 2 more, and Mend puts the fire out');
   ok(sp3.hex&&sp3.slow,'rivals: their Hex goes through Parry and your spells recharge at half speed');

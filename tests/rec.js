@@ -20,6 +20,12 @@ function phi(dir,lineFirst,r=70,top=0){const c=circ(200,400,r,-Math.PI/2,dir,6.3
 // his own Φ (2026-12-08): the circle left open at the top right, the line from its top down through the middle
 const HIS=[[155,40],[190,48],[213,68],[220,100],[210,135],[185,160],[150,172],[110,170],[75,150],[52,120],[48,85],[55,58],[75,43],[100,42],[105,60],[110,120],[116,180],[122,240]];
 const his=(rev,sx=1)=>{const P=HIS.map(([x,y])=>[200+(x-135)*sx*1.6,400+(y-140)*1.6]);return poly(rev?P.slice().reverse():P,12,3)};
+// a water drop (Soak, 2026-12-08): from its point down one side, round the bottom, back up (tip = half the angle at the point); or from the bottom, the point in the middle
+function drop(cx,ty,r,d,dir,j=4,gap=0,rot=0){const f=Math.acos(r/d),cy=ty+d,o=[],P=(x,y)=>o.push({x:cx+(x-cx)*Math.cos(rot)-(y-ty)*Math.sin(rot)+(rnd()-.5)*j,y:ty+(x-cx)*Math.sin(rot)+(y-ty)*Math.cos(rot)+(rnd()-.5)*j});
+  const tx=cx-dir*Math.sin(f)*r,tyy=cy-Math.cos(f)*r;for(let i=0;i<20;i++)P(cx+(tx-cx)*i/20,ty+(tyy-ty)*i/20);
+  for(let i=0;i<=60;i++){const a=f+i/60*(6.2832-2*f);P(cx-dir*Math.sin(a)*r,cy-Math.cos(a)*r)}
+  const ex=cx+dir*Math.sin(f)*r;for(let i=1;i<=20-gap;i++)P(ex+(cx-ex)*i/20,tyy+(ty-tyy)*i/20);return o}
+const dropB=(dir,j=4)=>{const o=drop(200,300,60,130,dir,j),n=o.length>>1;return o.slice(n).concat(o.slice(1,n+1))};   // the same drop, started at the bottom
 const cases={
  up:[poly([[200,500],[205,300]]),poly([[200,500],[240,330]]),poly([[100,400],[110,330]],20,2)],
  down:[poly([[200,300],[200,500]]),poly([[200,300],[160,470]])],
@@ -46,6 +52,7 @@ const cases={
  cross:[poly([[100,300],[260,460],[260,300],[100,460]]),poly([[260,300],[100,460],[100,300],[260,460]]),poly([[100,300],[260,460],[100,460],[260,300]]),poly([[110,290],[250,470],[255,300],[95,450]],60,6)],
  clover:[rose(200,400,100,0,1),rose(200,400,100,Math.PI/4,-1),rose(200,400,90,0.3,1,8),rose(200,400,100,Math.PI/2,1,4,120)],
  phi:[his(0),his(1),his(0,-1),his(1,-1),phi(1,0),phi(-1,0),phi(1,1),phi(-1,1),phi(1,0,55),phi(1,0,70,40),phi(-1,0,60,50)],
+ drop:[drop(200,300,60,130,1),drop(200,300,60,130,-1),drop(200,280,70,170,1),drop(200,300,50,90,-1,6),drop(200,300,80,150,1,5,2),drop(200,300,55,120,1,4,0,0.15),drop(200,300,60,125,-1,4,1,-0.15),dropB(1),dropB(-1,6)],
  none:[poly([[100,400],[300,540]]),poly([[100,300],[180,380],[260,300]],60,2),circ(200,400,80,0,1,4.7),circ(200,400,80,2,-1,5.0),circ(200,400,70,-1.5,1,5.1)]
 };
 let bad=0,n=0;for(const [want,list] of Object.entries(cases))list.forEach((p,i)=>{n++;const r=recognize(p);const got=r.k||'none';if(got!==want){bad++;console.log('MISS',want,i,'->',got,r.why||'')}});
