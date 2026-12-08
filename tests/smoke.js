@@ -589,7 +589,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   await m.click('#bookBtn');ok(await m.evaluate(()=>document.getElementById('tome').classList.contains('open')),'book: the cover swings open');
   await m.waitForTimeout(1300);
   const bk=await m.evaluate(()=>({book:document.querySelectorAll('#bookBody .matgrid')[0].querySelectorAll('.mat').length,known:document.querySelectorAll('#bookBody .mat[data-k^="s:"]').length,locked:document.querySelectorAll('#bookBody .mat[data-k^="x:"]').length,rcp:document.querySelectorAll('#bookBody .rcp:not([data-k^="c:"])').length,combos:document.querySelectorAll('#bookBody .rcp[data-k^="c:"]').length,other:document.querySelectorAll('#bookBody .mat[data-k^="m:"],#bookBody .mat[data-k^="p:"]').length}));
-  ok(bk.book>=2&&bk.rcp===0&&bk.combos===4&&bk.other===0&&bk.locked>0,'book: only spells: your spellbook in little boxes, every spell (unknown ones locked); no potions, recipes or ingredients '+JSON.stringify(bk));
+  ok(bk.book>=2&&bk.rcp===0&&bk.combos===7&&bk.other===0&&bk.locked>0,'book: only spells: your spellbook in little boxes, every spell (unknown ones locked); no potions, recipes or ingredients '+JSON.stringify(bk));
   await m.waitForTimeout(1500);
   ok(await m.evaluate(()=>{const d=document.getElementById('tomeInk').getContext('2d').getImageData(0,0,192,192).data,L=[0,0];for(let y=0;y<192;y++)for(let x=0;x<192;x++)if(d[(y*192+x)*4+3])L[x<104?0:1]++;return L[0]>5&&L[1]>5}),'book: the spells of your spellbook are written on both pages');
   await m.click('#bookClose');ok(await m.evaluate(()=>document.getElementById('tome').classList.contains('close')),'book: closing swings the cover shut');
@@ -747,6 +747,20 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
     r.rival=!mv('sorrel',2).includes('soak')&&mv('sorrel',3).includes('soak');return r});
   ok(sk.shape&&sk.art&&sk.hit&&sk.half&&sk.chip&&sk.full,'Soak: a water drop from Year 3; 2 damage and the rival\'s spells load at half speed for 8 seconds '+JSON.stringify(sk));
   ok(sk.me&&sk.meHalf&&sk.chipP&&sk.undo&&sk.rival,'Soak on you: 2 damage and your spells load at half speed for 6 seconds, Undo clears it; Prof. Sorrel casts it in Year 3 '+JSON.stringify(sk));
+  // Status combos with water (2026-12-08, his "Yesss combo status"): Conduct, Steam, Ice block; the same rules on you; fire creatures are weak to water
+  const wc=await L.evaluate(()=>{const Q=__qw.sim,r={},run=(n,f)=>{for(let i=0;i<n&&!(f&&f());i++)Q.update(1/60)};
+    const start=foe=>{const o=Q.load();o.foe=foe;o.year=6;o.book=['soak','storm','ember','frost'];o.endless=true;o.still=false;Q.set(o);Q.duel();const S=__qw.S;S.phase='fight';S.e.def.par=0;S.e.def.dodge=0;S.e.hp=S.e.def.hp=200;S.e.st='idle';S.e.t=99;return S};
+    let S=start('odile'),e=S.e;const said=()=>S.floats.map(f=>f.txt||f.text||f.s||'').join('|');
+    e.soak=8;Q.cast('storm');run(120,()=>e.st==='stagger');r.conduct=e.st==='stagger'&&e.t>2.3&&e.t<=2.5;
+    S=start('odile');e=S.e;e.burn=2;e.burnT=9;Q.cast('soak');run(120,()=>e.soak>0);r.steam=e.burn===0&&e.hp===195&&e.soak>7;
+    S=start('odile');e=S.e;Q.cast('soak');run(120,()=>e.soak>0);r.noSteam=e.hp===198;S.cds.frost=0;Q.cast('frost');run(120,()=>e.st==='frozen');r.ice=e.st==='frozen'&&e.frozen>3.5&&e.frozen<=3.7;
+    S=start('imp');e=S.e;Q.cast('soak');run(120,()=>e.soak>0);r.weak=e.hp===196&&document.querySelectorAll('#eFx .ty.water, #inTypes .ty.water').length>=0&&__qw.FOE_DEFS.imp.weak2==='water'&&__qw.FOE_DEFS.drake.weak2==='water';
+    // on you
+    S=start('odile');e=S.e;e.st='frozen';e.frozen=99;const shot=x=>S.shots.push(Object.assign({own:'foe',t:0.95,travel:1,col:'#fff',core:'#fff',dx:0,big:1,curse:0,heavy:false},x));
+    S.p.hp=30;S.p.shieldAt=-9;S.p.soak=5;shot({k:'storm',dmg:6,heavy:true});run(8);r.meConduct=S.p.sleep>2.3&&S.p.sleep<=2.5;
+    S.p.sleep=0;S.p.burn=2;S.p.burnT=9;shot({k:'soak',dmg:2,soak:6});run(8);r.meOut=S.p.burn===0&&S.p.soak>5;return r});
+  ok(wc.conduct&&wc.steam&&wc.noSteam&&wc.ice,'status combos: Storm on a soaked rival paralyses 1.5 s longer, Soak on a burning rival puts the fire out for 3 more damage, Frost on a soaked rival freezes 1.5 s longer '+JSON.stringify(wc));
+  ok(wc.weak&&wc.meConduct&&wc.meOut,'water: fire creatures take double from Soak; soaked, you are paralysed longer by Storm, and a rival\'s Soak puts out your fire');
   // rivals cast the new spells too (2026-12-08): only from the year that teaches them, and each does what it says to you
   const rv=await L.evaluate(()=>{const Q=__qw.sim,r={},moves=(foe,y)=>{const o=Q.load();o.foe=foe;o.year=y;o.book=['spark','parry','undo','frost'];o.endless=true;o.still=false;Q.set(o);Q.duel();const d=__qw.S.e.def;return [...new Set([...Object.keys(d.p1),...Object.keys(d.p2)])]};
     r.odile3=moves('odile',3);r.odile6=moves('odile',6);r.wren7=moves('wren',7);r.sorrel2=moves('sorrel',2);r.pip1=moves('pip',1);

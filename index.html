@@ -366,7 +366,7 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
 .tyk{font-weight:700;color:var(--ink)}.tyk+.ty{margin-left:-2px}.tym{font-weight:700;color:var(--ink);margin-right:8px}
 .ty{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 9px 0 7px;color:#fff4dc;font:700 13px/1 'QW Digits','Pixelify Sans',system-ui,sans-serif;border:2px solid transparent;border-image:var(--box-blk) 2;background-clip:padding-box}
 .ty .pxi{fill:currentColor;flex:none}
-.ty.fire{background:#b4502a}.ty.ice{background:#3f86b4}.ty.storm{background:#b8861a}
+.ty.fire{background:#b4502a}.ty.ice{background:#3f86b4}.ty.storm{background:#b8861a}.ty.water{background:#2a5fa8}
 #eSp{display:flex;gap:5px;margin-top:7px;flex-wrap:wrap}
 .eslot{text-shadow:none;position:relative;width:48px;height:44px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;overflow:hidden;font-style:normal;border-image:var(--box-ink) 2}
 .eslot b{font-size:9px;line-height:1;font-weight:700;position:relative;z-index:1;white-space:nowrap}
@@ -985,6 +985,7 @@ const PXI={
   a_dodge:['.....#...','......#..','#########','......#..','.....#...','...#.....','..#......','#########','..#......'],
   fire:['....#....','....##...','...###...','..####.#.','.#######.','.###.###.','.##...##.','..##.##..','...###...'],
   ice:['....#....','.#..#..#.','..#.#.#..','...###...','#########','...###...','..#.#.#..','.#..#..#.','....#....'],
+  water:['....#....','....#....','...###...','...###...','..#####..','.#######.','.#######.','.#######.','..#####..'],
   storm:['.....###.','....###..','...###...','..######.','.....##..','....##...','...##....','..##.....','.#.......'],
   fparry:['...###...','.##...##.','.#.....#.','#.......#','#...#...#','#.......#','.#.....#.','.##...##.','...###...'],
   guard:['.#######.','#########','##.....##','##.....##','##.....##','.##...##.','.##...##.','..##.##..','...###...'],
@@ -995,7 +996,7 @@ const PXI={
   howl:['......#..','...#...#.','.#..#...#','##..#...#','###.#...#','##..#...#','.#..#...#','...#...#.','......#..']};
 const pxIco=(k,sz)=>'<svg class="pxi" width="'+sz+'" height="'+sz+'" viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true">'+PXI[k].map((r,y)=>[...r].map((c,x)=>c==='#'?'<rect x="'+x+'" y="'+y+'" width="1" height="1"/>':'').join('')).join('')+'</svg>';
 const tyBadge=(el,small)=>'<span class="ty '+el+'">'+pxIco(el,small?12:18)+EL[el][0].toUpperCase()+EL[el].slice(1)+'</span>';
-const typeRow=(d,small)=>(d.weak?'<span class="tyk">Weak</span>'+tyBadge(d.weak,small)+(small?'':'<span class="tym">×2</span>'):'')+(d.resist?'<span class="tyk">Resists</span>'+tyBadge(d.resist,small)+(small?'':'<span class="tym">×0.5</span>'):'');
+const typeRow=(d,small)=>(d.weak?'<span class="tyk">Weak</span>'+tyBadge(d.weak,small)+(d.weak2?tyBadge(d.weak2,small):'')+(small?'':'<span class="tym">×2</span>'):'')+(d.resist?'<span class="tyk">Resists</span>'+tyBadge(d.resist,small)+(small?'':'<span class="tym">×0.5</span>'):'');
 // Each rival spell recharges like yours (his request, 2026-12-07: "like me loading my spells, rivals get the same"), from the
 // moment it starts charging, faster for a faster rival. A rival only picks spells that are ready.
 const FOE_CD={soak:8,blast:14,dread:16,hollow:9,disarm:10,bind:9,reveal:8,glow:12,viper:11,lift:8,undo:9,smoke:8,muddle:9,guardian:10,bulwark:20,spark:1.1,spark2:2.2,ember:5,frost:7,hex:9,storm:6,mend:10,fire:2.4,twin:2.4,hail:3,curse:5,meteor:7,rock:2.4,club:4.5,venom:2.4,gaze:5,tail:5,lunge:1.8,howl:3,bite:4.5,breath:4,wing:2.4,guard:4,ward:6};
@@ -1064,7 +1065,7 @@ const FOE_DEFS={
     p1:{spark:3,ember:3,frost:2,hex:2,guard:1},p2:{spark:2,ember:2,frost:3,hex:2,storm:2,mend:1,guard:1},intro:'"The last exam of the year. Do not hold back."',win:'"Remarkable. The year is yours."'},
   raider:{name:'Masked Raider',art:'raider',short:'Raider',wand:[3,'#5a4444','A stolen wand, cracked and taped'],role:'Ambush · thief',hp:18,speed:1,pow:1,student:1,pal:{h:'#3a2326',H:'#d85a5a',r:'#241a1c',R:'#3a2a2d',k:'#d85a5a',f:'#2b2b33'},
     p1:{spark:3,ember:2,spark2:2,guard:1},p2:{spark:2,spark2:3,hex:1,guard:1},intro:'"Hand over the spellbook, kid, and nobody gets hexed."',win:'The raider drops a bag and runs for the gate.'},
-  imp:{name:'Cinder Imp',art:'imp',short:'Imp',weak:'ice',resist:'fire',role:'Ambush · creature',hp:12,speed:1.15,pow:0.75,spr:'imp',tip:[7.5,9.5],pal:{c:'#a8442e',C:'#d0714a',w:'#5a2a22',t:'#f2e6d0',e:'#ffe08a',H:'#ff8a3d'},
+  imp:{name:'Cinder Imp',art:'imp',short:'Imp',weak:'ice',weak2:'water',resist:'fire',role:'Ambush · creature',hp:12,speed:1.15,pow:0.75,spr:'imp',tip:[7.5,9.5],pal:{c:'#a8442e',C:'#d0714a',w:'#5a2a22',t:'#f2e6d0',e:'#ffe08a',H:'#ff8a3d'},
     p1:{fire:2,twin:2},p2:{twin:3,fire:1},intro:'It drops from the rafters, hissing and spitting sparks.',win:'The imp squeals and scurries into a vent.'},
   wisp:{name:'Gloom Wisp',art:'wisp',short:'Wisp',weak:'storm',resist:'ice',role:'Ambush · creature',hp:14,speed:0.9,pow:1,spr:'wisp',tip:[8,10.5],pal:{g:'#8fb8d8',G:'#c4def0',m:'#12131a',e:'#12131a',H:'#b07cff'},
     p1:{curse:2,hail:2},p2:{curse:2,hail:3},intro:'A cold light drifts out of the wall and turns to face you.',win:'The wisp fades with a long sigh.'}
@@ -1095,7 +1096,7 @@ Object.assign(FOE_DEFS,{
     p1:{spark:3,hex:2,frost:2,ember:2,ward:1},p2:{spark:2,hex:2,frost:3,spark2:2,ward:2,mend:1},intro:'"Careful what you throw at me. It may come back."',win:'"Noted. I shall mark that down as a pass."'},
   ghost:{name:'The Grey Duelist',art:'ghost',short:'Grey Duelist',wand:[0,'#9fb0c0','A staff you can see through'],weak:'storm',resist:'ice',role:'Ghost · the old duelling hall',hp:50,speed:1.15,pow:1,pal:{h:'#6a7a8a',H:'#dfeaf2',r:'#55657a',R:'#7c8da2',k:'#dfeaf2',f:'#c8d6e2',b:'#dfeaf2',s:'#9fb0c0',w:'#c8d6e2',e:'#2a3440'},
     p1:{spark:3,spark2:3,ember:2,hex:2,ward:2},p2:{spark:2,frost:3,spark2:2,hex:2,storm:1,ward:2},intro:'The candles in the old hall light themselves. "Two hundred years, and no one has beaten me. Bow."',win:'He bows first, at last, and fades with the candle smoke.'},
-  drake:{name:'The Cinder Drake',art:'drake',short:'Drake',weak:'ice',resist:'fire',role:'Creature · nesting on the north tower',hp:60,speed:1.1,pow:1,spr:'drake',tip:[8,7.2],pal:{d:'#6a2a22',D:'#b04a32',B:'#e0a060',W:'#7a3a2a',e:'#ffe08a',n:'#3a1612',H:'#ff8a3d'},
+  drake:{name:'The Cinder Drake',art:'drake',short:'Drake',weak:'ice',weak2:'water',resist:'fire',role:'Creature · nesting on the north tower',hp:60,speed:1.1,pow:1,spr:'drake',tip:[8,7.2],pal:{d:'#6a2a22',D:'#b04a32',B:'#e0a060',W:'#7a3a2a',e:'#ffe08a',n:'#3a1612',H:'#ff8a3d'},
     p1:{breath:3,wing:2,bite:1},p2:{breath:3,wing:2,bite:2},intro:'The roof tiles are hot under your shoes. It unfolds its wings and looks straight at you.',win:'The drake shakes itself, leaps off the tower, and flies north.'},
   vellk:{name:'Vell, the Raider King',art:'vellk',wand:[0,'#5a2a2a','His old staff, wrapped in red cloth'],short:'Vell',role:'Back for the school',hp:64,speed:1.2,pow:1,pal:{h:'#3a2326',H:'#d85a5a',r:'#241a1c',R:'#3a2a2d',k:'#d85a5a',b:'#8a8696'},
     p1:{spark:3,ember:3,spark2:3,hex:2,guard:1,ward:1},p2:{spark:2,spark2:3,frost:2,hex:2,storm:2,ward:2,mend:1,guard:1},intro:'"Six years ago a child cost me this school. Look at you now. Shall we finish it?"',win:'His wand snaps. The raiders at the gate see it, and run.'}
@@ -1882,7 +1883,7 @@ function introScreen(foe,ambush){
   const d=blankDuel(foe,1).e.def,hl=SCHOOL_HALLS[FOE_HALL[foe]];$('inRole').innerHTML='';$('inRole').append(d.role+(hl?' · '+hl.name:''));if(hl)$('inRole').insertAdjacentHTML('afterbegin',crest(FOE_HALL[foe],1)+' ');$('inGo').textContent=ambush||d.spr?'Fight':'Duel';$('inName').textContent=d.name;$('inWand').textContent=d.wand?d.wand[2]+'.':'';$('inWand').hidden=!d.wand;$('inLine').textContent=d.intro;
   const keys=[...new Set([...Object.keys(d.p1),...Object.keys(d.p2)])];if(d.par)keys.push('fparry');if(d.dodge)keys.push('fdodge');if(d.pots)for(const k of new Set(d.pots))keys.push({heal:'fpot',bark:'fbark',quick:'fquick'}[k]);
   $('inTypes').innerHTML=typeRow(d);$('inTypes').hidden=!d.weak&&!d.resist;
-  $('inTypes').title=[d.weak?'Weak to '+EL[d.weak]+': '+elSpell(d.weak)+' does double damage and works longer.':'',d.resist?'Resists '+EL[d.resist]+': '+elSpell(d.resist)+' does half damage and hardly works.':''].join(' ');
+  $('inTypes').title=[d.weak?'Weak to '+EL[d.weak]+': '+elSpell(d.weak)+' does double damage and works longer.':'',d.weak2?'Weak to '+EL[d.weak2]+' too: '+elSpell(d.weak2)+' does double damage.':'',d.resist?'Resists '+EL[d.resist]+': '+elSpell(d.resist)+' does half damage and hardly works.':''].join(' ');
   // one row of icons, spells then potions; tap one to read it (his request, 2026-12-08)
   $('inMoves').innerHTML=keys.map((k,i)=>'<li><button type="button" class="pbox" data-i="'+i+'" aria-label="'+FOES[k].tip.slice(0,FOES[k].tip.indexOf(':'))+'">'+(ESP_SHAPE[k]||ESP_PX[k]?'<em class="pxbox">'+espIcon(k,27)+'</em>':SHOT_PIC[k]?pic(SHOT_PIC[k]):PXI[k]?'<em class="pxbox">'+pxIco(k,27)+'</em>':'<em class="pxbox"></em>')+'</button></li>').join('');
   const tipAt=i=>{const t=FOES[keys[i]].tip,c=t.indexOf(':'),el=$('inTip');el.innerHTML='<b></b>';el.firstChild.textContent=t.slice(0,c);el.append(t.slice(c));
@@ -2432,8 +2433,13 @@ const COMBOS={
   shatter:{name:'Shatter',a:'frost',b:'storm',col:'#7fd8ff',desc:'Storm on a frozen rival: double damage, and the ice breaks.'},
   wildfire:{name:'Wildfire',a:'ember',b:'gust',col:'#ff8a3d',desc:'Gust on a burning rival fans the fire: 2 damage now and it burns 4 seconds longer.'},
   riposte:{name:'Counter',a:'parry',b:'spark',col:'#fff4dc',desc:'Spark within 1.5 seconds of a perfect parry: no damage, but it flies twice as fast, cannot be stopped or parried, and stuns the rival for 1.5 seconds. It costs 40 of your parry meter.'},
-  deep:{name:'Deep freeze',a:'hex',b:'frost',col:'#b07cff',desc:'Frost on a slowed rival: frozen 2 seconds longer.'}
+  deep:{name:'Deep freeze',a:'hex',b:'frost',col:'#b07cff',desc:'Frost on a slowed rival: frozen 2 seconds longer.'},
+  // status combos with water (his "Yesss combo status", 2026-12-08, to three ideas offered with Soak): what a spell does depends on the status the rival already has
+  conduct:{name:'Conduct',a:'soak',b:'storm',col:'#ffd23a',desc:'Storm on a soaked rival: the water carries the lightning, paralysed 1.5 seconds longer.'},
+  steam:{name:'Steam',a:'ember',b:'soak',col:'#cfe6f0',desc:'Soak on a burning rival: the fire goes out in a burst of steam, 3 more damage.'},
+  iceblock:{name:'Ice block',a:'soak',b:'frost',col:'#7fd8ff',desc:'Frost on a soaked rival: the water freezes, frozen 1.5 seconds longer.'}
 };
+const CONDUCT=1.5,STEAM=3,ICEBLOCK=1.5;
 function combo(k){const C=COMBOS[k],f=foePos(),cx=f.x+f.w/2;META.combos=META.combos||[];const fresh=!META.combos.includes(k);
   float(C.name+'!',cx,f.y-62,C.col,30);sparkle(cx,f.y+f.h*0.45,C.col,14);sfx.perfect();buzz(40);
   if(fresh&&!RUN.lab){META.combos.push(k);saveMeta();float('New combo',cx,f.y-92,'#f0d9a0',18)}}
@@ -2658,10 +2664,10 @@ function hitMe(s){
   if(s.poison&&p.hp>0&&!safe){p.poison=s.poison;p.poisonT=1;float('Poisoned',W/2,H*0.6,'#8fe07a',24)}
   if(s.curse&&!safe){p.sleep=s.curse;p.zz=s.zz||'Zzz';S.stroke=null;float(s.word||'Asleep',W/2,H*0.6,'#b07cff',26)}
   if(s.burn&&p.hp>0&&!safe){p.burn=Math.max(p.burn||0,s.burn);p.burnT=0.7;say('Burning','#ff8a3d')}
-  if(s.freeze&&p.hp>0&&!safe&&!(p.sleep>s.freeze)){p.sleep=s.freeze;p.zz='Frozen';S.stroke=null;say('Your wand is frozen','#7fd8ff')}
+  if(s.freeze&&p.hp>0&&!safe&&!(p.sleep>s.freeze)){p.sleep=s.freeze+(p.soak>0?1:0);p.zz='Frozen';S.stroke=null;say('Your wand is frozen','#7fd8ff')}
   if(s.k==='storm'&&dmg>0&&p.hp>0&&!safe&&!(since<SHIELD)&&!(p.sleep>STORM_STUN)){   // any parry stops the paralysis (half the damage still lands)
-    p.sleep=STORM_STUN;p.zz='Paralysed';S.stroke=null;say('Paralysed','#ffd23a')}
-  if(s.soak&&dmg>0&&p.hp>0&&!safe){p.soak=Math.max(p.soak||0,s.soak);say('Soaked: your spells load slowly',SOAK.col)}
+    const wet=p.soak>0;p.sleep=STORM_STUN+(wet?CONDUCT:0);p.zz='Paralysed';S.stroke=null;say(wet?'Soaked: paralysed longer':'Paralysed','#ffd23a')}
+  if(s.soak&&dmg>0&&p.hp>0&&!safe){p.soak=Math.max(p.soak||0,s.soak);if(p.burn>0){p.burn=0;say('Soaked: the water puts out your fire',SOAK.col)}else say('Soaked: your spells load slowly',SOAK.col)}
   if(s.dread&&dmg>0)say('Dread Curse! Half your health','#5fd06a');
   if(s.hollow&&dmg>0){S.sap={at:S.clock};const e=S.e,n=Math.min(dmg,e.def.hp-e.hp);if(n>0){e.hp+=n;const f=foePos();float('+'+n,f.x+f.w/2+40,f.y+f.h*0.45,'#a070c8',24)}say('Hollow Curse: your health feeds theirs','#a070c8')}
   if(s.disarm&&p.hp>0){const l=p.last;if(l&&SPELLS[l])S.cds[l]=cdOf(l);p.sleep=Math.max(p.sleep||0,1);p.zz='Disarmed';S.stroke=null;say(l&&SPELLS[l]?'Disarmed! '+SPELLS[l].name+' must recharge':'Disarmed! Your wand dropped','#fff1a8')}
@@ -2703,18 +2709,19 @@ function hitFoe(s){
   if(s.k==='disarm'&&e.hp>0&&e.st!=='frozen'){const lost=e.st==='wind'&&e.spell&&FOES[e.spell]?e.spell:null;if(lost)e.cds[lost]=(FOE_CD[lost]||2)*(e.def.cdx||1);
     e.st='stagger';e.shock=0;e.t=lost?1.2:1;e.spell=null;e.brace=false;e.disarmed=(e.disarmed||0)+1;float(lost?'Disarmed! '+(ESP_NAME[lost]||'Spell')+' lost':'Disarmed!',cx,f.y-10,'#fff1a8',22);burst(cx,cy,'#ff5f52',10,160);fx('disarm_hit',cx,cy,f.w*1.3,false,0.6);sfx.perfect()}
   if(s.k==='storm'&&e.st==='frozen'&&!e.asleep){dmg*=2;e.st='idle';e.t=0.6;e.frozen=0;combo('shatter')}
-  const el=s.el||(SPELLS[s.k]&&SPELLS[s.k].el),weak=!!el&&e.def.weak===el,res=!!el&&e.def.resist===el;
+  const el=s.el||(SPELLS[s.k]&&SPELLS[s.k].el),weak=!!el&&(e.def.weak===el||e.def.weak2===el),res=!!el&&e.def.resist===el;
   if(weak){dmg*=2;float('Effective! ×2',cx,f.y-38,s.col,26);sparkle(cx,cy,s.col,6);sfx.perfect()}   // like the creature games (his request, 2026-12-07)
   if(res){dmg=Math.floor(dmg/2);float('Not effective ×½',cx,f.y-38,'#c2ab84',20)}
   const safe=S.clock<(e.undoUntil||0);if(safe&&(s.k==='frost'||s.k==='ember'||s.k==='hex'||s.k==='morph'||s.sleep))float('Undo: no effect',cx,f.y-38,'#bfe8c8',18);
-  if(s.k==='frost'&&!safe){e.st='frozen';e.frozen=(weak?3.4:res?0.9:2.2)+(has('frost')?1:0)+(e.slow>0?2:0);e.asleep=false;e.spell=null;float('Frozen',cx,f.y-10,'#7fd8ff',22);if(e.slow>0)combo('deep')}
+  if(s.k==='frost'&&!safe){e.st='frozen';e.frozen=(weak?3.4:res?0.9:2.2)+(has('frost')?1:0)+(e.slow>0?2:0)+(e.soak>0?ICEBLOCK:0);e.asleep=false;e.spell=null;float('Frozen',cx,f.y-10,'#7fd8ff',22);if(e.slow>0)combo('deep');if(e.soak>0)combo('iceblock')}
   if(s.poison&&!safe&&e.hp>0){e.poison=s.poison;e.poisonT=1;float('Bitten: poisoned',cx,f.y-10,'#8fe07a',22)}
   if(s.k==='ember'&&!res&&!safe){e.burn=(weak?5:2)+(has('ember')?3:0);e.burnT=0.7;float('Burning',cx,f.y-10,'#ff8a3d',22)}
   if(s.k==='morph'&&!safe&&e.hp>0){e.morph=2;e.st='idle';e.t=0.8;e.spell=null;e.guard=0;e.ward=false;e.frozen=0;e.asleep=false;e.morphed=(e.morphed||0)+1;float('Toad!',cx,f.y-10,'#9be07a',24);fx('morph',cx,cy,f.w*1.4,false,0.8)}
-  if(s.k==='soak'&&!safe&&e.hp>0){e.soak=SOAK.t;float('Soaked',cx,f.y-10,SOAK.col,22);burst(cx,cy,SOAK.col,14,150)}
+  if(s.k==='soak'&&!safe&&e.hp>0){e.soak=SOAK.t;float('Soaked',cx,f.y-10,SOAK.col,22);burst(cx,cy,SOAK.col,14,150);
+    if(e.burn>0){e.burn=0;dmg+=STEAM;fx('smoke',cx,f.y+f.h*0.4,f.w*1.5,false,0.7);burst(cx,cy,'#e8f2f6',18,170);combo('steam')}}   // water on fire: steam
   if(s.k==='hex'&&!safe){e.slow=5;float('Slowed',cx,f.y-10,'#b07cff',22);burst(cx,cy,'#b07cff',16,160)}
   if(s.sleep&&!safe){e.st='frozen';e.frozen=2.2;e.asleep=true;e.spell=null;float('Asleep',cx,f.y-10,'#b07cff',22)}
-  if(s.k==='storm'&&!s.riposte&&!safe&&e.st!=='frozen'&&!(e.morph>0)&&e.hp>0){e.st='stagger';e.shock=1;e.t=STORM_STUN;e.spell=null;e.wide=false;e.para=(e.para||0)+1;float('Paralysed',cx,f.y-10,'#ffd23a',22)}
+  if(s.k==='storm'&&!s.riposte&&!safe&&e.st!=='frozen'&&!(e.morph>0)&&e.hp>0){e.st='stagger';e.shock=1;e.t=STORM_STUN+(e.soak>0?CONDUCT:0);e.spell=null;e.wide=false;e.para=(e.para||0)+1;float('Paralysed',cx,f.y-10,'#ffd23a',22);if(e.soak>0)combo('conduct')}
   if(s.riposte&&e.st!=='frozen'&&e.hp>0){e.shock=0;e.st='stagger';e.t=s.stun||1;e.spell=null;e.wide=false;e.stunned=(e.stunned||0)+1;float('Stunned',cx,f.y-10,'#fff4dc',22)}
   if(S.tut&&s.k==='spark')S.tut.hit=1;
   hurtFoe(dmg,s.col);   // no big hit effect on the rival (his note: it hid the next spell); hurtFoe twinkles a few sparkles
@@ -2855,7 +2862,7 @@ function paintLab(note){
   const d=FOE_DEFS[PR.foe];$('prGo').textContent=PR.book.length?'Duel '+(d.short||d.name.split(',')[0]):'Pick at least 1 spell';$('prGo').disabled=!PR.book.length;
   $('prInfo').textContent=note;
   const tell=t=>{$('prInfo').textContent=t};
-  $('prFoes').querySelectorAll('.mat').forEach(b=>b.onclick=()=>{PR.foe=b.dataset.f;labSave();const d=FOE_DEFS[PR.foe];paintLab(d.name+' · '+d.role+' · '+d.hp+' health'+(d.weak?' · weak to '+EL[d.weak]:'')+(d.resist?' · resists '+EL[d.resist]:'')+(d.par?' · parries':''))});
+  $('prFoes').querySelectorAll('.mat').forEach(b=>b.onclick=()=>{PR.foe=b.dataset.f;labSave();const d=FOE_DEFS[PR.foe];paintLab(d.name+' · '+d.role+' · '+d.hp+' health'+(d.weak?' · weak to '+EL[d.weak]+(d.weak2?' and '+EL[d.weak2]:''):'')+(d.resist?' · resists '+EL[d.resist]:'')+(d.par?' · parries':''))});
   $('prSpells').querySelectorAll('.mat').forEach(b=>b.onclick=()=>{const id=b.dataset.s,s=SPELLS[id];let t=s.name+': '+s.desc+' '+s.how+', wait '+cdOf(id)+' s.';
     if(PR.book.includes(id))PR.book=PR.book.filter(x=>x!==id);else if(PR.book.length<4)PR.book.push(id);else t='Your spellbook holds 4. Tap one to take it out first.';labSave();paintLab(t)});
   $('prSlots').querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=PR.pots.splice(+b.dataset.i,1)[0];labSave();paintLab(POTIONS[k].name+' taken out.')});
