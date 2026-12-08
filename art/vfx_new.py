@@ -13,6 +13,10 @@ J={
  'smoke':'A thick puff of grey and soft violet smoke billows out from the centre into big round rolling clouds, then thins out and vanishes.'+ONCE,
  'muddle':'A confusion spell: a big bright pink and violet spiral swirl spins in the centre, with chunky little stars orbiting it in a ring, then it spins out and fades.'+ONCE,
  'guardian':'A golden shield spell: a curved arc of warm gold light forms across the centre like a shield, its edge glowing with small sparkles, then fades.'+ONCE,
+ # three more (2026-12-08): Bind, Reveal, Glow
+ 'bind':'A binding spell: glowing rust orange ropes of light wrap around in a tight X shape across the centre, tighten with a few small sparks, then fade away.'+ONCE,
+ 'reveal':'A revealing spell: a bright cyan white ring of light sweeps outward from the centre like a lantern beam, cracking apart a thin glassy bubble into small shards that fade away.'+ONCE,
+ 'glow':'A glow spell: a warm pale yellow four petal flower of light opens in the centre, gently pulses brighter with tiny sparkles around it, then fades.'+ONCE,
  'bulwark':'A barrier spell: a wide flat glowing rectangle of cream and white light grows up from the bottom edge across the whole width like a wall of light, shimmers with a bright top edge, then fades to nothing. Plain glow, no letters, no symbols.'+ONCE,
 }
 def one(k):

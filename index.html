@@ -123,7 +123,7 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
 .opt svg{width:36px;height:36px;flex:none;color:var(--ink)}
 .px{--s:32px;display:block;flex:none;width:var(--s);height:var(--s);background:url(art/items.png) no-repeat;image-rendering:pixelated;background-size:calc(var(--s)*12) calc(var(--s)*var(--pr)*1.5);background-position:calc(var(--s)*(-1.5*var(--c) - .25)) calc(var(--s)*(-1.5*var(--r) - .25))}
 .px.big{--s:48px;background-size:calc(var(--s)*8) calc(var(--s)*var(--pr));background-position:calc(var(--s)*-1*var(--c)) calc(var(--s)*-1*var(--r))}
-.sh{display:block;flex:none;width:32px;height:32px;background:url(art/shapes-ink.png) no-repeat;image-rendering:pixelated;background-size:1700% 100%;background-position:calc(var(--c)*-32px) 0}
+.sh{display:block;flex:none;width:32px;height:32px;background:url(art/shapes-ink.png) no-repeat;image-rendering:pixelated;background-size:2100% 100%;background-position:calc(var(--c)*-32px) 0}
 .duo{display:flex;align-items:center;gap:4px;flex:none}
 .chips{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
 .chips span{display:inline-flex;align-items:center;gap:4px}
@@ -521,7 +521,7 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
       <ul class="tips">
         <li>Draw a spell's shape anywhere on the screen to cast it. Tap a spell button to see its shape.</li>
         <li>Watch your rival's wand: it goes up while a spell is charging and snaps forward when the spell leaves.</li>
-        <li>Finisher: learn Disarm in Spell class (Year 1). Then the second bar under your health fills as you hit, get hit and parry perfectly. Full: draw a star for Disarm, big damage through any block. If the rival's bar is full too they can answer, and the beams clash: tap as fast as you can. Their finisher works the same way, and you can answer it.</li>
+        <li>Finisher: learn Disarm in Spell class (Year 1). Then the second bar under your health fills as you hit, get hit and parry perfectly. Full: draw ┐ (across, then down) for Disarm, big damage through any block. If the rival's bar is full too they can answer, and the beams clash: tap as fast as you can. Their finisher works the same way, and you can answer it.</li>
         <li>Parry to block a spell. Block just before it lands for a perfect block: flick Spark at once to counter, which stuns the rival for 1.5 seconds but does no damage. Parry is ready again and the parry meter under your health fills; full, the next perfect parry bounces the spell back. It drains slowly, faster when you are hit, and a counter empties it: stun now, or save up for the bounce. Watch for spells that stop in mid-air. Parry only, and your rival reads you: after three parries in a row its next attack is a curse, a heavy blow or a wide volley. Attack to keep it guessing.</li>
         <li>Most rivals carry a healing potion and drink it when badly hurt. Hit them while they drink and it spills.</li>
         <li>Spark your rival while they are charging to stop the spell. They brace after that: Spark will not stop their next spell, so parry it.</li>
@@ -691,7 +691,7 @@ function resample(pts,n){
   while(out.length<n)out.push({x:pts[pts.length-1].x,y:pts[pts.length-1].y});
   return out;
 }
-// Returns {k: shape id} with k one of up, down, side, circle, tri, spiral, v, caret, zig, ell, star, eight, loop, wave, ess, cee, em; or {k:null, why}.
+// Returns {k: shape id} with k one of up, down, side, circle, tri, spiral, v, caret, zig, ell, rell, star, eight, loop, wave, ess, cee, em, cross, clover, phi; or {k:null, why}.
 function recognize(raw){
   if(raw.length<2)return {k:null,why:'tap'};
   let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const p of raw){x0=Math.min(x0,p.x);y0=Math.min(y0,p.y);x1=Math.max(x1,p.x);y1=Math.max(y1,p.y)}
@@ -718,6 +718,31 @@ function recognize(raw){
   // a wave or an S bulges to both sides of the line from its start to its end; a shaky straight line does not
   const sides=()=>{let l=0,r=0;for(const q of R){const d=((b.x-a.x)*(q.y-a.y)-(b.y-a.y)*(q.x-a.x))/(chord||1);l=Math.max(l,d);r=Math.max(r,-d)}return Math.min(l,r)>0.12*chord};
   let closed=chord<0.45*size;
+  // three new strokes (2026-12-08, from his wand-motion charts; names and effects are our own), checked before the rest:
+  // a four-leaf loop (Glow) turns about three times round and crosses itself in the middle; a spiral turns as much but never crosses,
+  // and a star turns only twice
+  if(closed&&at>15&&cross())return {k:'clover'};
+  // an X in one line, like ⋈ without one side (Bind): two or three sharp corners and a crossing away from its ends; a zigzag never
+  // crosses, and a triangle drawn past its start crosses only at its ends
+  const crossMid=()=>{const X=(p,q,r,s)=>{const d=(q.x-p.x)*(s.y-r.y)-(q.y-p.y)*(s.x-r.x);if(!d)return false;const t=((r.x-p.x)*(s.y-r.y)-(r.y-p.y)*(s.x-r.x))/d,u=((r.x-p.x)*(q.y-p.y)-(r.y-p.y)*(q.x-p.x))/d;return t>0&&t<1&&u>0&&u<1};
+    for(let i=2;i<N-1;i++)for(let j=i+2;j<N-4;j++)if(X(R[i],R[i+1],R[j],R[j+1]))return true;return false};
+  if(peaks.length>=2&&peaks.length<=3&&at>3.5&&at<9&&crossMid())return {k:'cross'};
+  // a circle with a line through it, like Φ (Unlock since 2026-12-08, his request; the line may start above the circle): a loop, and one end is a straight line that cuts through its middle (Lift's
+  // line runs along under its loop, so the loop lies on one side of it)
+  if(!closed&&at>4.4&&at<11.5&&cross()){for(const [s,e] of [[N-1,N-7],[0,6]]){const p=R[s],q=R[e],l=dist(p,q);if(l<0.35*size)continue;let st=true,lo=0,hi=0;
+    for(const z of R){const d=((q.x-p.x)*(z.y-p.y)-(q.y-p.y)*(z.x-p.x))/l;lo=Math.max(lo,d);hi=Math.max(hi,-d)}
+    for(let i=Math.min(s,e);i<=Math.max(s,e);i++){const z=R[i];if(Math.abs((q.x-p.x)*(z.y-p.y)-(q.y-p.y)*(z.x-p.x))/l>0.06*size)st=false}
+    // and the line itself crosses the loop
+    const X=(p,q,r,s)=>{const d=(q.x-p.x)*(s.y-r.y)-(q.y-p.y)*(s.x-r.x);if(!d)return false;const t=((r.x-p.x)*(s.y-r.y)-(r.y-p.y)*(s.x-r.x))/d,u=((r.x-p.x)*(q.y-p.y)-(r.y-p.y)*(q.x-p.x))/d;return t>0&&t<1&&u>0&&u<1};
+    // (the loop's bottom, not the far end of the stroke: Lift's two arms cross each other near both ends; his own Φ, 2026-12-08,
+    // leaves the circle open at the top, so its far end is not on the line)
+    let cut=false;const i0=Math.min(s,e),i1=Math.max(s,e),far=j=>s?j<5:j>N-7;for(let i=i0;i<i1&&!cut;i++)for(let j=0;j<N-1;j++)if((j<i0-1||j>i1)&&!far(j)&&X(R[i],R[i+1],R[j],R[j+1])){cut=true;break}
+    // and the other end is on the circle, curved (Lift has a straight arm at each end)
+    const [f0,f1]=s?[0,6]:[N-7,N-1],fp=R[f0],fq=R[f1],fl=dist(fp,fq)||1;let curved=false;for(let i=f0;i<=f1;i++){const z=R[i];if(Math.abs((fq.x-fp.x)*(z.y-fp.y)-(fq.y-fp.y)*(z.x-fp.x))/fl>0.06*size)curved=true}
+    // and the circle comes back near the top of the line (Lift's other arm ends far away)
+    let k=e;const dir=s?-1:1;while(k+dir>=0&&k+dir<N&&Math.abs((q.x-p.x)*(R[k+dir].y-p.y)-(q.y-p.y)*(R[k+dir].x-p.x))/l<0.06*size)k+=dir;
+    const near=dist(R[s?0:N-1],R[k])<0.35*size;
+    if(st&&cut&&curved&&near&&Math.min(lo,hi)>0.18*size)return {k:'phi'}}}
   // a figure eight (Bulwark, 2026-12-08): it comes back to its start after one loop each way, so its turns cancel out
   if(closed&&back>2.5&&Math.abs(turn)<3)return {k:'eight'};
   // a five-point star (the finisher, 2026-12-07): it comes back to its start through four sharp points on the way; checked before
@@ -741,7 +766,7 @@ function recognize(raw){
   // an L: one corner near a right angle, one arm upright and one arm level
   if(peaks.length<=1&&at>1.0&&at<2.3){let m=3;for(let i=3;i<N-3;i++)if(sharp[i]>sharp[m])m=i;
     const c=R[m],t1=Math.atan2(Math.abs(c.y-a.y),Math.abs(c.x-a.x)),t2=Math.atan2(Math.abs(b.y-c.y),Math.abs(b.x-c.x));
-    if(sharp[m]>1.0&&dist(a,c)>0.3*size&&dist(c,b)>0.3*size&&((t1>1.08&&t2<0.49)||(t1<0.49&&t2>1.08)))return {k:'ell'}}
+    if(sharp[m]>1.0&&dist(a,c)>0.3*size&&dist(c,b)>0.3*size&&((t1>1.08&&t2<0.49)||(t1<0.49&&t2>1.08)))return {k:t1>1.08?'ell':'rell'}}   // down then across = L (Reveal); across then down = ┐ (Disarm, his request 2026-12-08)
   const low=c=>c.y-a.y>0.35*h&&c.y-b.y>0.35*h,high=c=>a.y-c.y>0.35*h&&b.y-c.y>0.35*h;
   if(peaks.length===1){const c=R[peaks[0]];if(low(c))return {k:'v'};if(high(c))return {k:'caret'};return {k:null,why:'corner'}}
   if(peaks.length>=2&&peaks.length<=6)return {k:'zig'};
@@ -759,10 +784,12 @@ function shapePts(id){
   if(id==='ess'){const o=[];for(let i=0;i<=24;i++){const a=-Math.PI/6-i/24*(4*Math.PI/3);o.push([0.5+Math.cos(a)*0.25,0.29+Math.sin(a)*0.21])}
     for(let i=0;i<=24;i++){const a=-Math.PI/2+i/24*(4*Math.PI/3);o.push([0.5+Math.cos(a)*0.25,0.71+Math.sin(a)*0.21])}return o}
   if(id==='cee'){const o=[];for(let i=0;i<=28;i++){const a=-1.2-i/28*3.88;o.push([0.62+Math.cos(a)*0.4,0.5+Math.sin(a)*0.4])}return o}
+  if(id==='clover'){const o=[];for(let i=0;i<=64;i++){const a=i/64*TAU,r=0.42*Math.cos(2*a);o.push([0.5+r*Math.cos(a),0.5+r*Math.sin(a)])}return o}
+  if(id==='phi'){const o=[[0.46,0.96]];for(let i=0;i<=30;i++){const a=-1.9-i/30*5.6;o.push([0.56+Math.cos(a)*0.34,0.42+Math.sin(a)*0.3])}return o}   // Φ as he draws it (2026-12-08): up the line, then round, the circle left open at the top right
   if(id==='spiral'){const o=[];for(let i=0;i<=60;i++){const t=i/60,a=t*TAU*2.25,r=0.05+t*0.39;o.push([0.5+Math.cos(a)*r,0.5+Math.sin(a)*r])}return o}
   return {up:[[.5,.92],[.5,.08]],down:[[.5,.08],[.5,.92]],side:[[.08,.5],[.92,.5]],
     v:[[.12,.15],[.5,.88],[.88,.15]],caret:[[.12,.85],[.5,.12],[.88,.85]],
-    zig:[[.08,.25],[.36,.8],[.64,.25],[.92,.8]],ell:[[.25,.1],[.25,.85],[.85,.85]],tri:[[.5,.1],[.9,.85],[.1,.85],[.5,.1]],star:[[.2,.9],[.5,.08],[.8,.9],[.08,.38],[.92,.38],[.2,.9]],em:[[.1,.9],[.25,.1],[.5,.62],[.75,.1],[.9,.9]]}[id];
+    zig:[[.08,.25],[.36,.8],[.64,.25],[.92,.8]],ell:[[.25,.1],[.25,.85],[.85,.85]],tri:[[.5,.1],[.9,.85],[.1,.85],[.5,.1]],star:[[.2,.9],[.5,.08],[.8,.9],[.08,.38],[.92,.38],[.2,.9]],em:[[.1,.9],[.25,.1],[.5,.62],[.75,.1],[.9,.9]],cross:[[.14,.14],[.86,.86],[.86,.14],[.14,.86]],rell:[[.12,.2],[.8,.2],[.8,.9]]}[id];
 }
 // the same stroke as ~40 evenly spaced points, so it can be drawn bit by bit (a rival drawing its spell)
 const DENSE={};function densePts(id){if(DENSE[id])return DENSE[id];const P=shapePts(id),L=[0];for(let i=1;i<P.length;i++)L.push(L[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));
@@ -777,7 +804,7 @@ const PIXI={};PIX.names.forEach((n,i)=>PIXI[n]=i);
 const pixImg=new Image();pixImg.src='art/items.png';
 document.documentElement.style.setProperty('--pr',PIX.rows);
 const pic=n=>{const i=PIXI[n];return '<em class="px'+(PIX.big.includes(n)?' big':'')+'" style="--c:'+i%PIX.cols+';--r:'+Math.floor(i/PIX.cols)+'"></em>'};
-const SHAPE_IDS=['up','down','side','v','caret','zig','ell','tri','circle','spiral','star','eight','loop','wave','ess','cee','em'];
+const SHAPE_IDS=['up','down','side','v','caret','zig','ell','tri','circle','spiral','star','eight','loop','wave','ess','cee','em','cross','clover','phi','rell'];
 const shapePic=id=>'<em class="sh" style="--c:'+SHAPE_IDS.indexOf(id)+'"></em>';
 const duo=id=>'<em class="duo">'+shapePic(SPELLS[id].shape)+'</em>';   // a spell is shown as the stroke that casts it (its picture was removed at his request, 2026-12-05)
 function drawPic(c,n,x,y,size,rot,flip){
@@ -785,7 +812,7 @@ function drawPic(c,n,x,y,size,rot,flip){
   c.save();c.imageSmoothingEnabled=false;c.translate(x,y);if(rot)c.rotate(rot);if(flip)c.scale(-1,1);c.drawImage(pixImg,(i%PIX.cols)*48+o,Math.floor(i/PIX.cols)*48+o,s,s,-size/2,-size/2,size,size);c.restore();return true;
 }
 // Animated effects (art/fx.py): one row of 64 px frames per effect in art/fx.png. FX is written by `python3 art/fx.py`.
-const FX={"block":{"row":0,"n":9,"fps":12,"loop":0},"bolt":{"row":1,"n":8,"fps":12,"loop":0},"bulwark":{"row":2,"n":9,"fps":12,"loop":0},"fire_hit":{"row":3,"n":9,"fps":12,"loop":0},"fireball":{"row":4,"n":8,"fps":12,"loop":1},"flash":{"row":5,"n":5,"fps":10,"loop":0},"guardian":{"row":6,"n":9,"fps":12,"loop":0},"gust":{"row":7,"n":9,"fps":12,"loop":0},"heal":{"row":8,"n":9,"fps":12,"loop":0},"hex_hit":{"row":9,"n":9,"fps":12,"loop":0},"ice":{"row":10,"n":8,"fps":10,"loop":1},"ice_hit":{"row":11,"n":9,"fps":12,"loop":0},"lift":{"row":12,"n":9,"fps":12,"loop":0},"meteor":{"row":13,"n":8,"fps":10,"loop":1},"muddle":{"row":14,"n":9,"fps":12,"loop":0},"orb":{"row":15,"n":8,"fps":10,"loop":1},"rock":{"row":16,"n":8,"fps":10,"loop":1},"slash":{"row":17,"n":8,"fps":15,"loop":0},"smash":{"row":18,"n":9,"fps":12,"loop":0},"smoke":{"row":19,"n":9,"fps":12,"loop":0},"spark":{"row":20,"n":8,"fps":10,"loop":1},"spark_hit":{"row":21,"n":9,"fps":12,"loop":0},"twin":{"row":22,"n":8,"fps":12,"loop":1},"undo":{"row":23,"n":9,"fps":12,"loop":0},"venom":{"row":24,"n":8,"fps":10,"loop":1},"venom_hit":{"row":25,"n":9,"fps":12,"loop":0},"wave":{"row":26,"n":8,"fps":12,"loop":1}};
+const FX={"bind":{"row":0,"n":9,"fps":12,"loop":0},"block":{"row":1,"n":9,"fps":12,"loop":0},"bolt":{"row":2,"n":8,"fps":12,"loop":0},"bulwark":{"row":3,"n":9,"fps":12,"loop":0},"fire_hit":{"row":4,"n":9,"fps":12,"loop":0},"fireball":{"row":5,"n":8,"fps":12,"loop":1},"flash":{"row":6,"n":5,"fps":10,"loop":0},"glow":{"row":7,"n":9,"fps":12,"loop":0},"guardian":{"row":8,"n":9,"fps":12,"loop":0},"gust":{"row":9,"n":9,"fps":12,"loop":0},"heal":{"row":10,"n":9,"fps":12,"loop":0},"hex_hit":{"row":11,"n":9,"fps":12,"loop":0},"ice":{"row":12,"n":8,"fps":10,"loop":1},"ice_hit":{"row":13,"n":9,"fps":12,"loop":0},"lift":{"row":14,"n":9,"fps":12,"loop":0},"meteor":{"row":15,"n":8,"fps":10,"loop":1},"muddle":{"row":16,"n":9,"fps":12,"loop":0},"orb":{"row":17,"n":8,"fps":10,"loop":1},"reveal":{"row":18,"n":9,"fps":12,"loop":0},"rock":{"row":19,"n":8,"fps":10,"loop":1},"slash":{"row":20,"n":8,"fps":15,"loop":0},"smash":{"row":21,"n":9,"fps":12,"loop":0},"smoke":{"row":22,"n":9,"fps":12,"loop":0},"spark":{"row":23,"n":8,"fps":10,"loop":1},"spark_hit":{"row":24,"n":9,"fps":12,"loop":0},"twin":{"row":25,"n":8,"fps":12,"loop":1},"undo":{"row":26,"n":9,"fps":12,"loop":0},"venom":{"row":27,"n":8,"fps":10,"loop":1},"venom_hit":{"row":28,"n":9,"fps":12,"loop":0},"wave":{"row":29,"n":8,"fps":12,"loop":1}};
 const fxImg=new Image();fxImg.src='art/fx.png';
 const fxOK=k=>!!FX[k]&&fxImg.complete&&fxImg.naturalWidth>0;
 function fx(k,x,y,size,flip,al){if(S&&S.fx&&FX[k])S.fx.push({k,x,y,size,t:0,flip:!!flip,al:al||1})}   // play one once
@@ -807,21 +834,25 @@ const SPELLS={
   hex:{name:'Hex',shape:'spiral',how:'Spiral, 2 turns',cd:9,dmg:0,travel:0.5,col:'#b07cff',desc:'Slows your rival for 5 seconds.'},
   mirror:{name:'Mirror',shape:'tri',how:'Triangle',cd:10,desc:'For 3 seconds, sends back the next spell, even a curse.'},
   mend:{name:'Mend',shape:'down',how:'Flick down',cd:10,desc:'Heals 2 health.'},
-  unlock:{name:'Unlock',util:1,shape:'ell',how:'An L: down, then across',cd:4,desc:'Opens locked chests. It is always with you and takes no place in your spellbook.'},
+  unlock:{name:'Unlock',util:1,shape:'phi',how:'Up a line, then round into a circle, left open at the top',cd:4,desc:'Opens locked chests. It is always with you and takes no place in your spellbook.'},
   // six more (2026-12-08, the plan of 2026-12-07; finisher left out while it is put away), one or two a year from Year 3
   lift:{name:'Lift',shape:'loop',how:'A line with one loop in it',cd:8,col:'#c9e7ff',desc:'Lifts your rival off the ground for 2.5 seconds: a shield drops, and they cannot parry or dodge.'},
-  undo:{name:'Undo',shape:'wave',how:'Wave, like ~',cd:9,col:'#bfe8c8',desc:'Clears burning, poison, hex, Lift, Smoke and Muddle from you. For 3 seconds nothing can burn, freeze, poison, hex or put you to sleep.'},
+  undo:{name:'Undo',shape:'wave',how:'Wave, like ~',cd:9,col:'#bfe8c8',desc:'Clears burning, poison, hex, Lift, Smoke, Muddle and Bind from you. For 3 seconds nothing can burn, freeze, poison, hex or put you to sleep.'},
   smoke:{name:'Smoke',shape:'ess',how:'S shape',cd:8,col:'#b9b3c4',desc:'A cloud around your rival: their next attack misses you (within 6 seconds).'},
   guardian:{name:'Guardian',shape:'cee',how:'Half a circle, like C',cd:10,col:'#f0d9a0',desc:'Blocks the next spell that would hit you, even a curse or a heavy blow (within 8 seconds).'},
   muddle:{name:'Muddle',shape:'em',how:'M shape',cd:9,col:'#e0a0ff',desc:'Muddles your rival: their next attack goes wrong and hits them instead (within 6 seconds, up to 6 damage).'},
   bulwark:{name:'Bulwark',shape:'eight',how:'Figure eight, like ∞',cd:14,col:'#fff4dc',desc:'A wall in front of you for 2 seconds: every spell is blocked, curses too.'},
-  disarm:{name:'Disarm',fin:1,shape:'star',how:'Star, 5 points',cd:0,col:'#fff1a8',desc:'Your finisher, in its own place in your spellbook. When the finisher meter under your health is full, draw it: big damage through any block, and the rival\'s wand flies away for 2 seconds. If their meter is full too, they can answer and the beams clash: tap fast.'}
+  // three more (2026-12-08, his request: "add all 3"), strokes from his wand-motion charts, names and effects our own
+  bind:{name:'Bind',shape:'cross',how:'An X in one line: across, up, then back across',cd:9,col:'#e8a070',desc:'Ties your rival\'s hands for 6 seconds: no Mend and no potions. Cast while they drink, it spills the potion.'},
+  reveal:{name:'Reveal',shape:'ell',how:'An L: down, then across',cd:8,col:'#a8f0ff',desc:'Tears down every guard your rival has up: Shield, Mirror, Guardian, Bulwark and Undo.'},
+  glow:{name:'Glow',shape:'clover',how:'Four loops, like a four-leaf flower',cd:12,col:'#fff1a8',desc:'Your next 3 attacks do 1 more damage (within 10 seconds).'},
+  disarm:{name:'Disarm',fin:1,shape:'rell',how:'Across, then down, like ┐',cd:0,col:'#fff1a8',desc:'Your finisher, in its own place in your spellbook. When the finisher meter under your health is full, draw it: big damage through any block, and the rival\'s wand flies away for 2 seconds. If their meter is full too, they can answer and the beams clash: tap fast.'}
 };
 // Knowledge points (his request, 2026-12-07): every spell but Spark and Parry, and every recipe but the healing potion, is
 // bought in class with knowledge, earned by winning duels and kept for good, even after a lost year.
 // Recipes (2026-12-08, his plan) are found, not bought: teachers, bosses and chests drop them. A found recipe is studied once
 // in Potions class for KP_RECIPE knowledge, then brewed with ingredients only. Healing is known and studied from the start.
-const KP_SPELL={mend:1,gust:1,disarm:3,unlock:2,frost:3,ember:3,storm:5,lift:5,hex:6,undo:6,mirror:7,smoke:7,muddle:8,guardian:8,bulwark:9},KP_RECIPE={sleep:1,fire:2,quick:3,bark:3};
+const KP_SPELL={mend:1,gust:1,disarm:3,unlock:2,frost:3,ember:3,storm:5,lift:5,hex:6,undo:6,mirror:7,smoke:7,muddle:8,guardian:8,bulwark:9,bind:3,reveal:7,glow:9},KP_RECIPE={sleep:1,fire:2,quick:3,bark:3};
 const kpOf=id=>KP_SPELL[id]||0,kpHave=()=>META.kp||0;
 const kindOf=id=>SPELLS[id].util?'map':SPELLS[id].fin?'fin':'duel';
 const recipeKnown=k=>!KP_RECIPE[k]||(META.recipes||[]).includes(k),studied=k=>!KP_RECIPE[k]||(META.studied||[]).includes(k);
@@ -856,7 +887,7 @@ const tyBadge=(el,small)=>'<span class="ty '+el+'">'+pxIco(el,small?12:18)+EL[el
 const typeRow=(d,small)=>(d.weak?'<span class="tyk">Weak</span>'+tyBadge(d.weak,small)+(small?'':'<span class="tym">×2</span>'):'')+(d.resist?'<span class="tyk">Resists</span>'+tyBadge(d.resist,small)+(small?'':'<span class="tym">×0.5</span>'):'');
 // Each rival spell recharges like yours (his request, 2026-12-07: "like me loading my spells, rivals get the same"), from the
 // moment it starts charging, faster for a faster rival. A rival only picks spells that are ready.
-const FOE_CD={lift:8,undo:9,smoke:8,muddle:9,guardian:10,bulwark:14,spark:1.1,spark2:2.2,ember:5,frost:7,hex:9,storm:6,mend:10,fire:2.4,twin:2.4,hail:3,curse:5,meteor:7,rock:2.4,club:4.5,venom:2.4,gaze:5,tail:5,lunge:1.8,howl:3,bite:4.5,breath:4,wing:2.4,guard:4,ward:6};
+const FOE_CD={bind:9,reveal:8,glow:12,lift:8,undo:9,smoke:8,muddle:9,guardian:10,bulwark:14,spark:1.1,spark2:2.2,ember:5,frost:7,hex:9,storm:6,mend:10,fire:2.4,twin:2.4,hail:3,curse:5,meteor:7,rock:2.4,club:4.5,venom:2.4,gaze:5,tail:5,lunge:1.8,howl:3,bite:4.5,breath:4,wing:2.4,guard:4,ward:6};
 const FOES={
   spark:{wind:0.5,travel:0.42,dmg:1,col:'#fff4dc',core:'#ffffff',label:'SPARK',volley:[0],gap:0,quick:1,tip:'Spark: fast and weak, like yours. Parry it, or Spark them while they charge.'},
   spark2:{wind:0.6,travel:0.42,dmg:1,col:'#fff4dc',core:'#ffffff',label:'SPARK ×2',volley:[-0.12,0.12],gap:0.35,quick:1,tip:'Spark ×2: Spark cast twice in a row. Parry the first, then the second.'},
@@ -888,6 +919,9 @@ const FOES={
   muddle:{wind:0.9,act:'muddle',col:'#e0a0ff',core:'#ffffff',label:'MUDDLE',tip:'Muddle: your next attack goes wrong and hits you (within 6 seconds). Spark them while they charge it; your Undo clears it.'},
   guardian:{wind:0.7,act:'guardian',col:'#f0d9a0',core:'#ffffff',label:'GUARDIAN',tip:'Guardian: blocks your next spell (within 8 seconds). Use it up with a Spark before a big spell.'},
   bulwark:{wind:0.35,act:'bulwark',col:'#fff4dc',core:'#ffffff',label:'BULWARK',tip:'Bulwark: a wall in front of them for 2 seconds that blocks every spell. Wait for it to fall.'},
+  bind:{wind:0.7,act:'bind',col:'#e8a070',core:'#ffffff',label:'BIND',tip:'Bind: ties your hands for 6 seconds: no Mend and no healing potion. Spark them while they charge it; your Undo unties you.'},
+  reveal:{wind:0.6,act:'reveal',col:'#a8f0ff',core:'#ffffff',label:'REVEAL',tip:'Reveal: tears down your Mirror, Guardian, Bulwark and Undo. Spark them while they charge it.'},
+  glow:{wind:0.6,act:'glow',col:'#fff1a8',core:'#ffffff',label:'GLOW',tip:'Glow: their next 3 attacks do 1 more damage (within 10 seconds). Parry them.'},
   guard:{tip:'Shield: it blocks your spells for a moment. Storm breaks it.'},
   fparry:{tip:'Parry: draws a circle as your spell flies in and blocks it. Storm, Hex and a spell thrown while they charge get through.'},
   ward:{tip:'Mirror: your next spell comes back at you. Wait for it to fade, or break it with Storm.'},
@@ -950,7 +984,7 @@ const YEARS=[
   {slots:2,hp:24,pool:['mend','gust','disarm'],amb:['raider','imp'],spar:'bram',duels:[['pip'],['odile',1.15],['troll']],boss:'vellx',title:'First year',
     story:'You arrive at Glyphwick knowing two spells: Spark and Parry. Things keep going missing from the cellars, and masked raiders have been seen on the grounds.',
     win:'Prof. Vell led the raiders all along. The Headmistress shakes your hand.'},
-  {slots:3,hp:26,pool:['frost','ember','unlock'],amb:['raider','imp','wisp'],spar:'pip',duels:[['bram'],['odile',1.2],['sorrel']],boss:'serpent',title:'Second year',
+  {slots:3,hp:26,pool:['frost','ember','bind','unlock'],amb:['raider','imp','wisp'],spar:'pip',duels:[['bram'],['odile',1.2],['sorrel']],boss:'serpent',title:'Second year',
     story:'Your spellbook now holds 3 spells. At night the old well in the courtyard hisses, and students who look into it come back stiff and silent. Locked chests have turned up around the school too: Unlock opens them. It is a map spell, so it takes no place in your spellbook.',
     win:'The old well is quiet again.'},
   {slots:4,hp:28,pool:['storm','lift'],amb:['raider','imp','wisp'],spar:'bram',duels:[['voss'],['sorrel',1.2],['odile',1.4]],boss:'wolf',title:'Third year',
@@ -959,14 +993,14 @@ const YEARS=[
   {slots:4,hp:30,pool:['hex','undo'],amb:['raider','imp','wisp'],spar:'bram',duels:[['kaja'],['idris'],['voss',1.4]],boss:'odilex',title:'Fourth year · the Ember Cup',
     story:'Duellists from schools across the sea have come to Glyphwick for the Ember Cup. Win your rounds, and you will find out who is waiting in the final.',
     win:'Your name goes on the Ember Cup, right under the dent Odile left in it.'},
-  {slots:4,hp:32,pool:['mirror','smoke'],amb:['wisp','imp','raider'],spar:'pip',duels:[['bram',2],['quill'],['sorrel',1.5]],boss:'ghost',title:'Fifth year',
+  {slots:4,hp:32,pool:['mirror','smoke','reveal'],amb:['wisp','imp','raider'],spar:'pip',duels:[['bram',2],['quill'],['sorrel',1.5]],boss:'ghost',title:'Fifth year',
     story:'The old duelling hall has been locked for two hundred years. This term its candles are lit every night, and wisps drift through the corridors.',
     win:'The old hall is quiet, and open again.'},
   {slots:4,hp:34,pool:['muddle','guardian'],master:1,amb:['raider','imp','wisp'],spar:'voss',duels:[['voss',1.8],['quill',1.3],['odile',2.1]],boss:'drake',title:'Sixth year',
     story:'Two last spells to learn this year, Muddle and Guardian; after that you master what you know. Also, something large has built a nest on the north tower.',
     win:'The north tower is yours again, slightly scorched.'},
-  {slots:4,hp:36,pool:['bulwark'],master:1,amb:['raider','raider','imp','wisp'],spar:'bram',duels:[['odile',2.3],['wren',1.3],['raider',2.4]],boss:'vellk',title:'Seventh year',
-    story:'Your last year, and one last spell: Bulwark. Finish your exams, the last one against the Headmistress herself. And keep an eye on the gate: Vell is back, with every raider he could find.',
+  {slots:4,hp:36,pool:['bulwark','glow'],master:1,amb:['raider','raider','imp','wisp'],spar:'bram',duels:[['odile',2.3],['wren',1.3],['raider',2.4]],boss:'vellk',title:'Seventh year',
+    story:'Your last year, and two last spells: Bulwark and Glow. Finish your exams, the last one against the Headmistress herself. And keep an eye on the gate: Vell is back, with every raider he could find.',
     win:'The gate holds. You graduate from Glyphwick, top of your year.'}
 ];
 const BUILT=YEARS.length,START_KNOWN=['spark','parry'];
@@ -1776,7 +1810,7 @@ function chestLoot(then,perm){   // three cards: a Common pouch, a Rare find, an
 }
 function learnSpell(id,then){
   learnForGood(id);
-  if(SPELLS[id].fin){msg('Spell class',SPELLS[id].name+' learned','Your finisher. It has its own place in your spellbook. Hit, get hit and parry perfectly to fill the finisher meter under your health; when it is full, draw a star.',then);return}
+  if(SPELLS[id].fin){msg('Spell class',SPELLS[id].name+' learned','Your finisher. It has its own place in your spellbook. Hit, get hit and parry perfectly to fill the finisher meter under your health; when it is full, draw ┐: across, then down.',then);return}
   if(SPELLS[id].util){msg('Spell class',SPELLS[id].name+' learned','A map spell: it is always with you and takes no place in your spellbook. Draw the L at a locked chest. It is not used in duels.',then);return}
   if(RUN.book.length<RUN.slots){RUN.book.push(id);then();return}
   choice({kicker:'You know '+SPELLS[id].name+' for good. This year your spellbook holds '+RUN.slots+'.',title:'Swap one for '+SPELLS[id].name+'?',cols:RUN.slots,
@@ -2144,7 +2178,8 @@ function capMoves(d){if(!RUN)return d;d.p1=Object.assign({},d.p1);d.p2=Object.as
   const cap=YEARS[(RUN?RUN.year:1)-1].slots,util=k=>k==='guard'||k==='ward'||k==='mend',by=t=>Object.keys(t).sort((a,b)=>t[b]-t[a]);
   // a new spell (Lift and the rest) only from the year that teaches it, and at most one ahead of a third attack
   const nw=k=>!!(FOES[k]&&FOES[k].act),late=k=>nw(k)&&YEARS.findIndex(Y=>Y.pool.includes(k))+1>RUN.year;for(const t of [d.p1,d.p2])for(const k in t)if(late(k))delete t[k];
-  const atk=[...by(d.p1),...by(d.p2)].filter((k,i,a)=>a.indexOf(k)===i),hit=atk.filter(k=>!util(k)&&!nw(k)),def=[].concat(d.par?['parry']:[],d.dodge?['dodge']:[]),nws=atk.filter(nw);
+  const atk=[...by(d.p1),...by(d.p2)].filter((k,i,a)=>a.indexOf(k)===i),hit=atk.filter(k=>!util(k)&&!nw(k)),def=[].concat(d.par?['parry']:[],d.dodge?['dodge']:[]),nws=atk.filter(nw).sort((x,y)=>YEARS.findIndex(Y=>Y.pool.includes(y))-YEARS.findIndex(Y=>Y.pool.includes(x)));   // this year's new spell first
+ 
   const order=[...hit.slice(0,2),...def,...nws.slice(0,1),...hit.slice(2),...nws.slice(1),...atk.filter(util)];
   const keep=new Set(order.slice(0,cap)),cut=t=>{const o={};for(const k in t)if(keep.has(k))o[k]=t[k];return o};
   d.p1=cut(d.p1);d.p2=cut(d.p2);if(!Object.keys(d.p1).length)d.p1=Object.assign({},d.p2);if(!Object.keys(d.p2).length)d.p2=Object.assign({},d.p1);
@@ -2252,12 +2287,20 @@ function castPlayer(id){
   else if(id==='mirror'){S.p.wardUntil=S.clock+3;sfx.perfect();float('Mirror up',imp.x,imp.y-70,'#f0d9a0',20)}
   else if(id==='lift'){const e=S.e,f=foePos();e.lift=2.5;if(e.st==='guard'){e.st='idle';e.t=0.6;e.guard=0;e.ward=false;float('Shield dropped!',f.x+f.w/2,f.y-10,'#c9e7ff',22)}
     if(e.st==='parry'){e.st='idle';e.t=0.5}float('Lifted',f.x+f.w/2,f.y-40,'#c9e7ff',24);sparkle(f.x+f.w/2,f.y+f.h,'#c9e7ff',12);fx('lift',f.x+f.w/2,f.y+f.h*0.6,f.w*1.4,false,0.8);sfx.cast()}
-  else if(id==='undo'){const p=S.p,t=S.clock,had=p.burn>0||p.poison>0||p.hex>0||t<(p.lifted||0)||t<(p.smoked||0)||t<(p.muddled||0);p.burn=0;p.poison=0;p.hex=0;p.lifted=p.smoked=p.muddled=0;p.undoUntil=S.clock+3;
+  else if(id==='undo'){const p=S.p,t=S.clock,had=p.burn>0||p.poison>0||p.hex>0||t<(p.lifted||0)||t<(p.bound||0)||t<(p.smoked||0)||t<(p.muddled||0);p.burn=0;p.poison=0;p.hex=0;p.lifted=p.smoked=p.muddled=p.bound=0;p.undoUntil=S.clock+3;
     float(had?'Undone! Safe for 3 s':'Safe for 3 s',W/2,H*0.66,'#bfe8c8',22);fx('undo',W/2,H*0.74,Math.min(W*0.7,280),false,0.8);burst(W/2,H*0.8,'#bfe8c8',14,160);sfx.drink()}
   else if(id==='smoke'){const e=S.e,f=foePos();e.smoke=6;float('Smoke!',f.x+f.w/2,f.y-40,'#b9b3c4',24);fx('smoke',f.x+f.w/2,f.y+f.h*0.45,f.w*1.7,false,0.8);burst(f.x+f.w/2,f.y+f.h*0.4,'#8a8496',18,120);sfx.cast()}
   else if(id==='muddle'){const e=S.e,f=foePos();e.muddle=6;float('Muddled',f.x+f.w/2,f.y-40,'#e0a0ff',24);fx('muddle',f.x+f.w/2,f.y+f.h*0.15,f.w*1.1,false,0.9);sparkle(f.x+f.w/2,f.y+f.h*0.3,'#e0a0ff',10);sfx.cast()}
   else if(id==='guardian'){S.p.guardUntil=S.clock+8;fx('guardian',imp.x,imp.y-40,Math.min(W*0.7,260),false,0.8);float('Guardian up',imp.x,imp.y-70,'#f0d9a0',20);sfx.perfect()}
   else if(id==='bulwark'){S.p.wallUntil=S.clock+2;fx('bulwark',imp.x,imp.y-30,Math.min(W*0.9,340),false,0.8);float('Bulwark!',imp.x,imp.y-70,'#fff4dc',22);sfx.perfect();buzz(30)}
+  else if(id==='bind'){const e=S.e,f=foePos(),cx=f.x+f.w/2;e.bound=S.clock+6;if(e.st==='drink'){e.st='idle';e.t=0.5;e.pots.splice(e.pots.indexOf(e.drinkK),1);e.spilt=(e.spilt||0)+1;float('Spilled!',cx,f.y-10,'#f0a0b8',22)}
+    else if(e.st==='wind'&&FOES[e.spell]&&FOES[e.spell].mend){e.st='idle';e.spell=null;e.t=0.5}
+    float('Bound: no healing',cx,f.y-40,'#e8a070',22);fx('bind',cx,f.y+f.h*0.5,f.w*1.3,false,0.8);sfx.cast()}
+  else if(id==='reveal'){const e=S.e,f=foePos(),cx=f.x+f.w/2,t=S.clock,had=e.st==='guard'||t<(e.guardUntil||0)||t<(e.wallUntil||0)||t<(e.undoUntil||0);
+    if(e.st==='guard'){e.st='idle';e.t=0.6;e.guard=0;e.ward=false}e.guardUntil=e.wallUntil=e.undoUntil=0;
+    float(had?'Revealed! Guards down':'Nothing to tear down',cx,f.y-40,had?'#a8f0ff':'#c2ab84',22);fx('reveal',cx,f.y+f.h*0.5,f.w*1.5,false,0.8);sfx.cast()}
+  else if(id==='glow'){S.p.glow=3;S.p.glowUntil=S.clock+10;float('Glow: +1 on your next 3',imp.x,imp.y-70,'#fff1a8',20);fx('glow',W/2,H*0.72,Math.min(W*0.6,240),false,0.8);sfx.perfect()}
+  else if(id==='mend'&&S.clock<(S.p.bound||0)){S.cds[id]=0.5;say('Bound: no healing','#e8a070');sfx.fizzle();return false}
   else if(id==='mend'){const n=Math.min((mastered(id)?5:2)+(has('mend')?2:0)+(wandIs('rowan')?2:0),S.p.max-S.p.hp);S.p.hp+=n;float('+'+n,W/2,H*0.7,'#f0d9a0',28);if(S.p.poison>0){S.p.poison=0;float('Poison cured',W/2,H*0.64,'#8fe07a',18)}if(S.p.burn>0){S.p.burn=0;say('Fire out','#f0d9a0')}burst(W/2,H*0.8,'#f0d9a0',16,160);fx('heal',W/2,H*0.7,Math.min(W*0.7,300));sfx.drink()}
   else if(id==='gust'){const n=S.shots.filter(s=>s.own==='foe').length+S.pend.length;S.shots=S.shots.filter(s=>s.own!=='foe');S.pend=[];S.gust=0.45;fx('gust',W/2,H*0.56,Math.min(W*1.1,520));
     float(n?'Blown away!':S.e.burn>0?'':'Nothing to blow away',imp.x,imp.y-70,n?'#f4ead2':'#c2ab84',20);sfx.cast();
@@ -2265,21 +2308,25 @@ function castPlayer(id){
   else if(S.clock<(S.p.muddled||0)){S.p.muddled=0;S.cds[id]=cdOf(id);const n=Math.max(1,dmgOf(id)),p=S.p;hurtBar(p.hp,n);p.hp=Math.max(0,p.hp-n);S.red=0.2;sfx.hit();
     say('Muddled! It hit you','#e0a0ff');float('-'+n,imp.x,imp.y-120,'#ff8a8a',24);if(p.hp<=0)endDuel(false)}
   else{S.e.read=0;const rip=id==='spark'&&S.clock<(S.p.riposte||0);if(rip){S.p.riposte=0;S.p.meter=Math.max(0,(S.p.meter||0)-COUNTER_COST);combo('riposte')}
-    S.shots.push({own:'me',k:id,t:0,travel:sp.travel*(wandIs('yew')?0.7:1)*(rip?0.5:1)*(hallLv('tide')>=3?0.85:1),dmg:rip?0:dmgOf(id),col:sp.col,core:'#ffffff',riposte:rip,wide:S.clock<(S.p.smoked||0)&&(S.p.smoked=0,1),stun:rip?(hallLv('thorn')>=3?2:COUNTER_STUN):0});if(id==='spark')S.recent.push(S.clock);sfx.cast();const mo=meOrigin();fx('flash',mo.x,mo.y,84);burst(mo.x,mo.y,sp.col,8,150)}
+    S.shots.push({own:'me',k:id,t:0,travel:sp.travel*(wandIs('yew')?0.7:1)*(rip?0.5:1)*(hallLv('tide')>=3?0.85:1),dmg:rip?0:dmgOf(id)+(dmgOf(id)>0&&S.clock<(S.p.glowUntil||0)&&S.p.glow>0&&S.p.glow--?1:0),col:sp.col,core:'#ffffff',riposte:rip,wide:S.clock<(S.p.smoked||0)&&(S.p.smoked=0,1),stun:rip?(hallLv('thorn')>=3?2:COUNTER_STUN):0});if(id==='spark')S.recent.push(S.clock);sfx.cast();const mo=meOrigin();fx('flash',mo.x,mo.y,84);burst(mo.x,mo.y,sp.col,8,150)}
   return true;
 }
 function launchFoe(k,dx){const F=FOES[k],e=S.e,d=e.def,p2=e.hp<d.hp/2,tp=tipPos(1),wide=S.clock<=(e.smokeV||-9);if(wide)dx=(dx||0)+(Math.random()<0.5?-0.4:0.4);if(!F.look){fx('flash',tp.x,tp.y,90*(F.big||1));burst(tp.x,tp.y,F.col,8,160)}   // a thrown rock or a swung club gets no magic flash
   
-  S.shots.push({own:'foe',k,ox:tp.x,oy:tp.y,t:0,travel:F.travel/(d.speed*(p2?1.1:1)*(e.quick>0?1.2:1))*(foeLv(S.foe,'tide')>=3?0.85:1),dmg:F.dmg?Math.max(1,Math.round(F.dmg*d.pow)):0,burn:F.burn||0,freeze:F.freeze||0,hex:F.hex||0,col:F.col,core:F.core,dx,big:F.big||1,curse:F.curse||0,heavy:!!F.heavy,glyph:F.glyph,word:F.word,zz:F.zz,thru:F.thru,look:F.look,poison:F.poison||0,hang:Math.random()<feintP()?FEINT:0,wide})}
+  S.shots.push({own:'foe',k,ox:tp.x,oy:tp.y,t:0,travel:F.travel/(d.speed*(p2?1.1:1)*(e.quick>0?1.2:1))*(foeLv(S.foe,'tide')>=3?0.85:1),dmg:F.dmg?Math.max(1,Math.round(F.dmg*d.pow))+(S.clock<(e.glowUntil||0)&&e.glow>0&&e.glow--?1:0):0,burn:F.burn||0,freeze:F.freeze||0,hex:F.hex||0,col:F.col,core:F.core,dx,big:F.big||1,curse:F.curse||0,heavy:!!F.heavy,glyph:F.glyph,word:F.word,zz:F.zz,thru:F.thru,look:F.look,poison:F.poison||0,hang:Math.random()<feintP()?FEINT:0,wide})}
 // Feints (his request, 2026-12-07): from Year 2 some rival spells stop in mid-air for half a second, then come on, so a
 // circle drawn on the usual rhythm is early: a plain block (no streak) or a hit. The rival is no slower, only the spell.
 // when a rival may cast one of the new spells: not twice at once, Undo only with something to undo, Bulwark only with a spell of yours on the way
 function foeMay(x){const e=S.e,p=S.p,t=S.clock;
   return x==='lift'?!(t<(p.lifted||0)):x==='smoke'?!(t<(p.smoked||0)):x==='muddle'?!(t<(p.muddled||0)):x==='guardian'?!(t<(e.guardUntil||0)):
-    x==='undo'?e.burn>0||e.slow>0:x==='bulwark'?S.shots.some(s=>s.own==='me'&&s.t<s.travel*0.5):true}
+    x==='bind'?!(t<(p.bound||0)):x==='glow'?!(t<(e.glowUntil||0)&&e.glow>0):x==='reveal'?t<p.wardUntil||t<p.guardUntil||t<p.wallUntil||t<p.undoUntil:
+    x==='undo'?e.burn>0||e.slow>0||t<(e.bound||0):x==='bulwark'?S.shots.some(s=>s.own==='me'&&s.t<s.travel*0.5):true}
 function foeAct(a){const e=S.e,p=S.p,f=foePos(),cx=f.x+f.w/2,t=S.clock;
   if(a==='lift'){p.lifted=t+2.5;S.p.shieldAt=-9;say('Lifted! You cannot parry','#c9e7ff');fx('lift',W/2,H*0.72,Math.min(W*0.8,320),false,0.8)}
-  else if(a==='undo'){e.burn=0;e.slow=0;e.undoUntil=t+3;say('Undo: they are safe for 3 s','#bfe8c8');fx('undo',cx,f.y+f.h*0.5,f.w*1.3,false,0.8)}
+  else if(a==='bind'){p.bound=t+6;say('Bound! No Mend, no healing potion','#e8a070');fx('bind',W/2,H*0.72,Math.min(W*0.6,240),false,0.8)}
+  else if(a==='reveal'){p.wardUntil=p.guardUntil=p.wallUntil=p.undoUntil=-9;say('Revealed! Your guards are down','#a8f0ff');fx('reveal',W/2,H*0.66,Math.min(W*0.8,320),false,0.8)}
+  else if(a==='glow'){e.glow=3;e.glowUntil=t+10;say('Glow: their next 3 attacks do 1 more','#fff1a8');fx('glow',cx,f.y+f.h*0.5,f.w*1.2,false,0.8)}
+  else if(a==='undo'){e.burn=0;e.slow=0;e.bound=0;e.undoUntil=t+3;say('Undo: they are safe for 3 s','#bfe8c8');fx('undo',cx,f.y+f.h*0.5,f.w*1.3,false,0.8)}
   else if(a==='smoke'){p.smoked=t+6;say('Smoke! Your next attack misses','#b9b3c4');fx('smoke',W/2,H*0.62,Math.min(W*0.9,360),false,0.75)}
   else if(a==='muddle'){p.muddled=t+6;say('Muddled! Your next attack hits you','#e0a0ff');fx('muddle',W/2,H*0.66,Math.min(W*0.6,240),false,0.8)}
   else if(a==='guardian'){e.guardUntil=t+8;say('Guardian: blocks your next spell','#f0d9a0');fx('guardian',cx,f.y+f.h*0.5,f.w*1.4,false,0.8)}
@@ -2305,6 +2352,7 @@ function enemyAI(dt){
     if(F.act)foeAct(F.act);
     else if(!F.mend&&e.muddle>0){const f=foePos(),n=Math.min(6,Math.max(1,Math.round((F.dmg||1)*d.pow))*F.volley.length);e.muddle=0;e.muddled=(e.muddled||0)+1;
       float('Muddled! It hits them',f.x+f.w/2,f.y-10,'#e0a0ff',22);fx(HIT_FX[k]||'spark_hit',f.x+f.w/2,f.y+f.h*0.45,f.w*0.9,false,0.7);hurtFoe(n,'#e0a0ff')}
+    else if(F.mend&&S.clock<(e.bound||0)){const f=foePos();float('Bound: no healing',f.x+f.w/2,f.y-10,'#e8a070',22)}
     else if(F.mend){const f=foePos(),n=Math.min(d.hp-e.hp,Math.max(1,Math.round(F.mend*d.pow)));e.hp+=n;float('+'+n,f.x+f.w/2+40,f.y+f.h*0.45,'#8fe07a',26);fx('heal',f.x+f.w/2,f.y+f.h*0.5,f.w*1.2,false,0.7);say('Mend','#f0d9a0');sfx.drink()}
     else{if(e.smoke>0){e.smoke=0;e.smokeV=S.clock+gap*F.volley.length+0.05}   // Smoke: this whole attack goes wide
       F.volley.forEach((dx,i)=>{if(i===0)launchFoe(k,dx);else S.pend.push({at:S.clock+i*gap,k,dx})})}
@@ -2313,9 +2361,9 @@ function enemyAI(dt){
     if(foeWantsFin()){startFin('foe');e.t=1.2;return}
     S.recent=S.recent.filter(t=>S.clock-t<2.2);const tbl=p2?d.p2:d.p1;
     // a rival badly hurt drinks a healing potion (his idea, 2026-12-06: "rivals can use potions"); a hit while drinking spills it
-    const want=e.pots.find(k=>POT_WANT[k](e,d));if(want&&Math.random()<0.7){e.st='drink';e.drinkK=want;e.t=e.drinkMax=1.3*(foeLv(S.foe,'tide')>=2?0.7:1);e.spell=null;return}
+    const want=!(S.clock<(e.bound||0))&&e.pots.find(k=>POT_WANT[k](e,d));if(want&&Math.random()<0.7){e.st='drink';e.drinkK=want;e.t=e.drinkMax=1.3*(foeLv(S.foe,'tide')>=2?0.7:1);e.spell=null;return}
     if(tbl.guard&&!(e.lift>0)&&!(e.cds.guard>0)&&S.recent.length>=2&&Math.random()<0.55){e.st='guard';e.guard=1.6;e.ward=false;e.cds.guard=FOE_CD.guard/sp;S.recent=[];return}
-    const ready={};for(const x in tbl)if(!(e.cds[x]>0)&&!(x==='mend'&&e.hp>d.hp*0.75)&&foeMay(x))ready[x]=tbl[x];if(!Object.keys(ready).length){e.t=0.15;return}
+    const ready={};for(const x in tbl)if(!(e.cds[x]>0)&&!(x==='mend'&&(e.hp>d.hp*0.75||S.clock<(e.bound||0)))&&foeMay(x))ready[x]=tbl[x];if(!Object.keys(ready).length){e.t=0.15;return}
     let k=pickW(ready);
     // ("reads your parry", a curse or a wide volley after three parries in a row, was removed 2026-12-08, his request)
     e.cds[k]=(FOE_CD[k]||2)*(d.cdx||1)/sp;if((k==='guard'||k==='ward')&&e.lift>0){e.t=0.2;return}if(k==='guard'||k==='ward'){e.st='guard';e.guard=k==='ward'?1.9:1.5;e.ward=k==='ward';return}
@@ -2331,6 +2379,9 @@ for(const k in FOE_PARRY)if(FOE_DEFS[k])FOE_DEFS[k].par=FOE_PARRY[k];
 // Which rivals use the new spells (2026-12-08). A rival only uses one once the year you meet them teaches it (capMoves()).
 const FOE_NEW={bram:{lift:1},voss:{lift:2,smoke:1},sorrel:{undo:2,lift:1},odile:{lift:1,guardian:2},kaja:{undo:2},idris:{lift:2},odilex:{lift:2,undo:1},
   quill:{smoke:2,muddle:1},ghost:{smoke:2},wren:{bulwark:2,guardian:1},vellk:{muddle:2,bulwark:1},raider:{smoke:1}};
+// and the three of the same day: Bind (Year 2), Reveal (Year 5), Glow (Year 7)
+const FOE_NEW2={sorrel:{bind:1},kaja:{bind:1},idris:{bind:1},odile:{bind:1,glow:1},quill:{reveal:2},ghost:{reveal:1},wren:{reveal:1,glow:1},vellk:{glow:2},raider:{bind:1}};
+for(const k in FOE_NEW2)for(const t of ['p1','p2'])Object.assign(FOE_DEFS[k][t],FOE_NEW2[k]);
 for(const k in FOE_NEW)for(const t of ['p1','p2'])Object.assign(FOE_DEFS[k][t],FOE_NEW[k]);
 // healing potions a rival carries into the duel: students and raiders 1, teachers and bosses 2; Pip and creatures none
 // which potions a rival carries (his choice, 2026-12-07: not only healing): heal = a quarter of their health back below 40%;
@@ -2354,7 +2405,7 @@ const DODGE_T=0.55;
 const foeRank=d=>d.student?'student':'teacher';
 const DRAW={student:{par:0.32,react:[0.02,0.2],wind:1},teacher:{par:0.25,react:[0,0.12],wind:0.85}};
 // the stroke a rival draws while charging each attack (creatures do not draw)
-const FOE_STROKE={lift:'loop',undo:'wave',smoke:'ess',muddle:'em',guardian:'cee',bulwark:'eight',spark:'up',spark2:'up',ember:'caret',frost:'v',hex:'spiral',storm:'zig',mend:'down',fire:'caret',twin:'side',hail:'v',curse:'spiral',meteor:'zig'};
+const FOE_STROKE={bind:'cross',reveal:'ell',glow:'clover',lift:'loop',undo:'wave',smoke:'ess',muddle:'em',guardian:'cee',bulwark:'eight',spark:'up',spark2:'up',ember:'caret',frost:'v',hex:'spiral',storm:'zig',mend:'down',fire:'caret',twin:'side',hail:'v',curse:'spiral',meteor:'zig'};
 function foeDodge(){
   const e=S.e,d=e.def;if(!d.dodge||RUN.lab&&RUN.still||e.lift>0)return;
   for(const s of S.shots){if(s.own!=='me'||s.dd||s.t<s.travel*0.15)continue;s.dd=1;
@@ -2454,13 +2505,13 @@ function hitFoe(s){
 // Finisher and clash (his request, 2026-12-07: "a finisher that needs a full meter; if the rival's is full too they can answer
 // and both beams meet, whoever taps faster wins, like the famous beam struggles"). Disarm is the finisher, bought in Spell class from Year 1.
 // The meter under each health bar fills as you deal damage (7 a point), take it (3 a point) or parry perfectly (12); it does
-// not drain. Full: draw a star. Time stops (S.fin): if the rival's meter is full too it may answer and the beams clash, else
+// not drain. Full: draw Disarm's stroke, ┐ (a star until 2026-12-08). Time stops (S.fin): if the rival's meter is full too it may answer and the beams clash, else
 // it lands: 5 + year damage through any parry or shield, and the rival is disarmed (can not cast) for 2 s. A rival's finisher
 // works the same way: with your meter full you get a moment to tap and answer. In a clash every tap pushes the meeting point;
 // the rival taps at its own speed (students slower, teachers and bosses faster). Win: 1.5x the damage. Both meters empty.
 const FIN={deal:7,take:3,par:12,call:1.0,answer:1.4,clash:4,push:0.035,disarm:2};
 // The finisher is put away for now (his request, 2026-12-08: "confusing, I don't understand how to use it yet"): no meters,
-// no Disarm in Spell class or the spellbook, rivals never use one, and a star does nothing. __qw.setFin(true) turns it back on (tests).
+// no Disarm in Spell class or the spellbook, rivals never use one, and its stroke (┐) does nothing. __qw.setFin(true) turns it back on (tests).
 let FIN_OFF=true;
 const FINISHER=SPELLS.disarm;
 const canFin=d=>!FIN_OFF&&!!(d&&d.wand);
@@ -2470,7 +2521,7 @@ const finBoss=()=>{const nd=RUN&&RUN.rows&&RUN.rows[RUN.row]&&RUN.rows[RUN.row][
 const finRate=()=>(foeRank(S.e.def)==='student'?4.3:5.6)+(finBoss()?1.2:0)+(RUN?RUN.year*0.15:0);
 function finGain(side,n){if(!S||S.fin||S.phase!=='fight'||!(n>0))return;const o=side==='p'?S.p:S.e;if(side==='e'&&(!canFin(S.e.def)||S.tut))return;if(side==='p'&&!finOn())return;
   const was=o.fin||0;o.fin=Math.min(100,was+n);if(was>=100||o.fin<100)return;
-  if(side==='p'){say('Finisher ready: draw a star','#fff1a8');sfx.perfect();if(!META.finSeen){META.finSeen=1;saveMeta();S.ghost={k:'fin',t:3}}}
+  if(side==='p'){say('Finisher ready: draw ┐','#fff1a8');sfx.perfect();if(!META.finSeen){META.finSeen=1;saveMeta();S.ghost={k:'fin',t:3}}}
   else{S.e.finAt=S.clock;say((S.e.def.short||S.e.def.name)+'\'s finisher is ready','#ff9a9a')}}
 // students fire as soon as they can; teachers and bosses keep theirs to answer yours, unless yours is not full or 6 s pass
 function foeWantsFin(){const e=S.e;if(S.fin||S.tut||!canFin(e.def)||(e.fin||0)<100)return false;
@@ -2523,8 +2574,8 @@ cv.addEventListener('pointermove',e=>{if(S.stroke)S.stroke.push({x:e.clientX,y:e
 const finish=()=>{
   if(!S.stroke)return;const pts=S.stroke;S.stroke=null;
   const r=recognize(pts),end=pts[pts.length-1];let col='#8a7558';
-  if(r.k==='star'&&FIN_OFF){float('?',end.x,end.y-30,'#c2ab84',20);sfx.fizzle()}
-  else if(r.k==='star'){if(!finOn()){float('Learn Disarm in Spell class first',end.x,end.y-30,'#c2ab84',16);sfx.fizzle()}else if(S.p.fin>=100){startFin('me');col=FINISHER.col}else{float('Finisher not ready: fill the meter',end.x,end.y-30,'#c2ab84',16);sfx.fizzle()}}
+  if(r.k===SPELLS.disarm.shape&&FIN_OFF){float('?',end.x,end.y-30,'#c2ab84',20);sfx.fizzle()}
+  else if(r.k===SPELLS.disarm.shape){if(!finOn()){float('Learn Disarm in Spell class first',end.x,end.y-30,'#c2ab84',16);sfx.fizzle()}else if(S.p.fin>=100){startFin('me');col=FINISHER.col}else{float('Finisher not ready: fill the meter',end.x,end.y-30,'#c2ab84',16);sfx.fizzle()}}
   else if(r.k){const id=RUN.book.find(b=>SPELLS[b].shape===r.k);
     if(id){if(castPlayer(id))col=SPELLS[id].col||'#f0d9a0'}
     else{const u=Object.keys(SPELLS).find(k=>SPELLS[k].util&&SPELLS[k].shape===r.k&&META.known.includes(k));float(u?SPELLS[u].name+' is a map spell':'Not in your spellbook',end.x,end.y-30,'#c2ab84',16);sfx.fizzle()}}
@@ -2550,6 +2601,7 @@ const hb=$('holdBtn');
 hb.addEventListener('pointerdown',e=>{holding=true;try{hb.setPointerCapture(e.pointerId)}catch(_){}});
 ['pointerup','pointercancel','pointerleave'].forEach(n=>hb.addEventListener(n,()=>holding=false));
 function usePotion(){
+  if(RUN.potions[S.drink.i]&&RUN.potions[S.drink.i].k==='heal'&&S.clock<(S.p.bound||0)){S.drink=null;$('drink').hidden=true;say('Bound: no healing potion','#e8a070');sfx.fizzle();return}
   const p=RUN.potions.splice(S.drink.i,1)[0];S.drink=null;$('drink').hidden=true;renderHud();sfx.drink();
   if(p.k==='heal'){const n=Math.min(POTIONS.heal.amt[p.q]+(has('brew')?3:0)+(wandIs('rowan')?2:0)+(hallLv('lantern')>=2?HALL_HEAL:0),S.p.max-S.p.hp);S.p.hp+=n;if(S.p.poison>0){S.p.poison=0;float('Poison cured',W/2,H*0.64,'#8fe07a',18)}S.p.burn=0;float('+'+n,W/2,H*0.7,'#f0d9a0',28);burst(W/2,H*0.78,'#f0d9a0',20,180)}
   else if(p.k==='sleep'){const e=S.e,f=foePos();e.st='frozen';e.frozen=POTIONS.sleep.amt[p.q];e.asleep=true;e.spell=null;float('Asleep',f.x+f.w/2,f.y-10,'#b07cff',22);burst(f.x+f.w/2,f.y+f.h*0.4,'#5f6bd6',22,180)}
@@ -2838,7 +2890,7 @@ function draw(){
   drawLane();
   for(const f of S.floats){ctx.globalAlpha=Math.min(1,f.t*2);ctx.font='700 '+f.size+"px 'QW Digits','Pixelify Sans',sans-serif";ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#140d08';ctx.strokeText(noLig(f.text),f.x,f.y);ctx.fillStyle=f.col;ctx.fillText(noLig(f.text),f.x,f.y)}ctx.globalAlpha=1;
   if(S.red>0){const g=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*0.3,W/2,H/2,Math.max(W,H)*0.7);g.addColorStop(0,'rgba(255,60,60,0)');g.addColorStop(1,'rgba(255,60,60,'+S.red+')');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
-  {const t=S.clock,p=S.p,l=[];if(t<(p.lifted||0))l.push('Lifted · no parry '+(p.lifted-t).toFixed(1));if(t<(p.smoked||0))l.push('In smoke · next attack misses');if(t<(p.muddled||0))l.push('Muddled · next attack hits you');
+  {const t=S.clock,p=S.p,l=[];if(t<(p.lifted||0))l.push('Lifted · no parry '+(p.lifted-t).toFixed(1));if(t<(p.smoked||0))l.push('In smoke · next attack misses');if(t<(p.muddled||0))l.push('Muddled · next attack hits you');if(t<(p.bound||0))l.push('Bound · no healing '+(p.bound-t).toFixed(1));
     if(S.phase==='fight'&&l.length){if(t<(p.smoked||0)){ctx.fillStyle='rgba(150,144,162,.16)';ctx.fillRect(0,H*0.5,W,H*0.5)}l.forEach((x,i)=>label(x,t<(p.lifted||0)&&i===0?'#c9e7ff':'#e6dcf0',H*0.56+i*24,18))}}
   if(S.p.sleep>0){const ice=S.p.zz==='Frozen';ctx.fillStyle=ice?'rgba(40,90,120,.4)':'rgba(20,12,40,.55)';ctx.fillRect(0,H*0.5,W,H*0.5);label((S.p.zz||'Zzz')+' '+S.p.sleep.toFixed(1),ice?'#7fd8ff':'#b07cff',H*0.62,32)}
   if(S.phase==='count'){const n=Math.ceil(S.count-0.2),t=n>0?String(n):'DUEL!';ctx.font="700 96px 'QW Digits','Pixelify Sans',sans-serif";ctx.textAlign='center';ctx.lineWidth=8;ctx.strokeStyle='#140d08';ctx.strokeText(t,W/2,H*0.62);ctx.fillStyle='#f0d9a0';ctx.fillText(t,W/2,H*0.62)}
@@ -2846,9 +2898,9 @@ function draw(){
 function hud(){
   if(screen!=='duel')return;const e=S.e;hudTop=document.querySelector('#hud .bot').getBoundingClientRect().top;hudBot=document.querySelector('#hud .top').getBoundingClientRect().bottom;
   $('eHp').style.width=(e.hp/e.def.hp*100)+'%';{const m=S.p.meter||0;$('pMeter').style.width=m+'%';$('pMeter').parentElement.classList.toggle('full',m>=100)}{const a=S.p.fin||0,b=S.e.fin||0;$('pFin').style.width=a+'%';$('pFin').parentElement.classList.toggle('full',a>=100);$('pFin').parentElement.hidden=!finOn();$('eFin').style.width=b+'%';$('eFinBox').classList.toggle('full',b>=100);$('eFinBox').hidden=!canFin(e.def)}$('eTxt').textContent=e.hp+' / '+e.def.hp;
-  $('pName').textContent=['You'].concat(S.p.poison>0?'poisoned':[],S.p.burn>0?'burning':[],S.p.hex>0?'hexed':[],S.p.quick>0?'quick':[],S.p.bark>0?'ironbark':[],S.clock<S.p.undoUntil?'safe':[],S.clock<S.p.guardUntil?'guardian':[],S.clock<(S.p.lifted||0)?'lifted':[],S.clock<(S.p.smoked||0)?'in smoke':[],S.clock<(S.p.muddled||0)?'muddled':[]).join(' · ');
+  $('pName').textContent=['You'].concat(S.p.poison>0?'poisoned':[],S.p.burn>0?'burning':[],S.p.hex>0?'hexed':[],S.p.quick>0?'quick':[],S.p.bark>0?'ironbark':[],S.clock<S.p.undoUntil?'safe':[],S.clock<S.p.guardUntil?'guardian':[],S.clock<(S.p.lifted||0)?'lifted':[],S.clock<(S.p.smoked||0)?'in smoke':[],S.clock<(S.p.muddled||0)?'muddled':[],S.clock<(S.p.bound||0)?'bound':[],S.clock<(S.p.glowUntil||0)&&S.p.glow>0?'glow '+S.p.glow:[]).join(' · ');
   $('pHp').style.width=(S.p.hp/S.p.max*100)+'%';$('pTxt').textContent=S.p.hp+' / '+S.p.max;
-  const fx=[];if(e.pots.length)fx.push(e.pots.length+(e.pots.length>1?' potions':' potion'));if(e.bark>0)fx.push('Ironbark');if(e.quick>0)fx.push('Quick');if(e.brace&&e.st==='wind')fx.push('Braced');if(e.wide&&e.st==='wind')fx.push('Spread');if(e.burn>0)fx.push('Burning');if(e.slow>0)fx.push('Slowed');if(e.lift>0)fx.push('Lifted');if(S.clock<(e.guardUntil||0))fx.push('Guardian');if(S.clock<(e.wallUntil||0))fx.push('Bulwark');if(S.clock<(e.undoUntil||0))fx.push('Undo');if(e.smoke>0)fx.push('In smoke');if(e.muddle>0)fx.push('Muddled');if(e.st==='frozen')fx.push(e.asleep?'Asleep':'Frozen');const fh=typeRow(e.def,1)+(fx.length?'<span class="st">'+fx.join(' · ')+'</span>':'');if($('eFx').dataset.h!==fh){$('eFx').dataset.h=fh;$('eFx').innerHTML=fh}
+  const fx=[];if(e.pots.length)fx.push(e.pots.length+(e.pots.length>1?' potions':' potion'));if(e.bark>0)fx.push('Ironbark');if(e.quick>0)fx.push('Quick');if(e.brace&&e.st==='wind')fx.push('Braced');if(e.wide&&e.st==='wind')fx.push('Spread');if(e.burn>0)fx.push('Burning');if(e.slow>0)fx.push('Slowed');if(e.lift>0)fx.push('Lifted');if(S.clock<(e.guardUntil||0))fx.push('Guardian');if(S.clock<(e.wallUntil||0))fx.push('Bulwark');if(S.clock<(e.undoUntil||0))fx.push('Undo');if(e.smoke>0)fx.push('In smoke');if(e.muddle>0)fx.push('Muddled');if(S.clock<(e.bound||0))fx.push('Bound');if(S.clock<(e.glowUntil||0)&&e.glow>0)fx.push('Glow '+e.glow);if(e.st==='frozen')fx.push(e.asleep?'Asleep':'Frozen');const fh=typeRow(e.def,1)+(fx.length?'<span class="st">'+fx.join(' · ')+'</span>':'');if($('eFx').dataset.h!==fh){$('eFx').dataset.h=fh;$('eFx').innerHTML=fh}
   $('slots').querySelectorAll('.slot').forEach(b=>{const k=b.dataset.k,c=S.cds[k]||0;b.classList.toggle('wait',c>0);b.classList.toggle('ctr',k==='spark'&&c<=0&&S.clock<(S.p.riposte||0));b.querySelector('.cd').style.height=(c/cdOf(k)*100)+'%';const nn=c>0?String(Math.ceil(c)):'',ne=b.querySelector('.n');if(ne.textContent!==nn)ne.textContent=nn});
   $('pots').querySelectorAll('.pot').forEach(b=>b.classList.toggle('on',!!S.drink&&S.drink.i===+b.dataset.i));
   espPaint();
@@ -2857,8 +2909,8 @@ function hud(){
 // spells you also know show their stroke (Spark, Parry, Mirror), the rest their picture; the one being charged fills with its
 // colour, then it recharges (dark from the top, like yours). Parry and Dodge recharge too. Spells it only uses when hurt
 // appear at half health.
-const ESP_NAME={lift:'Lift',undo:'Undo',smoke:'Smoke',muddle:'Muddle',guardian:'Guardian',bulwark:'Bulwark',spark:'Spark',spark2:'Spark ×2',ember:'Ember',frost:'Frost',hex:'Hex',storm:'Storm',mend:'Mend',fire:'Fireball',twin:'Twin',hail:'Hail',curse:'Sleep',meteor:'Meteor',rock:'Boulder',club:'Club',venom:'Venom',gaze:'Gaze',tail:'Tail',lunge:'Lunge',howl:'Howl',bite:'Bite',breath:'Breath',wing:'Wings',guard:'Shield',ward:'Mirror',parry:'Parry',dodge:'Dodge'};
-const ESP_SHAPE={lift:'loop',undo:'wave',smoke:'ess',muddle:'em',guardian:'cee',bulwark:'eight',spark:'up',spark2:'up',ember:'caret',frost:'v',hex:'spiral',storm:'zig',mend:'down',parry:'circle',ward:'tri'};
+const ESP_NAME={bind:'Bind',reveal:'Reveal',glow:'Glow',lift:'Lift',undo:'Undo',smoke:'Smoke',muddle:'Muddle',guardian:'Guardian',bulwark:'Bulwark',spark:'Spark',spark2:'Spark ×2',ember:'Ember',frost:'Frost',hex:'Hex',storm:'Storm',mend:'Mend',fire:'Fireball',twin:'Twin',hail:'Hail',curse:'Sleep',meteor:'Meteor',rock:'Boulder',club:'Club',venom:'Venom',gaze:'Gaze',tail:'Tail',lunge:'Lunge',howl:'Howl',bite:'Bite',breath:'Breath',wing:'Wings',guard:'Shield',ward:'Mirror',parry:'Parry',dodge:'Dodge'};
+const ESP_SHAPE={bind:'cross',reveal:'ell',glow:'clover',lift:'loop',undo:'wave',smoke:'ess',muddle:'em',guardian:'cee',bulwark:'eight',spark:'up',spark2:'up',ember:'caret',frost:'v',hex:'spiral',storm:'zig',mend:'down',parry:'circle',ward:'tri'};
 // every other attack is an ink pixel icon in the same style as the strokes (his request, 2026-12-07: "follow the same style
 // of spell lines drawing"); the coloured pictures stay for the spells in flight
 const ESP_PX={fire:'fire',twin:'a_twin',hail:'a_hail',curse:'a_curse',meteor:'a_meteor',rock:'a_rock',club:'a_club',venom:'a_venom',gaze:'a_gaze',tail:'a_tail',lunge:'a_lunge',howl:'howl',bite:'a_bite',breath:'fire',wing:'a_wing',guard:'guard',dodge:'a_dodge'};
@@ -3152,7 +3204,7 @@ async function bootStart(o){   // o.reset: after Reset account, the loading and 
   await bootEnd();BOOT.busy=false;
 }
 bootStart();
-window.__qw={setFin(on){FIN_OFF=!on},introScreen,blankDuelDef:f=>blankDuel(f,1).e.def,get S(){return S},startYear,endRun,endDuel,potionClass,spellClass,rollLoot,chestLoot,setRoll(v){ROLL=v==null?null:typeof v==='function'?v:()=>v},perfect(){return PERFECT},lanternHp,foeDef(k){const d=blankDuel(k).e.def;return {hp:d.hp,par:d.par||0,cdx:d.cdx||1}},homeIcons(){return HOME.g?homeRooms(HOME.g).filter(r=>r.fits).map(r=>r.fig||'crest:'+r.crest):[]},homeHall(){const g=HOME.g;return g?{L:g.hallL,R:g.hallR,spots:HOME.nodes.filter(n=>n.room&&n.y>g.ctY1&&n.y<g.cbY0).length}:null},sim:{K:HALL_K,foes:LAB_FOES,load:labLoad,duel:labDuel,set(o){PR=o},drink:openPotion,hold(v){holding=v},meta(k,v){META[k]=v},update,hud,cast:castPlayer},get RUN(){return RUN},foeMay,get LAB(){return LAB},get screen(){return screen},recognize,shapePts,SPELLS,FOE_DEFS,FOES,YEARS,BOONS,WANDS,POTIONS,MATS,DROPS,tip(){return tipPos()},art(){return !!artOf(S.e.def)},arts(){return Object.keys(FOE_DEFS).filter(k=>artOf(FOE_DEFS[k]))},fx(){return {ready:fxImg.complete&&fxImg.naturalWidth>0,names:Object.keys(FX),playing:S.fx.map(q=>q.k),missing:Object.values(FLY_FX).concat(Object.values(HIT_FX),['flash','heal','block','gust']).filter(k=>!FX[k])}},pix(){return {ready:pixImg.complete&&pixImg.naturalWidth>0,names:PIX.names.length,bg:S.bg,arena:AR.key,cam:AR.cam,all:Object.keys(SHOT_PIC).map(k=>SHOT_PIC[k]).concat(Object.keys(SPELLS).filter(k=>!SHAPE_IDS.includes(SPELLS[k].shape)).map(k=>'stroke:'+k),Object.keys(POTIONS),Object.keys(MATS),Object.keys(WANDS).map(k=>'w_'+k),Object.keys(BOONS).map(k=>'b_'+k),Object.values(NODE_PIC),['heart','chest_open']).filter(n=>PIXI[n]==null)}},place(f,a,b){return placeOf(f,!!a,b?{t:'boss'}:null)},pose(){return artPose(S.e)},myWand(){return Object.assign({hudTop},wandGeo())},findWand(id){wandScreen(id,showMap)},plan(){return {ready:inkImg.complete&&inkImg.naturalWidth>0,missing:Object.keys(FOE_DEFS).map(k=>FOE_DEFS[k].art).concat(['n_spell','n_potion','n_dorm','chest']).filter(k=>k&&!INK[k]),w:$('planCv')?$('planCv').width:0,go:document.querySelectorAll('#mapBox .fp.go').length,walked:document.querySelectorAll('#mapBox .fp:not(.go)').length}},get META(){return META},
+window.__qw={setFin(on){FIN_OFF=!on},introScreen,blankDuelDef:f=>blankDuel(f,1).e.def,get S(){return S},startYear,endRun,endDuel,potionClass,spellClass,rollLoot,chestLoot,setRoll(v){ROLL=v==null?null:typeof v==='function'?v:()=>v},perfect(){return PERFECT},lanternHp,foeDef(k){const d=blankDuel(k).e.def;return {hp:d.hp,par:d.par||0,cdx:d.cdx||1}},homeIcons(){return HOME.g?homeRooms(HOME.g).filter(r=>r.fits).map(r=>r.fig||'crest:'+r.crest):[]},homeHall(){const g=HOME.g;return g?{L:g.hallL,R:g.hallR,spots:HOME.nodes.filter(n=>n.room&&n.y>g.ctY1&&n.y<g.cbY0).length}:null},sim:{K:HALL_K,foes:LAB_FOES,load:labLoad,duel:labDuel,set(o){PR=o},drink:openPotion,hold(v){holding=v},meta(k,v){META[k]=v},update,hud,cast:castPlayer},get RUN(){return RUN},foeMay,foeAct,get LAB(){return LAB},get screen(){return screen},recognize,shapePts,SPELLS,FOE_DEFS,FOES,YEARS,BOONS,WANDS,POTIONS,MATS,DROPS,tip(){return tipPos()},art(){return !!artOf(S.e.def)},arts(){return Object.keys(FOE_DEFS).filter(k=>artOf(FOE_DEFS[k]))},fx(){return {ready:fxImg.complete&&fxImg.naturalWidth>0,names:Object.keys(FX),playing:S.fx.map(q=>q.k),missing:Object.values(FLY_FX).concat(Object.values(HIT_FX),['flash','heal','block','gust']).filter(k=>!FX[k])}},pix(){return {ready:pixImg.complete&&pixImg.naturalWidth>0,names:PIX.names.length,bg:S.bg,arena:AR.key,cam:AR.cam,all:Object.keys(SHOT_PIC).map(k=>SHOT_PIC[k]).concat(Object.keys(SPELLS).filter(k=>!SHAPE_IDS.includes(SPELLS[k].shape)).map(k=>'stroke:'+k),Object.keys(POTIONS),Object.keys(MATS),Object.keys(WANDS).map(k=>'w_'+k),Object.keys(BOONS).map(k=>'b_'+k),Object.values(NODE_PIC),['heart','chest_open']).filter(n=>PIXI[n]==null)}},place(f,a,b){return placeOf(f,!!a,b?{t:'boss'}:null)},pose(){return artPose(S.e)},myWand(){return Object.assign({hudTop},wandGeo())},findWand(id){wandScreen(id,showMap)},plan(){return {ready:inkImg.complete&&inkImg.naturalWidth>0,missing:Object.keys(FOE_DEFS).map(k=>FOE_DEFS[k].art).concat(['n_spell','n_potion','n_dorm','chest']).filter(k=>k&&!INK[k]),w:$('planCv')?$('planCv').width:0,go:document.querySelectorAll('#mapBox .fp.go').length,walked:document.querySelectorAll('#mapBox .fp:not(.go)').length}},get META(){return META},
   setMeta(m){META=Object.assign({passed:0,known:START_KNOWN.slice(),book:START_KNOWN.slice(),master:[],hall:'-',kp:99,recipes:Object.keys(KP_RECIPE),studied:Object.keys(KP_RECIPE)},m);saveMeta();goTitle()},
   open(t,foe,chest){RUN.cur=0;RUN.ambDone[RUN.row]=1;RUN.rows[RUN.row]=[foe?{t,foe,chest:!!chest}:{t}];enterNode(0)},ambush(foe){RUN.amb[RUN.row]=foe;delete RUN.ambDone[RUN.row];showMap()}};
 }
