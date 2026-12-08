@@ -22,6 +22,15 @@ J={
  'dread':'A dark curse orb floating alone on a transparent background: one round ball of black smoke with a glowing sickly green core and thin crackling green sparks around its edge, pulsing. Only the orb, nothing else, no background fill, no face, no skull, no letters.'+LOOP,
  'glow':'A glow spell: a warm pale yellow four petal flower of light opens in the centre, gently pulses brighter with tiny sparkles around it, then fades.'+ONCE,
  'bulwark':'A barrier spell: a wide flat glowing rectangle of cream and white light grows up from the bottom edge across the whole width like a wall of light, shimmers with a bright top edge, then fades to nothing. Plain glow, no letters, no symbols.'+ONCE,
+ # fixes after his review of 2026-12-08: Parry's block looked like Spark's hit, and Disarm, Blast, Morph and the curses needed their own looks
+ 'block':'A parry shield: a round glassy dome of pale sky blue and silver light snaps into place in the centre, a hexagon pattern ripple flashes across it as if struck, small white chips fly off its rim, then it fades. Plain light, no letters, no purple.'+ONCE,
+ 'disarm_fly':'A disarming bolt floating alone: a spinning scarlet red ring of light with a white hot centre, two crimson streaks whirling around it, pulsing. Only the bolt, no background fill.'+LOOP,
+ 'disarm_hit':'A disarming hit: a sharp scarlet and gold starburst flashes out from the centre, a small brown wooden wand spins up and away out of it, red sparks scatter, then it fades.'+ONCE,
+ 'blast_fly':'A heavy blasting charge floating alone: a big dense ball of white hot orange energy crackling with small yellow lightning, ringed by a spinning orange shockwave, trailing grey smoke and stone grit, shaking with power. Only the charge, no background fill, no flames shaped like fire.'+LOOP,
+ 'morph_fly':'A transfiguration bolt floating alone: a twisting ribbon of bright lime green and violet light spiralling around a small glowing core, shedding tiny green leaves and sparkles, pulsing. Only the bolt, no background fill.'+LOOP,
+ 'dread_hit':'A dark curse strike: a sickly bright green flash bursts from the centre, jagged black smoke tendrils claw outward with thin green cracks of light, then the black smoke curls away and fades. No skull, no face, no letters.'+ONCE,
+ 'hollow_hit':'A life draining hit: thin dark grey and crimson threads are pulled out of the centre and stretch upward, tearing loose small glowing red drops of life that rise up and fade. No purple, no spiral, no letters.'+ONCE,   # the first take (raw/fx_old/hollow_hit1) began as a purple spiral like Hex's hit
+ 'unlock':'An unlocking spell: a burst of bright golden five pointed stars and white twinkles bursts outward from the centre, spinning as they fly, then fade away.'+ONCE,
 }
 def one(k):
     if os.path.exists('%s.resp.json'%k):return

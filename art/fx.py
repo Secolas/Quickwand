@@ -15,6 +15,7 @@ for k in names:
     r=json.load(open(os.path.join(RAW,k+'.resp.json')))
     while len(cells)>1 and not r.get('loop') and cells[-1].getbbox() is None:cells.pop()   # an empty last frame is not needed
     meta[k]={'row':len(rows),'n':len(cells),'fps':r.get('fps',12),'loop':1 if r.get('loop') else 0};rows.append(cells)
+    if r.get('ground'):meta[k]['foot']=[c.getbbox()[3] for c in cells]   # a creature that stands on the floor (the toad): the row under its feet in each frame, so the game can put them on the ground
 W=max(len(c) for c in rows)*64;at=Image.new('RGBA',(W,len(rows)*64),(0,0,0,0))
 for y,c in enumerate(rows):
     for x,f in enumerate(c):at.alpha_composite(f,(x*64,y*64))

@@ -83,7 +83,9 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   ok(px.ready&&px.names===61&&px.all.length===0,'the picture sheet is loaded and has every potion, ingredient, wand, treasure, map step and attack '+JSON.stringify(px.all)+' (every spell has its stroke)');
   ok(px.slots>0&&px.slotPx===0&&px.slotSh===px.slots&&px.potPx===px.pots,'each spell button shows its stroke (no spell picture, removed at his request), each potion its bottle');
   const fxs=await E(()=>__qw.fx());
-  ok(fxs.ready&&fxs.names.length===34&&fxs.missing.length===0,'the animated effects are loaded: every flying attack and every hit has one '+JSON.stringify(fxs.missing));
+  {const f=fxs,own=['blast','morph','disarm'].map(k=>f.fly[k]);ok(own.join()==='blast_fly,morph_fly,disarm_fly'&&!own.includes(f.fly.ember)&&!f.fly.hollow&&f.hit.disarm==='disarm_hit'&&f.hit.dread==='dread_hit'&&f.hit.hollow==='hollow_hit'&&f.hit.spark!=='block'&&f.stroke.dread==='dreadS'&&f.stroke.hollow==='hollowS',
+    'his review of 2026-12-08: Blast, Morph and Disarm fly as their own effects (not Ember\'s fireball), the curses and Disarm hit with their own, Parry blocks with its own, Hollow flies as drawn lines, and the curses show a stroke nobody else can draw '+JSON.stringify({fly:own,hit:[f.hit.disarm,f.hit.dread,f.hit.hollow],st:[f.stroke.dread,f.stroke.hollow]}))}
+  ok(fxs.ready&&fxs.names.length===42&&fxs.missing.length===0,'the animated effects are loaded: every flying attack and every hit has one '+JSON.stringify(fxs.missing));
   ok(px.bg==='class'&&px.arena.startsWith('class|')&&px.places==='class,cellar,cellar,cellar,class','students duel in the classroom; the troll, an ambush and the boss in the Year 1 cellar '+px.places);
   await p.waitForTimeout(100);const mw=await E(()=>__qw.myWand());
   ok(mw.hudTop>300&&mw.ty<mw.hudTop-60&&mw.tx>206&&mw.tx<412&&mw.by>mw.hudTop,'your own wand shows above the spell buttons, on the right');
@@ -361,17 +363,22 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   await E(()=>__qw.open('chest'));await scr('msg');
   ok((await p.textContent('#msgT'))==='You cannot open it','without Unlock the chest stays shut');
   await p.click('#msgBtn');await scr('map');
-  // Unlock is a map spell: learned in class, it takes no place in the spellbook
+  // Unlock is a map spell: learned in class, it needs a place in the spellbook (his note, 2026-12-08)
   await E(()=>{__qw.RUN.picks=[];__qw.RUN.row=0;__qw.open('spell')});await scr('choice');
   await p.locator('#chCards .opt',{hasText:'Unlock'}).click();await scr('lab');
   const ub=await p.locator('#mini').boundingBox(),ubox={x:ub.x+ub.width*0.16,y:ub.y+ub.width*0.16,s:ub.width*0.68};
   for(let i=0;i<3;i++){await shape('phi',ubox);await p.waitForTimeout(150)}
-  await scr('msg');
-  ok((await p.textContent('#msgT'))==='Unlock learned'&&await E(()=>__qw.META.known.includes('unlock')&&!__qw.RUN.book.includes('unlock')&&__qw.RUN.book.length===3),'Unlock is learned as a map spell: the spellbook keeps its 3 spells');
+  await scr('choice');
+  ok((await p.textContent('#chT'))==='Swap one for Unlock?'&&await E(()=>__qw.META.known.includes('unlock')&&!__qw.RUN.book.includes('unlock')),'Unlock is learned for good and, with a full spellbook, asks for a place like any spell');
+  await p.click('#chSkip');await scr('map');
+  ok(await p.locator('#utilList .bx.off .duo').count()===1&&await p.locator('#utilList .bx.none').count()===0,'kept out, it shows greyed in the map spells box');
+  await E(()=>__qw.open('chest'));await scr('msg');
+  ok((await p.textContent('#msgT'))==='Unlock is not in your spellbook','a chest stays shut when Unlock is known but not in the spellbook');
   await p.click('#msgBtn');await scr('map');
-  ok(await p.locator('#utilList .bx .duo').count()===1&&await p.locator('#utilList .bx.none').count()===0,'and it gets its own box under the map');
+  await E(()=>{__qw.RUN.book[2]='unlock';__qw.showMap()});await scr('map');
+  ok(await p.locator('#utilList .bx.off').count()===0&&await p.locator('#bookList .bx[aria-label=Unlock]').count()===1,'in the spellbook it takes a place, and its map box is no longer greyed');
   await p.click('#utilList .bx');ok((await p.textContent('#boxInfo')).startsWith('Unlock, a map spell'),'its box says it is a map spell');
-  await E(()=>{__qw.setRoll(0.3);__qw.RUN.slots=4;__qw.RUN.book=['spark','parry','frost','mend'];__qw.open('chest')}); // test only: 4 spells
+  await E(()=>{__qw.setRoll(0.3);__qw.RUN.slots=5;__qw.RUN.book=['spark','parry','frost','mend','unlock'];__qw.open('chest')}); // test only: 4 duel spells and Unlock
   await scr('lab');
   await p.screenshot({path:path.join(__dirname,'shot-phone-chest.png')});
   const cb=await p.locator('#mini').boundingBox();
@@ -398,7 +405,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   await p.screenshot({path:path.join(__dirname,'shot-phone-serpent.png')});
   await p.click('#inGo');await fight();
   await E(()=>{const S=__qw.S;S.p.hp=S.p.max=999;S.e.st='guard';S.e.guard=6;S.e.ward=false});
-  await shape('phi');ok(await E(()=>__qw.S.e.st==='guard'&&!__qw.S.cds.unlock)&&await p.locator('#slots .slot[data-k=unlock]').count()===0&&await p.locator('#slots .slot').count()===4&&await p.locator('#pots .pot0').count()+await p.locator('#pots .pot').count()===3,'map spells are not in the duel: no Unlock box, drawing the L does nothing, and there are three potion boxes');
+  await shape('phi');ok(await E(()=>__qw.S.e.st==='guard'&&!__qw.S.cds.unlock)&&await p.locator('#slots .slot[data-k=unlock]').count()===0&&await p.locator('#slots .slot').count()===4&&await p.locator('#pots .pot0').count()+await p.locator('#pots .pot').count()===3,'map spells are not in the duel: Unlock in the spellbook gets no box there, drawing its Φ does nothing, and there are three potion boxes');
   await E(()=>{__qw.S.e.st='idle';__qw.S.e.t=30;__qw.S.cds.spark=0;__qw.S.e.def.dodge=0});const eh=await E(()=>__qw.S.e.hp);
   await shape('up');await p.waitForFunction(h=>__qw.S.e.hp<h,eh,{timeout:3000});
   ok(await E(h=>__qw.S.e.hp===h-2,eh),'the Charged wand treasure adds 1 damage to Spark');
@@ -729,10 +736,15 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
     const o2=Q.load();o2.foe='vellk';o2.book=['spark','parry','guardian','mend'];o2.endless=true;o2.still=false;Q.set(o2);Q.duel();const T=__qw.S,f=T.e;T.phase='fight';
     f.def.p1={dread:1};f.def.p2={dread:1};T.p.hp=T.p.max=40;f.st='idle';f.t=0;f.cds={};f.pots=[];run(400,()=>T.shots.some(s=>s.k==='dread'));
     run(200,()=>!T.shots.some(s=>s.k==='dread'&&s.t<s.travel*0.97));T.p.shieldAt=T.clock;run(60,()=>!T.shots.length);out.dread=T.p.hp===20;
+    const o3=Q.load();o3.foe='raider';o3.book=['spark','parry','guardian','mend'];o3.endless=true;o3.still=false;Q.set(o3);Q.duel();const U=__qw.S,g=U.e;U.phase='fight';
+    g.def.p1={hollow:1};g.def.p2={hollow:1};U.p.hp=U.p.max=40;g.hp=g.def.hp-3;g.st='idle';g.t=0;g.cds={};g.pots=[];run(400,()=>U.shots.some(s=>s.k==='hollow'));out.hollowWind=g.st!=='wind'||!!g.spell;
+    run(300,()=>!U.shots.length);out.sap=!!U.sap&&U.p.hp===38&&g.hp===g.def.hp-1;
     const D=__qw.FOE_DEFS,has=(k,m)=>!!(D[k].p1[m]||D[k].p2[m]);out.who=has('vellk','dread')&&has('vellx','dread')&&!D.vellx.p1.dread&&has('raider','hollow')&&['pip','bram','odile','sorrel','quill','ghost','wren','kaja'].every(k=>!has(k,'dread')&&!has(k,'hollow'));
     return out});
   ok(bm.shield&&bm.wall&&bm.plain,'Blast: 8 damage; it breaks a Shield or a Bulwark and then does half '+JSON.stringify(bm));
   ok(bm.morph&&bm.toad,'Morph: the rival is a toad for 2 s, its charge is lost, and it only nibbles for 1 '+JSON.stringify(bm));
+  ok(bm.sap,'the Hollow Curse drags your life force to the rival: 2 health from you, 2 to them, and the red drops start '+JSON.stringify(bm));
+  ok(await E(()=>{const F=__qw.fx().foot;return !!F&&F.length===8&&Math.max(...F)>=57}),'the toad stands on the floor: each frame knows the row under its feet');
   ok(bm.dread&&bm.who,'the Dread Curse goes through a parry and takes half your health; only Vell casts it, and his raiders the Hollow Curse '+JSON.stringify(bm));
   // Reset school: two taps, then a new student in Year 1 (Spark and Parry, the first ingredients, nothing passed)
   {const R=await (await b.newContext({viewport:{width:412,height:800}})).newPage();watch(R);await R.goto(URL);
