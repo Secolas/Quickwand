@@ -125,7 +125,7 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
 .px.big{--s:48px;background-size:calc(var(--s)*8) calc(var(--s)*var(--pr));background-position:calc(var(--s)*-1*var(--c)) calc(var(--s)*-1*var(--r))}
 .sh.shx{background:none!important}
 .sh{display:block;flex:none;width:32px;height:32px;background:url(art/shapes-ink.png) no-repeat;image-rendering:pixelated;background-size:2500% 100%;background-position:calc(var(--c)*-32px) 0}
-.duo{display:flex;align-items:center;gap:4px;flex:none}
+.duo{display:flex;align-items:center;gap:4px;flex:none}.cmb{display:flex;align-items:center;gap:2px;flex:none}
 .chips{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
 .chips span{display:inline-flex;align-items:center;gap:4px}
 .opt b{display:block;font-size:16px}
@@ -1330,6 +1330,7 @@ function choice(o){
     b.querySelector('b').textContent=c.name;b.querySelector('span').textContent=c.desc;b.querySelector('i').textContent=c.note||'';if(c.cost)b.querySelector('i').insertAdjacentHTML('afterbegin','<span class="kpcost" aria-label="'+c.cost+' knowledge">'+pic('n_spell').repeat(c.cost)+'</span>');
     if(c.sel!=null){b.classList.toggle('sel',c.sel);b.setAttribute('aria-pressed',c.sel)}b.disabled=!!c.off;b.onclick=c.on;box.appendChild(b)});
   const sk=$('chSkip');sk.hidden=!o.skip;if(o.skip){sk.className=o.skip.big?'big':'ghost';sk.textContent=o.skip.label;sk.onclick=o.skip.on}
+  sk.disabled=!!(o.skip&&o.skip.wait);if(sk.disabled)setTimeout(()=>{sk.disabled=false},o.skip.wait);   // a second tap meant for the screen before must not land on this button
   show('choice');
 }
 function msg(kicker,title,text,then,btn){$('msgK').textContent=kicker;$('msgT').textContent=title;$('msgP').textContent=text;$('msgBtn').textContent=btn||'Continue';$('msgBtn').onclick=then;show('msg')}
@@ -1785,8 +1786,8 @@ function paintBook(){
   h+='</div><h3>Map spells</h3><div class="matgrid">';
   for(const id of util)h+=META.known.includes(id)?T(duo(id),SPELLS[id].name,'u:'+id,RUN.book.includes(id)?'on':''):T(lock,'?','u:','none');
   const cmb=(META.combos||[]).filter(k=>COMBOS[k]);h+='</div><h3>Combos · '+cmb.length+' of '+Object.keys(COMBOS).length+'</h3><div class="rcps">';
-  for(const k of Object.keys(COMBOS)){const C=COMBOS[k],got=cmb.includes(k),both=META.known.includes(C.a)&&META.known.includes(C.b);
-    h+='<button class="rcp pbox'+(got?'':' off')+'" data-k="c:'+k+'" style="--i:'+(i++)+'">'+(got||both?duo(C.a)+'<span class="eq">then</span>'+duo(C.b):'<em class="pxbox">'+pxIco('lock',24)+'</em>')+'<span class="rn">'+(got?C.name:'?')+'</span></button>'}
+  for(const k of Object.keys(COMBOS)){const C=COMBOS[k],got=cmb.includes(k),both=META.known.includes(C.a)&&(!C.b||META.known.includes(C.b));
+    h+='<button class="rcp pbox'+(got?'':' off')+'" data-k="c:'+k+'" style="--i:'+(i++)+'">'+(got||both?duo(C.a)+(C.b?'<span class="eq">then</span>'+duo(C.b):'<span class="eq">perfect</span>'):'<em class="pxbox">'+pxIco('lock',24)+'</em>')+'<span class="rn">'+(got?C.name:'?')+'</span></button>'}
   $('bookBody').innerHTML=h+'</div>';
   $('bookBody').querySelectorAll('[data-k]').forEach(el=>el.onclick=()=>{
     $('bookBody').querySelectorAll('.on2').forEach(o=>o.classList.remove('on2'));el.classList.add('on2');
@@ -1794,7 +1795,7 @@ function paintBook(){
     if(t==='s')tx=v?nameOf(v)+': '+SPELLS[v].desc+' '+SPELLS[v].how+(SPELLS[v].util?'.':', wait '+cdOf(v)+' s.')+(RUN.book.includes(v)?' In your spellbook.':' Left at school this year.'):'An empty place. Spells are learned in Spell class.';
     else if(t==='x')tx='A spell you have not learned yet. Spell class teaches it for '+kpOf(v)+' knowledge.';
     else if(t==='f')tx=v?SPELLS[v].name+': '+SPELLS[v].desc+' '+SPELLS[v].how+'.':'A finisher you have not learned yet. Disarm is taught in Spell class from Year 1, for '+kpOf('disarm')+' knowledge.';
-    else if(t==='c'){const C=COMBOS[v],got=(META.combos||[]).includes(v),both=META.known.includes(C.a)&&META.known.includes(C.b);tx=got?C.name+': '+C.desc:both?'A combo you have not found yet: try '+nameOf(C.a)+', then '+nameOf(C.b)+'.':'A combo for spells you do not know yet.'}
+    else if(t==='c'){const C=COMBOS[v],got=(META.combos||[]).includes(v),both=META.known.includes(C.a)&&(!C.b||META.known.includes(C.b));tx=got?C.name+', unlocked: '+C.desc:both?'A locked combo for '+nameOf(C.a)+(C.b?' and '+nameOf(C.b):'')+'. Win a duel with '+(C.b?'both':'it')+' in your spellbook, and it can be one of the three rewards to pick from.':'A locked combo for spells you do not know yet.'}
     else if(t==='u')tx=v?SPELLS[v].name+', a map spell: '+SPELLS[v].desc+' '+SPELLS[v].how+'.'+(RUN.book.includes(v)?' In your spellbook.':' Left at school this year: it needs a place in your spellbook.'):'A map spell you have not learned yet. Unlock is taught in Spell class from Year 2.';
     $('bookInfo').textContent=tx});
 }
@@ -1905,7 +1906,7 @@ function introScreen(foe,ambush){
 function ambushWon(foe){
   RUN.ambDone[RUN.row]=1;RUN.stats.amb=(RUN.stats.amb||0)+1;const d=FOE_DEFS[foe],loot='You pick up '+lootLine(S.loot)+'.';
   const go=()=>enterNode(RUN.cur);   // wands are rare and come only from chests now
-  save();msg('Ambush beaten',d.name+' is gone',d.win+' '+loot,go,'Take all');
+  save();msg('Ambush beaten',d.name+' is gone',d.win+' '+loot,()=>winPick(go),'Take all');
 }
 function wandScreen(id,then){
   const w=WANDS[id],mine=WANDS[myWand()];
@@ -1952,7 +1953,7 @@ function rewardScreen(foe){   // a beaten rival leaves ingredients and nothing e
   const L=S.loot||{extra:[]},cards=Object.keys(got).map(m=>({svg:pic(m),name:got[m]+' '+MATS[m],desc:use(m),kind:'loot',rar:0}));
   if(S.kpGot)cards.push({svg:pic('n_spell'),name:S.kpGot+' knowledge',desc:'Spend it in Spell class, or to study a recipe.',kind:'loot',rar:0});
   for(const x of L.extra)cards.push({svg:pic(x.k),name:lootName(x),desc:x.t==='recipe'?(x.dup?'You have this one: the spare page gives 1 knowledge.':'Study it once in Potions class ('+KP_RECIPE[x.k]+' knowledge), then brew it.'):POTIONS[x.k].desc(x.q)+' In your bag for this year.',kind:'loot',rar:x.rar});
-  choice({kicker:'You beat '+d.name,title:'You pick up',text:d.win+(boss?'':' You catch your breath: +'+REST+' health.')+(S.kpGot?' +'+S.kpGot+' knowledge ('+kpHave()+').':''),cards,cols:Math.min(4,cards.length),skip:{label:cards.length>1?'Take all':'Take it',big:1,on:nextNode}});
+  choice({kicker:'You beat '+d.name,title:'You pick up',text:d.win+(boss?'':' You catch your breath: +'+REST+' health.')+(S.kpGot?' +'+S.kpGot+' knowledge ('+kpHave()+').':''),cards,cols:Math.min(4,cards.length),skip:{label:cards.length>1?'Take all':'Take it',big:1,on:()=>winPick(nextNode,boss)}});
 }
 function addPotion(p){if(RUN.potions.length<3){RUN.potions.push(p);return true}
   let w=0;RUN.potions.forEach((x,i)=>{if(x.q<RUN.potions[w].q)w=i});if(RUN.potions[w].q<p.q){RUN.potions[w]=p;return true}return false}
@@ -2435,8 +2436,10 @@ function burst(x,y,col,n=18,sp=220){for(let i=0;i<n;i++){const a=Math.random()*T
 const pickW=t=>{let s=0;for(const k in t)s+=t[k];let r=Math.random()*s;for(const k in t){r-=t[k];if(r<=0)return k}return Object.keys(t)[0]};
 
 // Combos (his choice, 2026-12-06: "two spells that connect"): two spells one after the other, read from what the first
-// left behind, so the order matters and no extra drawing is needed. Found ones are kept in META.combos and listed in the
-// spellbook; until then a combo shows as ? with its two spells once you know both.
+// left behind, so the order matters and no extra drawing is needed.
+// Combos are rewards (his ask, 2026-12-08: "after beating rivals, beasts, like roguelike offer 3 combos, or spells boost ... in spellbook
+// show combo unlocked"): a combo works only once it is in META.combos (kept for good, like a spell), and it gets there from the
+// pick after a won duel (winPick). Doing the two spells without it does the plain thing. The test lab has them all (cOn).
 const COMBOS={
   shatter:{name:'Shatter',a:'frost',b:'storm',col:'#7fd8ff',desc:'Storm on a frozen rival: double damage, and the ice breaks.'},
   wildfire:{name:'Wildfire',a:'ember',b:'gust',col:'#ff8a3d',desc:'Gust on a burning rival fans the fire: 2 damage now and it burns 4 seconds longer.'},
@@ -2444,12 +2447,36 @@ const COMBOS={
   deep:{name:'Deep freeze',a:'hex',b:'frost',col:'#b07cff',desc:'Frost on a slowed rival: frozen 2 seconds longer.'},
   // status combos with water (his "Yesss combo status", 2026-12-08, to three ideas offered with Soak): what a spell does depends on the status the rival already has
   conduct:{name:'Conduct',a:'soak',b:'storm',col:'#ffd23a',desc:'Storm on a soaked rival: the water carries the lightning, paralysed 1.5 seconds longer.'},
-  iceblock:{name:'Ice block',a:'soak',b:'frost',col:'#7fd8ff',desc:'Frost on a soaked rival: the water freezes, frozen 1.5 seconds longer.'}
+  iceblock:{name:'Ice block',a:'soak',b:'frost',col:'#7fd8ff',desc:'Frost on a soaked rival: the water freezes, frozen 1.5 seconds longer.'},
+  // the rest of the list he asked for on 2026-12-08 ("can we add all combos"), each with a cost so none is free power
+  melt:{name:'Melt',a:'frost',b:'ember',col:'#4aa8ff',desc:'Ember or Blast on a frozen rival: the ice melts. The freeze ends and they do not burn, but they are soaked, ready for Storm.'},
+  flash:{name:'Flash fire',a:'smoke',b:'ember',col:'#ff8a3d',desc:'Ember on a rival in smoke: the smoke catches fire for 3 more damage. The smoke is used up.'},
+  fumes:{name:'Fumes',a:'viper',b:'ember',col:'#8fe07a',desc:'Ember on a poisoned rival: the fire feeds the poison, 3 more poison damage.'},
+  slam:{name:'Slam',a:'lift',b:'blast',col:'#ff9a4a',desc:'Blast on a lifted rival throws them down: 3 more damage. The Lift ends.'},
+  gale:{name:'Gale',a:'lift',b:'gust',col:'#c9e7ff',desc:'Gust on a lifted rival blows them back: stunned 1 second, and the spell they were charging is lost. The Lift ends.'},
+  snakepit:{name:'Snake pit',a:'bind',b:'viper',col:'#b8e24a',desc:'While your rival is bound, they cannot strike your viper down with Spark.'},
+  swallow:{name:'Swallow',a:'viper',b:'morph',col:'#9be07a',desc:'Your viper bites a rival who is a toad: 3 more damage. Send the viper first, then Morph just before it arrives.'},
+  overload:{name:'Overload',a:'storm',b:'disarm',col:'#ffd23a',desc:'Your finisher on a rival paralysed by Storm: disarmed 2 seconds longer.'},
+  reload:{name:'Recharge',a:'parry',col:'#f0d9a0',desc:'A perfect parry takes 1.5 seconds off the wait of every spell that is still loading.'}
 };
-const CONDUCT=1.5,ICEBLOCK=1.5;
-function combo(k){const C=COMBOS[k],f=foePos(),cx=f.x+f.w/2;META.combos=META.combos||[];const fresh=!META.combos.includes(k);
-  float(C.name+'!',cx,f.y-62,C.col,30);sparkle(cx,f.y+f.h*0.45,C.col,14);sfx.perfect();buzz(40);
-  if(fresh&&!RUN.lab){META.combos.push(k);saveMeta();float('New combo',cx,f.y-92,'#f0d9a0',18)}}
+const CONDUCT=1.5,ICEBLOCK=1.5,FLASH=3,FUMES=3,SLAM=3,GALE=1,SWALLOW=3,OVERLOAD=2,RELOAD=1.5;
+const cOn=k=>!!(RUN&&RUN.lab)||(META.combos||[]).includes(k);   // a combo you own (the test lab has them all)
+const comboReady=k=>{const C=COMBOS[k];return RUN.book.includes(C.a)&&(!C.b||(C.b==='disarm'?finOn():RUN.book.includes(C.b)))};   // both spells are with you this year
+function combo(k){const C=COMBOS[k],f=foePos(),cx=f.x+f.w/2;
+  float(C.name+'!',cx,f.y-62,C.col,30);sparkle(cx,f.y+f.h*0.45,C.col,14);sfx.perfect();buzz(40);S.combos=S.combos||{};S.combos[k]=(S.combos[k]||0)+1}
+// The pick after a won duel (his ask, 2026-12-08): three cards, take one, free (winning is the price; knowledge stays for Spell class and recipes).
+// Up to two are combos you do not have for spells in this year's spellbook, the rest are boosts (BOONS, this year only). Nothing to offer: no screen.
+function winPick(then,perm){   // perm: the year is over (after its boss), so only things kept for good
+  const shuf=a=>a.map(k=>[rnd(),k]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+  const cs=shuf(Object.keys(COMBOS).filter(k=>!(META.combos||[]).includes(k)&&comboReady(k))),bs=perm?[]:shuf(Object.keys(BOONS).filter(k=>!has(k)&&(!BOONS[k].need||RUN.book.includes(BOONS[k].need))));
+  const pc=cs.slice(0,bs.length?2:3),pb=bs.slice(0,3-pc.length),cards=[];
+  for(const k of pc){const C=COMBOS[k];cards.push({svg:comboPic(k),name:C.name,desc:C.desc,note:'A combo · kept for good',kind:'combo',rar:1,on:()=>{META.combos=META.combos||[];META.combos.push(k);saveMeta();save();then()}})}
+  for(const k of pb){const b=BOONS[k];cards.push({svg:pic('b_'+k),name:b.name,desc:b.desc,note:b.need?'Boosts '+SPELLS[b.need].name+' · this year':b.icon==='potion'?'Boosts potions · this year':'This year',kind:'boon',rar:0,
+    on:()=>{RUN.boons.push(k);if(k==='heart'){RUN.maxHp+=6;RUN.hp=Math.min(RUN.maxHp,RUN.hp+6)}save();then()}})}
+  if(!cards.length){then();return}
+  choice({kicker:'Your reward',title:'Pick one',text:perm?'A combo is yours for good and shows in your spellbook.':'A combo is yours for good and shows in your spellbook. A boost lasts until the end of this year.',cols:cards.length,cards,skip:{label:'Skip',on:then,wait:700}});
+}
+const comboPic=k=>{const C=COMBOS[k];return '<em class="cmb">'+duo(C.a)+(C.b?duo(C.b):'')+'</em>'};   // an em, not a span: choice() writes the card's text into its first span
 function castPlayer(id){
   const sp=SPELLS[id],imp=impact();
   if(S.cds[id]>0){float(sp.name+' not ready',W/2,H*0.62,'#c2ab84',18);sfx.fizzle();return false}
@@ -2467,24 +2494,26 @@ function castPlayer(id){
   else if(id==='bulwark'){S.p.wallUntil=S.clock+WALL.t;S.p.wallHp=WALL.hp;float('Bulwark!',imp.x,imp.y-190,'#fff4dc',22);sfx.perfect();buzz(30)}
   else if(id==='bind'){const e=S.e,f=foePos(),cx=f.x+f.w/2;e.bound=S.clock+6;if(e.st==='drink'){e.st='idle';e.t=0.5;e.pots.splice(e.pots.indexOf(e.drinkK),1);e.spilt=(e.spilt||0)+1;float('Spilled!',cx,f.y-10,'#f0a0b8',22)}
     else if(e.st==='wind'&&FOES[e.spell]&&FOES[e.spell].mend){e.st='idle';e.spell=null;e.t=0.5}
-    float('Bound: no healing',cx,f.y-40,'#e8a070',22);fx('bind',cx,f.y+f.h*0.5,f.w*1.3,false,0.8);sfx.cast()}
+    float('Bound: no healing',cx,f.y-40,'#e8a070',22);fx('bind',cx,f.y+f.h*0.5,f.w*1.3,false,0.8);sfx.cast();if(petOf('me')&&cOn('snakepit'))combo('snakepit')}
   else if(id==='reveal'){const e=S.e,f=foePos(),cx=f.x+f.w/2,t=S.clock,had=e.st==='guard'||t<(e.guardUntil||0)||t<(e.wallUntil||0)||t<(e.undoUntil||0);
     if(e.st==='guard'){e.st='idle';e.t=0.6;e.guard=0;e.ward=false}e.guardUntil=e.wallUntil=e.undoUntil=0;
     float(had?'Revealed! Guards down':'Nothing to tear down',cx,f.y-40,had?'#a8f0ff':'#c2ab84',22);fx('reveal',cx,f.y+f.h*0.5,f.w*1.5,false,0.8);sfx.cast()}
-  else if(id==='viper'){if(petOf('me')){S.cds[id]=0.5;say('Your viper is already out',VIPER.col);sfx.fizzle();return false}petSpawn('me');say('Viper!',VIPER.col);sfx.cast();const mo=meOrigin();fx('flash',mo.x,mo.y,84);burst(imp.x,imp.y,VIPER.col,8,150)}
+  else if(id==='viper'){if(petOf('me')){S.cds[id]=0.5;say('Your viper is already out',VIPER.col);sfx.fizzle();return false}petSpawn('me');say('Viper!',VIPER.col);sfx.cast();const mo=meOrigin();fx('flash',mo.x,mo.y,84);burst(imp.x,imp.y,VIPER.col,8,150);if(S.clock<(S.e.bound||0)&&cOn('snakepit'))combo('snakepit')}
   else if(id==='glow'){S.p.glow=3;S.p.glowUntil=S.clock+10;float('Boost: +1 on your next 3',imp.x,imp.y-70,'#fff1a8',20);fx('boost',W/2,H*0.72,Math.min(W*0.6,240),false,0.8);sfx.perfect()}
   else if(id==='mend'&&S.clock<(S.p.bound||0)){S.cds[id]=0.5;say('Bound: no healing','#e8a070');sfx.fizzle();return false}
   else if(id==='mend'){const n=Math.min((mastered(id)?5:2)+(has('mend')?2:0)+(wandIs('rowan')?2:0),S.p.max-S.p.hp);S.p.hp+=n;float('+'+n,W/2,H*0.7,'#f0d9a0',28);if(S.p.poison>0){S.p.poison=0;float('Poison cured',W/2,H*0.64,'#8fe07a',18)}if(S.p.burn>0){S.p.burn=0;say('Fire out','#f0d9a0')}burst(W/2,H*0.8,'#f0d9a0',16,160);fx('heal',W/2,H*0.7,Math.min(W*0.7,300));sfx.drink()}
   else if(id==='gust'){const fp=petOf('foe');if(fp){fp.dead=1;const o=petPos(fp);burst(o.x,o.y,VIPER.col,8,180)}const n=S.shots.filter(s=>s.own==='foe').length+S.pend.length+(fp?1:0);S.shots=S.shots.filter(s=>s.own!=='foe');S.pend=[];S.gust=0.45;fx('gust',W/2,H*0.56,Math.min(W*1.1,520));
-    float(n?'Blown away!':S.e.burn>0?'':'Nothing to blow away',imp.x,imp.y-70,n?'#f4ead2':'#c2ab84',20);sfx.cast();
-    if(S.e.burn>0){S.e.burn+=4;hurtFoe(2,'#ff8a3d');combo('wildfire')}}
+    float(n?'Blown away!':S.e.burn>0&&cOn('wildfire')||S.e.lift>0&&cOn('gale')?'':'Nothing to blow away',imp.x,imp.y-70,n?'#f4ead2':'#c2ab84',20);sfx.cast();
+    if(S.e.burn>0&&cOn('wildfire')){S.e.burn+=4;hurtFoe(2,'#ff8a3d');combo('wildfire')}
+    const e=S.e;if(e.lift>0&&cOn('gale')&&e.hp>0&&e.st!=='frozen'&&!(e.morph>0)){const lost=e.st==='wind'&&e.spell&&FOES[e.spell]?e.spell:null;if(lost)e.cds[lost]=(FOE_CD[lost]||2)*(e.def.cdx||1);
+      e.lift=0;e.st='stagger';e.shock=0;e.t=GALE;e.spell=null;e.wide=false;const f=foePos();float(lost?(ESP_NAME[lost]||'Spell')+' lost':'Blown back',f.x+f.w/2,f.y-10,'#c9e7ff',22);combo('gale')}}
   else if(S.clock<(S.p.muddled||0)){S.p.muddled=0;S.cds[id]=cdOf(id);const n=Math.max(1,dmgOf(id)),p=S.p;hurtBar(p.hp,n);p.hp=Math.max(0,p.hp-n);S.red=0.2;sfx.hit();
     say('Muddled! It hit you','#e0a0ff');float('-'+n,imp.x,imp.y-120,'#ff8a8a',24);if(p.hp<=0)endDuel(false)}
-  else{S.e.read=0;const rip=id==='spark'&&S.clock<(S.p.riposte||0),petT=id==='spark'&&!rip&&petOf('foe')||null;if(rip){S.p.riposte=0;S.p.meter=Math.max(0,(S.p.meter||0)-COUNTER_COST);combo('riposte')}
+  else{S.e.read=0;const rip=id==='spark'&&S.clock<(S.p.riposte||0)&&cOn('riposte'),petT=id==='spark'&&!rip&&petOf('foe')||null;if(rip){S.p.riposte=0;S.p.meter=Math.max(0,(S.p.meter||0)-COUNTER_COST);combo('riposte')}
     S.shots.push({own:'me',k:id,t:0,travel:sp.travel*(wandIs('yew')?0.7:1)*(rip?0.5:1)*(hallLv('tide')>=3?0.85:1),dmg:rip?0:dmgOf(id)+(dmgOf(id)>0&&S.clock<(S.p.glowUntil||0)&&S.p.glow>0&&S.p.glow--?1:0),col:sp.col,core:'#ffffff',petT,pd:petT?1:0,dd:petT?1:0,riposte:rip,wide:S.clock<(S.p.smoked||0)&&(S.p.smoked=0,1),stun:rip?(hallLv('thorn')>=3?2:COUNTER_STUN):0});if(id==='spark')S.recent.push(S.clock);sfx.cast();const mo=meOrigin();fx('flash',mo.x,mo.y,84);burst(mo.x,mo.y,sp.col,8,150)}
   return true;
 }
-function launchFoe(k,dx){let bo=0;const F=FOES[k],e=S.e,d=e.def,p2=e.hp<d.hp/2,tp=tipPos(1),mine=(k==='spark'||k==='spark2')&&petOf('me'),petT=mine&&!S.shots.some(q=>q.petT===mine)&&Math.random()<(d.student?VIPER.swat:VIPER.swatT)?mine:null,wide=S.clock<=(e.smokeV||-9);if(wide)dx=(dx||0)+(Math.random()<0.5?-0.4:0.4);if(!F.look){fx('flash',tp.x,tp.y,90*(F.big||1));burst(tp.x,tp.y,F.col,8,160)}   // a thrown rock or a swung club gets no magic flash
+function launchFoe(k,dx){let bo=0;const F=FOES[k],e=S.e,d=e.def,p2=e.hp<d.hp/2,tp=tipPos(1),mine=(k==='spark'||k==='spark2')&&petOf('me'),petT=mine&&!S.shots.some(q=>q.petT===mine)&&!(S.clock<(e.bound||0)&&cOn('snakepit'))&&Math.random()<(d.student?VIPER.swat:VIPER.swatT)?mine:null,wide=S.clock<=(e.smokeV||-9);if(wide)dx=(dx||0)+(Math.random()<0.5?-0.4:0.4);if(!F.look){fx('flash',tp.x,tp.y,90*(F.big||1));burst(tp.x,tp.y,F.col,8,160)}   // a thrown rock or a swung club gets no magic flash
   
   S.shots.push({own:'foe',k,ox:tp.x,oy:tp.y,t:0,travel:F.travel/(d.speed*(p2?1.1:1)*(e.quick>0?1.2:1))*(foeLv(S.foe,'tide')>=3?0.85:1),dmg:k==='nibble'?1:F.dmg?Math.max(1,Math.round(F.dmg*d.pow))+(S.clock<(e.glowUntil||0)&&e.glow>0&&e.glow--?(bo=1):0):0,burn:F.burn||0,freeze:F.freeze||0,hex:F.hex||0,soak:F.soak||0,col:F.col,core:F.core,dx,big:F.big||1,curse:F.curse||0,heavy:!!F.heavy,glyph:F.glyph,word:F.word,zz:F.zz,thru:F.thru,look:F.look,poison:F.poison||0,disarm:F.disarm||0,dread:F.dread||0,hollow:F.hollow||0,hang:!petT&&bo?FEINT:0,wide,petT})}
 // Feints (his request, 2026-12-07): from Year 2 some rival spells stop in mid-air for half a second, then come on, so a
@@ -2654,9 +2683,10 @@ function hitMe(s){
     // The parry meter (his request, 2026-12-07): only a perfect parry fills it (and makes Parry ready again at once); it
     // drains slowly, faster after a plain block or a hit. When it is full, the next perfect parry bounces the spell back
     // (no stun) and empties it.
-    if(since<=PERFECT){S.e.read=(S.e.read||0)+1;RUN.stats.perfect++;S.p.riposte=S.clock+COUNTER_WIN;S.cds.parry=0;
+    if(since<=PERFECT){S.e.read=(S.e.read||0)+1;RUN.stats.perfect++;S.p.riposte=cOn('riposte')?S.clock+COUNTER_WIN:0;S.cds.parry=0;
+      if(cOn('reload')){let n=0;for(const k in S.cds)if(k!=='parry'&&S.cds[k]>0){S.cds[k]=Math.max(0,S.cds[k]-RELOAD);n++}if(n)combo('reload')}
       if(p.meter>=100){p.meter=0;RUN.stats.bounce=(RUN.stats.bounce||0)+1;S.shots.push({own:'me',k:'reflect',t:0,travel:0.4,dmg:Math.min(BOUNCE_MAX,Math.max(1,s.dmg||1)),col:s.col,core:s.core,bounce:1});float('Bounce!',imp.x,imp.y-125,'#fff1a8',22)}
-      else{p.meter=Math.min(100,(p.meter||0)+(hallLv('thorn')>=2?HALL_K.thornMeter:METER.gain));p.meterAt=S.clock;float(p.meter>=100?'Perfect! Meter full':'Perfect block! Counter!',imp.x,imp.y-125,'#f0d9a0',20)}
+      else{p.meter=Math.min(100,(p.meter||0)+(hallLv('thorn')>=2?HALL_K.thornMeter:METER.gain));p.meterAt=S.clock;float(p.meter>=100?'Perfect! Meter full':cOn('riposte')?'Perfect block! Counter!':'Perfect block!',imp.x,imp.y-125,'#f0d9a0',20)}
       finGain('p',FIN.par);sfx.perfect();burst(imp.x,imp.y-60,'#ffd75e',9);pulse(myDome(),'perfect');p.ringHit=S.clock;fx('parry_perfect',imp.x,imp.y-10,150,false,0.9);if(hallIs('thorn')&&S.e.hp>0&&++p.thornN%HALL_K.thornEvery===0){RUN.stats.thorn=(RUN.stats.thorn||0)+1;hurtFoe(1,'#d06a8a')}return}
     p.meter=Math.max(0,(p.meter||0)-METER.block);
     if(!s.heavy){S.e.read=(S.e.read||0)+1;float('Blocked',imp.x,imp.y-125,'#f4ead2',18);sfx.parry();burst(imp.x,imp.y-60,'#f4ead2',4,140);pulse(myDome(),'parry');p.ringHit=S.clock;fx('parry_hit',imp.x,imp.y-10,110,false,0.8);return}
@@ -2671,7 +2701,8 @@ function hitMe(s){
   burst(imp.x,imp.y-60,s.col,6,150);fx(HIT_FX[s.k]||'spark_hit',imp.x+(s.dx||0)*Math.min(W,720),imp.y-60,96,false,0.6);   // kept small and above the drawing area, like the parry (his note: the battle has to stay clean)
   if(s.poison&&p.hp>0&&!safe){p.poison=s.poison;p.poisonT=1;float('Poisoned',W/2,H*0.6,'#8fe07a',24)}
   if(s.curse&&!safe){p.sleep=s.curse;p.zz=s.zz||'Zzz';S.stroke=null;float(s.word||'Asleep',W/2,H*0.6,'#b07cff',26)}
-  if(s.burn&&p.hp>0&&!safe){p.burn=Math.max(p.burn||0,s.burn);p.burnT=0.7;say('Burning','#ff8a3d')}
+  if(s.burn&&p.hp>0&&!safe&&p.soak>0){p.soak=0;say('Dried: the fire does not catch','#cfe6f0')}   // the same rule on you
+  else if(s.burn&&p.hp>0&&!safe){p.burn=Math.max(p.burn||0,s.burn);p.burnT=0.7;say('Burning','#ff8a3d')}
   if(s.freeze&&p.hp>0&&!safe&&!(p.sleep>s.freeze)){p.sleep=s.freeze+(p.soak>0?1:0);p.zz='Frozen';S.stroke=null;say('Your wand is frozen','#7fd8ff')}
   if(s.k==='storm'&&dmg>0&&p.hp>0&&!safe&&!(since<SHIELD)&&!(p.sleep>STORM_STUN)){   // any parry stops the paralysis (half the damage still lands)
     const wet=p.soak>0;p.sleep=STORM_STUN+(wet?CONDUCT:0);p.zz='Paralysed';S.stroke=null;say(wet?'Soaked: paralysed longer':'Paralysed','#ffd23a')}
@@ -2716,20 +2747,27 @@ function hitFoe(s){
     else{RUN.stats.inter++;float('Stopped!',cx,f.y-10,'#f0d9a0',24);e.shock=0;e.st='stagger';e.t=0.7;e.spell=null;e.brace=true}}
   if(s.k==='disarm'&&e.hp>0&&e.st!=='frozen'){const lost=e.st==='wind'&&e.spell&&FOES[e.spell]?e.spell:null;if(lost)e.cds[lost]=(FOE_CD[lost]||2)*(e.def.cdx||1);
     e.st='stagger';e.shock=0;e.t=lost?1.2:1;e.spell=null;e.brace=false;e.disarmed=(e.disarmed||0)+1;float(lost?'Disarmed! '+(ESP_NAME[lost]||'Spell')+' lost':'Disarmed!',cx,f.y-10,'#fff1a8',22);burst(cx,cy,'#ff5f52',10,160);fx('disarm_hit',cx,cy,f.w*1.3,false,0.6);sfx.perfect()}
-  if(s.k==='storm'&&e.st==='frozen'&&!e.asleep){dmg*=2;e.st='idle';e.t=0.6;e.frozen=0;combo('shatter')}
+  if(s.k==='storm'&&e.st==='frozen'&&!e.asleep&&cOn('shatter')){dmg*=2;e.st='idle';e.t=0.6;e.frozen=0;combo('shatter')}
   const el=s.el||(SPELLS[s.k]&&SPELLS[s.k].el),weak=!!el&&(e.def.weak===el||e.def.weak2===el),res=!!el&&e.def.resist===el;
   if(weak){dmg*=2;float('Effective! ×2',cx,f.y-38,s.col,26);sparkle(cx,cy,s.col,6);sfx.perfect()}   // like the creature games (his request, 2026-12-07)
   if(res){dmg=Math.floor(dmg/2);float('Not effective ×½',cx,f.y-38,'#c2ab84',20)}
-  const safe=S.clock<(e.undoUntil||0);if(safe&&(s.k==='frost'||s.k==='ember'||s.k==='hex'||s.k==='morph'||s.sleep))float('Undo: no effect',cx,f.y-38,'#bfe8c8',18);
-  if(s.k==='frost'&&!safe){e.st='frozen';e.frozen=(weak?3.4:res?0.9:2.2)+(has('frost')?1:0)+(e.slow>0?2:0)+(e.soak>0?ICEBLOCK:0);e.asleep=false;e.spell=null;float('Frozen',cx,f.y-10,'#7fd8ff',22);if(e.slow>0)combo('deep');if(e.soak>0)combo('iceblock')}
+  if(s.k==='ember'&&e.smoke>0&&cOn('flash')){e.smoke=0;dmg+=FLASH;fx('smoke',cx,f.y+f.h*0.4,f.w*1.3,false,0.5);combo('flash')}
+  if(s.k==='blast'&&e.lift>0&&cOn('slam')){e.lift=0;dmg+=SLAM;S.shake=Math.max(S.shake||0,0.2);combo('slam')}
+  if(s.bite&&e.morph>0&&cOn('swallow')){dmg+=SWALLOW;combo('swallow')}
+  const safe=S.clock<(e.undoUntil||0);let wet=0;if(safe&&(s.k==='frost'||s.k==='ember'||s.k==='hex'||s.k==='morph'||s.sleep))float('Undo: no effect',cx,f.y-38,'#bfe8c8',18);
+  if(s.k==='frost'&&!safe){e.st='frozen';e.frozen=(weak?3.4:res?0.9:2.2)+(has('frost')?1:0)+(e.slow>0&&cOn('deep')?2:0)+(e.soak>0&&cOn('iceblock')?ICEBLOCK:0);e.asleep=false;e.spell=null;float('Frozen',cx,f.y-10,'#7fd8ff',22);if(e.slow>0&&cOn('deep'))combo('deep');if(e.soak>0&&cOn('iceblock'))combo('iceblock')}
+  // fire and water cancel either way round: Soak puts a fire out, and Ember will not catch on a soaked rival, it dries them (a rule, not a combo)
+  if((s.k==='ember'||s.k==='blast')&&e.st==='frozen'&&!e.asleep&&!safe&&e.hp>0&&cOn('melt')){e.st='idle';e.t=0.6;e.frozen=0;e.soak=SOAK.t;wet=1;float('Soaked',cx,f.y-10,SOAK.col,22);burst(cx,cy,SOAK.col,14,150);combo('melt')}
+  else if(s.k==='ember'&&e.soak>0&&!safe){e.soak=0;wet=1;fx('smoke',cx,f.y+f.h*0.4,f.w*1.3,false,0.6);float('Dried: no fire',cx,f.y-10,'#cfe6f0',20)}
   if(s.poison&&!safe&&e.hp>0){e.poison=s.poison;e.poisonT=1;float('Bitten: poisoned',cx,f.y-10,'#8fe07a',22)}
-  if(s.k==='ember'&&!res&&!safe){e.burn=(weak?5:2)+(has('ember')?3:0);e.burnT=0.7;float('Burning',cx,f.y-10,'#ff8a3d',22)}
+  if(s.k==='ember'&&!res&&!safe&&!wet){e.burn=(weak?5:2)+(has('ember')?3:0);e.burnT=0.7;float('Burning',cx,f.y-10,'#ff8a3d',22);
+    if(e.poison>0&&cOn('fumes')){e.poison+=FUMES;combo('fumes')}}
   if(s.k==='morph'&&!safe&&e.hp>0){e.morph=2;e.st='idle';e.t=0.8;e.spell=null;e.guard=0;e.ward=false;e.frozen=0;e.asleep=false;e.morphed=(e.morphed||0)+1;float('Toad!',cx,f.y-10,'#9be07a',24);fx('morph',cx,cy,f.w*1.4,false,0.8)}
   if(s.k==='soak'&&!safe&&e.hp>0){e.soak=SOAK.t;float('Soaked',cx,f.y-10,SOAK.col,22);burst(cx,cy,SOAK.col,14,150);
     if(e.burn>0){e.burn=0;fx('smoke',cx,f.y+f.h*0.4,f.w*1.3,false,0.6);float('Fire out',cx,f.y-38,'#cfe6f0',20)}}   // water puts the fire out: the price of soaking a burning rival
   if(s.k==='hex'&&!safe){e.slow=5;float('Slowed',cx,f.y-10,'#b07cff',22);burst(cx,cy,'#b07cff',16,160)}
   if(s.sleep&&!safe){e.st='frozen';e.frozen=2.2;e.asleep=true;e.spell=null;float('Asleep',cx,f.y-10,'#b07cff',22)}
-  if(s.k==='storm'&&!s.riposte&&!safe&&e.st!=='frozen'&&!(e.morph>0)&&e.hp>0){e.st='stagger';e.shock=1;e.t=STORM_STUN+(e.soak>0?CONDUCT:0);e.spell=null;e.wide=false;e.para=(e.para||0)+1;float('Paralysed',cx,f.y-10,'#ffd23a',22);if(e.soak>0)combo('conduct')}
+  if(s.k==='storm'&&!s.riposte&&!safe&&e.st!=='frozen'&&!(e.morph>0)&&e.hp>0){e.st='stagger';e.shock=1;e.t=STORM_STUN+(e.soak>0&&cOn('conduct')?CONDUCT:0);e.spell=null;e.wide=false;e.para=(e.para||0)+1;float('Paralysed',cx,f.y-10,'#ffd23a',22);if(e.soak>0&&cOn('conduct'))combo('conduct')}
   if(s.riposte&&e.st!=='frozen'&&e.hp>0){e.shock=0;e.st='stagger';e.t=s.stun||1;e.spell=null;e.wide=false;e.stunned=(e.stunned||0)+1;float('Stunned',cx,f.y-10,'#fff4dc',22)}
   if(S.tut&&s.k==='spark')S.tut.hit=1;
   hurtFoe(dmg,s.col);   // no big hit effect on the rival (his note: it hid the next spell); hurtFoe twinkles a few sparkles
@@ -2759,7 +2797,7 @@ function finGain(side,n){if(!S||S.fin||S.phase!=='fight'||!(n>0))return;const o=
 // students fire as soon as they can; teachers and bosses keep theirs to answer yours, unless yours is not full or 6 s pass
 function foeWantsFin(){const e=S.e;if(S.fin||S.tut||!canFin(e.def)||(e.fin||0)<100)return false;
   if(foeRank(e.def)==='student'&&!finBoss())return Math.random()<0.6;return (S.p.fin||0)<100||S.clock-(e.finAt||0)>6}
-function startFin(by){const me=by==='me';(me?S.p:S.e).fin=0;S.stroke=null;S.fin={by,ph:'call',t:0,pos:0.5,taps:0,ftaps:0,acc:0};
+function startFin(by){const me=by==='me';(me?S.p:S.e).fin=0;S.stroke=null;S.fin={by,ph:'call',t:0,pos:0.5,taps:0,ftaps:0,acc:0,over:me&&shocked(S.e)&&cOn('overload')};
   RUN.stats.fin=(RUN.stats.fin||0)+(me?1:0);sfx.charge();buzz(30)}
 function clashStart(){const F=S.fin;F.ph='clash';F.t=0;F.pos=0.5;F.acc=0;RUN.stats.clash=(RUN.stats.clash||0)+1;sfx.perfect();buzz(60)}
 function finTap(){const F=S.fin;if(!F)return;
@@ -2774,7 +2812,7 @@ function finTick(dt){const F=S.fin;F.t+=dt;
   else if(F.ph==='clash'){F.acc+=dt*finRate()*(0.8+Math.random()*0.4);while(F.acc>=1){F.acc--;F.ftaps++;F.pos=Math.max(0,F.pos-FIN.push)}
     if(F.pos<=0.06||F.pos>=0.94||F.t>=FIN.clash){if(Math.abs(F.pos-0.5)<0.02){say('Even! Both beams fade','#f4ead2');S.fin=null;return}if(F.pos>0.5)S.kpBonus=1;finLand(F.pos>0.5?'me':'foe',true)}}
   else if(F.ph==='land'&&F.t>=0.45){const n=Math.round(finDmg()*(F.big?1.5:1)),e=S.e;
-    if(F.win==='me'){RUN.stats.finHit=(RUN.stats.finHit||0)+1;hurtFoe(n,FINISHER.col);if(e.hp>0){e.shock=0;e.st='stagger';e.t=FIN.disarm;e.spell=null;e.brace=false;const f=foePos();float('Disarmed!',f.x+f.w/2,f.y-10,'#fff1a8',24)}}
+    if(F.win==='me'){RUN.stats.finHit=(RUN.stats.finHit||0)+1;hurtFoe(n,FINISHER.col);if(e.hp>0){e.shock=0;e.st='stagger';e.t=FIN.disarm+(F.over?OVERLOAD:0);e.spell=null;e.brace=false;const f=foePos();float('Disarmed!',f.x+f.w/2,f.y-10,'#fff1a8',24);if(F.over)combo('overload')}}
     else{const p=S.p;hurtBar(p.hp,n);p.hp=Math.max(0,p.hp-n);S.shake=0.25;S.red=0.3;sfx.hit();buzz(140);const im=impact();float('-'+n,im.x,im.y-120,'#ff8a8a',26);
       if(p.hp>0){p.sleep=Math.max(p.sleep||0,FIN.disarm);p.zz='Disarmed';say('Disarmed! Your wand flew','#ff9a9a')}}
     if(F.big){S.p.fin=0;S.e.fin=0}
@@ -3495,7 +3533,7 @@ async function bootStart(o){   // o.reset: after Reset account, the loading and 
   await bootEnd();BOOT.busy=false;
 }
 bootStart();
-window.__qw={setFin(on){FIN_OFF=!on},setLoad(on){FIRST_LOAD=!!on},introScreen,showMap,blankDuelDef:f=>blankDuel(f,1).e.def,get S(){return S},startYear,endRun,endDuel,potionClass,spellClass,rollLoot,chestLoot,setRoll(v){ROLL=v==null?null:typeof v==='function'?v:()=>v},perfect(){return PERFECT},lanternHp,foeDef(k){const d=blankDuel(k).e.def;return {hp:d.hp,par:d.par||0,cdx:d.cdx||1}},homeIcons(){return HOME.g?homeRooms(HOME.g).filter(r=>r.fits).map(r=>r.fig||'crest:'+r.crest):[]},homeHall(){const g=HOME.g;return g?{L:g.hallL,R:g.hallR,spots:HOME.nodes.filter(n=>n.room&&n.y>g.ctY1&&n.y<g.cbY0).length}:null},sim:{K:HALL_K,foes:LAB_FOES,load:labLoad,duel:labDuel,set(o){PR=o},drink:openPotion,hold(v){holding=v},meta(k,v){META[k]=v},update,hud,cast:castPlayer},get RUN(){return RUN},foeMay,foeAct,launchFoe,get LAB(){return LAB},get screen(){return screen},recognize,shapePts,SPELLS,FOE_DEFS,FOES,YEARS,BOONS,WANDS,POTIONS,MATS,DROPS,tip(){return tipPos()},art(){return !!artOf(S.e.def)},arts(){return Object.keys(FOE_DEFS).filter(k=>artOf(FOE_DEFS[k]))},fx(){return {ready:fxImg.complete&&fxImg.naturalWidth>0,names:Object.keys(FX),playing:S.fx.map(q=>q.k),missing:Object.values(FLY_FX).concat(Object.values(HIT_FX),['flash','heal','block','gust','unlock','toad','wall','wall_w','parry_hit','parry_perfect']).filter(k=>!FX[k]),rings:(S&&S.rings||[]).length,ringLast:S&&S.ringLast,ringLooks:Object.keys(RING),cols:{storm:SPELLS.storm.col,foeStorm:FOES.storm.col,dread:FOES.dread.col,glow:SPELLS.glow.col},dome:S&&S.e?{me:myDome(),foe:foeDome(),imp:impact(),box:foePos(),H}:null,fly:FLY_FX,hit:HIT_FX,stroke:FOE_STROKE,foot:FX.toad&&FX.toad.foot}},pix(){return {ready:pixImg.complete&&pixImg.naturalWidth>0,names:PIX.names.length,bg:S.bg,arena:AR.key,cam:AR.cam,all:Object.keys(SHOT_PIC).map(k=>SHOT_PIC[k]).concat(Object.keys(SPELLS).filter(k=>!SHAPE_IDS.includes(SPELLS[k].shape)).map(k=>'stroke:'+k),Object.keys(POTIONS),Object.keys(MATS),Object.keys(WANDS).map(k=>'w_'+k),Object.keys(BOONS).map(k=>'b_'+k),Object.values(NODE_PIC),['heart','chest_open']).filter(n=>PIXI[n]==null)}},place(f,a,b){return placeOf(f,!!a,b?{t:'boss'}:null)},pose(){return artPose(S.e)},myWand(){return Object.assign({hudTop},wandGeo())},findWand(id){wandScreen(id,showMap)},plan(){return {ready:inkImg.complete&&inkImg.naturalWidth>0,missing:Object.keys(FOE_DEFS).map(k=>FOE_DEFS[k].art).concat(['n_spell','n_potion','n_dorm','chest']).filter(k=>k&&!INK[k]),w:$('planCv')?$('planCv').width:0,go:document.querySelectorAll('#mapBox .fp.go').length,walked:document.querySelectorAll('#mapBox .fp:not(.go)').length}},get META(){return META},
+window.__qw={COMBOS,winPick,cOn,startFin,setFin(on){FIN_OFF=!on},setLoad(on){FIRST_LOAD=!!on},introScreen,showMap,blankDuelDef:f=>blankDuel(f,1).e.def,get S(){return S},startYear,endRun,endDuel,potionClass,spellClass,rollLoot,chestLoot,setRoll(v){ROLL=v==null?null:typeof v==='function'?v:()=>v},perfect(){return PERFECT},lanternHp,foeDef(k){const d=blankDuel(k).e.def;return {hp:d.hp,par:d.par||0,cdx:d.cdx||1}},homeIcons(){return HOME.g?homeRooms(HOME.g).filter(r=>r.fits).map(r=>r.fig||'crest:'+r.crest):[]},homeHall(){const g=HOME.g;return g?{L:g.hallL,R:g.hallR,spots:HOME.nodes.filter(n=>n.room&&n.y>g.ctY1&&n.y<g.cbY0).length}:null},sim:{K:HALL_K,foes:LAB_FOES,load:labLoad,duel:labDuel,set(o){PR=o},drink:openPotion,hold(v){holding=v},meta(k,v){META[k]=v},update,hud,cast:castPlayer},get RUN(){return RUN},foeMay,foeAct,launchFoe,get LAB(){return LAB},get screen(){return screen},recognize,shapePts,SPELLS,FOE_DEFS,FOES,YEARS,BOONS,WANDS,POTIONS,MATS,DROPS,tip(){return tipPos()},art(){return !!artOf(S.e.def)},arts(){return Object.keys(FOE_DEFS).filter(k=>artOf(FOE_DEFS[k]))},fx(){return {ready:fxImg.complete&&fxImg.naturalWidth>0,names:Object.keys(FX),playing:S.fx.map(q=>q.k),missing:Object.values(FLY_FX).concat(Object.values(HIT_FX),['flash','heal','block','gust','unlock','toad','wall','wall_w','parry_hit','parry_perfect']).filter(k=>!FX[k]),rings:(S&&S.rings||[]).length,ringLast:S&&S.ringLast,ringLooks:Object.keys(RING),cols:{storm:SPELLS.storm.col,foeStorm:FOES.storm.col,dread:FOES.dread.col,glow:SPELLS.glow.col},dome:S&&S.e?{me:myDome(),foe:foeDome(),imp:impact(),box:foePos(),H}:null,fly:FLY_FX,hit:HIT_FX,stroke:FOE_STROKE,foot:FX.toad&&FX.toad.foot}},pix(){return {ready:pixImg.complete&&pixImg.naturalWidth>0,names:PIX.names.length,bg:S.bg,arena:AR.key,cam:AR.cam,all:Object.keys(SHOT_PIC).map(k=>SHOT_PIC[k]).concat(Object.keys(SPELLS).filter(k=>!SHAPE_IDS.includes(SPELLS[k].shape)).map(k=>'stroke:'+k),Object.keys(POTIONS),Object.keys(MATS),Object.keys(WANDS).map(k=>'w_'+k),Object.keys(BOONS).map(k=>'b_'+k),Object.values(NODE_PIC),['heart','chest_open']).filter(n=>PIXI[n]==null)}},place(f,a,b){return placeOf(f,!!a,b?{t:'boss'}:null)},pose(){return artPose(S.e)},myWand(){return Object.assign({hudTop},wandGeo())},findWand(id){wandScreen(id,showMap)},plan(){return {ready:inkImg.complete&&inkImg.naturalWidth>0,missing:Object.keys(FOE_DEFS).map(k=>FOE_DEFS[k].art).concat(['n_spell','n_potion','n_dorm','chest']).filter(k=>k&&!INK[k]),w:$('planCv')?$('planCv').width:0,go:document.querySelectorAll('#mapBox .fp.go').length,walked:document.querySelectorAll('#mapBox .fp:not(.go)').length}},get META(){return META},
   setMeta(m){META=Object.assign({passed:0,known:START_KNOWN.slice(),book:START_KNOWN.slice(),master:[],hall:'-',kp:99,recipes:Object.keys(KP_RECIPE),studied:Object.keys(KP_RECIPE)},m);saveMeta();goTitle()},
   open(t,foe,chest){RUN.cur=0;RUN.ambDone[RUN.row]=1;RUN.rows[RUN.row]=[foe?{t,foe,chest:!!chest}:{t}];enterNode(0)},ambush(foe){RUN.amb[RUN.row]=foe;delete RUN.ambDone[RUN.row];showMap()}};
 }

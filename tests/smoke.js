@@ -17,9 +17,11 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   const fight=()=>p.waitForFunction(()=>__qw.screen==='duel'&&__qw.S.phase==='fight',null,{timeout:8000});
   // after a boss: what it drops (ingredients, no chest), then the end screen
   const bossEnd=async()=>{await scr('choice');const r={loot:await p.locator('#chCards [data-kind=loot]').count(),chest:await p.locator('#chCards [data-kind=boon], #chCards [data-kind=wand]').count(),skip:await p.textContent('#chSkip')};
-    await p.click('#chSkip');await scr('end');return r};
+    await skip();await scr('end');return r};
   // a boss is best of 3: win round 1, then round 2 (the dots show both)
   const winBoss=async()=>{await win();await p.waitForFunction(()=>__qw.S.rounds&&__qw.S.rounds.length===1&&__qw.S.phase==='fight',null,{timeout:12000,polling:'raf'});await win()};
+  // Take all / Leave it, then past the reward pick that follows a won duel (it has its own checks: search "reward pick")
+  const skip=async()=>{await p.click('#chSkip');if(await E(()=>__qw.screen==='choice'&&document.getElementById('chT').textContent==='Pick one'))await p.click('#chSkip')};
   const win=async()=>{await E(()=>{const S=__qw.S;S.e.def.par=0;S.e.def.dodge=0;S.e.hp=1;S.e.st='idle';S.e.t=9;S.shots=[];S.pend=[];for(const k in S.cds)S.cds[k]=0;S.p.sleep=0;S.p.riposte=0});
     const id=await E(()=>__qw.RUN.book.find(k=>__qw.SPELLS[k].dmg>0));await shape(await E(i=>__qw.SPELLS[i].shape,id))};
 
@@ -146,7 +148,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   ok((await p.textContent('#chT'))==='You pick up'&&await p.locator('#chCards [data-kind=loot]').count()===3&&await p.locator('#chCards [data-kind=spell]').count()===0&&await p.locator('#chCards [data-kind=heart]').count()===0,'a beaten student leaves spring water, knowledge and by luck its ingredient: no spell and no boost to pick');
   ok(await E(()=>__qw.RUN.hp===24&&__qw.RUN.maxHp===24),'and you get 6 health back');
   ok((await p.locator('#chCards [data-kind=loot] b').allTextContents()).join(', ')==='1 spring water, 1 moth wing, 2 knowledge'&&await E(()=>__qw.META.mats.moth===1&&__qw.META.mats.water===4),'Pip drops a moth wing and spring water');
-  await p.click('#chSkip');await scr('map');
+  await skip();await scr('map');
   ok(await E(()=>document.querySelector('#matList [data-m=moth]').getAttribute('aria-label')==='1 moth wing'),'the bag holds your ingredients');
   ok(await E(()=>document.querySelectorAll('#bookList .bk .duo').length===__qw.RUN.book.length&&document.querySelectorAll('#matList .px').length>0),'the spellbook boxes and the ingredients show their pictures');
   const pl1=await E(()=>Object.assign(__qw.plan(),{col:getComputedStyle(document.querySelector('#mapBox .fp:not(.go) i')).backgroundColor,subs:[...document.querySelectorAll('#mapBox .sub')].map(e=>e.textContent)}));
@@ -225,7 +227,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   ok(await E(()=>__qw.RUN.potions[2].k==='bark'&&__qw.RUN.potions[2].q>=1),'tapping on the mark makes a good ironbark tonic: '+(await p.textContent('#msgT')));
   await p.click('#msgBtn');await scr('choice');
   ok((await p.textContent('#chT'))==='Nothing to brew with'&&await p.locator('#chCards .opt:disabled').count()===5,'with no ingredients left there is nothing to brew');
-  await p.click('#chSkip');await scr('map');
+  await skip();await scr('map');
   await E(()=>{__qw.RUN.year=1;__qw.RUN.potions=[{k:'heal',q:1},{k:'heal',q:1}]});
 
   await E(()=>__qw.ambush('imp'));
@@ -344,26 +346,32 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   ok(await E(()=>__qw.S.e.st!=='parry'),'Storm is too strong to parry');
   // combos: two spells one after the other
   await E(()=>{const S=__qw.S,e=S.e;e.def.par=0;__qw.RUN.book=['frost','storm','hex','parry'];S.shots=[];S.pend=[];for(const k in S.cds)S.cds[k]=0;e.hp=e.def.hp=200;e.st='idle';e.t=99;__qw.META.combos=[]});
+  // a combo is a reward: without it the two spells do the plain thing and nothing is "found" by doing
+  await shape('v');await p.waitForFunction(()=>__qw.S.e.st==='frozen',null,{timeout:3000});
+  const lk0=await E(()=>__qw.S.e.hp);await shape('zig');await p.waitForFunction(h=>__qw.S.e.hp<h,lk0,{timeout:3000});
+  const lk=await E(h=>({d:h-__qw.S.e.hp,st:__qw.S.e.st,c:__qw.META.combos.slice(),n:Object.keys(__qw.S.combos||{}).length}),lk0);
+  ok(lk.d===6&&lk.st==='frozen'&&lk.c.length===0&&lk.n===0,'a locked combo does nothing: Frost, then Storm is plain Storm damage, the ice holds, and nothing is unlocked by doing it '+JSON.stringify(lk));
+  await E(()=>{const S=__qw.S,e=S.e;for(const k in S.cds)S.cds[k]=0;e.st='idle';e.t=99;e.frozen=0;__qw.META.combos=['shatter','deep']});
   await shape('v');await p.waitForFunction(()=>__qw.S.e.st==='frozen',null,{timeout:3000});
   const sh0=await E(()=>__qw.S.e.hp);await shape('zig');await p.waitForFunction(h=>__qw.S.e.hp<h,sh0,{timeout:3000});
-  const sh=await E(h=>({d:h-__qw.S.e.hp,st:__qw.S.e.st,c:__qw.META.combos.slice()}),sh0);
-  ok(sh.d===12&&sh.st!=='frozen'&&sh.c.includes('shatter'),'Frost, then Storm: Shatter does double damage and breaks the ice, and is kept as found '+JSON.stringify(sh));
+  const sh=await E(h=>({d:h-__qw.S.e.hp,st:__qw.S.e.st,c:__qw.S.combos}),sh0);
+  ok(sh.d===12&&sh.st!=='frozen'&&sh.c.shatter===1,'Frost, then Storm with Shatter unlocked: double damage and the ice breaks '+JSON.stringify(sh));
   await E(()=>{const S=__qw.S,e=S.e;for(const k in S.cds)S.cds[k]=0;e.st='idle';e.t=99;e.frozen=0});
   await shape('spiral',{x:106,y:420,s:200},1);await p.waitForFunction(()=>__qw.S.e.slow>0,null,{timeout:3000});
   await E(()=>{__qw.S.cds.frost=0});await shape('v');await p.waitForFunction(()=>__qw.S.e.st==='frozen',null,{timeout:3000});
-  ok(await E(()=>__qw.S.e.frozen>3.5&&__qw.META.combos.includes('deep')),'Hex, then Frost: Deep freeze lasts 2 seconds longer');
+  ok(await E(()=>__qw.S.e.frozen>3.5&&__qw.S.combos.deep===1),'Hex, then Frost: Deep freeze lasts 2 seconds longer');
 
   // years
   await p.reload();await E(()=>__qw.setMeta({passed:1,known:['spark','parry','mend','gust'],book:['spark','parry']}));
   ok(await p.locator('.yr.on').getAttribute('data-y')==='2'&&await p.locator('.yr:disabled').count()===5&&(await p.textContent('#newBtn'))==='Start Year 2','passing Year 1 opens Year 2');
   await p.click('#newBtn');await scr('choice');
   ok((await p.textContent('#chT'))==='Pick 3 spells to bring','Year 2 has a spellbook of 3');
-  await p.click('#chSkip');await scr('msg');await p.click('#msgBtn');await scr('map');
+  await skip();await scr('msg');await p.click('#msgBtn');await scr('map');
   ok(await E(()=>__qw.RUN.year===2&&__qw.RUN.book.length===3&&__qw.RUN.rows[0][0].foe==='bram'&&__qw.RUN.rows[7][0].foe==='serpent'),'Year 2 runs from Bram to the Well Serpent');
   await E(()=>__qw.open('spell'));await scr('choice');
   const y2=await p.locator('#chCards b').allTextContents();
   ok(y2.includes('Frost')&&y2.includes('Ember')&&!y2.includes('Storm')&&!y2.includes('Hex'),'Year 2 spell class teaches Frost and Ember, nothing later: '+y2.join(', '));
-  await p.click('#chSkip');await scr('map');
+  await skip();await scr('map');
   ok(await E(()=>__qw.RUN.rows.flat().filter(n=>n.t==='chest').length===2&&[2,4].every(r=>__qw.RUN.rows[r].some(n=>n.t==='chest'))),'Year 2 has two chests on the map, one in each choice row');
   await E(()=>__qw.open('chest'));await scr('msg');
   ok((await p.textContent('#msgT'))==='You cannot open it','without Unlock the chest stays shut');
@@ -375,7 +383,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   for(let i=0;i<3;i++){await shape('phi',ubox);await p.waitForTimeout(150)}
   await scr('choice');
   ok((await p.textContent('#chT'))==='Swap one for Unlock?'&&await E(()=>__qw.META.known.includes('unlock')&&!__qw.RUN.book.includes('unlock')),'Unlock is learned for good and, with a full spellbook, asks for a place like any spell');
-  await p.click('#chSkip');await scr('map');
+  await skip();await scr('map');
   ok(await p.locator('#utilList .bx.off .duo').count()===1&&await p.locator('#utilList .bx.none').count()===0,'kept out, it shows greyed in the map spells box');
   await E(()=>__qw.open('chest'));await scr('msg');
   ok((await p.textContent('#msgT'))==='Unlock is not in your spellbook','a chest stays shut when Unlock is known but not in the spellbook');
@@ -404,7 +412,22 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   // a beaten rival leaves ingredients only: no chest (chests stand on the map)
   await E(()=>{__qw.META.known.push('unlock');__qw.open('duel','bram',true)});await scr('intro');await p.click('#inGo');await fight();await win();await scr('choice');
   ok(!(await p.textContent('#chP')).includes('chest')&&(await p.textContent('#chSkip'))==='Take all','a beaten rival drops no chest: the reward says Take all');
-  await p.click('#chSkip');await scr('map');
+  // the reward pick (2026-12-08): after the loot, three cards, take one, free; a combo is kept for good and shows in the spellbook
+  await E(()=>{window._bk=__qw.RUN.book.slice();window._mh=[__qw.RUN.maxHp,__qw.RUN.hp];__qw.RUN.book=['spark','parry','frost','storm'];__qw.RUN.boons=[];__qw.META.combos=[]});const kp0=await E(()=>__qw.META.kp);
+  await p.click('#chSkip');
+  const pk=await E(()=>({t:document.getElementById('chT').textContent,n:document.querySelectorAll('#chCards .opt').length,c:[...document.querySelectorAll('#chCards [data-kind=combo] b')].map(b=>b.textContent),b:document.querySelectorAll('#chCards [data-kind=boon]').length,cost:document.querySelectorAll('#chCards .kpcost').length,skip:document.getElementById('chSkip').textContent,dis:document.getElementById('chSkip').disabled}));
+  const mine=['Shatter','Counter','Recharge','Overload'];
+  ok(pk.t==='Pick one'&&pk.n===3&&pk.c.length===2&&pk.b===1&&pk.c.every(n=>mine.includes(n))&&pk.cost===0&&pk.skip==='Skip'&&pk.dis,'reward pick: after the loot, three cards: two combos for spells in the spellbook and a boost, no price; Skip waits a moment so a second tap cannot hit it '+JSON.stringify(pk));
+  await p.screenshot({path:path.join(__dirname,'shot-phone-pick.png')});
+  await p.click('#chCards [data-kind=combo]');await scr('map');
+  const pk2=await E(()=>({c:__qw.META.combos.slice(),saved:JSON.parse(localStorage.getItem('quickwand.meta')).combos,kp:__qw.META.kp}));
+  ok(pk2.c.length===1&&pk.c.map(n=>({Shatter:'shatter',Counter:'riposte',Recharge:'reload',Overload:'overload'})[n]).includes(pk2.c[0])&&pk2.saved.join()===pk2.c.join()&&pk2.kp===kp0,'reward pick: the combo taken is unlocked for good, and it costs no knowledge '+JSON.stringify(pk2));
+  await E(()=>{__qw.RUN.row=1;__qw.open('duel','bram',true)});await scr('intro');await p.click('#inGo');await fight();await win();await scr('choice');await p.click('#chSkip');
+  await p.waitForFunction(()=>document.getElementById('chT').textContent==='Pick one');await p.click('#chCards [data-kind=boon]');await scr('map');
+  ok(await E(()=>__qw.RUN.boons.length===1&&__qw.META.combos.length===1),'reward pick: a boost goes to this year\'s boosts');
+  await E(()=>{__qw.META.combos=Object.keys(__qw.COMBOS);__qw.RUN.boons=Object.keys({quick:1,spark:1,storm:1,frost:1,ember:1,shield:1,mend:1,brew:1,steady:1,heart:1});__qw.RUN.row=1;__qw.open('duel','bram',true)});await scr('intro');await p.click('#inGo');await fight();await win();await scr('choice');
+  await p.click('#chSkip');await scr('map');ok(true,'reward pick: with nothing left to offer there is no pick screen');
+  await E(()=>{__qw.META.combos=['shatter'];__qw.RUN.boons=[];__qw.RUN.book=window._bk;__qw.RUN.maxHp=window._mh[0];__qw.RUN.hp=Math.min(__qw.RUN.hp,window._mh[0])});
   await E(()=>{__qw.RUN.boons=['spark','brew'];__qw.RUN.row=7;__qw.open('boss','serpent')});await scr('intro');
   ok((await p.textContent('#inName'))==='The Well Serpent','the Year 2 boss is the Well Serpent');
   await p.screenshot({path:path.join(__dirname,'shot-phone-serpent.png')});
@@ -437,7 +460,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   ok(be.loot>=1&&be.chest===0&&be.skip==='Take all','the boss drops ingredients and no chest');
   ok((await p.textContent('#endT'))==='Year 2 passed'&&await E(()=>__qw.META.passed===2)&&(await p.textContent('#againBtn'))==='Start Year 3','beating the boss passes the year and opens Year 3');
   await p.click('#againBtn');await p.waitForFunction(()=>__qw.screen==='choice'||__qw.screen==='msg');
-  if(await E(()=>__qw.screen==='choice'))await p.click('#chSkip');
+  if(await E(()=>__qw.screen==='choice'))await skip();
   await scr('msg');await p.click('#msgBtn');await scr('map');
   ok(await E(()=>__qw.RUN.year===3&&__qw.RUN.slots===4&&__qw.RUN.rows[7][0].foe==='wolf'),'Year 3 has a spellbook of 4 and ends with the Moon Wolf');
   await E(()=>__qw.open('duel','troll'));await scr('intro');await p.click('#inGo');await fight();
@@ -454,20 +477,20 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
 
   // years 4 to 7
   await p.reload();await E(()=>__qw.setMeta({passed:3,known:['spark','parry','mend','gust','frost','ember','storm','unlock'],book:['spark','parry','frost','storm']}));
-  await p.click('#newBtn');await scr('choice');await p.click('#chSkip');await scr('msg');
+  await p.click('#newBtn');await scr('choice');await skip();await scr('msg');
   ok((await p.textContent('#msgT')).includes('Ember Cup'),'Year 4 is the Ember Cup');
   await p.click('#msgBtn');await scr('map');
   ok(await E(()=>__qw.RUN.rows[0][0].foe==='kaja'&&__qw.RUN.rows[7][0].foe==='odilex'),'Year 4 runs from Kaja to Odile in the final');
   await E(()=>__qw.open('spell'));await scr('choice');
   const y4=await p.locator('#chCards b').allTextContents();
   ok(y4.includes('Hex')&&!y4.includes('Mirror'),'Year 4 spell class teaches Hex: '+y4.join(', '));
-  await p.click('#chSkip');await scr('map');
+  await skip();await scr('map');
 
   await E(()=>__qw.setMeta({passed:4,known:['spark','parry','mend','gust','frost','ember','storm','hex','unlock'],book:['spark','parry','frost','storm']}));
-  await p.click('#newBtn');await scr('choice');await p.click('#chSkip');await scr('msg');await p.click('#msgBtn');await scr('map');
+  await p.click('#newBtn');await scr('choice');await skip();await scr('msg');await p.click('#msgBtn');await scr('map');
   await E(()=>__qw.open('spell'));await scr('choice');
   ok((await p.locator('#chCards b').allTextContents()).includes('Mirror'),'Year 5 spell class teaches Mirror');
-  await p.click('#chSkip');await scr('map');
+  await skip();await scr('map');
   await E(()=>{__qw.RUN.row=7;__qw.open('boss','ghost')});await scr('intro');
   ok((await p.textContent('#inName'))==='The Grey Duelist','the Year 5 boss is the Grey Duelist');
   await p.click('#inGo');await fight();
@@ -481,7 +504,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   await winBoss();await bossEnd();
   ok((await p.textContent('#againBtn'))==='Start Year 6','passing Year 5 opens Year 6');
 
-  await p.click('#againBtn');await scr('choice');await p.click('#chSkip');await scr('msg');await p.click('#msgBtn');await scr('map');
+  await p.click('#againBtn');await scr('choice');await skip();await scr('msg');await p.click('#msgBtn');await scr('map');
   ok(await E(()=>__qw.RUN.year===6&&__qw.RUN.rows[7][0].foe==='drake'),'Year 6 ends with the Cinder Drake');
   await E(()=>__qw.open('spell'));await scr('choice');
   {const t=await p.locator('#chCards b').allTextContents();ok(t.includes('Muddle')&&t.includes('Guardian'),'Year 6 spell class teaches Muddle and Guardian: '+t.join(', '))}
@@ -503,7 +526,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   ok(true,'fire breath is a stream of shots');
   await E(()=>{__qw.S.shots=[];__qw.S.pend=[]});await winBoss();await bossEnd();
 
-  await p.click('#againBtn');await scr('choice');await p.click('#chSkip');await scr('msg');
+  await p.click('#againBtn');await scr('choice');await skip();await scr('msg');
   ok((await p.textContent('#msgT'))==='Seventh year','Year 7 opens after the drake');
   await p.click('#msgBtn');await scr('map');
   await p.screenshot({path:path.join(__dirname,'shot-phone-map7.png')});
@@ -589,7 +612,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   await m.click('#bookBtn');ok(await m.evaluate(()=>document.getElementById('tome').classList.contains('open')),'book: the cover swings open');
   await m.waitForTimeout(1300);
   const bk=await m.evaluate(()=>({book:document.querySelectorAll('#bookBody .matgrid')[0].querySelectorAll('.mat').length,known:document.querySelectorAll('#bookBody .mat[data-k^="s:"]').length,locked:document.querySelectorAll('#bookBody .mat[data-k^="x:"]').length,rcp:document.querySelectorAll('#bookBody .rcp:not([data-k^="c:"])').length,combos:document.querySelectorAll('#bookBody .rcp[data-k^="c:"]').length,other:document.querySelectorAll('#bookBody .mat[data-k^="m:"],#bookBody .mat[data-k^="p:"]').length}));
-  ok(bk.book>=2&&bk.rcp===0&&bk.combos===6&&bk.other===0&&bk.locked>0,'book: only spells: your spellbook in little boxes, every spell (unknown ones locked); no potions, recipes or ingredients '+JSON.stringify(bk));
+  ok(bk.book>=2&&bk.rcp===0&&bk.combos===15&&bk.other===0&&bk.locked>0,'book: only spells: your spellbook in little boxes, every spell (unknown ones locked); no potions, recipes or ingredients '+JSON.stringify(bk));
   await m.waitForTimeout(1500);
   ok(await m.evaluate(()=>{const d=document.getElementById('tomeInk').getContext('2d').getImageData(0,0,192,192).data,L=[0,0];for(let y=0;y<192;y++)for(let x=0;x<192;x++)if(d[(y*192+x)*4+3])L[x<104?0:1]++;return L[0]>5&&L[1]>5}),'book: the spells of your spellbook are written on both pages');
   await m.click('#bookClose');ok(await m.evaluate(()=>document.getElementById('tome').classList.contains('close')),'book: closing swings the cover shut');
@@ -609,7 +632,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   const r1=await m.evaluate(()=>({s:__qw.screen,y:__qw.RUN&&__qw.RUN.year,row:__qw.RUN&&__qw.RUN.row,known:__qw.META.known.length}));
   ok(r1.s!=='pause'&&r1.y===r0.y&&r1.row===0&&r1.known===r0.known,'menu: the second tap starts the year again from step 1 and keeps the spells '+JSON.stringify([r0,r1]));
   ok(await m.evaluate(s0=>{const st=JSON.parse(s0),M=__qw.META;return !!st&&JSON.stringify(M.mats)===JSON.stringify(st.mats)&&JSON.stringify(M.known)===JSON.stringify(st.known)&&!(M.combos||[]).includes('shatter')&&!/"water":9/.test(localStorage.getItem('quickwand.meta'))},st0),'menu: restarting puts spells, spellbook, ingredients and combos back to how the year began');
-  for(let k=0;k<3&&await m.evaluate(()=>__qw.screen!=='map');k++){const sc=await m.evaluate(()=>__qw.screen);await m.click(sc==='choice'?'#chSkip':'#msgBtn').catch(()=>{});await m.waitForTimeout(900)}
+  for(let k=0;k<5&&await m.evaluate(()=>__qw.screen!=='map');k++){const sc=await m.evaluate(()=>__qw.screen);await m.click(sc==='choice'?'#chSkip':'#msgBtn').catch(()=>{});await m.waitForTimeout(900)}
   if(await m.evaluate(()=>__qw.screen==='map')){await m.click('#mapMenuBtn');await m.waitForTimeout(900);await m.click('#quitBtn');await m.waitForTimeout(900);
     ok(await m.evaluate(()=>__qw.screen==='title'&&!document.getElementById('contBtn').hidden),'menu: Title goes to the title and the run can be continued')}
   // on the map, You walk to the room you pick before going in
@@ -761,6 +784,46 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
     S.p.sleep=0;S.p.burn=2;S.p.burnT=9;shot({k:'soak',dmg:2,soak:6});run(8);r.meOut=S.p.burn===0&&S.p.soak>5;return r});
   ok(wc.conduct&&wc.steam&&wc.noSteam&&wc.ice&&wc.crest,'status combos: Storm on a soaked rival paralyses 1.5 s longer, Frost freezes it 1.5 s longer; Soak on a burning rival only puts the fire out (no extra damage); a rival\'s hall emblem is by its name '+JSON.stringify(wc));
   ok(wc.weak&&wc.meConduct&&wc.meOut,'water: fire creatures take double from Soak; soaked, you are paralysed longer by Storm, and a rival\'s Soak puts out your fire');
+  // The nine combos of 2026-12-08 ("can we add all combos"), in the test lab, which has every combo; then the same spells with nothing unlocked
+  const nc=await L.evaluate(()=>{const Q=__qw.sim,r={},run=(n,f)=>{for(let i=0;i<n&&!(f&&f());i++)Q.update(1/60)};
+    const start=book=>{const o=Q.load();o.foe='odile';o.year=6;o.book=book;o.endless=true;o.still=false;Q.set(o);Q.duel();const S=__qw.S;S.phase='fight';S.e.def.par=0;S.e.def.dodge=0;S.e.hp=S.e.def.hp=200;S.e.st='idle';S.e.t=99;S.combos={};return S};
+    const B=['frost','ember','storm','blast','smoke','lift','gust','viper','bind','morph','parry'];let S,e;
+    const hit=(id,pre)=>{S=start(B);e=S.e;if(pre)pre();Q.cast(id);run(200,()=>e.hp<200);return 200-e.hp};
+    // Melt: fire on a frozen rival; then Storm conducts (the three-spell chain)
+    hit('ember',()=>{e.st='frozen';e.frozen=5});r.melt=e.st!=='frozen'&&e.soak>7&&!(e.burn>0)&&S.combos.melt===1;
+    S.cds.storm=0;Q.cast('storm');run(200,()=>e.st==='stagger');r.chain=e.st==='stagger'&&e.t>2.3&&S.combos.conduct===1;
+    hit('blast',()=>{e.st='frozen';e.frozen=5});r.meltB=e.st!=='frozen'&&e.soak>7&&S.combos.melt===1;
+    // the rule: Ember will not catch on a soaked rival, it dries them
+    hit('ember',()=>{e.soak=8});r.dry=e.soak===0&&!(e.burn>0)&&!S.combos.melt;
+    const em=hit('ember');r.burns=e.burn>0;
+    r.flash=hit('ember',()=>{e.smoke=6})===em+3&&e.smoke===0&&S.combos.flash===1;
+    hit('ember',()=>{e.poison=2;e.poisonT=9});r.fumes=e.poison===5&&e.burn>0&&S.combos.fumes===1;
+    const bl=hit('blast');r.slam=hit('blast',()=>{e.lift=2.5})===bl+3&&e.lift===0&&S.combos.slam===1;
+    S=start(B);e=S.e;e.lift=2.5;const sp=Object.keys(e.def.p1).find(k=>__qw.FOES&&__qw.FOES[k])||null;e.st='wind';e.spell=sp;e.t=2;e.windMax=2;Q.cast('gust');r.gale=e.st==='stagger'&&e.t===1&&e.lift===0&&e.spell===null&&S.combos.gale===1;
+    // Snake pit: a bound rival's Spark never goes for the snake
+    const swats=bound=>{S=start(B);e=S.e;Q.cast('viper');if(bound)Q.cast('bind');let n=0;for(let i=0;i<40;i++){S.shots=S.shots.filter(x=>x.own!=='foe');__qw.launchFoe('spark');if(S.shots.some(x=>x.own==='foe'&&x.petT))n++}return n};
+    r.swat0=swats(0);r.swat1=swats(1);r.pit=S.combos.snakepit===1;
+    // Swallow: the bite on a toad
+    const bite=toad=>{S=start(B);e=S.e;Q.cast('viper');const q=S.pets[0];q.t=q.travel-0.02;if(toad)e.morph=2;run(6,()=>e.hp<200);return 200-e.hp};
+    r.bite=bite(0);r.swallow=bite(1)===r.bite+3&&S.combos.swallow===1;
+    // Overload: the finisher on a paralysed rival
+    const fin=para=>{S=start(B);e=S.e;if(para){e.st='stagger';e.shock=1;e.t=1}__qw.startFin('me');run(200,()=>!S.fin);return e.t};
+    r.fin0=fin(0);r.fin1=fin(1);r.over=r.fin1-r.fin0>1.9&&r.fin1-r.fin0<2.1&&S.combos.overload===1;
+    // Recharge: a perfect parry gives 1.5 s back to every loading spell
+    const pp=()=>{S.shots.push({own:'foe',k:'fire',t:0.95,travel:1,dmg:4,col:'#f80',core:'#fff',dx:0,big:1,curse:0,heavy:false});S.p.shieldAt=S.clock;S.cds.frost=5;S.cds.ember=1;run(10)};
+    S=start(B);e=S.e;e.st='frozen';e.frozen=9;pp();r.reload=S.cds.frost>3.2&&S.cds.frost<3.5&&S.cds.ember===0&&S.combos.reload===1&&S.clock<S.p.riposte;
+    // nothing unlocked (a real run, not the lab): the plain thing
+    const lab=__qw.RUN.lab,mc=__qw.META.combos;S=start(B);e=S.e;__qw.RUN.lab=null;__qw.META.combos=[];
+    e.st='frozen';e.frozen=5;Q.cast('ember');run(200,()=>e.hp<200);r.noMelt=e.st==='frozen'&&e.burn>0&&!(e.soak>0);
+    e.frozen=9;pp();r.noReload=S.cds.frost>4.7&&!(S.p.riposte>S.clock)&&!Object.keys(S.combos).length;S.cds.spark=0;
+    __qw.META.combos=['riposte'];pp();r.counter=S.clock<S.p.riposte&&S.cds.frost>4.7;
+    __qw.RUN.lab=lab;__qw.META.combos=mc;return r});
+  ok(nc.melt&&nc.chain&&nc.meltB,'Melt: Ember or Blast on a frozen rival ends the freeze and soaks them with no burn, and Storm then conducts '+JSON.stringify(nc));
+  ok(nc.dry&&nc.burns,'the rule: Ember will not catch on a soaked rival, it dries them');
+  ok(nc.flash&&nc.fumes&&nc.slam&&nc.gale,'Flash fire (+3 in smoke, smoke used up), Fumes (+3 poison), Slam (+3 on a lifted rival, Lift ends), Gale (stunned 1 s, charged spell lost)');
+  ok(nc.swat0>5&&nc.swat1===0&&nc.pit&&nc.swallow&&nc.bite>0,'Snake pit: a bound rival never strikes the viper down; Swallow: the bite on a toad does 3 more');
+  ok(nc.over&&nc.reload,'Overload: the finisher on a paralysed rival disarms 2 s longer; Recharge: a perfect parry gives 1.5 s back to loading spells');
+  ok(nc.noMelt&&nc.noReload&&nc.counter,'in a run nothing works until it is unlocked: Ember on ice just burns, a perfect parry opens no Counter and gives nothing back; with Counter unlocked it opens');
   // rivals cast the new spells too (2026-12-08): only from the year that teaches them, and each does what it says to you
   const rv=await L.evaluate(()=>{const Q=__qw.sim,r={},moves=(foe,y)=>{const o=Q.load();o.foe=foe;o.year=y;o.book=['spark','parry','undo','frost'];o.endless=true;o.still=false;Q.set(o);Q.duel();const d=__qw.S.e.def;return [...new Set([...Object.keys(d.p1),...Object.keys(d.p2)])]};
     r.odile3=moves('odile',3);r.odile6=moves('odile',6);r.wren7=moves('wren',7);r.sorrel2=moves('sorrel',2);r.pip1=moves('pip',1);
