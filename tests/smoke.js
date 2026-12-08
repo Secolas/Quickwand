@@ -85,7 +85,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   const fxs=await E(()=>__qw.fx());
   {const f=fxs,own=['blast','morph','disarm'].map(k=>f.fly[k]);ok(own.join()==='blast_fly,morph_fly,disarm_fly'&&!own.includes(f.fly.ember)&&!f.fly.hollow&&f.hit.disarm==='disarm_hit'&&f.hit.dread==='dread_hit'&&f.hit.hollow==='hollow_hit'&&f.hit.spark!=='block'&&f.stroke.dread==='dreadS'&&f.stroke.hollow==='hollowS',
     'his review of 2026-12-08: Blast, Morph and Disarm fly as their own effects (not Ember\'s fireball), the curses and Disarm hit with their own, Parry blocks with its own, Hollow flies as drawn lines, and the curses show a stroke nobody else can draw '+JSON.stringify({fly:own,hit:[f.hit.disarm,f.hit.dread,f.hit.hollow],st:[f.stroke.dread,f.stroke.hollow]}))}
-  ok(fxs.ready&&fxs.names.length===42&&fxs.missing.length===0,'the animated effects are loaded: every flying attack and every hit has one '+JSON.stringify(fxs.missing));
+  ok(fxs.ready&&fxs.names.length===44&&fxs.missing.length===0,'the animated effects are loaded: every flying attack and every hit has one '+JSON.stringify(fxs.missing));
   ok(px.bg==='class'&&px.arena.startsWith('class|')&&px.places==='class,cellar,cellar,cellar,class','students duel in the classroom; the troll, an ambush and the boss in the Year 1 cellar '+px.places);
   await p.waitForTimeout(100);const mw=await E(()=>__qw.myWand());
   ok(mw.hudTop>300&&mw.ty<mw.hudTop-60&&mw.tx>206&&mw.tx<412&&mw.by>mw.hudTop,'your own wand shows above the spell buttons, on the right');

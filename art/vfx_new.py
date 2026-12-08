@@ -31,6 +31,9 @@ J={
  'dread_hit':'A dark curse strike: a sickly bright green flash bursts from the centre, jagged black smoke tendrils claw outward with thin green cracks of light, then the black smoke curls away and fades. No skull, no face, no letters.'+ONCE,
  'hollow_hit':'A life draining hit: thin dark grey and crimson threads are pulled out of the centre and stretch upward, tearing loose small glowing red drops of life that rise up and fade. No purple, no spiral, no letters.'+ONCE,   # the first take (raw/fx_old/hollow_hit1) began as a purple spiral like Hex's hit
  'unlock':'An unlocking spell: a burst of bright golden five pointed stars and white twinkles bursts outward from the centre, spinning as they fly, then fade away.'+ONCE,
+ # his notes that evening: the parry arc and the Bulwark bar were plain lines drawn in code ("replace to pixel shield and need be fast", "the wall effect look confusing")
+ 'parry_up':'A magic parry shield seen from the front: one wide low arch of pale sky blue and silver light spanning the whole width of the canvas, like a flat rainbow or the top rim of a dome, open at the bottom and empty inside, with a bright white top edge. It is already fully formed in the very first frame, flashes bright white once, shimmers with a few small sparkles along the arch, then fades away. Only the arch band, nothing inside it, no hexagons, no letters.'+ONCE,
+ 'wall':'A magic barrier wall seen from the front: a low wide wall built of big glowing cream and pale gold stone blocks of light, three rows of bricks spanning the whole width of the canvas and sitting on the bottom edge, bright white mortar lines glowing between the bricks, a soft shimmer travelling along the top row. The wall stays in place the whole time. Only the brick wall, no letters, no symbols.'+LOOP,
 }
 def one(k):
     if os.path.exists('%s.resp.json'%k):return
