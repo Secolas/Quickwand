@@ -422,8 +422,15 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   await p.click('#chCards [data-kind=combo]');await scr('map');
   const pk2=await E(()=>({c:__qw.META.combos.slice(),saved:JSON.parse(localStorage.getItem('quickwand.meta')).combos,kp:__qw.META.kp}));
   ok(pk2.c.length===1&&pk.c.map(n=>({Shatter:'shatter',Counter:'riposte',Recharge:'reload',Overload:'overload'})[n]).includes(pk2.c[0])&&pk2.saved.join()===pk2.c.join()&&pk2.kp===kp0,'reward pick: the combo taken is unlocked for good, and it costs no knowledge '+JSON.stringify(pk2));
-  await E(()=>{__qw.RUN.row=1;__qw.open('duel','bram',true)});await scr('intro');await p.click('#inGo');await fight();await win();await scr('choice');await p.click('#chSkip');
-  await p.waitForFunction(()=>document.getElementById('chT').textContent==='Pick one');await p.click('#chCards [data-kind=boon]');await scr('map');
+  await E(()=>{__qw.RUN.row=1;__qw.open('duel','bram',true)});await scr('intro');await p.click('#inGo');await fight();await win();await scr('choice');await E(()=>{window._kp=__qw.META.kp;__qw.META.kp=3});await p.click('#chSkip');
+  await p.waitForFunction(()=>document.getElementById('chT').textContent==='Pick one');
+  // reroll (2026-12-08): new cards for knowledge, 1 then 2 then 3 on the same pick
+  const names=()=>E(()=>[...document.querySelectorAll('#chCards .opt b')].map(b=>b.textContent)),alt=()=>E(()=>{const a=document.getElementById('chAlt');return {hid:a.hidden,dis:a.disabled,t:a.textContent,n:a.querySelectorAll('.kpcost .px').length,kp:__qw.META.kp,k:document.getElementById('chK').textContent}});
+  const rA=await names(),a0=await alt();await p.click('#chAlt');const rB=await names(),a1=await alt();await p.click('#chAlt');await p.waitForTimeout(600);const rC=await names(),a2=await alt();
+  ok(!a0.hid&&a0.t==='Reroll'&&a0.n===1&&a0.k.includes('3 knowledge')&&a1.kp===2&&a1.n===2&&a1.k.includes('2 knowledge')&&rB.length===3&&!rB.some(x=>rA.includes(x)),'reroll: 1 knowledge gives three other cards, and the next one costs 2 '+JSON.stringify([rA,rB,a0,a1]));
+  ok(a2.kp===0&&a2.n===3&&a2.dis&&!rC.some(x=>rA.includes(x)||rB.includes(x)),'reroll: the third costs 3, and without the knowledge the button is off '+JSON.stringify([rC,a2]));
+  await p.screenshot({path:path.join(__dirname,'shot-phone-reroll.png')});
+  await E(()=>{__qw.META.kp=window._kp});await p.click('#chCards [data-kind=boon]');await scr('map');
   ok(await E(()=>__qw.RUN.boons.length===1&&__qw.META.combos.length===1),'reward pick: a boost goes to this year\'s boosts');
   await E(()=>{__qw.META.combos=Object.keys(__qw.COMBOS);__qw.RUN.boons=Object.keys({quick:1,spark:1,storm:1,frost:1,ember:1,shield:1,mend:1,brew:1,steady:1,heart:1});__qw.RUN.row=1;__qw.open('duel','bram',true)});await scr('intro');await p.click('#inGo');await fight();await win();await scr('choice');
   await p.click('#chSkip');await scr('map');ok(true,'reward pick: with nothing left to offer there is no pick screen');

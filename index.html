@@ -130,7 +130,7 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
 .chips span{display:inline-flex;align-items:center;gap:4px}
 .opt b{display:block;font-size:16px}
 .opt span{display:block;font-size:var(--info);line-height:var(--info-lh);color:var(--ink2)}
-.opt i{display:block;font-style:normal;font-size:12px;color:var(--ink3);margin-top:2px}.kpcost{display:flex;gap:2px;margin-bottom:2px}.kpcost .px{--s:20px}
+.opt i{display:block;font-style:normal;font-size:12px;color:var(--ink3);margin-top:2px}.kpcost{display:flex;gap:2px;margin-bottom:2px}#chAlt{display:flex;align-items:center;justify-content:center;gap:8px}#chAlt[hidden]{display:none}#chAlt .kpcost{margin:0}#chAlt:disabled{opacity:.45}.kpcost .px{--s:20px}
 .opt.sel i{color:var(--ink)}
 @media(min-width:640px){.cards.c3{grid-template-columns:repeat(3,minmax(0,1fr))}.cards.c2{grid-template-columns:repeat(2,minmax(0,1fr))}.cards.c4{grid-template-columns:repeat(4,minmax(0,1fr))}.cards.c5{grid-template-columns:repeat(5,minmax(0,1fr))}.cards.c3 .opt,.cards.c4 .opt,.cards.c5 .opt{flex-direction:column;align-items:flex-start;padding:14px}}
 .logo{font:400 60px/1 'Jacquard 12',Georgia,serif;color:var(--ink)}
@@ -616,6 +616,7 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
       <div id="chTop" hidden></div>
       <div class="cards" id="chCards"></div>
       <p id="chInfo" hidden></p>
+      <button class="ghost" id="chAlt" hidden></button>
       <button class="ghost" id="chSkip" hidden></button>
     </div>
   </section>
@@ -1330,6 +1331,7 @@ function choice(o){
     b.querySelector('b').textContent=c.name;b.querySelector('span').textContent=c.desc;b.querySelector('i').textContent=c.note||'';if(c.cost)b.querySelector('i').insertAdjacentHTML('afterbegin','<span class="kpcost" aria-label="'+c.cost+' knowledge">'+pic('n_spell').repeat(c.cost)+'</span>');
     if(c.sel!=null){b.classList.toggle('sel',c.sel);b.setAttribute('aria-pressed',c.sel)}b.disabled=!!c.off;b.onclick=c.on;box.appendChild(b)});
   const sk=$('chSkip');sk.hidden=!o.skip;if(o.skip){sk.className=o.skip.big?'big':'ghost';sk.textContent=o.skip.label;sk.onclick=o.skip.on}
+  const al=$('chAlt');al.hidden=!o.alt;if(o.alt){al.innerHTML='';al.append(o.alt.label);if(o.alt.cost)al.insertAdjacentHTML('beforeend','<span class="kpcost" aria-label="'+o.alt.cost+' knowledge">'+pic('n_spell').repeat(o.alt.cost)+'</span>');al.onclick=o.alt.on;al.disabled=true;const off=!!o.alt.off;setTimeout(()=>{al.disabled=off},o.alt.wait||0)}
   sk.disabled=!!(o.skip&&o.skip.wait);if(sk.disabled)setTimeout(()=>{sk.disabled=false},o.skip.wait);   // a second tap meant for the screen before must not land on this button
   show('choice');
 }
@@ -2466,15 +2468,19 @@ function combo(k){const C=COMBOS[k],f=foePos(),cx=f.x+f.w/2;
   float(C.name+'!',cx,f.y-62,C.col,30);sparkle(cx,f.y+f.h*0.45,C.col,14);sfx.perfect();buzz(40);S.combos=S.combos||{};S.combos[k]=(S.combos[k]||0)+1}
 // The pick after a won duel (his ask, 2026-12-08): three cards, take one, free (winning is the price; knowledge stays for Spell class and recipes).
 // Up to two are combos you do not have for spells in this year's spellbook, the rest are boosts (BOONS, this year only). Nothing to offer: no screen.
-function winPick(then,perm){   // perm: the year is over (after its boss), so only things kept for good
-  const shuf=a=>a.map(k=>[rnd(),k]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+function winPick(then,perm,n,seen){   // perm: the year is over (after its boss), so only things kept for good; n, seen: rerolls so far and what they showed
+  n=n||0;seen=seen||[];const shuf=a=>a.map(k=>[rnd(),k]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]),fresh=a=>a.filter(k=>!seen.includes(k)),old=a=>a.filter(k=>seen.includes(k));
   const cs=shuf(Object.keys(COMBOS).filter(k=>!(META.combos||[]).includes(k)&&comboReady(k))),bs=perm?[]:shuf(Object.keys(BOONS).filter(k=>!has(k)&&(!BOONS[k].need||RUN.book.includes(BOONS[k].need))));
-  const pc=cs.slice(0,bs.length?2:3),pb=bs.slice(0,3-pc.length),cards=[];
+  const c1=fresh(cs),b1=fresh(bs.map(k=>'b:'+k)).map(k=>k.slice(2));let pc=c1.slice(0,b1.length?2:3),pb=b1.slice(0,3-pc.length);
+  if(pc.length+pb.length<3){pc=pc.concat(old(cs).slice(0,3-pc.length-pb.length));pb=pb.concat(old(bs.map(k=>'b:'+k)).map(k=>k.slice(2)).slice(0,3-pc.length-pb.length))}   // not enough new ones: fill with ones already shown
+  const cards=[],shown=seen.concat(pc,pb.map(k=>'b:'+k)),more=cs.length+bs.length-new Set(shown).size,cost=n+1,kp=kpHave();
   for(const k of pc){const C=COMBOS[k];cards.push({svg:comboPic(k),name:C.name,desc:C.desc,note:'A combo · kept for good',kind:'combo',rar:1,on:()=>{META.combos=META.combos||[];META.combos.push(k);saveMeta();save();then()}})}
   for(const k of pb){const b=BOONS[k];cards.push({svg:pic('b_'+k),name:b.name,desc:b.desc,note:b.need?'Boosts '+SPELLS[b.need].name+' · this year':b.icon==='potion'?'Boosts potions · this year':'This year',kind:'boon',rar:0,
     on:()=>{RUN.boons.push(k);if(k==='heart'){RUN.maxHp+=6;RUN.hp=Math.min(RUN.maxHp,RUN.hp+6)}save();then()}})}
   if(!cards.length){then();return}
-  choice({kicker:'Your reward',title:'Pick one',text:perm?'A combo is yours for good and shows in your spellbook.':'A combo is yours for good and shows in your spellbook. A boost lasts until the end of this year.',cols:cards.length,cards,skip:{label:'Skip',on:then,wait:700}});
+  // Reroll (his idea, 2026-12-08: "maybe reroll cost knowledge point?"): the pick is free, new cards cost knowledge: 1, then 2, then 3 on the same pick
+  choice({kicker:'Your reward · '+kp+' knowledge',title:'Pick one',text:perm?'A combo is yours for good and shows in your spellbook.':'A combo is yours for good and shows in your spellbook. A boost lasts until the end of this year.',cols:cards.length,cards,
+    alt:more>0?{label:'Reroll',cost,off:kp<cost,wait:400,on:()=>{if(kpHave()<cost)return;META.kp=kpHave()-cost;saveMeta();winPick(then,perm,n+1,shown)}}:null,skip:{label:'Skip',on:then,wait:700}});
 }
 const comboPic=k=>{const C=COMBOS[k];return '<em class="cmb">'+duo(C.a)+(C.b?duo(C.b):'')+'</em>'};   // an em, not a span: choice() writes the card's text into its first span
 function castPlayer(id){
