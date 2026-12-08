@@ -112,7 +112,11 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
 .tips{margin:0;padding-left:18px;color:var(--ink2);font-size:14px;display:flex;flex-direction:column;gap:5px}
 .cards{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
 .opt:disabled{opacity:.45;cursor:default}
+#end.lost #endT{color:#9a3f33}#end.lost #endK{color:#9a3f33;letter-spacing:.12em;text-transform:uppercase}
 .opt[data-kind=loot]{pointer-events:none}
+.opt[data-rar] i::before{content:'Common';color:var(--ink3)}.opt[data-rar] i:not(:empty)::before{content:'Common · '}
+.opt[data-rar="1"]{box-shadow:inset 0 0 0 2px #9c9cb0}.opt[data-rar="1"] i::before{content:'Rare';color:#6e6e86}.opt[data-rar="1"] i:not(:empty)::before{content:'Rare · '}
+.opt[data-rar="2"]{box-shadow:inset 0 0 0 2px #c9952e}.opt[data-rar="2"] i::before{content:'Epic';color:#a07320}.opt[data-rar="2"] i:not(:empty)::before{content:'Epic · '}
 .opt{display:flex;gap:12px;align-items:center;text-align:left;padding:10px;color:var(--ink);background:var(--paper2);border:2px solid transparent;border-image:var(--box) 2;background-clip:padding-box}
 .opt:hover,.opt.sel{border-image:var(--box-blk) 2;box-shadow:inset 0 0 0 2px var(--blk)}
 .opt svg{width:36px;height:36px;flex:none;color:var(--ink)}
@@ -281,11 +285,12 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
 #iscene{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;opacity:0;transition:opacity .6s,filter .4s}
 #boot.scene #iscene{opacity:1}#boot.book #iscene{filter:brightness(.4)}
 #isay{position:absolute;overflow:visible;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);width:min(calc(100% - 20px),560px);transform:translateX(-50%) translateY(20px);padding:6px 8px;display:flex;flex-direction:column;gap:8px;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s}
+#isayPic{position:absolute;right:10px;top:8px;width:80px;height:80px;image-rendering:pixelated}#isay.pic .who,#isay.pic #isayT{margin-right:90px}
 #boot.talk #isay{opacity:1;transform:translateX(-50%);pointer-events:auto}
 #isay .who{font:400 24px/1 'Jacquard 12',serif;color:var(--ink)}
 #isay p{margin:0;min-height:62px;font-size:16px;line-height:1.35;color:var(--ink)}
 #isayGo{align-self:flex-end;min-width:140px;height:44px;padding:0 16px;font-weight:700;font-size:16px;border:2px solid transparent;background-clip:padding-box}
-#ihalls{gap:6px}#ihalls .opt{padding:6px 4px}
+#ihalls{gap:6px}#ihalls .opt{padding:8px 12px;gap:14px;justify-content:flex-start;text-align:left}#ihalls .opt .crest{margin:0}#ihalls .opt>div{flex:1;min-width:0}
 #imap{position:absolute;left:50%;top:max(4%,env(safe-area-inset-top,0px));transform:translateX(-50%);opacity:0;pointer-events:none;filter:drop-shadow(0 6px 0 rgba(0,0,0,.35))}
 #imap.on{opacity:1}#imap .fold3{top:0;height:100%}#boot:has(#imap.on) #iscene{filter:brightness(.55)}
 #igift{position:absolute;left:50%;top:12%;display:flex;align-items:flex-end;justify-content:center;gap:4px;transform:translateX(-50%) scale(.3);opacity:0;pointer-events:none;filter:drop-shadow(0 6px 0 rgba(0,0,0,.35))}
@@ -452,7 +457,7 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
 <div id="boot" role="dialog" aria-label="Quickwand" hidden>
 <div id="iload"><img src="art/logo.png" alt=""><div class="iname">Quickwand</div><div class="ibar"><i id="ibarI"></i></div><span id="iloadT">Loading…</span></div>
 <canvas id="iscene" aria-hidden="true"></canvas><div id="imap" aria-label="The school map"></div><div id="igift" aria-hidden="true"></div><canvas id="iemb" width="64" height="64" aria-hidden="true"></canvas><canvas id="ipbook" width="288" height="288" aria-hidden="true"></canvas><canvas id="ipad" aria-label="Draw the spell here"></canvas>
-<div id="isay" class="bagcard" aria-live="polite"><div id="iembRow" aria-hidden="true"><i data-h="lantern"></i><i data-h="tide"></i><i data-h="thorn"></i></div><b class="who">Headmistress Wren</b><p id="isayT"></p><div id="ihalls" class="cards c3" hidden></div><button class="big" id="isayGo">Next</button></div>
+<div id="isay" class="bagcard" aria-live="polite"><img id="isayPic" alt="" hidden><div id="iembRow" aria-hidden="true"><i data-h="lantern"></i><i data-h="tide"></i><i data-h="thorn"></i></div><b class="who">Headmistress Wren</b><p id="isayT"></p><div id="ihalls" class="cards c3" hidden></div><button class="big" id="isayGo">Next</button></div>
 <canvas id="ipage" aria-label="Write your name here"></canvas><canvas id="ibook" width="96" height="96"></canvas>
 <div id="ibtns"><button id="iClear">Clear</button><button id="iOk" disabled>OK</button></div><button id="iSkip">Skip</button></div>
 <div id="app">
@@ -622,6 +627,7 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
 
   <section class="scr dim" id="end" hidden>
     <div class="card">
+      <div class="small" id="endK" hidden>Game over</div>
       <h1 id="endT"></h1>
       <p id="endP"></p>
       <div class="stats">
@@ -779,10 +785,12 @@ const SPELLS={
 };
 // Knowledge points (his request, 2026-12-07): every spell but Spark and Parry, and every recipe but the healing potion, is
 // bought in class with knowledge, earned by winning duels and kept for good, even after a lost year.
-const KP_SPELL={mend:1,gust:1,disarm:3,unlock:2,frost:3,ember:3,storm:5,hex:6,mirror:7},KP_RECIPE={sleep:1,fire:3,quick:4,bark:5};
+// Recipes (2026-12-08, his plan) are found, not bought: teachers, bosses and chests drop them. A found recipe is studied once
+// in Potions class for KP_RECIPE knowledge, then brewed with ingredients only. Healing is known and studied from the start.
+const KP_SPELL={mend:1,gust:1,disarm:3,unlock:2,frost:3,ember:3,storm:5,hex:6,mirror:7},KP_RECIPE={sleep:1,fire:2,quick:3,bark:3};
 const kpOf=id=>KP_SPELL[id]||0,kpHave=()=>META.kp||0;
 const kindOf=id=>SPELLS[id].util?'map':SPELLS[id].fin?'fin':'duel';
-const recipeKnown=k=>!KP_RECIPE[k]||(META.recipes||[]).includes(k);
+const recipeKnown=k=>!KP_RECIPE[k]||(META.recipes||[]).includes(k),studied=k=>!KP_RECIPE[k]||(META.studied||[]).includes(k);
 const EL={fire:'fire',ice:'ice',storm:'lightning'};
 // type badges, like a monster game's: a pixel icon and the element on its own colour (his request, 2026-12-05)
 const PXI={
@@ -990,7 +998,7 @@ window.addEventListener('deviceorientation',e=>{if(e.beta==null)return;tilt.has=
 let RUN=null,S=null,LAB=null,screen='title';
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 let META=loadMeta(),selYear=1;
-function loadMeta(){try{const m=JSON.parse(localStorage.getItem('quickwand.meta'));if(m&&Array.isArray(m.known)&&m.passed>=0){if(!m.mats)m.mats=Object.assign({},START_MATS);m.book=duelOnly(m.book);if(!m.recipes)m.recipes=m.passed>0?Object.keys(KP_RECIPE).filter(k=>POTIONS[k].year<=m.passed+1):[];return m}}catch(e){}return {passed:0,known:START_KNOWN.slice(),book:START_KNOWN.slice(),mats:Object.assign({},START_MATS)}}
+function loadMeta(){try{const m=JSON.parse(localStorage.getItem('quickwand.meta'));if(m&&Array.isArray(m.known)&&m.passed>=0){if(!m.mats)m.mats=Object.assign({},START_MATS);m.book=duelOnly(m.book);if(!m.recipes)m.recipes=m.passed>0?Object.keys(KP_RECIPE).filter(k=>POTIONS[k].year<=m.passed+1):[];if(!m.studied)m.studied=m.recipes.slice();return m}}catch(e){}return {passed:0,known:START_KNOWN.slice(),book:START_KNOWN.slice(),mats:Object.assign({},START_MATS)}}
 function saveMeta(){try{localStorage.setItem('quickwand.meta',JSON.stringify(META))}catch(e){}}
 const openYear=()=>Math.min(BUILT,META.passed+1);
 const matN=k=>(META.mats&&META.mats[k])||0;
@@ -999,10 +1007,26 @@ const addMat=(m,n)=>{if(!META.mats)META.mats={};META.mats[m]=matN(m)+n};
 const canBrew=k=>taught(k)&&POTIONS[k].needs.every(m=>matN(m)>0);
 const matLine=o=>Object.keys(MATS).filter(m=>o[m]>0).map(m=>o[m]+' '+MATS[m]).join(', ');
 // What a beaten opponent leaves behind: their own ingredient and spring water. A boss leaves two of its own.
-function dropMats(foe,boss){
-  const own=DROPS[foe]||'sunleaf',got={water:1};got[own]=boss?2:1;
-  for(const m in got)addMat(m,got[m]);saveMeta();return got;
+// Drops (his plan, 2026-12-08): creatures leave ingredients, students knowledge, teachers more knowledge and by luck a
+// recipe; a boss always leaves a recipe. Everyone leaves spring water. Duplicates can drop: a recipe you have turns into
+// 1 knowledge. Rarity: 0 Common, 1 Rare, 2 Epic (chests). `ROLL` lets the tests fix the luck.
+let ROLL=null;const rnd=()=>ROLL?ROLL():Math.random(),pickOf=a=>a[Math.min(a.length-1,Math.floor(rnd()*a.length))];
+const foeKind=foe=>{const d=FOE_DEFS[foe];return !d||!d.wand?'creature':foe==='wren'||!d.student?'teacher':'student'};
+const recipePool=()=>Object.keys(KP_RECIPE).filter(k=>POTIONS[k].year<=(RUN?RUN.year:1));
+const potPool=()=>Object.keys(POTIONS).filter(k=>POTIONS[k].year<=(RUN?RUN.year:1));
+function giveRecipe(k){if(recipeKnown(k)){META.kp=kpHave()+1;saveMeta();return true}(META.recipes=META.recipes||[]).push(k);saveMeta();return false}
+function rollLoot(foe,boss,bonus){
+  const kind=foeKind(foe),own=DROPS[foe]||'sunleaf',got={},extra=[],mat=(m,n)=>{got[m]=(got[m]||0)+n;addMat(m,n)};
+  mat('water',1);let kp=(bonus||0)+(boss?3:{creature:0,student:1,teacher:2}[kind]);
+  if(kind==='creature'){mat(own,boss?3:2);if(!boss&&rnd()<0.15){const k=pickOf(potPool());addPotion({k,q:1});extra.push({t:'potion',k,q:1,rar:1})}}
+  else if(kind==='student'){if(rnd()<0.5)mat(own,1);if(!boss&&rnd()<0.1){const k=pickOf(potPool());addPotion({k,q:1});extra.push({t:'potion',k,q:1,rar:1})}}
+  else if(rnd()<0.3){const k=pickOf(recipePool());extra.push({t:'recipe',k,dup:giveRecipe(k),rar:1})}else if(rnd()<0.4)mat(own,1);
+  if(boss){const k=pickOf(recipePool());extra.push({t:'recipe',k,dup:giveRecipe(k),rar:1})}
+  META.kp=kpHave()+kp;saveMeta();
+  return {got,kp,extra};
 }
+const lootName=x=>x.t==='recipe'?POTIONS[x.k].name+' recipe':QUAL[x.q]+' '+POTIONS[x.k].name.toLowerCase();
+function lootLine(L){if(!L)return '';const p=[matLine(L.got)];if(L.kp)p.push(L.kp+' knowledge');for(const x of L.extra)p.push(lootName(x).replace(/^./,c=>c.toLowerCase())+(x.dup?' (one you have: +1 knowledge)':''));return p.filter(Boolean).join(', ')}
 const has=k=>!!(RUN&&RUN.boons&&RUN.boons.includes(k));
 const mastered=id=>!!(META.master&&META.master.includes(id));
 const nameOf=id=>SPELLS[id].name+(mastered(id)?'+':'');
@@ -1011,7 +1035,9 @@ const dmgOf=id=>(SPELLS[id].dmg||0)+(mastered(id)&&SPELLS[id].dmg>0?1:0)+(id==='
 function masterSpell(id){META.master=META.master||[];if(!META.master.includes(id)){META.master.push(id);saveMeta()}}
 function learnForGood(id){if(!META.known.includes(id)){META.known.push(id);saveMeta()}}
 // What Restart this year puts back (his request, 2026-12-07: "reset year should reset everything, even the spellbook").
-const YEAR_KEEP=['known','book','mats','master','combos','wand'],yearStart=()=>{const o={};for(const k of YEAR_KEEP)if(META[k]!==undefined)o[k]=JSON.parse(JSON.stringify(META[k]));if(!o.mats)o.mats={};return o};
+// A lost or restarted year takes back what it gave (his rule, 2026-12-08: a roguelike, so losing costs the year's gains).
+function yearBack(st){for(const k of YEAR_KEEP)delete META[k];if(st)Object.assign(META,JSON.parse(JSON.stringify(st)));else META.mats={};if(!META.known)META.known=START_KNOWN.slice();if(!META.book)META.book=META.known.slice();if(!META.mats)META.mats={};saveMeta()}
+const YEAR_KEEP=['known','book','mats','master','combos','wand','kp','recipes','studied'],yearStart=()=>{const o={};for(const k of YEAR_KEEP)if(META[k]!==undefined)o[k]=JSON.parse(JSON.stringify(META[k]));if(!o.mats)o.mats={};return o};
 // School halls (his request, 2026-12-07: "school halls and their logos, we need to create logos"; our own, not a famous
 // school's houses or a card show's dorms). You pick one when you start school; it lasts until Reset school. Crests are
 // PixelLab Pixen pictures, 48 x 48 (art/halls.png: Lantern seed 11, Tide seed 3, Thorn seed 11; the other candidates are in
@@ -1019,9 +1045,10 @@ const YEAR_KEEP=['known','book','mats','master','combos','wand'],yearStart=()=>{
 // Balanced 2026-12-07 (his question, "are they fair, so nobody only picks the strongest?"): a flat +3 fell behind as health grows
 // (24 to 36), so Lantern grows with the years; Thorn helped only good parriers, so its window is 30% longer and each perfect parry hits back for 1.
 const lanternHp=y=>y<=2?3:y<=4?4:5;
-const SCHOOL_HALLS={lantern:{name:'Lantern Hall',perk:'+3 to +5 health',trim:'amber',desc:'Steady and warm. You start every year with more health: +3 in Years 1 and 2, +4 in Years 3 and 4, +5 from Year 5.'},
-  tide:{name:'Tide Hall',perk:'Spells recharge 10% sooner',trim:'teal',desc:'Quick and restless. Every spell recharges 10% faster, so you can cast again sooner.'},
-  thorn:{name:'Thorn Hall',perk:'Perfect parry 30% longer, hits back',trim:'plum',desc:'Patient and sharp. The moment for a perfect parry lasts 30% longer, and every perfect parry stings your rival for 1 damage.'}};
+const THORN_STUN=0.6;   // seconds a Thorn perfect parry stuns the rival
+const SCHOOL_HALLS={lantern:{name:'Lantern Hall',perk:'Your health grows every year',trim:'amber',desc:'Steady and warm. Your boost: your health grows every year (+3 in Years 1 and 2, +4 in Years 3 and 4, +5 from Year 5).'},
+  tide:{name:'Tide Hall',perk:'Your spells recharge 10% faster',trim:'teal',desc:'Quick and restless. Your boost: every spell recharges 10% faster, so you can cast again sooner.'},
+  thorn:{name:'Thorn Hall',perk:'Easier perfect parry, stun + 1 damage',trim:'plum',desc:'Patient and sharp. Your boost: the moment for a perfect parry lasts 30% longer, and every perfect parry stuns your rival and deals 1 damage.'}};
 // a rival gets its hall's gift too (his request, 2026-12-07: "each student or professor has qualities, like Lantern Pip gets
 // 3 more health"): Lantern +3 to +5 health by year, Tide spells back 10% sooner, Thorn parries 30% more often (Bram, who never parried, a little)
 const FOE_PERK={get lantern(){return '+'+lanternHp(RUN?RUN.year:1)+' health'},tide:'spells back 10% sooner',thorn:'parries more'};
@@ -1079,7 +1106,7 @@ function choice(o){
   $('chK').textContent=o.kicker||'';$('chT').textContent=o.title;$('chP').textContent=o.text||'';$('chP').hidden=!o.text;
   const box=$('chCards');box.className=o.tiles?'cards tiles':'cards c'+(o.cols||o.cards.length);box.innerHTML='';
   $('chTop').hidden=!o.top;$('chTop').innerHTML=o.top||'';$('chInfo').hidden=!o.info;$('chInfo').textContent=o.info||'';
-  o.cards.forEach(c=>{const b=document.createElement('button');b.className='opt';b.dataset.kind=c.kind||'';
+  o.cards.forEach(c=>{const b=document.createElement('button');b.className='opt';b.dataset.kind=c.kind||'';if(c.rar!=null)b.dataset.rar=c.rar;
     b.innerHTML=c.svg+'<div><b></b><span></span><i></i></div>';
     b.querySelector('b').textContent=c.name;b.querySelector('span').textContent=c.desc;b.querySelector('i').textContent=c.note||'';
     if(c.sel!=null){b.classList.toggle('sel',c.sel);b.setAttribute('aria-pressed',c.sel)}b.disabled=!!c.off;b.onclick=c.on;box.appendChild(b)});
@@ -1490,7 +1517,7 @@ function paintBag(){
   $('bagN').textContent=total;$('bagN').hidden=!total;$('bagBtn').setAttribute('aria-label','Open your bag: '+total+' ingredient'+(total===1?'':'s'));
   $('matList').innerHTML=ml.length?ml.map(m=>'<button class="mat" data-m="'+m+'" aria-label="'+mm[m]+' '+MATS[m]+'">'+pic(m)+'<b>'+mm[m]+'</b><span>'+MATS[m][0].toUpperCase()+MATS[m].slice(1)+'</span></button>').join(''):'<p class="small">No ingredients yet. Everyone you beat drops some.</p>';
   $('bagPots').innerHTML=[0,1,2].map(k=>{const p=RUN&&RUN.potions[k];return '<button class="mat'+(p?'':' none')+'" data-p="'+k+'">'+(p?pic(p.k):'<em class="pxbox"></em>')+'<span>'+(p?POTIONS[p.k].short:'Empty')+'</span></button>'}).join('');
-  $('bagRcps').innerHTML=Object.keys(POTIONS).map(k=>{const P=POTIONS[k],ok=taught(k);return '<button class="rcp pbox'+(ok?'':' off')+'" data-r="'+k+'">'+pic(k)+'<span class="rn">'+P.name+'</span><span class="eq">=</span>'+P.needs.map(m=>pic(m)).join('<span class="eq">+</span>')+(ok?'':'<span class="yr2">Year '+P.year+'</span>')+'</button>'}).join('');
+  $('bagRcps').innerHTML=Object.keys(POTIONS).map(k=>{const P=POTIONS[k],ok=taught(k);return '<button class="rcp pbox'+(ok?'':' off')+'" data-r="'+k+'">'+pic(k)+'<span class="rn">'+P.name+'</span><span class="eq">=</span>'+P.needs.map(m=>pic(m)).join('<span class="eq">+</span>')+(ok?'':'<span class="yr2">'+(RUN&&P.year>RUN.year?'Year '+P.year:'Not found')+'</span>')+'</button>'}).join('');
   const pick=el=>{$('bagBody').querySelectorAll('.on').forEach(o=>o.classList.remove('on'));el.classList.add('on')};
   $('bagPots').querySelectorAll('.mat').forEach(el=>el.onclick=()=>{pick(el);$('bagInfo').textContent=potText(RUN.potions[+el.dataset.p])});
   $('bagRcps').querySelectorAll('.rcp').forEach(el=>el.onclick=()=>{pick(el);$('bagInfo').textContent=rcpText(el.dataset.r)});
@@ -1619,12 +1646,12 @@ function backdrop(id){S.bg=id;S.noFoe=1;S.shots=[];S.parts=[];S.floats=[];S.lane
 function nextNode(){RUN.picks[RUN.row]=RUN.cur;RUN.row++;if(RUN.row>=RUN.rows.length){endRun(true);return}save();showMap()}
 function endRun(win){
   clearRun();const y=RUN.year,Y=YEARS[y-1],next=win&&y<BUILT?y+1:null;
-  META.book=duelOnly(RUN.book).filter(id=>META.known.includes(id));if(win)META.passed=Math.max(META.passed,y);saveMeta();
-  $('endT').textContent=win?'Year '+y+' passed':'You lost the duel';
-  $('endP').textContent=win?Y.win+(S&&S.got?' You pick up '+matLine(S.got)+', and keep your ingredients for next year.':'')+(next?' Year '+next+' is open, and your spellbook grows to '+YEARS[next-1].slots+' spells.':(BUILT<7?' Years '+(BUILT+1)+' to 7 are not built yet.':''))
-    :'You have to repeat Year '+y+'. You keep every spell you learned: you know '+META.known.length+' of '+Object.keys(SPELLS).length+'.';
+  if(win){META.book=duelOnly(RUN.book).filter(id=>META.known.includes(id));META.passed=Math.max(META.passed,y);saveMeta()}else yearBack(RUN.start);
+  $('endT').textContent=win?'Year '+y+' passed':'You failed this year';$('endK').hidden=win;$('end').classList.toggle('lost',!win);if(!win)tone(330,0.9,'triangle',0.08,110);   // a sad ending, like a game over (his request, 2026-12-08)
+  $('endP').textContent=win?Y.win+(S&&S.loot?' You pick up '+lootLine(S.loot)+'. Everything you have goes with you into the next year.':'')+(next?' Year '+next+' is open, and your spellbook grows to '+YEARS[next-1].slots+' spells.':(BUILT<7?' Years '+(BUILT+1)+' to 7 are not built yet.':''))
+    :'Year '+y+' is lost, and you must repeat it. Your spells, knowledge, recipes, ingredients and wand go back to how they were when the year began.';
   $('sDuel').textContent=RUN.stats.duels;$('sPar').textContent=RUN.stats.perfect;$('sInt').textContent=RUN.stats.inter;
-  const b=$('againBtn'),home=win&&!next;b.textContent=home?'Back to the title':win?'Start Year '+next:'Try Year '+y+' again';
+  const b=$('againBtn'),home=win&&!next;b.textContent=home?'Back to the title':win?'Start Year '+next:'Repeat the year';
   b.onclick=()=>{if(home)goTitle();else startYear(win?next:y)};$('homeBtn').hidden=home;RUN.boons=[];
   show('end');
 }
@@ -1653,7 +1680,7 @@ function introScreen(foe,ambush){
   $('inGo').onclick=()=>startDuel(foe,ambush);show('intro');
 }
 function ambushWon(foe){
-  RUN.ambDone[RUN.row]=1;RUN.stats.amb=(RUN.stats.amb||0)+1;const d=FOE_DEFS[foe],loot='You pick up '+matLine(S.got||{})+'.';
+  RUN.ambDone[RUN.row]=1;RUN.stats.amb=(RUN.stats.amb||0)+1;const d=FOE_DEFS[foe],loot='You pick up '+lootLine(S.loot)+'.';
   const go=()=>enterNode(RUN.cur);   // wands are rare and come only from chests now
   save();msg('Ambush beaten',d.name+' is gone',d.win+' '+loot,go,'Carry on');
 }
@@ -1670,16 +1697,22 @@ function chestNode(then,from,perm){
   LAB={mode:'trace',spell:'unlock',chest:{then,perm:!!perm},n:2,stroke:null,trail:null,done:false,miss:0};
   labOpen('Locked chest','Cast Unlock',who+'Draw the L to open the lock.');labText();
 }
-function chestLoot(then,perm){
-  then=then||nextNode;const wd=perm||Math.random()<0.6?findableWand():null;
-  const pool=perm?[]:shuffle(Object.keys(BOONS).filter(k=>!has(k)&&(!BOONS[k].need||RUN.book.includes(BOONS[k].need)))).slice(0,wd?1:2);
-  const wcard=wd?[{svg:pic('w_'+wd),name:WANDS[wd].name,desc:WANDS[wd].desc,note:'A wand · kept for good · replaces your '+WANDS[myWand()].name.toLowerCase(),kind:'wand',on:()=>{META.wand=wd;saveMeta();then()}}]:[];
-  const bcards=pool.map(k=>{const b=BOONS[k];return {svg:pic('b_'+k),name:b.name,desc:b.desc,note:b.need?'Boosts '+SPELLS[b.need].name+' · this year':b.icon==='potion'?'Boosts potions · this year':'This year',kind:'boon',
-    on:()=>{RUN.boons.push(k);if(k==='heart'){RUN.maxHp+=6;RUN.hp=Math.min(RUN.maxHp,RUN.hp+6)}then()}}});
-  const mcards=shuffle(Object.keys(MATS).filter(m=>m!=='water')).slice(0,3-wcard.length-bcards.length).map(m=>{const P=POTIONS[Object.keys(POTIONS).find(k=>POTIONS[k].needs[0]===m)];
-    return {svg:pic(m),name:'Pouch of '+MATS[m],desc:'3 '+MATS[m]+', for the '+P.name.toLowerCase()+'.',note:'Ingredients · kept for good',kind:'mats',on:()=>{addMat(m,3);saveMeta();then()}}});
-  choice({kicker:'The chest opens',title:'Pick a treasure',text:perm?'The year is over, so this chest holds only things you keep for good.':'A treasure lasts until the end of this year. A wand and ingredients are yours for good.',cols:3,
-    cards:wcard.concat(bcards,mcards),skip:{label:'Leave it',on:then}});
+function chestLoot(then,perm){   // three cards: a Common pouch, a Rare find, and a third that is Epic (a wand or a perfect potion) by luck, else Rare
+  then=then||nextNode;const used=new Set(),cards=[];
+  const pouch=()=>{const m=pickOf(Object.keys(MATS).filter(m=>m!=='water')),P=POTIONS[Object.keys(POTIONS).find(k=>POTIONS[k].needs[0]===m)];
+    return {svg:pic(m),name:'Pouch of '+MATS[m],desc:'3 '+MATS[m]+', for the '+P.name.toLowerCase()+'.',note:'Ingredients · kept for good',kind:'mats',rar:0,on:()=>{addMat(m,3);saveMeta();then()}}};
+  const recipe=()=>{const k=pickOf(recipePool().filter(k=>!used.has('r'+k))),dup=recipeKnown(k);used.add('r'+k);
+    return {svg:pic(k),name:POTIONS[k].name+' recipe',desc:dup?'You have this one: the spare page gives 1 knowledge.':'Study it once in Potions class ('+KP_RECIPE[k]+' knowledge), then brew it.',note:'A recipe · kept for good',kind:'recipe',rar:1,on:()=>{giveRecipe(k);then()}}};
+  const potion=q=>{const k=pickOf(potPool());return {svg:pic(k),name:QUAL[q]+' '+POTIONS[k].name.toLowerCase(),desc:POTIONS[k].desc(q),note:'A potion · this year',kind:'potion',rar:q>=2?2:1,on:()=>{addPotion({k,q});save();then()}}};
+  const boon=()=>{const pool=Object.keys(BOONS).filter(k=>!has(k)&&!used.has('b'+k)&&(!BOONS[k].need||RUN.book.includes(BOONS[k].need)));if(!pool.length)return null;const k=pickOf(pool),b=BOONS[k];used.add('b'+k);
+    return {svg:pic('b_'+k),name:b.name,desc:b.desc,note:b.need?'Boosts '+SPELLS[b.need].name+' · this year':b.icon==='potion'?'Boosts potions · this year':'This year',kind:'boon',rar:1,
+      on:()=>{RUN.boons.push(k);if(k==='heart'){RUN.maxHp+=6;RUN.hp=Math.min(RUN.maxHp,RUN.hp+6)}then()}}};
+  const rare=()=>{const r=rnd();return (!perm&&r<0.5&&boon())||(!perm&&r>=0.8?potion(1):recipe())};
+  const wand=()=>{const wd=findableWand();return {svg:pic('w_'+wd),name:WANDS[wd].name,desc:WANDS[wd].desc,note:'A wand · kept for good · replaces your '+WANDS[myWand()].name.toLowerCase(),kind:'wand',rar:2,on:()=>{META.wand=wd;saveMeta();then()}}};
+  cards.push(pouch(),rare());
+  cards.push(rnd()<0.3?(perm||rnd()<0.65?wand():potion(2)):rare());
+  choice({kicker:'The chest opens',title:'Pick a treasure',text:perm?'The year is over, so this chest holds only things you keep for good.':'A treasure and a potion last until the end of this year. A wand, a recipe and ingredients are yours for good.',cols:3,
+    cards,skip:{label:'Leave it',on:then}});
 }
 function learnSpell(id,then){
   learnForGood(id);
@@ -1693,8 +1726,10 @@ function learnSpell(id,then){
 function rewardScreen(foe){   // a beaten rival leaves ingredients and nothing else (his rule, 2026-12-05): spells and potions come from class, boosts and rare things from chests
   const boss=RUN.rows[RUN.row][RUN.cur].t==='boss',d=FOE_DEFS[foe],got=S.got||{};
   const use=m=>{const k=Object.keys(POTIONS).filter(p=>POTIONS[p].needs.includes(m));return m==='water'?'Goes into every potion.':'For the '+POTIONS[k[0]].name.toLowerCase()+'.'};
-  const cards=Object.keys(got).map(m=>({svg:pic(m),name:got[m]+' '+MATS[m],desc:use(m),kind:'loot'}));
-  choice({kicker:'You beat '+d.name,title:'You pick up',text:d.win+(boss?'':' You catch your breath: +'+REST+' health.')+(S.kpGot?' +'+S.kpGot+' knowledge ('+kpHave()+').':''),cards,cols:cards.length,skip:{label:'Carry on',big:1,on:nextNode}});
+  const L=S.loot||{extra:[]},cards=Object.keys(got).map(m=>({svg:pic(m),name:got[m]+' '+MATS[m],desc:use(m),kind:'loot',rar:0}));
+  if(S.kpGot)cards.push({svg:pic('n_spell'),name:S.kpGot+' knowledge',desc:'Spend it in Spell class, or to study a recipe.',kind:'loot',rar:0});
+  for(const x of L.extra)cards.push({svg:pic(x.k),name:lootName(x),desc:x.t==='recipe'?(x.dup?'You have this one: the spare page gives 1 knowledge.':'Study it once in Potions class ('+KP_RECIPE[x.k]+' knowledge), then brew it.'):POTIONS[x.k].desc(x.q)+' In your bag for this year.',kind:'loot',rar:x.rar});
+  choice({kicker:'You beat '+d.name,title:'You pick up',text:d.win+(boss?'':' You catch your breath: +'+REST+' health.')+(S.kpGot?' +'+S.kpGot+' knowledge ('+kpHave()+').':''),cards,cols:Math.min(4,cards.length),skip:{label:'Carry on',big:1,on:nextNode}});
 }
 function addPotion(p){if(RUN.potions.length<3){RUN.potions.push(p);return true}
   let w=0;RUN.potions.forEach((x,i)=>{if(x.q<RUN.potions[w].q)w=i});if(RUN.potions[w].q<p.q){RUN.potions[w]=p;return true}return false}
@@ -1709,15 +1744,17 @@ function spellClass(){
     .concat(up.map(id=>{const c=spellCard(id,()=>traceLab(id,true));c.name='Master '+SPELLS[id].name;c.desc='Ready 30% sooner'+(SPELLS[id].dmg>0?', and +1 damage.':id==='mend'?', and heals 5.':'.');c.note='Draw it 3 times from memory';c.kind='master';return c}))
     .concat(old.map(id=>{const c=spellCard(id,()=>learnSpell(id,nextNode));c.note='You know it · swap it in';return c}));
   const news=fresh.length+fin.length;
-  choice({kicker:'Spell class · Year '+RUN.year+' · '+kp+' knowledge',title:news?'Learn a spell with knowledge':up.length?'Pick one spell to master':'Nothing new this year. Swap a spell in?',text:news?'Win duels to earn knowledge (1 a student, 2 a teacher, 3 a boss). You keep it, and what you learn, even if you lose.':up.length?'You keep it for good, even if you lose.':'',cols:Math.max(2,Math.min(4,cards.length)),cards,skip:{label:'Skip class',on:nextNode}});
+  choice({kicker:'Spell class · Year '+RUN.year+' · '+kp+' knowledge',title:news?'Learn a spell with knowledge':up.length?'Pick one spell to master':'Nothing new this year. Swap a spell in?',text:news?'Win duels to earn knowledge: 1 a student, 2 a teacher, 3 a boss. Losing the year takes back what you got in it.':up.length?'Mastered for good, unless you lose this year.':'',cols:Math.max(2,Math.min(4,cards.length)),cards,skip:{label:'Skip class',on:nextNode}});
 }
 function potionClass(left){
   const all=Object.keys(POTIONS),any=all.some(canBrew);
   const mk=k=>{const P=POTIONS[k],ok=canBrew(k),miss=P.needs.filter(m=>!matN(m));
-    if(P.year<=RUN.year&&!recipeKnown(k)){const c=KP_RECIPE[k];return {svg:pic(k),name:P.name,desc:P.desc(1),note:'Learn the recipe · '+c+' knowledge',kind:'recipe',off:c>kpHave(),on:()=>{META.kp=kpHave()-c;(META.recipes=META.recipes||[]).push(k);saveMeta();sfx.good&&sfx.good();potionClass(left)}}}
+    if(P.year<=RUN.year&&!recipeKnown(k))return {svg:pic(k),name:P.name,desc:P.desc(1),note:'Recipe not found yet · teachers, bosses and chests drop recipes',kind:'potion',off:true};
+    if(taught(k)&&!studied(k)){const c=KP_RECIPE[k];return {svg:pic(k),name:P.name,desc:P.desc(1),note:'New recipe: study it once ('+c+' knowledge) · '+(ok?'uses '+P.needs.map(m=>MATS[m]).join(' + '):'missing '+miss.map(m=>MATS[m]).join(', ')),kind:'study',off:!ok||c>kpHave(),
+      on:()=>{META.kp=kpHave()-c;(META.studied=META.studied||[]).push(k);saveMeta();brewLab(k,left)}}}
     return {svg:pic(k),name:P.name,desc:P.desc(1),note:!taught(k)?'Taught in Year '+P.year:ok?'Uses '+P.needs.map(m=>MATS[m]).join(' + ')+' · you '+BREW[P.brew][0].toLowerCase()+' it':'Missing: '+miss.map(m=>MATS[m]).join(', '),kind:'potion',off:!ok,on:()=>brewLab(k,left)}};
   choice({kicker:'Potions class · '+left+' brew'+(left>1?'s':'')+' left · '+kpHave()+' knowledge',title:any?'What will you brew?':'Nothing to brew with',
-    text:'You have '+(matLine(META.mats||{})||'no ingredients')+'. Everyone you beat drops some. You can carry 3 potions.',cols:all.length,cards:all.map(mk),skip:{label:left===2?'Skip class':'Done',on:nextNode}});
+    text:'You have '+(matLine(META.mats||{})||'no ingredients')+'. Creatures drop the most. A new recipe is studied once with knowledge. You can carry 3 potions.',cols:all.length,cards:all.map(mk),skip:{label:left===2?'Skip class':'Done',on:nextNode}});
 }
 
 // ---------- lab: trace a spell, brew a potion (stir, pour, heat, shake, crush) ----------
@@ -2085,9 +2122,9 @@ function endDuel(win){
   if(S.phase==='end')return;
   if(!win&&RUN.lab&&RUN.endless){S.p.hp=S.p.max;float('Endless health',W/2,H*0.6,'#f0d9a0',26);return}
   S.phase='end';S.drink=null;$('coach').hidden=true;
-  if(win&&!RUN.lab){const d=S.e.def,nd=RUN.rows[RUN.row]&&RUN.rows[RUN.row][RUN.cur],n=(nd&&nd.t==='boss'&&!S.ambush?3:canFin(d)&&foeRank(d)==='teacher'?2:1)+(S.kpBonus||0);META.kp=kpHave()+n;S.kpGot=n;saveMeta()}S.tut=null;$('drink').hidden=true;const foe=S.foe;
+  S.tut=null;$('drink').hidden=true;const foe=S.foe;
   if(win&&RUN.lab){RUN.stats.duels++;float('You win!',W/2,H*0.6,'#f0d9a0',40);sfx.good()}
-  else if(win){S.got=dropMats(foe,!S.ambush&&RUN.rows[RUN.row][RUN.cur].t==='boss');RUN.stats.duels++;RUN.hp=Math.min(RUN.maxHp,Math.max(1,S.p.hp)+REST);float('You win!',W/2,H*0.6,'#f0d9a0',40);sfx.good()}
+  else if(win){const L=rollLoot(foe,!S.ambush&&RUN.rows[RUN.row][RUN.cur].t==='boss',S.kpBonus);S.loot=L;S.got=L.got;S.kpGot=L.kp;RUN.stats.duels++;RUN.hp=Math.min(RUN.maxHp,Math.max(1,S.p.hp)+REST);float('You win!',W/2,H*0.6,'#f0d9a0',40);sfx.good()}
   else float('Defeated',W/2,H*0.6,'#ff8a8a',40);
   setTimeout(()=>{if(RUN.lab){labOpen2(win?'You beat '+S.e.def.name+'.':S.e.def.name+' won. Try again?');return}if(!win)endRun(false);else if(S.ambush)ambushWon(foe);else rewardScreen(foe)},1300);
 }
@@ -2236,7 +2273,7 @@ function hitMe(s){
     if(since<=PERFECT){S.e.read=(S.e.read||0)+1;RUN.stats.perfect++;S.p.riposte=S.clock+COUNTER_WIN;S.cds.parry=0;
       if(p.meter>=100){p.meter=0;RUN.stats.bounce=(RUN.stats.bounce||0)+1;S.shots.push({own:'me',k:'reflect',t:0,travel:0.4,dmg:Math.min(BOUNCE_MAX,Math.max(1,s.dmg||1)),col:s.col,core:s.core,bounce:1});float('Bounce!',imp.x,imp.y-125,'#fff1a8',22)}
       else{p.meter=Math.min(100,(p.meter||0)+METER.gain);p.meterAt=S.clock;float(p.meter>=100?'Perfect! Meter full':'Perfect block! Counter!',imp.x,imp.y-125,'#f0d9a0',20)}
-      finGain('p',FIN.par);sfx.perfect();burst(imp.x,imp.y-60,'#f0d9a0',7);fx('block',imp.x,imp.y-60,100,false,0.7);if(hallIs('thorn')&&S.e.hp>0){RUN.stats.thorn=(RUN.stats.thorn||0)+1;hurtFoe(1,'#d06a8a')}return}
+      finGain('p',FIN.par);sfx.perfect();burst(imp.x,imp.y-60,'#f0d9a0',7);fx('block',imp.x,imp.y-60,100,false,0.7);if(hallIs('thorn')&&S.e.hp>0){RUN.stats.thorn=(RUN.stats.thorn||0)+1;hurtFoe(1,'#d06a8a');const e=S.e;if(e.hp>0&&e.st!=='frozen'&&!(e.st==='stagger'&&e.t>THORN_STUN)){e.st='stagger';e.t=THORN_STUN;e.spell=null;e.wide=false}}return}
     p.meter=Math.max(0,(p.meter||0)-METER.block);
     if(!s.heavy){S.e.read=(S.e.read||0)+1;float('Blocked',imp.x,imp.y-125,'#f4ead2',18);sfx.parry();burst(imp.x,imp.y-60,'#c9c6d6',4,140);fx('block',imp.x,imp.y-60,80,false,0.55);return}
     dmg=Math.ceil(dmg/2);float('Too heavy! Half blocked',imp.x,imp.y-90,'#f4ead2',16);
@@ -2443,7 +2480,7 @@ $('pauseBtn').onclick=()=>setPause(true);$('resumeBtn').onclick=()=>setPause(fal
 $('mapMenuBtn').onclick=()=>{if(screen==='map'&&RUN)pauseCard('map')};
 $('restartBtn').onclick=()=>{const b=$('restartBtn');if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Tap again to restart Year '+RUN.year;clearTimeout(resetT);resetT=setTimeout(()=>{delete b.dataset.arm;b.textContent='Restart Year '+RUN.year},3000);return}
   clearTimeout(resetT);delete b.dataset.arm;const y=RUN.year,st=RUN.start;if(S)S.paused=true;clearRun();RUN=null;
-  for(const k of YEAR_KEEP)delete META[k];if(st)Object.assign(META,st);else META.mats={};if(!META.known)META.known=START_KNOWN.slice();if(!META.book)META.book=META.known.slice();if(!META.mats)META.mats={};saveMeta();startYear(y)};   // spells, spellbook, ingredients, mastery, combos and wand go back to how the year began
+  yearBack(st);startYear(y)};   // spells, spellbook, ingredients, mastery, combos and wand go back to how the year began
 // Reset school (his request, 2026-12-07): back to a new student in Year 1: only Spark and Parry, the first ingredients,
 // no years passed, no wand, no combos, the guided first duel again. Asks with a second tap. The Test lab's picks stay.
 let schoolT=0;
@@ -2849,6 +2886,7 @@ async function embFly(k){
   void f.offsetWidth;f.style.transform='none';await iwait(calm?0:600);f.remove();slot.innerHTML=crest(k);
 }
 // What she hands you: a picture that pops up above her (the wand, the bag with a potion coming out of it).
+function sayPic(src,alt){const i=$('isayPic');i.hidden=!src;if(src){i.src=src;i.alt=alt||''}$('isay').classList.toggle('pic',!!src)}
 function giftShow(html){const g=$('igift');g.innerHTML=html||'';g.classList.remove('pop');if(html){void g.offsetWidth;g.classList.add('pop')}}
 // The open spellbook above the lesson, its pages showing the spells inked so far.
 function practiceBook(){const c=$('ipbook').getContext('2d');c.imageSmoothingEnabled=false;c.clearRect(0,0,288,288);if(bookImg.complete)c.drawImage(bookImg,8*96,0,96,96,0,0,288,288);return c}
@@ -2905,14 +2943,14 @@ async function welcome(){
   const el=$('boot');BOOT.bg=new Image();BOOT.bg.src='art/bg/class.png';sceneSize();BOOT.scene=true;BOOT.in=performance.now()+400;requestAnimationFrame(sceneDraw);
   el.classList.add('scene');await iwait(1100);el.classList.add('talk');
   // the school badge (his pick, 2026-12-07: #12 of docs/review/school-badges.png, the three halls on an open book) pops up above her
-  giftShow('<img class="gbadge" src="art/badge.png" alt="The Glyphwick badge">');await wrenSay('Ah, there you are. Welcome to Glyphwick Academy.');giftShow();
+  sayPic('art/badge.png','The Glyphwick badge');await wrenSay('Ah, there you are. Welcome to Glyphwick Academy.');sayPic();   // the badge sits in the message box, not over her face (his screenshot, 2026-12-08)
   await wrenSay('I am Wren, head of this school. Here you learn to duel with a wand: draw a spell\'s shape faster than your rival, and it flies.');
   // the halls, each told as the kind of student it suits (his note, 2026-12-07), then the choice shows what each one does
   $('iembRow').querySelectorAll('i').forEach(i=>i.innerHTML='');el.classList.add('emb');
   await wrenSay('Every student belongs to one of three halls. The hall that suits you will make you stronger.');
-  {const a=embPlay('lantern');await wrenSay('Lantern Hall is for those who walk first into the dark so the others can follow. Steady, warm, a leader. Its gift: more health every year, 3 at first and up to 5 in your last years.');await a;await embFly('lantern')}
-  {const a=embPlay('tide');await wrenSay('Tide Hall is for the quick and restless, who never stand still and always find a way around. Its gift: your spells recharge 10% faster, so you can cast again sooner.');await a;await embFly('tide')}
-  {const a=embPlay('thorn');await wrenSay('Thorn Hall is for the patient and sharp: lovely to look at, dangerous to touch. They wait for the perfect moment. Its gift: a perfect parry is 30% easier to time, and each one stings your rival for 1.');await a;await embFly('thorn')}
+  {const a=embPlay('lantern');await wrenSay('Lantern Hall is for those who walk first into the dark so the others can follow. Steady, warm, a leader. Your boost: your health grows every year.');await a;await embFly('lantern')}
+  {const a=embPlay('tide');await wrenSay('Tide Hall is for the quick and restless, who never stand still and always find a way around. Your boost: your spells recharge 10% faster, so you can cast again sooner.');await a;await embFly('tide')}
+  {const a=embPlay('thorn');await wrenSay('Thorn Hall is for the patient and sharp: lovely to look at, dangerous to touch. They wait for the perfect moment. Your boost: a perfect parry is 30% easier to time, and each one stuns your rival and deals 1 damage.');await a;await embFly('thorn')}
   el.classList.remove('emb');const h=await wrenSay('Which one sounds like you?',{halls:true});
   META.hall=h;saveMeta();paintTitle();
   await wrenSay(SCHOOL_HALLS[h].name+'. '+{lantern:'I thought so: you were the first one through my door.',tide:'I thought so: you have not stood still since you came in.',thorn:'I thought so: you have been watching me very carefully.'}[h]);
@@ -2961,8 +2999,8 @@ async function bootStart(o){   // o.reset: after Reset account, the loading and 
   await bootEnd();BOOT.busy=false;
 }
 bootStart();
-window.__qw={get S(){return S},potionClass,spellClass,perfect(){return PERFECT},lanternHp,foeDef(k){const d=blankDuel(k).e.def;return {hp:d.hp,par:d.par||0,cdx:d.cdx||1}},homeIcons(){return HOME.g?homeRooms(HOME.g).filter(r=>r.fits).map(r=>r.fig||'crest:'+r.crest):[]},homeHall(){const g=HOME.g;return g?{L:g.hallL,R:g.hallR,spots:HOME.nodes.filter(n=>n.room&&n.y>g.ctY1&&n.y<g.cbY0).length}:null},sim:{foes:LAB_FOES,load:labLoad,duel:labDuel,set(o){PR=o},update,hud,cast:castPlayer},get RUN(){return RUN},get LAB(){return LAB},get screen(){return screen},recognize,shapePts,SPELLS,FOE_DEFS,FOES,YEARS,BOONS,WANDS,POTIONS,MATS,DROPS,tip(){return tipPos()},art(){return !!artOf(S.e.def)},arts(){return Object.keys(FOE_DEFS).filter(k=>artOf(FOE_DEFS[k]))},fx(){return {ready:fxImg.complete&&fxImg.naturalWidth>0,names:Object.keys(FX),playing:S.fx.map(q=>q.k),missing:Object.values(FLY_FX).concat(Object.values(HIT_FX),['flash','heal','block','gust']).filter(k=>!FX[k])}},pix(){return {ready:pixImg.complete&&pixImg.naturalWidth>0,names:PIX.names.length,bg:S.bg,arena:AR.key,cam:AR.cam,all:Object.keys(SHOT_PIC).map(k=>SHOT_PIC[k]).concat(Object.keys(SPELLS).filter(k=>!SPELLS[k].fin),Object.keys(POTIONS),Object.keys(MATS),Object.keys(WANDS).map(k=>'w_'+k),Object.keys(BOONS).map(k=>'b_'+k),Object.values(NODE_PIC),['heart','chest_open']).filter(n=>PIXI[n]==null)}},place(f,a,b){return placeOf(f,!!a,b?{t:'boss'}:null)},pose(){return artPose(S.e)},myWand(){return Object.assign({hudTop},wandGeo())},findWand(id){wandScreen(id,showMap)},plan(){return {ready:inkImg.complete&&inkImg.naturalWidth>0,missing:Object.keys(FOE_DEFS).map(k=>FOE_DEFS[k].art).concat(['n_spell','n_potion','n_dorm','chest']).filter(k=>k&&!INK[k]),w:$('planCv')?$('planCv').width:0,go:document.querySelectorAll('#mapBox .fp.go').length,walked:document.querySelectorAll('#mapBox .fp:not(.go)').length}},get META(){return META},
-  setMeta(m){META=Object.assign({passed:0,known:START_KNOWN.slice(),book:START_KNOWN.slice(),master:[],hall:'-',kp:99,recipes:Object.keys(KP_RECIPE)},m);saveMeta();goTitle()},
+window.__qw={get S(){return S},startYear,endRun,potionClass,spellClass,rollLoot,chestLoot,setRoll(v){ROLL=v==null?null:typeof v==='function'?v:()=>v},perfect(){return PERFECT},lanternHp,foeDef(k){const d=blankDuel(k).e.def;return {hp:d.hp,par:d.par||0,cdx:d.cdx||1}},homeIcons(){return HOME.g?homeRooms(HOME.g).filter(r=>r.fits).map(r=>r.fig||'crest:'+r.crest):[]},homeHall(){const g=HOME.g;return g?{L:g.hallL,R:g.hallR,spots:HOME.nodes.filter(n=>n.room&&n.y>g.ctY1&&n.y<g.cbY0).length}:null},sim:{foes:LAB_FOES,load:labLoad,duel:labDuel,set(o){PR=o},update,hud,cast:castPlayer},get RUN(){return RUN},get LAB(){return LAB},get screen(){return screen},recognize,shapePts,SPELLS,FOE_DEFS,FOES,YEARS,BOONS,WANDS,POTIONS,MATS,DROPS,tip(){return tipPos()},art(){return !!artOf(S.e.def)},arts(){return Object.keys(FOE_DEFS).filter(k=>artOf(FOE_DEFS[k]))},fx(){return {ready:fxImg.complete&&fxImg.naturalWidth>0,names:Object.keys(FX),playing:S.fx.map(q=>q.k),missing:Object.values(FLY_FX).concat(Object.values(HIT_FX),['flash','heal','block','gust']).filter(k=>!FX[k])}},pix(){return {ready:pixImg.complete&&pixImg.naturalWidth>0,names:PIX.names.length,bg:S.bg,arena:AR.key,cam:AR.cam,all:Object.keys(SHOT_PIC).map(k=>SHOT_PIC[k]).concat(Object.keys(SPELLS).filter(k=>!SPELLS[k].fin),Object.keys(POTIONS),Object.keys(MATS),Object.keys(WANDS).map(k=>'w_'+k),Object.keys(BOONS).map(k=>'b_'+k),Object.values(NODE_PIC),['heart','chest_open']).filter(n=>PIXI[n]==null)}},place(f,a,b){return placeOf(f,!!a,b?{t:'boss'}:null)},pose(){return artPose(S.e)},myWand(){return Object.assign({hudTop},wandGeo())},findWand(id){wandScreen(id,showMap)},plan(){return {ready:inkImg.complete&&inkImg.naturalWidth>0,missing:Object.keys(FOE_DEFS).map(k=>FOE_DEFS[k].art).concat(['n_spell','n_potion','n_dorm','chest']).filter(k=>k&&!INK[k]),w:$('planCv')?$('planCv').width:0,go:document.querySelectorAll('#mapBox .fp.go').length,walked:document.querySelectorAll('#mapBox .fp:not(.go)').length}},get META(){return META},
+  setMeta(m){META=Object.assign({passed:0,known:START_KNOWN.slice(),book:START_KNOWN.slice(),master:[],hall:'-',kp:99,recipes:Object.keys(KP_RECIPE),studied:Object.keys(KP_RECIPE)},m);saveMeta();goTitle()},
   open(t,foe,chest){RUN.cur=0;RUN.ambDone[RUN.row]=1;RUN.rows[RUN.row]=[foe?{t,foe,chest:!!chest}:{t}];enterNode(0)},ambush(foe){RUN.amb[RUN.row]=foe;delete RUN.ambDone[RUN.row];showMap()}};
 }
 </script>

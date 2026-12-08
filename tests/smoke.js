@@ -9,7 +9,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   const watch=p=>{p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
     p.on('request',r=>{const u=r.url();if(!u.startsWith('file:')&&!u.includes('fonts.g'))reqs.push(u)})};
   const ctx=await b.newContext({viewport:{width:412,height:800},reducedMotion:'reduce'});
-  const p=await ctx.newPage();watch(p);await p.goto(URL);await p.evaluate(()=>{__qw.META.tutDone=1;__qw.META.kp=99;__qw.META.recipes=['sleep','fire','quick','bark']});
+  const p=await ctx.newPage();watch(p);await p.goto(URL);await p.evaluate(()=>{__qw.META.tutDone=1;__qw.META.kp=99;__qw.META.recipes=['sleep','fire','quick','bark'];__qw.META.studied=['sleep','fire','quick','bark'];__qw.setRoll(0.3)});   // fixed luck: a student drops its ingredient, nothing rare
   const E=(f,a)=>p.evaluate(f,a);
   const scr=name=>p.waitForFunction(n=>__qw.screen===n,name,{timeout:8000});
   async function stroke(pts,steps=3){await p.mouse.move(pts[0][0],pts[0][1]);await p.mouse.down();for(const q of pts.slice(1))await p.mouse.move(q[0],q[1],{steps});await p.mouse.up()}
@@ -104,7 +104,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   }
   if(!perfect)console.log('parry tries:',why.join(' / '));
   ok(perfect,'a late circle is a perfect parry');
-  ok(await E(()=>__qw.RUN.stats.thorn>0),'Thorn Hall: a perfect parry stings the rival for 1');
+  ok(await E(()=>__qw.RUN.stats.thorn>0),'Thorn Hall: a perfect parry stuns the rival and deals 1 damage');
   // the finisher: Disarm, drawn as a star with a full meter; a clash when both meters are full
   await E(()=>{const S=__qw.S;S.e.st='idle';S.e.t=99;S.shots=[];S.pend=[];S.p.fin=50;S.e.fin=0;S.p.sleep=0;S.p.hp=S.p.max=60;S.e.hp=40});
   await E(()=>{__qw.S.p.fin=100});await shape('star');ok(await E(()=>!__qw.S.fin&&__qw.S.p.fin===100&&!document.getElementById('pFin').parentElement.offsetParent),'before Disarm is learned in class there is no finisher meter, and a star does nothing');
@@ -127,9 +127,9 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   await E(()=>{__qw.S.p.hp=20;__qw.S.p.max=24});
   await win();await scr('choice');
   ok(await E(()=>__qw.META.kp===101&&__qw.S.kpGot===2)&&(await p.textContent('#chP')).includes('+2 knowledge (101)'),'a win earns knowledge: 1 for a student, +1 for the clash won '+await E(()=>__qw.META.kp));
-  ok((await p.textContent('#chT'))==='You pick up'&&await p.locator('#chCards [data-kind=loot]').count()===2&&await p.locator('#chCards [data-kind=spell]').count()===0&&await p.locator('#chCards [data-kind=heart]').count()===0,'a beaten rival leaves only ingredients: no spell and no boost to pick');
+  ok((await p.textContent('#chT'))==='You pick up'&&await p.locator('#chCards [data-kind=loot]').count()===3&&await p.locator('#chCards [data-kind=spell]').count()===0&&await p.locator('#chCards [data-kind=heart]').count()===0,'a beaten student leaves spring water, knowledge and by luck its ingredient: no spell and no boost to pick');
   ok(await E(()=>__qw.RUN.hp===24&&__qw.RUN.maxHp===24),'and you get 6 health back');
-  ok((await p.locator('#chCards [data-kind=loot] b').allTextContents()).join(', ')==='1 spring water, 1 moth wing'&&await E(()=>__qw.META.mats.moth===1&&__qw.META.mats.water===4),'Pip drops a moth wing and spring water');
+  ok((await p.locator('#chCards [data-kind=loot] b').allTextContents()).join(', ')==='1 spring water, 1 moth wing, 2 knowledge'&&await E(()=>__qw.META.mats.moth===1&&__qw.META.mats.water===4),'Pip drops a moth wing and spring water');
   await p.click('#chSkip');await scr('map');
   ok(await E(()=>document.querySelector('#matList [data-m=moth]').getAttribute('aria-label')==='1 moth wing'),'the bag holds your ingredients');
   ok(await E(()=>document.querySelectorAll('#bookList .bk .duo').length===__qw.RUN.book.length&&document.querySelectorAll('#matList .px').length>0),'the spellbook boxes and the ingredients show their pictures');
@@ -161,10 +161,10 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   ok(await E(l=>__qw.META.known.join()==='spark,parry,'+l,learn),'and it is known for good');
 
   await E(()=>{__qw.META.recipes=[];__qw.META.kp=0;__qw.open('potion')});await scr('choice');
-  ok((await p.locator('#chCards .opt i').nth(1).textContent())==='Learn the recipe · 1 knowledge'&&await p.locator('#chCards .opt').nth(1).isDisabled()&&!(await p.locator('#chCards .opt i').nth(0).textContent()).includes('knowledge'),'the healing recipe is free; the sleep draught recipe costs 1 knowledge');
-  await E(()=>{__qw.META.kp=1;__qw.potionClass(2)});await scr('choice');await p.locator('#chCards .opt').nth(1).click();
-  ok(await E(()=>__qw.META.kp===0&&__qw.META.recipes.join()==='sleep'&&__qw.screen==='choice'&&__qw.RUN.potions.length===1),'learning a recipe spends knowledge and brews nothing yet');
-  await E(()=>{__qw.META.kp=99;__qw.META.recipes=['sleep','fire','quick','bark'];__qw.open('potion')});await scr('choice');
+  ok((await p.locator('#chCards .opt i').nth(1).textContent()).startsWith('Recipe not found yet')&&await p.locator('#chCards .opt').nth(1).isDisabled()&&!(await p.locator('#chCards .opt i').nth(0).textContent()).includes('knowledge'),'healing is known from the start; other recipes must be found first');
+  await E(()=>{__qw.META.recipes=['sleep','fire','quick','bark'];__qw.META.studied=[];__qw.META.kp=0;__qw.potionClass(2)});await scr('choice');
+  ok((await p.locator('#chCards .opt i').nth(1).textContent()).startsWith('New recipe: study it once (1 knowledge)')&&await p.locator('#chCards .opt').nth(1).isDisabled(),'a found recipe is studied once with knowledge: greyed while you have none');
+  await E(()=>{__qw.META.kp=1;__qw.open('potion')});await scr('choice');
   ok(await p.locator('#chCards .opt').count()===5&&await p.locator('#chCards .opt:disabled').count()===3,'potions class lists 5 potions; 3 are missing an ingredient');
   ok((await p.locator('#chCards .opt i').nth(1).textContent()).includes('moth wing + spring water')&&(await p.locator('#chCards .opt i').nth(2).textContent())==='Taught in Year 2','each potion names its ingredients, and later potions wait for their year');
   await p.click('#chCards .opt');await scr('lab');
@@ -180,6 +180,8 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   for(let i=0;i<3;i++){await p.waitForFunction(i=>__qw.LAB&&__qw.LAB.n===i&&__qw.LAB.wait<=0,i,{polling:'raf'});await p.mouse.move(c.x,c.y);await p.mouse.down();
     await p.waitForFunction(()=>__qw.LAB.level>=__qw.LAB.target-0.03,null,{polling:'raf'});await p.mouse.up()}
   await scr('msg');
+  ok(await E(()=>__qw.META.kp===0&&__qw.META.studied.join()==='sleep'),'brewing a new recipe the first time studies it: 1 knowledge');
+  await E(()=>{__qw.META.kp=99;__qw.META.studied=['sleep','fire','quick','bark']});
   ok(await E(()=>__qw.RUN.potions.length===1&&__qw.RUN.potions[0].k==='sleep'&&__qw.RUN.potions[0].q>=1&&!__qw.META.mats.moth),'pouring to the line 3 times makes a good sleep draught and uses the moth wing: '+(await p.textContent('#msgT')));
   await p.click('#msgBtn');await scr('map');
   // heat: hold below the band, let go above it
@@ -214,7 +216,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   await p.click('.node.open');await scr('intro');
   ok((await p.textContent('#inName'))==='Cinder Imp'&&(await p.textContent('#inGo'))==='Fight','tapping a node starts the ambush first');
   await p.click('#inGo');await fight();await win();await scr('msg');
-  ok((await p.textContent('#msgK'))==='Ambush beaten'&&(await p.textContent('#msgP')).includes('You pick up 1 spring water, 1 cinder salt')&&await E(()=>__qw.META.mats.cinder===1),'beating it leaves its ingredient');
+  ok((await p.textContent('#msgK'))==='Ambush beaten'&&(await p.textContent('#msgP')).includes('You pick up 1 spring water, 2 cinder salt')&&await E(()=>__qw.META.mats.cinder===2),'beating a creature leaves 2 of its ingredient');
   await p.click('#msgBtn');await p.waitForFunction(()=>__qw.screen!=='msg');
   ok(await E(()=>!!__qw.RUN.ambDone[__qw.RUN.row]),'then the run carries on to the node that was picked');
 
@@ -252,16 +254,13 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
 
   await E(()=>{__qw.S.p.hp=1;__qw.S.e.t=0});await scr('end').catch(()=>{});
   await p.waitForFunction(()=>__qw.screen==='end',null,{timeout:40000});
-  ok((await p.textContent('#endT'))==='You lost the duel'&&(await p.textContent('#endP')).includes('repeat Year 1'),'losing a duel means repeating the year');
-  ok((await p.textContent('#againBtn'))==='Try Year 1 again','the button offers the same year again');
+  ok((await p.textContent('#endT'))==='You failed this year'&&await p.isVisible('#endK')&&(await p.textContent('#endP')).includes('must repeat it'),'losing a duel is a game over: you failed this year');
+  ok((await p.textContent('#againBtn'))==='Repeat the year','the button repeats the year');
 
-  await p.click('#againBtn');await scr('choice');
-  ok((await p.textContent('#chT'))==='Pick 2 spells to bring'&&await p.locator('#chCards .opt').count()===3&&await p.locator('#chCards .opt.sel').count()===2,
-    'knowing 3 spells with a spellbook of 2 asks which to bring; the learned spell survived the loss');
-  await p.locator('#chCards .opt.sel').first().click();
-  ok((await p.textContent('#chSkip'))==='Pick 1 more','taking one out asks for one more');
-  await p.locator('#chCards .opt:not(.sel)').first().click();
-  await p.click('#chSkip');await scr('msg');await p.click('#msgBtn');await scr('map');
+  ok((await p.textContent('#endP')).includes('go back to how they were'),'and losing takes back what the year gave');
+  await p.click('#againBtn');await scr('msg');
+  ok(await E(()=>__qw.META.known.join()==='spark,parry'&&__qw.META.kp===99),'the spell learned this year and the knowledge won are gone: back to how Year 1 began '+await E(()=>__qw.META.known.join()+' '+__qw.META.kp));
+  await p.click('#msgBtn');await scr('map');
   ok(await E(()=>__qw.RUN.book.length===2&&__qw.RUN.year===1),'the year starts again with 2 spells');
   await p.reload();
   ok(await p.isVisible('#contBtn'),'a run in progress offers Continue after a reload');
@@ -354,7 +353,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   await p.click('#msgBtn');await scr('map');
   ok(await p.locator('#utilList .bx .duo').count()===1&&await p.locator('#utilList .bx.none').count()===0,'and it gets its own box under the map');
   await p.click('#utilList .bx');ok((await p.textContent('#boxInfo')).startsWith('Unlock, a map spell'),'its box says it is a map spell');
-  await E(()=>{__qw.RUN.slots=4;__qw.RUN.book=['spark','parry','frost','mend'];__qw.open('chest')}); // test only: 4 spells
+  await E(()=>{__qw.setRoll(0.3);__qw.RUN.slots=4;__qw.RUN.book=['spark','parry','frost','mend'];__qw.open('chest')}); // test only: 4 spells
   await scr('lab');
   await p.screenshot({path:path.join(__dirname,'shot-phone-chest.png')});
   const cb=await p.locator('#mini').boundingBox();
@@ -718,9 +717,9 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   for(let n=0;n<400;n++){
     const st=await I.evaluate(()=>{const b=document.getElementById('boot');return {talk:b.classList.contains('talk')&&!b.classList.contains('learn'),gone:b.hidden,ask:b.classList.contains('ask'),learn:b.classList.contains('learn')&&document.getElementById('ipad').dataset.spell,
       halls:!document.getElementById('ihalls').hidden&&!!document.querySelector('#ihalls .opt'),go:!document.getElementById('isayGo').hidden&&b.classList.contains('talk'),t:document.getElementById('isayT').textContent,
-      bag:!!document.querySelector('#igift .bagpic'),map:document.getElementById('imap').classList.contains('on')}});
+      bag:!!document.querySelector('#igift .bagpic'),map:document.getElementById('imap').classList.contains('on'),badge:!document.getElementById('isayPic').hidden&&!document.querySelector('#igift .gbadge')&&document.getElementById('isayPic').getBoundingClientRect().top>=document.getElementById('isay').getBoundingClientRect().top}});
     if(st.gone)break;
-    if(st.bag)seen.bag=1;if(st.map)seen.map=1;
+    if(st.bag)seen.bag=1;if(st.badge)seen.badge=1;if(st.map)seen.map=1;
     if(st.halls){seen.halls=await I.evaluate(()=>document.querySelectorAll('#ihalls .opt .crest').length);await I.click('#ihalls .opt[data-hall="tide"]')}
     else if(st.ask){seen.sign=await I.evaluate(()=>document.getElementById('iOk').disabled?1:0);
       await I.mouse.move(120,450);await I.mouse.down();for(let i=0;i<30;i++)await I.mouse.move(120+i*5,450+Math.sin(i/2)*15);await I.mouse.up();await I.click('#iOk')}
@@ -730,11 +729,27 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
     else if(st.talk)await I.click('#isayT').catch(()=>{});
     await I.waitForTimeout(150)}
   ok(seen.halls===3&&seen.sign===1,'welcome: three halls with their emblems, and OK waits for a name '+JSON.stringify(seen));
+  ok(seen.badge===1,'welcome: the school badge shows inside the message box, not over Wren');
   ok(seen.spark&&seen.parry&&seen.bag&&seen.map,'welcome: you draw Spark and Parry, then get the bag and the map '+JSON.stringify(seen));
   const sig=await I.evaluate(()=>({s:(localStorage.getItem('quickwand.sig')||'').slice(0,22),p:!!JSON.parse(localStorage.getItem('quickwand.sigpts')||'{}').s,d:localStorage.getItem('quickwand.intro'),hall:__qw.META.hall,scr:__qw.screen,gone:document.getElementById('boot').hidden}));
   ok(sig.s==='data:image/png;base64,'&&sig.p&&sig.d==='1'&&sig.hall==='tide'&&sig.scr==='title'&&sig.gone,'welcome: the hall and the name are kept and the title follows '+JSON.stringify(sig));
   await I.close()}
 
+  // drops by kind and luck, duplicates, rarity in chests, and a lost year takes them back (2026-12-08)
+  {const D=await (await b.newContext({viewport:{width:412,height:800},reducedMotion:'reduce'})).newPage();watch(D);await D.goto(URL);
+   const dr=await D.evaluate(()=>{__qw.setMeta({passed:2,kp:0,recipes:[],studied:[],mats:{},tutDone:1});__qw.startYear(3);const q=__qw,o={};
+     q.setRoll(0.99);o.troll=q.rollLoot('troll');o.pip=q.rollLoot('pip');o.vell=q.rollLoot('vell');
+     q.setRoll(0.1);o.vell2=q.rollLoot('vell');o.vell3=q.rollLoot('vell');o.boss=q.rollLoot('wolf',true);o.kp=q.META.kp;o.rec=q.META.recipes.slice();q.setRoll(null);return o});
+   ok(dr.troll.got.ironbark===2&&dr.troll.got.water===1&&dr.troll.kp===0&&dr.pip.kp===1&&!dr.pip.got.moth&&dr.vell.kp===2&&!dr.vell.extra.length,'drops: a creature leaves 2 of its ingredient, a student 1 knowledge, a teacher 2 '+JSON.stringify([dr.troll,dr.pip,dr.vell]));
+   ok(dr.vell2.extra[0].t==='recipe'&&!dr.vell2.extra[0].dup&&dr.vell3.extra[0].dup&&dr.vell3.kp===2&&dr.boss.kp===3&&dr.boss.extra.some(x=>x.t==='recipe')&&dr.boss.got.ironbark===3,'with luck a teacher leaves a recipe; the same one again is a spare page (+1 knowledge); a boss always leaves a recipe '+JSON.stringify([dr.vell2,dr.vell3,dr.boss,dr.kp]));
+   await D.evaluate(()=>{__qw.setRoll(0.1);__qw.chestLoot(()=>{})});await D.waitForFunction(()=>__qw.screen==='choice');
+   const ch=await D.evaluate(()=>[...document.querySelectorAll('#chCards .opt')].map(b=>b.dataset.kind+':'+b.dataset.rar));
+   ok(ch.length===3&&ch[0]==='mats:0'&&ch[1].endsWith(':1')&&ch[2]==='wand:2','a chest shows its rarity: a Common pouch, a Rare find and, with luck, an Epic wand '+ch);
+   await D.screenshot({path:path.join(__dirname,'shot-phone-epic.png')});
+   const lost=await D.evaluate(()=>{const q=__qw;q.setRoll(null);q.RUN.start={known:['spark','parry'],book:['spark','parry'],mats:{water:2},kp:4,recipes:[],studied:[]};q.META.kp=50;q.META.recipes=['fire'];q.META.known.push('frost');q.endRun(false);
+     return {kp:q.META.kp,rec:q.META.recipes.join(),known:q.META.known.join(),w:q.META.mats.water,t:document.getElementById('endP').textContent}});
+   ok(lost.kp===4&&lost.rec===''&&lost.known==='spark,parry'&&lost.w===2&&lost.t.includes('go back'),'losing a year takes back its knowledge, recipes, spells and ingredients '+JSON.stringify(lost));
+   await D.close()}
   ok(errs.length===0,'no page errors '+JSON.stringify(errs));
   ok(reqs.length===0,'no outside requests except fonts '+JSON.stringify(reqs));
   await b.close();
