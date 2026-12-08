@@ -1,7 +1,7 @@
 // Smoke test: plays a run in headless Chromium. Run: node tests/smoke.js
 const {chromium}=require('playwright');
 const path=require('path');
-const URL='file://'+path.join(__dirname,'..','index.html');
+const URL='file://'+path.join(__dirname,'..','index.html')+'?noload';   // ?noload: spells start a duel ready, as every older check expects; the first load has its own checks (search "first load")
 let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
 (async()=>{
   const b=await chromium.launch({args:['--allow-file-access-from-files']});   // lets the map's ink reveal read its canvas over file://
@@ -109,7 +109,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   if(!perfect)console.log('parry tries:',why.join(' / '));
   ok(perfect,'a late circle is a perfect parry');
   const th1=await E(()=>({n:__qw.S.p.thornN,t:__qw.RUN.stats.thorn||0}));
-  await E(()=>{const S=__qw.S;S.p.thornN=2;S.shots.push({own:'foe',k:'fire',t:0.95,travel:1,dmg:4,col:'#f80',core:'#fff',dx:0,big:1,curse:0,heavy:false});S.p.shieldAt=S.clock;S.rings=[];window.__rg=0;window.__pf=[];const tk=setInterval(()=>{if((S.rings||[]).length)window.__rg=1;for(const q of S.fx)if(!window.__pf.includes(q.k))window.__pf.push(q.k)},16);setTimeout(()=>clearInterval(tk),380)});await p.waitForTimeout(400);
+  await E(()=>{const S=__qw.S;S.p.thornN=2;S.shots=S.shots.filter(s=>s.own!=='foe');S.pend.length=0;S.e.t=Math.max(S.e.t,1.5);S.shots.push({own:'foe',k:'fire',t:0.95,travel:1,dmg:4,col:'#f80',core:'#fff',dx:0,big:1,curse:0,heavy:false});S.p.shieldAt=S.clock;S.rings=[];window.__rg=0;window.__pf=[];const tk=setInterval(()=>{if((S.rings||[]).length)window.__rg=1;for(const q of S.fx)if(!window.__pf.includes(q.k))window.__pf.push(q.k)},16);setTimeout(()=>clearInterval(tk),380)});await p.waitForTimeout(400);
   {const g=await E(()=>Object.assign(__qw.fx().dome,{rg:window.__rg,up:!!__qw.fx().names.includes('parry_up'),last:__qw.fx().ringLast,pf:window.__pf,looks:__qw.fx().ringLooks.join(),cols:__qw.fx().cols}));
    ok(g.last==='perfect'&&g.pf.includes('parry_perfect')&&!g.pf.includes('block')&&!g.pf.includes('parry_hit')&&g.looks==='parry,perfect,guard','a perfect parry has its own look: the gold circle and the gold starburst, not the plain block '+JSON.stringify({last:g.last,pf:g.pf}));
    ok(g.cols.storm==='#ffd23a'&&g.cols.foeStorm==='#ffd23a'&&g.cols.dread==='#5fd06a','Storm is yellow (the Dread Curse is the green one)');
@@ -709,6 +709,31 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   ok(vp.atWall&&vp.gnaw&&vp.through&&vp.myWall,'Viper: a snake that meets a wall stays and gnaws it down, then bites; a rival\'s snake does the same to yours '+JSON.stringify(vp));
   ok(vp.chips&&vp.right&&vp.toad&&vp.back&&vp.lines,'status icons show by both life bars, the rival\'s at the right under the health number; a toad shows only Nibble; the Dread Curse and the nibble fly as their own drawings '+JSON.stringify(vp));
   ok(await L.evaluate(()=>{const Y=__qw.YEARS;return Y[2].pool.includes('lift')&&Y[3].pool.includes('undo')&&Y[3].pool.includes('blast')&&Y[4].pool.includes('smoke')&&Y[5].pool.join()==='muddle,guardian,morph'&&Y[6].pool.join()==='bulwark,glow'&&Y[1].pool.includes('bind')&&Y[4].pool.includes('reveal')}),'new spells: each year from 3 to 7 teaches its new ones');
+  // His three notes, 2026-12-08: every spell and attack starts a duel unloaded (the first load); Storm paralyses; a spell stops in mid-air only when boosted
+  const fl=await L.evaluate(()=>{const Q=__qw.sim,r={},run=(n,f)=>{for(let i=0;i<n&&!(f&&f());i++)Q.update(1/60)};
+    const start=(foe,book,y)=>{const o=Q.load();o.foe=foe;if(y)o.year=y;o.book=book;o.endless=true;o.still=false;Q.set(o);Q.duel();return __qw.S};
+    __qw.setLoad(true);let S=start('odile',['spark','parry','storm','frost'],6),e=S.e,d=e.def,mv=[...new Set([...Object.keys(d.p1),...Object.keys(d.p2)])];
+    r.count=S.phase==='count';r.mine=['spark','parry','storm','frost'].every(k=>S.cds[k]>0)&&S.cds.spark<S.cds.storm;r.foe=mv.length>1&&mv.every(k=>e.cds[k]>0)&&e.parNext>0&&e.dgNext>0;
+    const c0=S.cds.storm,f0=e.cds[mv[0]];run(60);r.held=S.phase==='count'&&S.cds.storm===c0&&e.cds[mv[0]]===f0;   // nothing loads during the countdown
+    r.notReady=Q.cast('spark')===false;S.phase='fight';e.st='frozen';e.frozen=99;run(Math.ceil(S.cds.spark*60)+2);r.sparkFirst=S.cds.spark===0&&S.cds.storm>0&&Q.cast('spark')===true;
+    S=start('imp',['spark','parry']);e=S.e;r.creature=Object.keys(Object.assign({},e.def.p1,e.def.p2)).every(k=>e.cds[k]>0);
+    // a rival does not attack before its first attack has loaded
+    S=start('pip',['spark','parry']);e=S.e;e.def.par=0;const w=Math.min(...Object.keys(e.def.p1).map(k=>e.cds[k]));S.phase='fight';e.st='idle';e.t=0;let t0=-1;run(600,()=>{if(S.shots.some(s=>s.own==='foe'))t0=S.clock;return t0>=0});r.wait=t0>=w-0.05;r.w=+w.toFixed(2);r.t0=+t0.toFixed(2);
+    __qw.setLoad(false);S=start('odile',['spark','parry','storm','frost'],6);e=S.e;d=e.def;r.off=S.cds.storm===0&&!Object.keys(e.cds).length;
+    // Storm paralyses the rival: it loses the spell it was charging and stands still for 1 second
+    S.phase='fight';d.par=0;d.dodge=0;e.hp=30;e.st='charge';e.spell='spark';e.t=5;Q.cast('storm');run(120,()=>e.st==='stagger');r.para=e.st==='stagger'&&!e.spell&&e.t>0.8&&e.t<=1&&e.para===1&&e.shock===1;__qw.sim.hud();r.chipE=!!document.querySelector('#eSt [data-s=para]');
+    run(70);r.paraEnds=e.st!=='stagger'&&!e.shock;
+    // Storm on you: paralysed for 1 second (no drawing), a parry stops that
+    const shot=x=>S.shots.push(Object.assign({own:'foe',k:'storm',t:0.95,travel:1,dmg:6,col:'#ffd23a',core:'#fff',dx:0,big:1,curse:0,heavy:true},x||{}));
+    e.st='frozen';e.frozen=99;S.shots.length=0;S.pend.length=0;S.p.hp=30;S.p.sleep=0;S.p.shieldAt=-9;shot();run(8);r.me=S.p.sleep>0.8&&S.p.zz==='Paralysed'&&S.p.hp===24;__qw.sim.hud();r.chipP=!!document.querySelector('#pSt [data-s=para]');S.cds.spark=0;
+    run(70);r.meEnds=S.p.sleep===0;S.shots.length=0;S.p.hp=30;S.cds.parry=0;shot({t:0.6});Q.cast('parry');run(40);r.parried=S.p.sleep===0&&S.p.hp<30;
+    // only a boosted attack stops in mid-air
+    S.shots.length=0;e.st='idle';e.glow=0;e.glowUntil=0;const R=Math.random;Math.random=()=>0;let plain=0;for(let i=0;i<8;i++){__qw.launchFoe('spark',0);plain+=S.shots[S.shots.length-1].hang?1:0}
+    e.glow=3;e.glowUntil=S.clock+10;S.shots.length=0;const hs=[];for(let i=0;i<4;i++){__qw.launchFoe('spark',0);const s=S.shots[S.shots.length-1];hs.push(s.hang>0?1:0)}Math.random=R;r.plain=plain===0;r.boosted=hs.join('')==='1110';S.shots.length=0;
+    return r});
+  ok(fl.count&&fl.mine&&fl.foe&&fl.held&&fl.notReady&&fl.sparkFirst&&fl.creature&&fl.wait&&fl.off,'first load: every spell and attack starts a duel unloaded (yours, the rival\'s, a creature\'s), nothing loads in the countdown, Spark is ready first '+JSON.stringify(fl));
+  ok(fl.para&&fl.chipE&&fl.paraEnds&&fl.me&&fl.chipP&&fl.meEnds&&fl.parried,'Storm paralyses for 1 second: the rival loses its spell, you cannot draw; a parry stops it; both show the icon '+JSON.stringify(fl));
+  ok(fl.plain&&fl.boosted,'a spell stops in mid-air only when boosted (the random stop is gone) '+JSON.stringify(fl));
   // rivals cast the new spells too (2026-12-08): only from the year that teaches them, and each does what it says to you
   const rv=await L.evaluate(()=>{const Q=__qw.sim,r={},moves=(foe,y)=>{const o=Q.load();o.foe=foe;o.year=y;o.book=['spark','parry','undo','frost'];o.endless=true;o.still=false;Q.set(o);Q.duel();const d=__qw.S.e.def;return [...new Set([...Object.keys(d.p1),...Object.keys(d.p2)])]};
     r.odile3=moves('odile',3);r.odile6=moves('odile',6);r.wren7=moves('wren',7);r.sorrel2=moves('sorrel',2);r.pip1=moves('pip',1);
