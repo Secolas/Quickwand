@@ -246,3 +246,4 @@ Order of work: 1, 2, 3, 4, 5. Each step is shown to him before the next.
 
 - **The finisher (Disarm)**: confusing before it is taught. The code stays behind `FIN_OFF`. Bring it back with a lesson that shows the meter filling and the star, maybe from Year 2.
 - **"Reads your parry"**: removed. If a parry-only player wins too easily again, find another answer (for example more curses in later years).
+- 2026-12-08: Disarm is a duel spell (┐), Storm flies as a bolt, Lift floats an ambush away on the map (once a year), Mirror has a triangle effect, Reveal is drawn ∠. Ideas he asked about, not built yet: U-stroke spells, a light spell for dark map rooms, a stronger blast spell, turning a rival into an animal for 2 s, Weaken / Slow spells, villain-only dark curses.

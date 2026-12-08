@@ -109,6 +109,7 @@ SH['cross']=[[.14,.14],[.86,.86],[.86,.14],[.14,.86]]
 SH['clover']=[[.5+.42*math.cos(2*a/64*2*math.pi)*math.cos(a/64*2*math.pi),.5+.42*math.cos(2*a/64*2*math.pi)*math.sin(a/64*2*math.pi)] for a in range(65)]
 SH['phi']=[[.46,.96]]+[[.56+.34*math.cos(-1.9-i/30*5.6),.42+.3*math.sin(-1.9-i/30*5.6)] for i in range(31)]   # as he draws it
 SH['rell']=[[.12,.2],[.8,.2],[.8,.9]]   # reverse L, Disarm
+SH['stun']=[[.78,.14],[.18,.86],[.88,.86]]   # slanted corner, Reveal (Stupefy's stroke, his request 2026-12-08)
 def pixen(desc,w,h,seed,nobg=True,detail='low detail'):
     b=dict(description=desc,image_size=dict(width=w,height=h),outline='single color black outline',detail=detail,no_background=nobg,seed=seed)
     if nobg:b['view']='side'
@@ -160,7 +161,7 @@ def build():
         at.alpha_composite(a,((i%cols)*48+(48-a.width)//2,(i//cols)*48+(48-a.height)//2))
     at.quantize(255,method=Image.Quantize.FASTOCTREE,dither=Image.Dither.NONE).save(os.path.join(HERE,'items.png'),optimize=True)
     # the strokes, in the order SHAPE_IDS has in index.html
-    order=['up','down','side','v','caret','zig','ell','tri','circle','spiral','star','eight','loop','wave','ess','cee','em','cross','clover','phi','rell'];sh=Image.new('RGBA',(64*len(order),64),(0,0,0,0))
+    order=['up','down','side','v','caret','zig','ell','tri','circle','spiral','star','eight','loop','wave','ess','cee','em','cross','clover','phi','rell','stun'];sh=Image.new('RGBA',(64*len(order),64),(0,0,0,0))
     for i,n in enumerate(order):sh.alpha_composite(Image.open(os.path.join(RAW,'shapes','%s_%d.png'%(n,P.get('shapes',{}).get(n,3)))).convert('RGBA'),(i*64,0))
     sh.quantize(63,method=Image.Quantize.FASTOCTREE,dither=Image.Dither.NONE).save(os.path.join(HERE,'shapes.png'),optimize=True)
     os.makedirs(os.path.join(HERE,'bg'),exist_ok=True)

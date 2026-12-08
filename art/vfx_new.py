@@ -16,6 +16,7 @@ J={
  # three more (2026-12-08): Bind, Reveal, Glow
  'bind':'A binding spell: glowing rust orange ropes of light wrap around in a tight X shape across the centre, tighten with a few small sparks, then fade away.'+ONCE,
  'reveal':'A revealing spell: a bright cyan white ring of light sweeps outward from the centre like a lantern beam, cracking apart a thin glassy bubble into small shards that fade away.'+ONCE,
+ 'mirror':'A mirror spell: a glowing triangle of pale gold and white light draws itself edge by edge in the centre, flashes bright like polished glass with a shine sliding across it, then fades. Plain light, no letters, no symbols.'+ONCE,
  'glow':'A glow spell: a warm pale yellow four petal flower of light opens in the centre, gently pulses brighter with tiny sparkles around it, then fades.'+ONCE,
  'bulwark':'A barrier spell: a wide flat glowing rectangle of cream and white light grows up from the bottom edge across the whole width like a wall of light, shimmers with a bright top edge, then fades to nothing. Plain glow, no letters, no symbols.'+ONCE,
 }
