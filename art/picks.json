@@ -58,7 +58,9 @@
   "s_tail": 7,
   "s_claw": 7,
   "s_bite": 7,
-  "s_wing": 3
+  "s_wing": 3,
+  "toad": 3,
+  "n_dark": 3
  },
  "bg": {
   "class": {
