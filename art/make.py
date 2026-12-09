@@ -112,7 +112,7 @@ C['wrenbird']=dict(kind='beast',size=(32,32),who='small round brown wren songbir
 C['owl']=dict(kind='beast',size=(36,32),who='small tawny brown owl with big round yellow eyes and short ear tufts, flying with its wings spread wide, pale speckled chest',extra={'fly':'it flies in place flapping its wide wings slowly, its wings beat fully down and fully up again, its body stays in place'})
 # (2026-12-09, later) the front-facing walk, run and stomp clips were replaced by side views made by side.py (swalk, turn; drake land); old clips in raw/<id>_rev1/
 C['wolf']['extra']={'dodge':'it dodges: it springs quickly to one side out of the way with all four legs, then hops straight back to where it stood'}
-C['drake']['extra']={'fly':'it hovers in the air flapping its big wings, the wings beat fully down and then fully up again, its legs and tail hang below it, it keeps facing the viewer',
+C['drake']['extra']={'fly':'(made by side.py history, 2026-12-09: a side view flying loop from raw/drake/flyside.png; do not regenerate from the front picture)',
   'dodge':'it dodges: it beats its wings once and hops quickly to one side out of the way, then lands back where it stood'}
 C['imp']['extra']={'dodge':'it dodges: it hops quickly to one side out of the way with a flap of its little wings, then hops straight back'}
 C['wisp']['extra']={'dodge':'it dodges: it zips quickly to one side leaving a thin trail of mist, then floats straight back to where it was'}
@@ -123,7 +123,7 @@ C['drake'].update(up_a='it rears up, spreads its wings wide and pulls its head b
   out_a='it thrusts its head forward at the camera and breathes a roaring stream of orange and yellow fire out of its open mouth straight toward the viewer, then closes its mouth',
   moves={'bite':dict(zoom=0.35,up_a='it lowers its head and pulls its long neck back like a spring, jaws half open showing its fangs, eyes fixed on the viewer, and holds that pose',
                      out_a='it lunges its head straight at the camera with its jaws wide open, its fangs very close to the viewer, then snaps its jaws shut hard and pulls its head back')})
-SIDE_ROWS=['swalk','turn','land']
+SIDE_ROWS=['swalk','turn','land','flys','bank']
 def prompt(id):
     c=C[id];return c['who']+', '+(c['hold']+', '+HUMAN if c['kind']!='beast' else BEAST)
 def pad(id,im):
@@ -224,9 +224,9 @@ def build(id):
         if mc.get('tips'):mv[m]['tips']=mc['tips']
     xr={}
     for x in C.get(id,{}).get('extra',{}):   # entrance and dodge clips: all their frames, one row each
-        if os.path.exists(os.path.join(d,x+'.png')):rows[x]=g(x)[:10];xr[x]=len(order);order.append(x)
+        if os.path.exists(os.path.join(d,x+'.png')):pk=cfg.get('pick',{}).get(x);rows[x]=[g(x)[i] for i in pk] if pk else g(x)[:10];xr[x]=len(order);order.append(x)
     for x in SIDE_ROWS:   # side-view entrance clips from side.py (no prompt here)
-        if x not in xr and os.path.exists(os.path.join(d,x+'.png')):rows[x]=g(x)[:10];xr[x]=len(order);order.append(x)
+        if x not in xr and os.path.exists(os.path.join(d,x+'.png')):pk=cfg.get('pick',{}).get(x);rows[x]=[g(x)[i] for i in pk] if pk else g(x)[:10];xr[x]=len(order);order.append(x)   # fix.json pick: which frames of a long clip
     o=Image.new('RGBA',(640,64*len(order)),(0,0,0,0))
     for r,k in enumerate(order):o.paste(sheet(rows[k]),(0,64*r))
     hard(o);q=o.quantize(255,method=Image.Quantize.FASTOCTREE,dither=Image.Dither.NONE)   # 8-bit: about a third of the size

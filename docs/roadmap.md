@@ -279,7 +279,7 @@ Creatures have no potion boxes today. Later they could carry their own items in 
 Today the Grey Duelist and the Cinder Drake are drawn one pixel size up (`big:1`), so their pixels are chunkier than everyone else's. "Zoom out" on its own would shrink the boss too, because every picture shares one pixel size. The true fix is to redraw each final boss on a larger frame (for example 96 px instead of 64): bigger at the same pixel size, with the arena kept as it is. Cost: a new base picture plus its clips, about 9 to 10 generations a boss. Ask him which bosses first.
 
 ## I. Duel entrances and the salute (his request, 2026-12-09) · built 2026-12-09, reworked the same day
-- Walkers come in from the side seen from the side (students in Years 1-4, the troll with shaking footfalls and dust, the wolf, the serpent, which rears up), then turn to face you. The drake comes down from the sky and lands. Ghosts, teachers and advanced students appear in the middle; villains as smoke that circles in; Wren and Quill drop in as birds.
+- Walkers come in from the side seen from the side (students in Years 1-4, the troll with shaking footfalls and dust, the wolf, the serpent, which rears up), then turn to face you. The drake crosses the sky, flies at you, hovers down with dust along the floor and lands. Ghosts, teachers and advanced students appear in the middle; villains as smoke that circles in; Wren and Quill drop in as birds.
 - Wand and staff users hold the wand in front of the face until the duel starts.
 - Dodges are clips for the beasts; the drake spits fireballs from its mouth; bites are snapping fangs.
 - Waiting on him: which teacher candidates to install (Quill, Wren, the Raider King, the Grey Duelist; `docs/review/teachers.png`).
