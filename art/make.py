@@ -72,10 +72,10 @@ C={
    sleep='it lies down, puts its head on its paws and falls asleep, eyes closed',beaten='it is defeated: it collapses onto its side and lies still, eyes shut',cheer='it wins: it throws its head back and howls',
    # one clip per attack (his question, 2026-12-05: "does the wolf jump to me scratching or bite?"). zoom = how much the game also grows it toward the player at the strike
    moves={'lunge':dict(zoom=0.55,up_a='it crouches down low on all four legs and pulls its whole body back like a spring ready to pounce, front claws digging into the ground, eyes fixed on the viewer, and stays in that pose',
-                       out_a='it pounces straight at the camera: it leaps forward with both front paws stretched out toward the viewer, claws spread wide and slashing, then lands back in place on all four legs'),
+                       out_a='it pounces straight at the camera: it leaps forward with both front paws stretched out toward the viewer, claws spread wide, then lands back in place on all four legs, only the wolf, no slash marks, no streaks, no effects'),
           'bite':dict(zoom=0.4,out_a='it thrusts its head straight at the camera with its jaws wide open, showing all its fangs very close to the viewer, then snaps its jaws shut hard, then pulls its head back'),
           'howl':dict(up_a='it lifts its head, points its muzzle straight up at the sky and takes a deep breath, its chest swelling, and stays in that pose',
-                      out_a='it howls loudly with its muzzle pointing up and its mouth open, pale rings of sound spreading out from its mouth, then lowers its head again')}),
+                      out_a='its head is thrown back, muzzle pointing straight up, howling with its mouth open, it holds the howl, then lowers its head again and faces the viewer, only the wolf, no rings, no symbols, no moon')}),
  # the practice dummy in Spell class (his idea, 2026-12-09): only idle, hurt and beaten are made; the other rows reuse idle
  'dummy':dict(kind='beast',size=(32,48),who='wooden training dummy for spell practice in a wizard school, a burlap sack body stuffed with straw and a round burlap sack head with a simple stitched face, a red and white round target painted on its chest, a wooden crossbar through its shoulders for arms, standing on one wooden post fixed in a small wooden cross stand, no legs, no wand',
    idle='it stands still on its post and sways very slightly, a few straws stick out',hurt='it is hit hard by a spell: it rocks back on its post, a puff of straw bursts from its chest, then it swings back upright',
@@ -111,6 +111,8 @@ for k in ['pip','bram','odile','voss','kaja','idris','raider','vell','wren','sor
 C['wrenbird']=dict(kind='beast',size=(32,32),who='small round brown wren songbird with a short upturned tail and a pale cream belly, flying with its wings spread wide, small black eyes',extra={'fly':'it flies in place flapping its wings quickly, its wings beat fully down and fully up again, its body stays in place'})
 C['owl']=dict(kind='beast',size=(36,32),who='small tawny brown owl with big round yellow eyes and short ear tufts, flying with its wings spread wide, pale speckled chest',extra={'fly':'it flies in place flapping its wide wings slowly, its wings beat fully down and fully up again, its body stays in place'})
 # (2026-12-09, later) the front-facing walk, run and stomp clips were replaced by side views made by side.py (swalk, turn; drake land); old clips in raw/<id>_rev1/
+# Pip-look wolf (2026-12-09): the lunge strike drew white slash marks over the wolf and the howl strike drew rings over its head (the game draws the claw and the sound rings itself): both redone, old ones in raw/wolf/alt/.
+# The howl strike starts from howl_raise frame 5 (head up), not its last frame, which lost the white mane: made by hand with side.anim, see CLAUDE.md.
 C['wolf']['extra']={'dodge':'it dodges: it springs quickly to one side out of the way with all four legs, then hops straight back to where it stood'}
 C['drake']['extra']={'fly':'(made by side.py history, 2026-12-09: a side view flying loop from raw/drake/flyside.png; do not regenerate from the front picture)',
   'dodge':'it dodges: it beats its wings once and hops quickly to one side out of the way, then lands back where it stood'}
@@ -123,11 +125,20 @@ C['drake'].update(up_a='it rears up, spreads its wings wide and pulls its head b
   out_a='it thrusts its head forward at the camera and breathes a roaring stream of orange and yellow fire out of its open mouth straight toward the viewer, then closes its mouth',
   moves={'bite':dict(zoom=0.35,up_a='it lowers its head and pulls its long neck back like a spring, jaws half open showing its fangs, eyes fixed on the viewer, and holds that pose',
                      out_a='it lunges its head straight at the camera with its jaws wide open, its fangs very close to the viewer, then snaps its jaws shut hard and pulls its head back')})
+# Pip-look drake (2026-12-09): 96 px frames so the spread wings are not cut by the frame; it spits (the game draws the fire orbs from tips), and really collapses when beaten.
+# Old clips of this look at 64 px: raw/drake_pip64/. The air clips (hover, flys, land) are made by drake.py.
+C['drake'].update(cell=96,
+  out_a='the dragon snaps its head forward toward the viewer with its jaws wide open, roaring, the inside of its open mouth glows bright orange, then it closes its jaws and lowers its wings back to rest',
+  beaten='the dragon is defeated, its wings droop and fold down to the ground, its legs give way and it collapses flat on its belly, its head drops and lies on the floor, eyes shut, it lies still',
+  cheer='the dragon wins: it spreads its wings wide, throws its head back and roars up at the sky in triumph with its jaws open, no fire, no smoke, no flames, then lowers its head again',   # "a puff of fire" drew a fireball and a cloud over its head at 96 px (raw/drake/alt/cheer_fireball.png)
+  moves={'bite':dict(zoom=0.35,up_a='the dragon rears its head up and back with its jaws stretched wide open showing long white fangs, its wings half raised behind it, its chest lifted, eyes fixed on the viewer, and holds that pose',   # "long neck back like a spring" drew a giraffe neck at 96 px, "crouches low" hardly moved (alt/bite_*_longneck.png, alt/bite_*_still.png)
+                     out_a='the dragon lunges forward and down at the viewer and bites: its head thrusts low and forward with its jaws wide open, then its jaws snap shut hard, then it pulls its head back and settles')})
 SIDE_ROWS=['swalk','turn','land','flys','bank']
 def prompt(id):
     c=C[id];return c['who']+', '+(c['hold']+', '+HUMAN if c['kind']!='beast' else BEAST)
+cell=lambda id:C.get(id,{}).get('cell',64)   # frame size: 64, or 96 for the drake, whose wings need the room (2026-12-09)
 def pad(id,im):
-    c=C[id];f=Image.new('RGBA',(64,64),(0,0,0,0));f.paste(im,((64-im.width)//2,64-im.height-c.get('up',0)));return f
+    c=C[id];n=cell(id);f=Image.new('RGBA',(n,n),(0,0,0,0));f.paste(im,((n-im.width)//2,n-im.height-c.get('up',0)));return f
 def actions(id):
     c=C[id];k=c['kind'];p=c.get('p','it');P={'he':'his','she':'her','it':'its'}[p];F='facing the viewer the whole time: ' if k!='beast' else 'facing the viewer: '
     if k=='wand':
@@ -152,10 +163,10 @@ def actions(id):
         A[m+'_strike']=(F+v['out_a'],4,'raise:'+(m+'_raise' if 'up_a' in v else 'raise'))
     return A
 def frames(path):
-    s=Image.open(path).convert('RGBA');return [s.crop((i*64,0,i*64+64,64)) for i in range(s.width//64)]
+    s=Image.open(path).convert('RGBA');n=s.height;return [s.crop((i*n,0,i*n+n,n)) for i in range(s.width//n)]   # a clip is one row, so its height is its frame size
 def sheet(fr):
-    o=Image.new('RGBA',(64*len(fr),64),(0,0,0,0))
-    for i,f in enumerate(fr):o.paste(f,(64*i,0))
+    n=fr[0].width;o=Image.new('RGBA',(n*len(fr),n),(0,0,0,0))
+    for i,f in enumerate(fr):o.paste(f,(n*i,0))
     return o
 def do_base(id,seed):
     try:_do_base(id,seed)
@@ -188,8 +199,9 @@ def hard(im):
     return im
 def solo(f):
     f=f.copy();px=f.load();seen=set();parts=[]
-    for y in range(64):
-        for x in range(64):
+    N=f.width
+    for y in range(N):
+        for x in range(N):
             if px[x,y][3]>0 and (x,y) not in seen:
                 st=[(x,y)];seen.add((x,y));part=[]
                 while st:
@@ -197,46 +209,49 @@ def solo(f):
                     for dx in(-1,0,1):
                         for dy in(-1,0,1):
                             q=(a+dx,b+dy)
-                            if 0<=q[0]<64 and 0<=q[1]<64 and q not in seen and px[q][3]>0:seen.add(q);st.append(q)
+                            if 0<=q[0]<N and 0<=q[1]<N and q not in seen and px[q][3]>0:seen.add(q);st.append(q)
                 parts.append(part)
     parts.sort(key=len)
     for part in parts[:-1]:
         for q in part:px[q]=(0,0,0,0)
     return f
 def build(id):
-    d=os.path.join(RAW,id);cfg=json.load(open(os.path.join(d,'fix.json'))) if os.path.exists(os.path.join(d,'fix.json')) else {}
+    N=cell(id);d=os.path.join(RAW,id);cfg=json.load(open(os.path.join(d,'fix.json'))) if os.path.exists(os.path.join(d,'fix.json')) else {}
     g=lambda n:frames(os.path.join(d,n+'.png')) if os.path.exists(os.path.join(d,n+'.png')) else [frames(os.path.join(d,'idle.png'))[i] for i in cfg.get('rest',[0])]*10   # a clip not made (the dummy) reuses idle
     up,st,ch=g('raise'),g('strike'),g('cheer')
     rows={'idle':[g('idle')[i] for i in cfg.get('idle',[0,1,2,3,4])],'cast':[up[i] for i in cfg.get('up',[0,1,2,4,5,6])]+[st[i] for i in cfg.get('out',[1,2,3,4])],'hurt':[g('hurt')[i] for i in cfg.get('hurt',range(7))],'sleep':[g('sleep')[i] for i in cfg.get('sleep',range(7))],'beaten':[g('beaten')[i] for i in cfg.get('beaten',range(9))],'cheer':[ch[i] for i in cfg.get('cheer',[0,1,2,3,4,6])]}
     for k in cfg.get('clean',[]):   # stray marks drawn apart from the figure (a scribbled halo in Odile's hurt clip): keep only the biggest piece
-        rows[k]=[solo(f) for f in rows[k]]
+        if k in rows:rows[k]=[solo(f) for f in rows[k]]
     for k in cfg.get('clear_above',[]):   # a halo or a heart drawn on the head (his review, 2026-12-09): nothing above the head line of the idle frame
         top=rows['idle'][0].getbbox()[1]-cfg.get('clear_pad',1)
-        for f in rows[k]:f.paste((0,0,0,0),(0,0,64,max(0,top)))
+        for f in rows[k]:f.paste((0,0,0,0),(0,0,N,max(0,top)))
     if cfg.get('idle_clear'):   # a stray mark above the head in the waiting clip
         top=rows['idle'][0].getbbox()[1]-1
-        for f in rows['idle']:f.paste((0,0,0,0),(0,0,64,max(0,top)))
+        for f in rows['idle']:f.paste((0,0,0,0),(0,0,N,max(0,top)))
     mv={};order=['idle','cast','hurt','sleep','beaten','cheer']
     for m,v in C.get(id,{}).get('moves',{}).items():   # an attack with its own wind-up and strike: one more row
         mc=cfg.get(m,{});mu=g(m+'_raise') if 'up_a' in v else up;ms=g(m+'_strike')
         rows[m]=[mu[i] for i in mc.get('up',[0,1,2,4,5,6])]+[ms[i] for i in mc.get('out',[1,2,3,4])];mv[m]={'row':len(order)};order.append(m)
         if v.get('zoom'):mv[m]['zoom']=v['zoom']
         if mc.get('tips'):mv[m]['tips']=mc['tips']
+        if m in cfg.get('clean',[]):rows[m]=[solo(f) for f in rows[m]]   # an attack row can be cleaned too (the wolf's lunge and howl, 2026-12-09)
     xr={}
     for x in C.get(id,{}).get('extra',{}):   # entrance and dodge clips: all their frames, one row each
         if os.path.exists(os.path.join(d,x+'.png')):pk=cfg.get('pick',{}).get(x);rows[x]=[g(x)[i] for i in pk] if pk else g(x)[:10];xr[x]=len(order);order.append(x)
     for x in SIDE_ROWS:   # side-view entrance clips from side.py (no prompt here)
         if x not in xr and os.path.exists(os.path.join(d,x+'.png')):pk=cfg.get('pick',{}).get(x);rows[x]=[g(x)[i] for i in pk] if pk else g(x)[:10];xr[x]=len(order);order.append(x)   # fix.json pick: which frames of a long clip
-    o=Image.new('RGBA',(640,64*len(order)),(0,0,0,0))
-    for r,k in enumerate(order):o.paste(sheet(rows[k]),(0,64*r))
+    o=Image.new('RGBA',(10*N,N*len(order)),(0,0,0,0))
+    for r,k in enumerate(order):o.paste(sheet(rows[k]),(0,N*r))
     hard(o);q=o.quantize(255,method=Image.Quantize.FASTOCTREE,dither=Image.Dither.NONE)   # 8-bit: about a third of the size
     q.save(os.path.join(HERE,id+'.png'),optimize=True)
     base=rows['idle'][0];bb=base.getbbox();hold=rows['cast'][5];hb=hold.getbbox()
-    top=[x for x in range(64) if hold.getpixel((x,hb[1]))[3]>100];upt=[sum(top)/len(top)+0.5,hb[1]+2]
-    rel=rows['cast'][7];pts=[(x,y) for y in range(64) for x in range(64) if rel.getpixel((x,y))[3]>100 and min(rel.getpixel((x,y))[:3])>215 and not(base.getpixel((x,y))[3]>100 and min(base.getpixel((x,y))[:3])>215)]
-    out=[round(sum(p[0] for p in pts)/len(pts)+0.5,1),round(sum(p[1] for p in pts)/len(pts)+0.5,1)] if len(pts)>=6 else [32,(bb[1]+bb[3])//2]
-    m={'g':bb[3]+C.get(id,{}).get('up',0),'box':list(bb),'top':min(bb[1],hb[1],rows['cast'][4].getbbox()[1]),'tips':{'rest':[32,(bb[1]+bb[3])//2+6],'up':[round(upt[0],1),upt[1]],'out':out}}
+    top=[x for x in range(N) if hold.getpixel((x,hb[1]))[3]>100];upt=[sum(top)/len(top)+0.5,hb[1]+2]
+    rel=rows['cast'][7];pts=[(x,y) for y in range(N) for x in range(N) if rel.getpixel((x,y))[3]>100 and min(rel.getpixel((x,y))[:3])>215 and not(base.getpixel((x,y))[3]>100 and min(base.getpixel((x,y))[:3])>215)]
+    out=[round(sum(p[0] for p in pts)/len(pts)+0.5,1),round(sum(p[1] for p in pts)/len(pts)+0.5,1)] if len(pts)>=6 else [N//2,(bb[1]+bb[3])//2]
+    m={'g':bb[3]+C.get(id,{}).get('up',0),'box':list(bb),'top':min(bb[1],hb[1],rows['cast'][4].getbbox()[1]),'tips':{'rest':[N//2,(bb[1]+bb[3])//2+6],'up':[round(upt[0],1),upt[1]],'out':out}}
     m['tips'].update(cfg.get('tips',{}))
+    if N!=64:m['cell']=N
+    if 'flys' in rows:m['air']=min(f.getbbox()[1] for f in rows['flys'])   # the highest wing tip while it hovers: the entrance keeps it under the top strip
     if xr:
         m['rows']={k:[v,len(rows[k])] for k,v in xr.items()}
         if 'dodge' in xr:   # which way the dodge clip hops (-1 left, 1 right): the game slides the same way

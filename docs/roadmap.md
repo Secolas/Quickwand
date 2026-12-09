@@ -283,7 +283,7 @@ Today the Grey Duelist and the Cinder Drake are drawn one pixel size up (`big:1`
 - Wand and staff users hold the wand in front of the face until the duel starts.
 - Dodges are clips for the beasts; the drake spits fireballs from its mouth; bites are snapping fangs.
 - Waiting on him: which teacher candidates to install (Quill, Wren, the Raider King, the Grey Duelist; `docs/review/teachers.png`).
-- One look for the whole cast: 13 of 20 are in Pip's look, 7 are darker and more detailed (`docs/review/styles.png`). Drafts of the Moon Wolf and the Cinder Drake in Pip's look: `docs/review/monsters-pip.png`. Waiting on him: which, if any, to redo in Pip's look. A clip now costs about 15 generations, so one character with all its clips is about 150 to 200; all 7 would be more than the balance (717 on 2026-12-09).
+- One look for the whole cast: 13 of 20 are in Pip's look, 7 are darker and more detailed (`docs/review/styles.png`). Drafts of the Moon Wolf and the Cinder Drake in Pip's look: `docs/review/monsters-pip.png`. **Done for the Moon Wolf and the Cinder Drake (2026-12-09, style A; the drake on 96 px frames so its wings fit; about 60 generations for both).** Left in look 2: Quill, Wren, the Raider, the Raider King, the Grey Duelist (A, B, C candidates for four of them in `docs/review/teachers.png`, waiting on his pick). A clip costs 1 or 2 generations and an edit about 15 (an earlier note here said 15 a clip, which was wrong), so one character with all its clips is about 20 to 40; 658 left.
 - Not done: a blink for the player (Pip side) and exits after a win.
 
 ## C. Later

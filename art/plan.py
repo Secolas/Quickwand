@@ -25,12 +25,18 @@ def inked(im):
             q[x, y] = (INK if l < 62 else MID if l < 112 else WASH if l < 168 else LIGHT) + (255,)
     return o
 
+def win(m, i):
+    """frame i of the first row as a 64 x 64 window: a sheet with bigger frames (the drake's 96) gives its bottom middle, so the map's figures keep their size"""
+    n = m.get('cell', 64); x = i * n + (n - 64) // 2
+    return (x, n - 64, x + 64, n)
+
 def main():
     html = open(os.path.join(ROOT, 'index.html')).read()
     pix = json.loads(re.search(r'const PIX=(\{.*?\});', html).group(1))
     figs = []
-    for k in json.load(open(os.path.join(HERE, 'meta.json'))):
-        figs.append((k, Image.open(os.path.join(HERE, k + '.png')).convert('RGBA').crop((0, 0, 64, 64))))
+    meta = json.load(open(os.path.join(HERE, 'meta.json')))
+    for k in meta:
+        figs.append((k, Image.open(os.path.join(HERE, k + '.png')).convert('RGBA').crop(win(meta[k], 0))))
     items = Image.open(os.path.join(HERE, 'items.png')).convert('RGBA')
     for n in ('n_spell', 'n_potion', 'n_dorm', 'chest', 'n_duel', 'heart', 'mirror', 'mend', 'w_oak'):   # the title's room icons too
         i = pix['names'].index(n); x, y = (i % pix['cols']) * 48, (i // pix['cols']) * 48
@@ -58,8 +64,9 @@ def main():
 def idle(html):
     """each rival's idle clip (row 0, 5 frames) in ink, cut to one box that holds all five so they line up; one row per rival"""
     rows = []
-    for k in json.load(open(os.path.join(HERE, 'meta.json'))):
-        sh = Image.open(os.path.join(HERE, k + '.png')).convert('RGBA'); fr = [sh.crop((i * 64, 0, i * 64 + 64, 64)) for i in range(5)]
+    meta = json.load(open(os.path.join(HERE, 'meta.json')))
+    for k in meta:
+        sh = Image.open(os.path.join(HERE, k + '.png')).convert('RGBA'); fr = [sh.crop(win(meta[k], i)) for i in range(5)]
         bb = [f.getbbox() for f in fr]; box = (min(b[0] for b in bb), min(b[1] for b in bb), max(b[2] for b in bb), max(b[3] for b in bb))
         rows.append((k, [inked(f.crop(box)) for f in fr]))
     W = max(5 * f[0].width for _, f in rows); out = Image.new('RGBA', (W, sum(f[0].height + 2 for _, f in rows)), (0, 0, 0, 0)); where, y = {}, 0

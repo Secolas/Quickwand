@@ -32,6 +32,9 @@ Pictures: `docs/style/pip-style-proof.png` (the first proof: today's three style
 3. `python3 art/make.py anim <id>` (7 clips, 7 generations), look at every frame, set mouth or wand points in `art/raw/<id>/fix.json`.
 4. `python3 art/make.py build <id>` and `python3 art/install.py`.
 5. Both test suites, then show him a screenshot before and after.
+6. A creature wider than 64 px with its wings or arms out (the Cinder Drake) gets a bigger frame: `C[id]['cell']=96` in `art/make.py`. Clips then cost 1 or 2 generations each, and the sheet, `ART[id].cell`, the review sheet and the map's ink figure all follow. Look for flat cut edges at the frame border before you accept a clip.
+7. Tell PixelLab what not to draw when the game draws it: no fire for a fire attack, no rings for a howl, no slash marks for a claw. Otherwise it paints them onto the sprite.
+8. For a side-view entrance: `python3 art/rot8.py` gives all 8 directions from the front picture for 1 generation; `east.png` becomes `side.png` for `side.py walk` and `turn`.
 
 ## Not decided yet
 

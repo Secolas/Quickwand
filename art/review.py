@@ -9,15 +9,17 @@ PAPER=(240,229,204);INK=(43,30,18);RED=(214,40,40);S=2;C=64*S;L=170
 ROWS=[('idle',0,5,'rest'),('cast',1,10,None),('hurt',2,7,None),('sleep',3,7,None),('beaten',4,9,None),('cheer',5,5,None)]
 NAMES={'pip':'Pip Marlow','bram':'Bram Hollis','odile':'Odile Crane','vell':'Prof. Vell (Year 1 boss as raider leader)','raider':'Masked Raider','imp':'Cinder Imp','troll':'Cellar Troll','voss':'Lysander Voss','kaja':'Kaja','idris':'Idris','quill':'Prof. Quill','sorrel':'Prof. Sorrel','ghost':'The ghost','wren':'Headmistress Wren','vellk':'Prof. Vellk','wisp':'Wisp','serpent':'Serpent','wolf':'Wolf','drake':'Cinder Drake'}
 def sheet(k):
-  A=ART[k];im=Image.open('art/'+k+'.png').convert('RGBA');rows=list(ROWS)
+  A=ART[k];N=A.get('cell',64);C=N*S;im=Image.open('art/'+k+'.png').convert('RGBA');rows=list(ROWS)
+  for m,v in (A.get('rows') or {}).items():rows.append((m,v[0],v[1],None))   # entrance and dodge rows too
   for m,v in (A.get('moves') or {}).items():rows.append((m,v['row'],10,None))
+  rows.sort(key=lambda r:r[1])
   W=L+10*(C+8)+20;H=70+len(rows)*(C+34)+60
   out=Image.new('RGB',(W,H),PAPER);d=ImageDraw.Draw(out)
   d.text((20,18),NAMES.get(k,k)+'  ·  '+k+'.png  ·  red cross = where the game puts the wand tip',fill=INK,font=F)
   for ri,(name,row,n,_) in enumerate(rows):
     y=70+ri*(C+34);d.text((20,y+C//2-10),name,fill=INK,font=F);d.text((20,y+C//2+16),'row '+str(row),fill=INK,font=f)
     for fr in range(10):
-      x=L+fr*(C+8);cell=im.crop((fr*64,row*64,fr*64+64,row*64+64))
+      x=L+fr*(C+8);cell=im.crop((fr*N,row*N,fr*N+N,row*N+N))
       d.rectangle([x-1,y-1,x+C,y+C],outline=(200,185,150))
       if cell.getbbox() is None:d.text((x+C//2-6,y+C//2-10),'–',fill=(170,150,120),font=F);continue
       out.paste(cell.resize((C,C),Image.NEAREST),(x,y),cell.resize((C,C),Image.NEAREST))
