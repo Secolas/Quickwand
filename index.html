@@ -224,6 +224,11 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
 .youl{color:var(--blk);background:var(--cream);padding:0 4px}
 .amb{left:50%;color:var(--cream);background:var(--blk);padding:1px 8px}
 .prof{display:flex;align-items:flex-end;gap:10px;margin:2px 0 8px}.profw{position:relative;flex:none}.profw .inkf{transform:scale(2);transform-origin:0 0}.prof p{margin:0 0 4px;font-size:var(--info);line-height:var(--info-lh);color:var(--ink2);background:rgba(255,255,255,.35);padding:6px 9px;border:2px solid var(--ink3);position:relative}.prof p b{display:block;font-size:12px;color:var(--ink)}
+.cauld{display:flex;align-items:center;justify-content:center;gap:14px;margin:4px 0 8px}#cauCv{width:128px;height:108px;image-rendering:pixelated;transition:transform .15s}#cauCv.hot{transform:scale(1.08)}
+.pslot{width:48px;height:48px;display:grid;place-items:center;padding:0}.pslot.none{opacity:.55}.pslot .px{--s:36px}
+#cauBrew{width:100%;margin:0 0 8px;display:flex;align-items:center;justify-content:center;gap:6px}#cauBrew[hidden]{display:none}#cauBrew .kpcost{color:inherit}
+.shelf{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 6px}.ing{position:relative;width:52px;height:52px;display:grid;place-items:center;padding:0;touch-action:none}.ing .px{--s:36px}.ing b{position:absolute;right:2px;bottom:0;font:700 12px 'QW Digits','Pixelify Sans',system-ui,sans-serif}.ing:disabled{opacity:.4}
+.ingfly{position:fixed;z-index:60;pointer-events:none;transform:translate(-50%,-50%)}.ingfly .px{--s:40px}
 .ambhit{position:absolute;background:none;border:0;padding:0;cursor:pointer;z-index:3}.ambhit:disabled{cursor:default}
 .side{display:flex;flex-direction:column;gap:6px}
 #mapKeys{display:none}
@@ -2024,15 +2029,89 @@ function spellClass(){
   const say=news?'“Pick a spell and I will teach you its stroke. Knowledge comes from duels: 1 a student, 2 a teacher, 3 a boss.”':up.length?'“Draw it three times from memory, and it is mastered for good, unless you lose this year.”':'“Nothing new for you this year. Want to swap a spell in?”';
   choice({kicker:'Spell class · Year '+RUN.year,kp:1,title:news?'Learn a spell with knowledge':up.length?'Pick one spell to master':'Nothing new this year. Swap a spell in?',top:profRow(TEACH.spell,say),cols:Math.max(2,Math.min(4,cards.length)),cards,skip:{label:'Skip class',on:nextNode}});
 }
+// Potions class is a cauldron (his request, 2026-12-09: "we should be able to drop the ingredients in the cauldron to brew"): drag an
+// ingredient from the shelf into the pot, or tap it; two that make a recipe light the pot in the potion's colour and a Brew button
+// appears. Tapping a recipe card pours its two ingredients in and starts brewing at once. Nothing is used until the brew is done.
+const MAT_COL={water:'#6fb0e0',sunleaf:'#8fd06a',moth:'#b9a8e0',cinder:'#ff8a3d',sparkroot:'#f0d060',ironbark:'#9a7650'};
+let CAU=null;
 function potionClass(left){
   const all=Object.keys(POTIONS),any=all.some(canBrew);
+  const fill=(k,study)=>()=>{if(study){META.kp=kpHave()-KP_RECIPE[k];(META.studied=META.studied||[]).push(k);saveMeta()}CAU.pot=[];CAU.lock=1;
+    POTIONS[k].needs.slice().reverse().forEach((m,j)=>setTimeout(()=>cauAdd(m,null,1),calm?0:j*260));setTimeout(()=>brewLab(k,left),calm?60:720)};
   const mk=k=>{const P=POTIONS[k],ok=canBrew(k),miss=P.needs.filter(m=>!matN(m));
     if(P.year<=RUN.year&&!recipeKnown(k))return {svg:pic(k),name:P.name,desc:P.desc(1),note:'Recipe not found yet · teachers, bosses and chests drop recipes',kind:'potion',off:true};
-    if(taught(k)&&!studied(k)){const c=KP_RECIPE[k];return {svg:pic(k),name:P.name,desc:P.desc(1),note:'New recipe: study it once ('+c+' knowledge) · '+(ok?'uses '+P.needs.map(m=>MATS[m]).join(' + '):'missing '+miss.map(m=>MATS[m]).join(', ')),kind:'study',off:!ok||c>kpHave(),
-      on:()=>{META.kp=kpHave()-c;(META.studied=META.studied||[]).push(k);saveMeta();brewLab(k,left)}}}
-    return {svg:pic(k),name:P.name,desc:P.desc(1),note:!taught(k)?'Taught in Year '+P.year:ok?'Uses '+P.needs.map(m=>MATS[m]).join(' + ')+' · you '+BREW[P.brew][0].toLowerCase()+' it':'Missing: '+miss.map(m=>MATS[m]).join(', '),kind:'potion',off:!ok,on:()=>brewLab(k,left)}};
-  choice({kicker:'Potions class · '+left+' brew'+(left>1?'s':'')+' left',kp:1,title:any?'What will you brew?':'Nothing to brew with',
-    top:profRow(TEACH.potion,'“You have '+(matLine(META.mats||{})||'no ingredients')+'. Creatures drop the most. A new recipe is studied once with knowledge, and you can carry 3 potions.”'),cols:all.length,cards:all.map(mk),skip:{label:left===2?'Skip class':'Done',on:nextNode}});
+    if(taught(k)&&!studied(k)){const c=KP_RECIPE[k];return {svg:pic(k),name:P.name,desc:P.desc(1),note:'New recipe: study it once ('+c+' knowledge) · '+(ok?'uses '+P.needs.map(m=>MATS[m]).join(' + '):'missing '+miss.map(m=>MATS[m]).join(', ')),kind:'study',off:!ok||c>kpHave(),on:fill(k,1)}}
+    return {svg:pic(k),name:P.name,desc:P.desc(1),note:!taught(k)?'Taught in Year '+P.year:ok?'Uses '+P.needs.map(m=>MATS[m]).join(' + ')+' · you '+BREW[P.brew][0].toLowerCase()+' it':'Missing: '+miss.map(m=>MATS[m]).join(', '),kind:'potion',off:!ok,on:fill(k,0)}};
+  const shelf=Object.keys(MATS).filter(m=>matN(m)>0);
+  const top=profRow(TEACH.potion,'')+'<div class="cauld"><button class="pslot pbox" data-s="0" aria-label="Empty"></button><canvas id="cauCv" width="64" height="54" aria-label="The cauldron"></canvas><button class="pslot pbox" data-s="1" aria-label="Empty"></button></div>'
+    +'<button class="big" id="cauBrew" hidden></button>'
+    +'<div class="shelf" id="shelf">'+(shelf.length?shelf.map(m=>'<button class="ing pbox" data-m="'+m+'" aria-label="'+MATS[m]+'">'+pic(m)+'<b></b></button>').join(''):'<p class="small">No ingredients. Everyone you beat drops some.</p>')+'</div><h3>Recipes</h3>';
+  choice({kicker:'Potions class · '+left+' brew'+(left>1?'s':'')+' left',kp:1,title:any?'What will you brew?':'Nothing to brew with',top,cols:all.length,cards:all.map(mk),skip:{label:left===2?'Skip class':'Done',on:nextNode}});
+  CAU={pot:[],left,splash:0,lock:0,t0:performance.now()};cauPaint();cancelAnimationFrame(cauRaf);cauRaf=requestAnimationFrame(cauFrame);
+  $('chTop').querySelectorAll('.pslot').forEach(b=>b.onclick=()=>{if(CAU.lock)return;const i=+b.dataset.s;if(CAU.pot[i]){CAU.pot.splice(i,1);tone(330,0.08,'triangle',0.06);cauPaint()}});
+  $('cauBrew').onclick=()=>{const r=cauRecipe();if(!r||!r.go||CAU.lock)return;CAU.lock=1;if(r.cost){META.kp=kpHave()-r.cost;(META.studied=META.studied||[]).push(r.k);saveMeta()}sfx.good();setTimeout(()=>brewLab(r.k,left),calm?0:260)};
+  $('shelf').querySelectorAll('.ing').forEach(b=>cauDrag(b));
+}
+let cauRaf=0;
+const cauFree=m=>matN(m)-CAU.pot.filter(x=>x===m).length;
+// what the two in the pot make: {k, go (can brew now), cost (study first), say}
+function cauRecipe(){
+  const P=CAU.pot;if(P.length<2)return null;const k=Object.keys(POTIONS).find(k=>POTIONS[k].needs.slice().sort().join()===P.slice().sort().join());
+  if(!k)return {say:'“Nothing happens. That is not a recipe. Tap an ingredient in the pot to take it out.”'};
+  const Po=POTIONS[k];if(Po.year>RUN.year)return {k,say:'“That makes a '+Po.name.toLowerCase()+', but it is taught in Year '+Po.year+'.”'};
+  if(!recipeKnown(k))return {k,say:'“That would make a '+Po.name.toLowerCase()+', but you have not found the recipe yet.”'};
+  if(!studied(k)){const c=KP_RECIPE[k];return c>kpHave()?{k,say:'“A '+Po.name.toLowerCase()+'! Study the recipe first: '+c+' knowledge, and you have '+kpHave()+'.”'}:{k,go:1,cost:c,say:'“A '+Po.name.toLowerCase()+'! Study the recipe once and brew it.”'}}
+  return {k,go:1,say:'“A '+Po.name.toLowerCase()+'! Now '+BREW[Po.brew][0].toLowerCase()+' it.”'};
+}
+function cauPaint(){
+  if(!CAU||!$('cauCv'))return;const r=cauRecipe();
+  $('chTop').querySelectorAll('.pslot').forEach((b,i)=>{const m=CAU.pot[i];b.innerHTML=m?pic(m):'';b.classList.toggle('none',!m);b.setAttribute('aria-label',m?'Take out the '+MATS[m]:'Empty')});
+  $('shelf').querySelectorAll('.ing').forEach(b=>{const n=cauFree(b.dataset.m);b.querySelector('b').textContent=n;b.disabled=n<=0||CAU.pot.length>=2});
+  const say=r?r.say:CAU.pot.length?'“And one more.”':'“Drop two ingredients in the cauldron. Every potion is spring water and one more thing.”',el=$('chTop').querySelector('.prof p');
+  if(el){el.innerHTML='<b>Prof. Sorrel</b>';el.append(say)}
+  const bb=$('cauBrew');bb.hidden=!(r&&r.go);if(r&&r.go){bb.innerHTML='';bb.append((r.cost?'Study and brew: ':'Brew: ')+POTIONS[r.k].name.toLowerCase());if(r.cost)bb.insertAdjacentHTML('beforeend',' '+kpTag(r.cost))}
+}
+// drop one in: from the shelf (el, the button it flew from) or poured by a recipe card
+function cauAdd(m,el,force){
+  if(!CAU||(!force&&(CAU.lock||CAU.pot.length>=2||cauFree(m)<=0)))return;CAU.pot.push(m);CAU.splash=performance.now();CAU.scol=MAT_COL[m];
+  tone(260+Math.random()*60,0.16,'sine',0.09,140);setTimeout(()=>tone(900,0.05,'triangle',0.04),90);buzz(15);
+  const r=cauRecipe();if(r&&r.go)setTimeout(()=>{tone(660,0.12,'triangle',0.08);setTimeout(()=>tone(990,0.2,'triangle',0.07),90)},220);
+  cauPaint();
+}
+function cauDrag(b){
+  let st=null,gh=null;
+  b.onpointerdown=e=>{if(b.disabled||CAU.lock)return;st={x:e.clientX,y:e.clientY};b.setPointerCapture(e.pointerId)};
+  b.onpointermove=e=>{if(!st)return;if(!gh&&Math.hypot(e.clientX-st.x,e.clientY-st.y)>6){gh=document.createElement('div');gh.className='ingfly';gh.innerHTML=pic(b.dataset.m);document.body.appendChild(gh)}
+    if(gh){gh.style.left=e.clientX+'px';gh.style.top=e.clientY+'px';const c=$('cauCv').getBoundingClientRect();$('cauCv').classList.toggle('hot',e.clientX>c.left-10&&e.clientX<c.right+10&&e.clientY>c.top-30&&e.clientY<c.bottom)}};
+  b.onpointerup=e=>{if(!st)return;st=null;const m=b.dataset.m;
+    if(!gh){cauFly(b,m);return}const c=$('cauCv').getBoundingClientRect(),inPot=e.clientX>c.left-10&&e.clientX<c.right+10&&e.clientY>c.top-30&&e.clientY<c.bottom;
+    gh.remove();gh=null;$('cauCv').classList.remove('hot');if(inPot)cauAdd(m,b);else tone(200,0.06,'triangle',0.04)};
+  b.onpointercancel=()=>{st=null;if(gh){gh.remove();gh=null}$('cauCv').classList.remove('hot')};
+}
+// a tap: the ingredient hops from the shelf into the pot
+function cauFly(b,m){
+  if(CAU.lock||CAU.pot.length>=2||cauFree(m)<=0)return;if(calm){cauAdd(m,b);return}
+  const a=b.getBoundingClientRect(),c=$('cauCv').getBoundingClientRect(),gh=document.createElement('div');gh.className='ingfly';gh.innerHTML=pic(m);
+  gh.style.left=(a.left+a.width/2)+'px';gh.style.top=(a.top+a.height/2)+'px';document.body.appendChild(gh);CAU.lock=1;
+  gh.animate([{transform:'translate(-50%,-50%)'},{transform:'translate(calc(-50% + '+((c.left+c.width/2)-(a.left+a.width/2))/2+'px),calc(-50% + '+((c.top+8)-(a.top+a.height/2)-70)+'px)) rotate(180deg)',offset:.55},{transform:'translate(calc(-50% + '+((c.left+c.width/2)-(a.left+a.width/2))+'px),calc(-50% + '+((c.top+c.height*0.3)-(a.top+a.height/2))+'px)) rotate(360deg) scale(.5)'}],{duration:420,easing:'ease-in'}).onfinish=()=>{gh.remove();CAU.lock=0;cauAdd(m,b)};
+}
+// the cauldron, drawn in pixels: an iron pot on three legs, its brew in the colour of what is in it, bubbles, a splash, steam when it is a recipe
+function cauFrame(now){
+  const cv=$('cauCv');if(!cv||screen!=='choice'||!CAU){cauRaf=0;return}const c=cv.getContext('2d'),R=(col,x,y,w,h)=>{c.fillStyle=col;c.fillRect(x,y,w,h)},t=(now-CAU.t0)/1000;
+  c.clearRect(0,0,64,54);const r=cauRecipe(),P=CAU.pot;
+  const liq=r&&r.k&&r.go?POTIONS[r.k].col:r?'#5f5644':P.length?MAT_COL[P[0]]:'#34475a';
+  // fire under the pot
+  for(let i=0;i<5;i++){const h=3+Math.round(2*Math.sin(t*9+i*1.7));R(i%2?'#ff8a3d':'#f0c060',20+i*5,52-h,3,h)}
+  R('#1a1512',14,44,4,8);R('#1a1512',46,44,4,8);R('#1a1512',30,46,4,6);
+  for(let y=18;y<47;y++){const hw=Math.round(27*Math.sqrt(Math.max(0,1-Math.pow((y-27)/20,2))));R('#2a2420',32-hw,y,hw*2,1);if(y>20&&y<40)R('#4a3f36',32-hw+2,y,2,1);if(y>40)R('#1a1512',32-hw,y,hw*2,1)}
+  for(let y=10;y<21;y++){const hw=Math.round(28*Math.sqrt(Math.max(0,1-Math.pow((y-15)/5.6,2))));R(y<12?'#6a5b4c':y>18?'#1a1512':'#3d342c',32-hw,y,hw*2,1)}   // the rim, seen a little from above
+  for(let y=12;y<19;y++){const hw=Math.round(24*Math.sqrt(Math.max(0,1-Math.pow((y-15.2)/3.9,2))));R(liq,32-hw,y,hw*2,1)}
+  c.globalAlpha=.25;R('#000000',10,17,44,2);c.globalAlpha=.5;R('#ffffff',14,13,12,1);R('#ffffff',36,14,5,1);c.globalAlpha=1;
+  // bubbles rise from the brew, more when it is a recipe
+  const nb=r&&r.go?7:P.length?4:2;for(let i=0;i<nb;i++){const ph=(t*(0.8+i*0.13)+i*0.37)%1,x=12+((i*17+Math.floor(t*0.8+i)*7)%38),y=Math.round(15-ph*(r&&r.go?15:8));c.globalAlpha=1-ph;R(liq,x,y,2,2);R('#ffffff',x,y,1,1);c.globalAlpha=1}
+  if(r&&r.go)for(let i=0;i<4;i++){const ph=(t*0.5+i*0.25)%1;c.globalAlpha=(1-ph)*0.5;R('#f4ead2',22+i*6+Math.round(Math.sin(t*2+i)*3),Math.round(10-ph*10),2,2);c.globalAlpha=1}
+  const sp=(now-CAU.splash)/1000;if(sp<0.45)for(let i=0;i<8;i++){const a=Math.PI*(0.15+0.7*i/7),d=sp*40;c.globalAlpha=1-sp/0.45;R(i%2?CAU.scol:liq,Math.round(32+Math.cos(a)*d*0.9),Math.round(14-Math.sin(a)*d+sp*sp*90),2,2);c.globalAlpha=1}
+  cauRaf=requestAnimationFrame(cauFrame);
 }
 
 // ---------- lab: trace a spell, brew a potion (stir, pour, heat, shake, crush) ----------
@@ -3596,7 +3675,7 @@ async function bootStart(o){   // o.reset: after Reset account, the loading and 
   await bootEnd();BOOT.busy=false;
 }
 bootStart();
-window.__qw={COMBOS,winPick,cOn,startFin,setFin(on){FIN_OFF=!on},setLoad(on){FIRST_LOAD=!!on},introScreen,showMap,blankDuelDef:f=>blankDuel(f,1).e.def,get S(){return S},startYear,endRun,endDuel,potionClass,spellClass,rollLoot,chestLoot,setRoll(v){ROLL=v==null?null:typeof v==='function'?v:()=>v},perfect(){return PERFECT},lanternHp,foeDef(k){const d=blankDuel(k).e.def;return {hp:d.hp,par:d.par||0,cdx:d.cdx||1}},homeIcons(){return HOME.g?homeRooms(HOME.g).filter(r=>r.fits).map(r=>r.fig||'crest:'+r.crest):[]},homeHall(){const g=HOME.g;return g?{L:g.hallL,R:g.hallR,spots:HOME.nodes.filter(n=>n.room&&n.y>g.ctY1&&n.y<g.cbY0).length}:null},sim:{K:HALL_K,foes:LAB_FOES,load:labLoad,duel:labDuel,set(o){PR=o},drink:openPotion,hold(v){holding=v},meta(k,v){META[k]=v},update,hud,cast:castPlayer},get RUN(){return RUN},foeMay,foeAct,launchFoe,get LAB(){return LAB},get screen(){return screen},recognize,shapePts,SPELLS,FOE_DEFS,FOES,YEARS,BOONS,WANDS,POTIONS,MATS,DROPS,tip(){return tipPos()},art(){return !!artOf(S.e.def)},arts(){return Object.keys(FOE_DEFS).filter(k=>artOf(FOE_DEFS[k]))},fx(){return {ready:fxImg.complete&&fxImg.naturalWidth>0,names:Object.keys(FX),playing:S.fx.map(q=>q.k),missing:Object.values(FLY_FX).concat(Object.values(HIT_FX),['flash','heal','block','gust','unlock','toad','wall','wall_w','parry_hit','parry_perfect']).filter(k=>!FX[k]),rings:(S&&S.rings||[]).length,ringLast:S&&S.ringLast,ringLooks:Object.keys(RING),cols:{storm:SPELLS.storm.col,foeStorm:FOES.storm.col,dread:FOES.dread.col,glow:SPELLS.glow.col},dome:S&&S.e?{me:myDome(),foe:foeDome(),imp:impact(),box:foePos(),H}:null,fly:FLY_FX,hit:HIT_FX,stroke:FOE_STROKE,foot:FX.toad&&FX.toad.foot}},pix(){return {ready:pixImg.complete&&pixImg.naturalWidth>0,names:PIX.names.length,bg:S.bg,arena:AR.key,cam:AR.cam,all:Object.keys(SHOT_PIC).map(k=>SHOT_PIC[k]).concat(Object.keys(SPELLS).filter(k=>!SHAPE_IDS.includes(SPELLS[k].shape)).map(k=>'stroke:'+k),Object.keys(POTIONS),Object.keys(MATS),Object.keys(WANDS).map(k=>'w_'+k),Object.keys(BOONS).map(k=>'b_'+k),Object.values(NODE_PIC),['heart','chest_open']).filter(n=>PIXI[n]==null)}},place(f,a,b){return placeOf(f,!!a,b?{t:'boss'}:null)},pose(){return artPose(S.e)},myWand(){return Object.assign({hudTop},wandGeo())},findWand(id){wandScreen(id,showMap)},plan(){return {ready:inkImg.complete&&inkImg.naturalWidth>0,missing:Object.keys(FOE_DEFS).map(k=>FOE_DEFS[k].art).concat(['n_spell','n_potion','n_dorm','chest']).filter(k=>k&&!INK[k]),w:$('planCv')?$('planCv').width:0,go:document.querySelectorAll('#mapBox .fp.go').length,walked:document.querySelectorAll('#mapBox .fp:not(.go)').length}},get META(){return META},
+window.__qw={get CAU(){return CAU},COMBOS,winPick,cOn,startFin,setFin(on){FIN_OFF=!on},setLoad(on){FIRST_LOAD=!!on},introScreen,showMap,blankDuelDef:f=>blankDuel(f,1).e.def,get S(){return S},startYear,endRun,endDuel,potionClass,spellClass,rollLoot,chestLoot,setRoll(v){ROLL=v==null?null:typeof v==='function'?v:()=>v},perfect(){return PERFECT},lanternHp,foeDef(k){const d=blankDuel(k).e.def;return {hp:d.hp,par:d.par||0,cdx:d.cdx||1}},homeIcons(){return HOME.g?homeRooms(HOME.g).filter(r=>r.fits).map(r=>r.fig||'crest:'+r.crest):[]},homeHall(){const g=HOME.g;return g?{L:g.hallL,R:g.hallR,spots:HOME.nodes.filter(n=>n.room&&n.y>g.ctY1&&n.y<g.cbY0).length}:null},sim:{K:HALL_K,foes:LAB_FOES,load:labLoad,duel:labDuel,set(o){PR=o},drink:openPotion,hold(v){holding=v},meta(k,v){META[k]=v},update,hud,cast:castPlayer},get RUN(){return RUN},foeMay,foeAct,launchFoe,get LAB(){return LAB},get screen(){return screen},recognize,shapePts,SPELLS,FOE_DEFS,FOES,YEARS,BOONS,WANDS,POTIONS,MATS,DROPS,tip(){return tipPos()},art(){return !!artOf(S.e.def)},arts(){return Object.keys(FOE_DEFS).filter(k=>artOf(FOE_DEFS[k]))},fx(){return {ready:fxImg.complete&&fxImg.naturalWidth>0,names:Object.keys(FX),playing:S.fx.map(q=>q.k),missing:Object.values(FLY_FX).concat(Object.values(HIT_FX),['flash','heal','block','gust','unlock','toad','wall','wall_w','parry_hit','parry_perfect']).filter(k=>!FX[k]),rings:(S&&S.rings||[]).length,ringLast:S&&S.ringLast,ringLooks:Object.keys(RING),cols:{storm:SPELLS.storm.col,foeStorm:FOES.storm.col,dread:FOES.dread.col,glow:SPELLS.glow.col},dome:S&&S.e?{me:myDome(),foe:foeDome(),imp:impact(),box:foePos(),H}:null,fly:FLY_FX,hit:HIT_FX,stroke:FOE_STROKE,foot:FX.toad&&FX.toad.foot}},pix(){return {ready:pixImg.complete&&pixImg.naturalWidth>0,names:PIX.names.length,bg:S.bg,arena:AR.key,cam:AR.cam,all:Object.keys(SHOT_PIC).map(k=>SHOT_PIC[k]).concat(Object.keys(SPELLS).filter(k=>!SHAPE_IDS.includes(SPELLS[k].shape)).map(k=>'stroke:'+k),Object.keys(POTIONS),Object.keys(MATS),Object.keys(WANDS).map(k=>'w_'+k),Object.keys(BOONS).map(k=>'b_'+k),Object.values(NODE_PIC),['heart','chest_open']).filter(n=>PIXI[n]==null)}},place(f,a,b){return placeOf(f,!!a,b?{t:'boss'}:null)},pose(){return artPose(S.e)},myWand(){return Object.assign({hudTop},wandGeo())},findWand(id){wandScreen(id,showMap)},plan(){return {ready:inkImg.complete&&inkImg.naturalWidth>0,missing:Object.keys(FOE_DEFS).map(k=>FOE_DEFS[k].art).concat(['n_spell','n_potion','n_dorm','chest']).filter(k=>k&&!INK[k]),w:$('planCv')?$('planCv').width:0,go:document.querySelectorAll('#mapBox .fp.go').length,walked:document.querySelectorAll('#mapBox .fp:not(.go)').length}},get META(){return META},
   setMeta(m){META=Object.assign({passed:0,known:START_KNOWN.slice(),book:START_KNOWN.slice(),master:[],hall:'-',kp:99,recipes:Object.keys(KP_RECIPE),studied:Object.keys(KP_RECIPE)},m);saveMeta();goTitle()},
   open(t,foe,chest){RUN.cur=0;RUN.ambDone[RUN.row]=1;RUN.rows[RUN.row]=[foe?{t,foe,chest:!!chest}:{t}];enterNode(0)},ambush(foe){RUN.amb[RUN.row]=foe;delete RUN.ambDone[RUN.row];showMap()}};
 }

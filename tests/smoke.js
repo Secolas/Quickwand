@@ -186,7 +186,15 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   await E(()=>{__qw.META.kp=1;__qw.open('potion')});await scr('choice');
   ok(await p.locator('#chCards .opt').count()===5&&await p.locator('#chCards .opt:disabled').count()===3,'potions class lists 5 potions; 3 are missing an ingredient');
   ok((await p.locator('#chCards .opt i').nth(1).textContent()).includes('moth wing + spring water')&&(await p.locator('#chCards .opt i').nth(2).textContent())==='Taught in Year 2','each potion names its ingredients, and later potions wait for their year');
-  await p.click('#chCards .opt');await scr('lab');
+  // the cauldron (his request, 2026-12-09): tap or drag ingredients in; a pair that is a recipe shows Brew
+  const cz=()=>E(()=>({pot:__qw.CAU.pot.slice(),brew:!document.getElementById('cauBrew').hidden&&document.getElementById('cauBrew').textContent,say:document.querySelector('#chTop .prof p').textContent}));
+  await p.click('#shelf .ing[data-m=sunleaf]');await p.click('#shelf .ing[data-m=moth]');const z0=await cz();
+  await p.click('#chTop .pslot[data-s="1"]');
+  const ingB=await p.locator('#shelf .ing[data-m=water]').boundingBox(),cauB=await p.locator('#cauCv').boundingBox();
+  await p.mouse.move(ingB.x+ingB.width/2,ingB.y+ingB.height/2);await p.mouse.down();await p.mouse.move(ingB.x+40,ingB.y-20,{steps:4});await p.mouse.move(cauB.x+cauB.width/2,cauB.y+cauB.height/2,{steps:6});await p.mouse.up();
+  const z1=await cz();
+  ok(z0.pot.join()==='sunleaf,moth'&&!z0.brew&&/not a recipe/.test(z0.say)&&z1.pot.join()==='sunleaf,water'&&z1.brew==='Brew: healing potion'&&/healing potion/.test(z1.say),'the cauldron: two that are not a recipe do nothing; take one out, drag spring water in, and a Brew button appears '+JSON.stringify([z0,z1]));
+  await p.click('#cauBrew');await scr('lab');ok(await E(()=>__qw.LAB.mode==='stir'&&__qw.META.mats.sunleaf===2),'Brew starts stirring the healing potion; nothing is used up yet');
   const c={x:mb.x+mb.width/2,y:mb.y+mb.height/2};let ang=0;
   await p.mouse.move(c.x+80,c.y);await p.mouse.down();
   for(let i=0;i<2000&&await E(()=>__qw.screen==='lab');i++){ang+=(await E(()=>__qw.LAB?__qw.LAB.dir:1))*0.5;await p.mouse.move(c.x+Math.cos(ang)*80,c.y+Math.sin(ang)*80)}
