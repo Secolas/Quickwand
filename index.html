@@ -130,7 +130,8 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
 .chips span{display:inline-flex;align-items:center;gap:4px}
 .opt b{display:block;font-size:16px}
 .opt span{display:block;font-size:var(--info);line-height:var(--info-lh);color:var(--ink2)}
-.opt i{display:block;font-style:normal;font-size:12px;color:var(--ink3);margin-top:2px}.kpcost{display:flex;gap:2px;margin-bottom:2px}
+.opt i{display:block;font-style:normal;font-size:12px;color:var(--ink3);margin-top:2px}.kpcost,.opt span.kpcost{display:inline-flex;align-items:center;gap:3px;margin:0 6px 0 0;vertical-align:middle;font:700 13px/1 'QW Digits','Pixelify Sans',system-ui,sans-serif;color:var(--ink)}.kpcost u{text-decoration:none}
+.chhead{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.kphave{display:flex;align-items:center;gap:6px;flex:none;font-size:12px;color:var(--ink3);margin-top:2px}.kphave .kpcost{margin:0;font-size:16px}.kphave[hidden]{display:none}.kphave.sm{display:inline-flex;margin-left:10px;vertical-align:middle}.kphave.sm .kpcost{font-size:12px}.kphave.sm .px{--s:16px}
 #chBtns{display:flex;gap:8px}#chBtns>button{flex:1;min-width:0}#chBtns>button:disabled{opacity:.45}
 .opt.drop{animation:dropIn .36s cubic-bezier(.2,.9,.3,1.2) var(--d,0ms) both}.opt.take{animation:takeUp .26s ease-in var(--d,0ms) both}
 .inkc{display:block;flex:none;image-rendering:pixelated;transform-origin:left center;transition:transform .28s cubic-bezier(.2,.8,.3,1),filter .4s}.inkc.raw{filter:sepia(1) saturate(.8) brightness(.45) contrast(1.5)}
@@ -222,6 +223,8 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
 .youl,.amb{position:absolute;transform:translateX(-50%);font:700 12px/16px 'QW Digits','Pixelify Sans',system-ui,sans-serif;white-space:nowrap;pointer-events:none}
 .youl{color:var(--blk);background:var(--cream);padding:0 4px}
 .amb{left:50%;color:var(--cream);background:var(--blk);padding:1px 8px}
+.prof{display:flex;align-items:flex-end;gap:10px;margin:2px 0 8px}.profw{position:relative;flex:none}.profw .inkf{transform:scale(2);transform-origin:0 0}.prof p{margin:0 0 4px;font-size:var(--info);line-height:var(--info-lh);color:var(--ink2);background:rgba(255,255,255,.35);padding:6px 9px;border:2px solid var(--ink3);position:relative}.prof p b{display:block;font-size:12px;color:var(--ink)}
+.ambhit{position:absolute;background:none;border:0;padding:0;cursor:pointer;z-index:3}.ambhit:disabled{cursor:default}
 .side{display:flex;flex-direction:column;gap:6px}
 #mapKeys{display:none}
 #map{background:var(--cream) 0 0/100% 100% no-repeat;image-rendering:pixelated;color:var(--ink)}
@@ -403,7 +406,7 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
 .stbox{display:flex;flex-wrap:wrap;justify-content:flex-end;align-content:flex-start;gap:6px}
 .erow{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.erow #eSp{flex:none;max-width:70%}#eSt{margin-top:9px;flex:1}
 #pSt{flex:1;align-self:center;gap:4px}#pSt .stc{height:20px;padding:0 3px}#pSt .stc .pxi{width:16px;height:16px}#pTxt{flex:none;white-space:nowrap}
-#eFx .st{margin-left:0}#eFx:empty{display:none}
+#eFx .st{margin-left:0}#eFx:empty{display:none}.epot{display:grid;place-items:center;width:30px;height:30px}.epot .px{--s:24px}
 #eName{display:flex;flex-wrap:wrap;align-items:center;gap:4px 7px;min-width:0}#eName .crest{margin-right:-1px}
 .ety{display:inline-flex;align-items:center;gap:3px}.ety .ty.ico{height:20px;width:20px;padding:0;justify-content:center;gap:0}.ety b{font:700 12px/1 'QW Digits','Pixelify Sans',system-ui,sans-serif;color:var(--cream2);margin:0 5px 0 1px}
 .moves{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:19px;color:var(--ink2)}
@@ -571,7 +574,7 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
         <div class="maphead">
           <div>
             <h2 id="mapTitle">Glyphwick · Year 1</h2>
-            <div class="row" style="margin-top:4px"><span class="small">Health <span id="mapHp"></span></span><span class="small" id="mapStep" style="white-space:nowrap"></span></div><div class="bar" style="margin-top:6px"><i id="mapHpBar"></i></div>
+            <div class="row" style="margin-top:4px"><span class="small">Health <span id="mapHp"></span><span id="mapKp" class="kphave sm"></span></span><span class="small" id="mapStep" style="white-space:nowrap"></span></div><div class="bar" style="margin-top:6px"><i id="mapHpBar"></i></div>
           </div>
           <button id="mapMenuBtn" class="pbox" aria-label="Menu: restart the year or go to the title"><svg width="20" height="18" shape-rendering="crispEdges"><rect y="1" width="20" height="3" fill="#3b2a1a"/><rect y="8" width="20" height="3" fill="#3b2a1a"/><rect y="15" width="20" height="3" fill="#3b2a1a"/></svg></button>
           <button id="bookBtn" class="pbox" aria-label="Open your spellbook"><span class="bookpic"></span></button>
@@ -625,7 +628,7 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
 
   <section class="scr dim" id="choice" hidden>
     <div class="card wide">
-      <div><div class="small" id="chK"></div><h1 id="chT"></h1></div>
+      <div class="chhead"><div><div class="small" id="chK"></div><h1 id="chT"></h1></div><div id="chKp" class="kphave" hidden></div></div>
       <p id="chP"></p>
       <div id="chTop" hidden></div>
       <div class="cards" id="chCards"></div>
@@ -1023,69 +1026,69 @@ const typeRow=(d,small)=>(d.weak?'<span class="tyk">Weak</span>'+tyBadge(d.weak,
 // moment it starts charging, faster for a faster rival. A rival only picks spells that are ready.
 const FOE_CD={soak:8,blast:14,dread:16,hollow:9,disarm:10,bind:9,reveal:8,glow:12,viper:11,lift:8,undo:9,smoke:8,muddle:9,guardian:10,bulwark:20,spark:1.1,spark2:2.2,ember:5,frost:7,hex:9,storm:6,mend:10,fire:2.4,twin:2.4,hail:3,curse:5,meteor:7,rock:2.4,club:4.5,venom:2.4,gaze:5,tail:5,lunge:1.8,howl:3,bite:4.5,breath:4,wing:2.4,guard:4,ward:6};
 const FOES={
-  spark:{wind:0.5,travel:0.42,dmg:1,col:'#fff4dc',core:'#ffffff',label:'SPARK',volley:[0],gap:0,quick:1,tip:'Spark: fast and weak, like yours. Parry it, or Spark them while they charge.'},
-  spark2:{wind:0.6,travel:0.42,dmg:1,col:'#fff4dc',core:'#ffffff',label:'SPARK ×2',volley:[-0.12,0.12],gap:0.35,quick:1,tip:'Spark ×2: Spark cast twice in a row. Parry the first, then the second.'},
-  fire:{wind:0.85,travel:1.3,dmg:4,col:'#ff8a3d',core:'#ffe1a0',label:'FIREBALL',volley:[0],gap:0,tip:'Fireball: parry it.'},
+  spark:{wind:0.5,travel:0.42,dmg:1,col:'#fff4dc',core:'#ffffff',label:'SPARK',volley:[0],gap:0,quick:1,tip:'Spark: a fast, weak shot, like yours.'},
+  spark2:{wind:0.6,travel:0.42,dmg:1,col:'#fff4dc',core:'#ffffff',label:'SPARK ×2',volley:[-0.12,0.12],gap:0.35,quick:1,tip:'Spark ×2: Spark cast twice in a row, one right after the other.'},
+  fire:{wind:0.85,travel:1.3,dmg:4,col:'#ff8a3d',core:'#ffe1a0',label:'FIREBALL',volley:[0],gap:0,tip:'Fireball: a slow ball of fire that hits hard.'},
   twin:{wind:0.65,travel:1.0,dmg:2,col:'#ff5f8a',core:'#ffd0dc',label:'TWIN SPARKS',volley:[-0.14,0.14],gap:0.38,tip:'Twin sparks: two quick shots.'},
-  hail:{wind:0.8,travel:1.0,dmg:2,col:'#8fd8ff',core:'#eaf8ff',label:'HAIL',volley:[-0.18,0,0.18],gap:0.3,tip:'Hail: three fast shots.'},
-  curse:{wind:1.05,travel:1.6,dmg:1,col:'#b07cff',core:'#e6d6ff',label:'SLEEP CURSE',volley:[0],gap:0,curse:2.2,glyph:'z',tip:'Sleep curse: goes through Parry. Stop it with Spark while it charges.'},
-  meteor:{wind:1.7,travel:1.5,dmg:8,col:'#ff5a3d',core:'#ffd0a0',label:'METEOR',volley:[0],gap:0,big:1.5,heavy:1,tip:'Meteor: Parry only blocks half. Stop it, or parry at the last moment.'},
-  rock:{wind:1.0,travel:1.4,dmg:4,col:'#c9a06a',core:'#f4e6c8',label:'BOULDER',volley:[0],gap:0,look:'rock',tip:'Boulder: parry it.'},
-  club:{wind:1.8,travel:1.3,dmg:8,col:'#c9a06a',core:'#f4e6c8',label:'CLUB SMASH',volley:[0],gap:0,big:1.5,heavy:1,look:'swipe',tip:'Club smash: slow and heavy. Parry only blocks half. Spark it while the club goes up.'},
-  venom:{wind:0.65,travel:1.0,dmg:1,poison:3,look:'drop',col:'#8fe07a',core:'#e8ffd8',label:'VENOM',volley:[-0.14,0.14],gap:0.38,tip:'Venom: two quick shots. A hit poisons you: 1 damage a second for 3 seconds. Mend or a healing potion cures it.'},
-  gaze:{wind:1.25,travel:1.5,dmg:1,col:'#e0d86a',core:'#fffbd0',label:'STONE GAZE',volley:[0],gap:0,curse:2.6,look:'eye',word:'Turned to stone',zz:'Stone',thru:'The gaze goes through parry!',tip:'Stone gaze: goes through Parry and turns you to stone. Spark it while the eyes glow.'},
-  tail:{wind:1.5,travel:1.3,dmg:8,col:'#4f9a6c',core:'#d8ffe6',label:'TAIL LASH',volley:[0],gap:0,big:1.5,heavy:1,look:'swipe',tip:'Tail lash: Parry only blocks half. Stop it, or parry at the last moment.'},
-  lunge:{wind:0.55,travel:0.85,dmg:4,col:'#c4c6d2',core:'#ffffff',label:'LUNGE',volley:[0],gap:0,look:'claw',tip:'Lunge: very fast. Parry as soon as you see it.'},
-  howl:{wind:0.8,travel:1.0,dmg:2,col:'#8fd8ff',core:'#eaf8ff',label:'HOWL',volley:[-0.18,0,0.18],gap:0.3,look:'ring',tip:'Howl: three fast shots.'},
-  bite:{wind:1.3,travel:1.2,dmg:8,col:'#ff5a3d',core:'#ffd0a0',label:'BITE',volley:[0],gap:0,big:1.5,heavy:1,look:'fang',tip:'Bite: Parry only blocks half. Stop it, or parry at the last moment.'},
-  breath:{wind:1.1,travel:1.1,dmg:2,col:'#ff8a3d',core:'#ffe1a0',label:'FIRE BREATH',volley:[-0.2,-0.1,0,0.1,0.2],gap:0.2,tip:'Fire breath: five shots in a row. Parry as the first one lands, or blow them away with Gust.'},
-  wing:{wind:0.9,travel:1.0,dmg:3,col:'#c4c6d2',core:'#ffffff',label:'WING BEAT',volley:[0],gap:0,look:'ring',tip:'Wing beat: parry it.'},
-  ember:{wind:0.75,travel:0.42,dmg:1,burn:2,col:'#ff8a3d',core:'#ffe1a0',label:'EMBER',volley:[0],gap:0,tip:'Ember: your own spell. 1 damage, then you burn for 2 more. Parry it; Mend puts the fire out.'},
-  soak:{wind:0.8,travel:0.45,dmg:2,soak:SOAK.foeT,col:SOAK.col,core:'#e0f2ff',label:'SOAK',volley:[0],gap:0,tip:'Soak: your own spell. 2 damage, and for 6 seconds your fire spells (Ember, Blast) load at half speed, Storm paralyses you longer and Frost freezes you longer. It puts out a fire on you. Parry it.'},
-  frost:{wind:0.8,travel:0.36,dmg:1,freeze:1,col:'#7fd8ff',core:'#eaf8ff',label:'FROST',volley:[0],gap:0,tip:'Frost: your own spell. A hit freezes your wand for 1 second: no drawing. Parry it.'},
-  hex:{wind:0.9,travel:0.5,dmg:0,hex:5,col:'#b07cff',core:'#e6d6ff',label:'HEX',volley:[0],gap:0,tip:'Hex: your own spell. Goes through Parry: your spells recharge at half speed for 5 seconds. Spark them while they charge it, or Mirror it.'},
+  hail:{wind:0.8,travel:1.0,dmg:2,col:'#8fd8ff',core:'#eaf8ff',label:'HAIL',volley:[-0.18,0,0.18],gap:0.3,tip:'Hail: three fast shots of ice at once.'},
+  curse:{wind:1.05,travel:1.6,dmg:1,col:'#b07cff',core:'#e6d6ff',label:'SLEEP CURSE',volley:[0],gap:0,curse:2.2,glyph:'z',tip:'Sleep curse: slow, goes through Parry, and puts you to sleep for 2 seconds.'},
+  meteor:{wind:1.7,travel:1.5,dmg:8,col:'#ff5a3d',core:'#ffd0a0',label:'METEOR',volley:[0],gap:0,big:1.5,heavy:1,tip:'Meteor: very slow and very heavy. Parry only blocks half of it.'},
+  rock:{wind:1.0,travel:1.4,dmg:4,col:'#c9a06a',core:'#f4e6c8',label:'BOULDER',volley:[0],gap:0,look:'rock',tip:'Boulder: a heavy rock, thrown hard.'},
+  club:{wind:1.8,travel:1.3,dmg:8,col:'#c9a06a',core:'#f4e6c8',label:'CLUB SMASH',volley:[0],gap:0,big:1.5,heavy:1,look:'swipe',tip:'Club smash: the club goes up slowly, then the heaviest blow. Parry only blocks half of it.'},
+  venom:{wind:0.65,travel:1.0,dmg:1,poison:3,look:'drop',col:'#8fe07a',core:'#e8ffd8',label:'VENOM',volley:[-0.14,0.14],gap:0.38,tip:'Venom: two quick shots. A hit poisons you: 1 damage a second for 3 seconds.'},
+  gaze:{wind:1.25,travel:1.5,dmg:1,col:'#e0d86a',core:'#fffbd0',label:'STONE GAZE',volley:[0],gap:0,curse:2.6,look:'eye',word:'Turned to stone',zz:'Stone',thru:'The gaze goes through parry!',tip:'Stone gaze: the eyes glow, then it goes through Parry and turns you to stone for a moment.'},
+  tail:{wind:1.5,travel:1.3,dmg:8,col:'#4f9a6c',core:'#d8ffe6',label:'TAIL LASH',volley:[0],gap:0,big:1.5,heavy:1,look:'swipe',tip:'Tail lash: slow and heavy. Parry only blocks half of it.'},
+  lunge:{wind:0.55,travel:0.85,dmg:4,col:'#c4c6d2',core:'#ffffff',label:'LUNGE',volley:[0],gap:0,look:'claw',tip:'Lunge: a very fast claw.'},
+  howl:{wind:0.8,travel:1.0,dmg:2,col:'#8fd8ff',core:'#eaf8ff',label:'HOWL',volley:[-0.18,0,0.18],gap:0.3,look:'ring',tip:'Howl: three fast shots of sound.'},
+  bite:{wind:1.3,travel:1.2,dmg:8,col:'#ff5a3d',core:'#ffd0a0',label:'BITE',volley:[0],gap:0,big:1.5,heavy:1,look:'fang',tip:'Bite: slow and heavy. Parry only blocks half of it.'},
+  breath:{wind:1.1,travel:1.1,dmg:2,col:'#ff8a3d',core:'#ffe1a0',label:'FIRE BREATH',volley:[-0.2,-0.1,0,0.1,0.2],gap:0.2,tip:'Fire breath: five shots of fire in a row.'},
+  wing:{wind:0.9,travel:1.0,dmg:3,col:'#c4c6d2',core:'#ffffff',label:'WING BEAT',volley:[0],gap:0,look:'ring',tip:'Wing beat: a blast of wind.'},
+  ember:{wind:0.75,travel:0.42,dmg:1,burn:2,col:'#ff8a3d',core:'#ffe1a0',label:'EMBER',volley:[0],gap:0,tip:'Ember: your own spell. 1 damage, then you burn for 2 more.'},
+  soak:{wind:0.8,travel:0.45,dmg:2,soak:SOAK.foeT,col:SOAK.col,core:'#e0f2ff',label:'SOAK',volley:[0],gap:0,tip:'Soak: your own spell. 2 damage, and for 6 seconds your fire spells (Ember, Blast) load at half speed, Storm paralyses you longer and Frost freezes you longer. It puts out a fire on you.'},
+  frost:{wind:0.8,travel:0.36,dmg:1,freeze:1,col:'#7fd8ff',core:'#eaf8ff',label:'FROST',volley:[0],gap:0,tip:'Frost: your own spell. A hit freezes your wand for 1 second: no drawing.'},
+  hex:{wind:0.9,travel:0.5,dmg:0,hex:5,col:'#b07cff',core:'#e6d6ff',label:'HEX',volley:[0],gap:0,tip:'Hex: your own spell. Goes through Parry: your spells recharge at half speed for 5 seconds.'},
   storm:{wind:1.2,travel:0.5,dmg:6,heavy:1,big:1.3,col:'#ffd23a',core:'#fff7c0',label:'STORM',volley:[0],gap:0,tip:'Storm: your own spell. 6 damage and you are paralysed for 1 second. Parry only blocks half; a perfect parry stops it all.'},
-  mend:{wind:0.9,mend:2,col:'#f0d9a0',core:'#ffffff',label:'MEND',tip:'Mend: your own spell. Heals them 2. Spark them while they charge it.'},
+  mend:{wind:0.9,mend:2,col:'#f0d9a0',core:'#ffffff',label:'MEND',tip:'Mend: your own spell. Heals them 2.'},
   // the six spells added 2026-12-08, cast by rivals at you (his request: "make rivals use the new spells too"); `act` = no shot,
   // the effect lands when the charge ends (foeAct()), so Spark during the charge stops it like any other spell
-  lift:{wind:0.8,act:'lift',col:'#c9e7ff',core:'#ffffff',label:'LIFT',tip:'Lift: lifts you off the ground for 2.5 seconds, and you cannot parry. Spark them while they charge it; your Undo puts you down.'},
+  lift:{wind:0.8,act:'lift',col:'#c9e7ff',core:'#ffffff',label:'LIFT',tip:'Lift: lifts you off the ground for 2.5 seconds, and you cannot parry.'},
   undo:{wind:0.6,act:'undo',col:'#bfe8c8',core:'#ffffff',label:'UNDO',tip:'Undo: puts out their fire and ends a slow; for 3 seconds your Frost, Ember and Hex do not stick.'},
-  smoke:{wind:0.7,act:'smoke',col:'#b9b3c4',core:'#ffffff',label:'SMOKE',tip:'Smoke: a cloud around you, and your next attack misses (within 6 seconds). Spark them while they charge it; your Undo clears it.'},
-  muddle:{wind:0.9,act:'muddle',col:'#e0a0ff',core:'#ffffff',label:'MUDDLE',tip:'Muddle: your next attack goes wrong and hits you (within 6 seconds). Spark them while they charge it; your Undo clears it.'},
-  guardian:{wind:0.7,act:'guardian',col:'#f0d9a0',core:'#ffffff',label:'GUARDIAN',tip:'Guardian: blocks your next spell (within 8 seconds). Use it up with a Spark before a big spell.'},
-  bulwark:{wind:0.35,act:'bulwark',col:'#fff4dc',core:'#ffffff',label:'BULWARK',tip:'Bulwark: a wall in front of them that takes 10 damage before it falls (6 seconds at most). Blast breaks it at once.'},
-  bind:{wind:0.7,act:'bind',col:'#e8a070',core:'#ffffff',label:'BIND',tip:'Bind: ties your hands for 6 seconds: no Mend and no healing potion. Spark them while they charge it; your Undo unties you.'},
-  reveal:{wind:0.6,act:'reveal',col:'#a8f0ff',core:'#ffffff',label:'REVEAL',tip:'Reveal: tears down your Mirror, Guardian, Bulwark and Undo. Spark them while they charge it.'},
-  blast:{wind:1.4,travel:0.62,dmg:8,heavy:1,big:1.5,col:'#ff9a4a',core:'#fff1d0',label:'BLAST',volley:[0],gap:0,tip:'Blast: your own spell. 8 damage, slow. Parry only blocks half; a perfect parry stops it all. It breaks your Bulwark.'},
+  smoke:{wind:0.7,act:'smoke',col:'#b9b3c4',core:'#ffffff',label:'SMOKE',tip:'Smoke: a cloud around you, and your next attack misses (within 6 seconds).'},
+  muddle:{wind:0.9,act:'muddle',col:'#e0a0ff',core:'#ffffff',label:'MUDDLE',tip:'Muddle: your next attack goes wrong and hits you (within 6 seconds).'},
+  guardian:{wind:0.7,act:'guardian',col:'#f0d9a0',core:'#ffffff',label:'GUARDIAN',tip:'Guardian: blocks your next spell (within 8 seconds).'},
+  bulwark:{wind:0.35,act:'bulwark',col:'#fff4dc',core:'#ffffff',label:'BULWARK',tip:'Bulwark: a wall in front of them that takes 10 damage before it falls (6 seconds at most).'},
+  bind:{wind:0.7,act:'bind',col:'#e8a070',core:'#ffffff',label:'BIND',tip:'Bind: ties your hands for 6 seconds: no Mend and no healing potion.'},
+  reveal:{wind:0.6,act:'reveal',col:'#a8f0ff',core:'#ffffff',label:'REVEAL',tip:'Reveal: tears down your Mirror, Guardian, Bulwark and Undo.'},
+  blast:{wind:1.4,travel:0.62,dmg:8,heavy:1,big:1.5,col:'#ff9a4a',core:'#fff1d0',label:'BLAST',volley:[0],gap:0,tip:'Blast: your own spell. 8 damage, slow. Parry only blocks half of it, and it breaks your Bulwark.'},
   nibble:{wind:0,travel:0.7,dmg:1,col:'#9be07a',core:'#eaffd8',label:'NIBBLE',volley:[0],gap:0,look:'fang',tip:'Nibble: a toad can only nibble, 1 damage.'},
   // forbidden curses (2026-12-08, his question "what about abracadabra? prohibited spells that bad people use?"): our own, never
   // taught, cast only by villains; they go through Parry but not through Mirror, Guardian, Bulwark or Gust, and Spark stops the charge
-  dread:{wind:1.7,travel:1.3,dmg:1,dread:1,big:1.4,col:'#5fd06a',core:'#0b1a0e',label:'DREAD CURSE',volley:[0],gap:0,thru:'A forbidden curse goes through parry!',tip:'Dread Curse: a forbidden curse. It takes half your health and goes through Parry. Spark them while they charge it, or stop it with Mirror, Guardian, Bulwark or Gust.'},
-  hollow:{wind:1.2,travel:1.2,dmg:2,hollow:1,col:'#a070c8',core:'#1a0f24',label:'HOLLOW CURSE',volley:[0],gap:0,thru:'A forbidden curse goes through parry!',tip:'Hollow Curse: a forbidden curse. It goes through Parry, takes 2 health and gives it to them. Spark them while they charge it.'},
-  disarm:{wind:0.7,travel:0.42,dmg:0,disarm:1,col:'#ff5f52',core:'#fff1d0',label:'DISARM',volley:[0],gap:0,tip:'Disarm: your own spell. A hit sends the last spell you cast back to a full wait, and you can not draw for 1 second. Parry it.'},
-  glow:{wind:0.6,act:'glow',col:'#fff1a8',core:'#ffffff',label:'BOOST',tip:'Boost: their next 3 attacks do 1 more damage (within 10 seconds) and stop in mid-air for a moment before they strike. Wait, then parry.'},
-  viper:{wind:0.8,act:'viper',col:'#b8e24a',core:'#f4ffd0',label:'VIPER',tip:'Viper: a snake slithers slowly to you and bites: 1 damage and 3 seconds of poison. Spark kills it on the way, Gust blows it off, Parry blocks the bite.'},
-  guard:{tip:'Shield: it blocks your spells for a moment. Storm breaks it.'},
+  dread:{wind:1.7,travel:1.3,dmg:1,dread:1,big:1.4,col:'#5fd06a',core:'#0b1a0e',label:'DREAD CURSE',volley:[0],gap:0,thru:'A forbidden curse goes through parry!',tip:'Dread Curse: a forbidden curse. It takes half your health and goes through Parry.'},
+  hollow:{wind:1.2,travel:1.2,dmg:2,hollow:1,col:'#a070c8',core:'#1a0f24',label:'HOLLOW CURSE',volley:[0],gap:0,thru:'A forbidden curse goes through parry!',tip:'Hollow Curse: a forbidden curse. It goes through Parry, takes 2 health and gives it to them.'},
+  disarm:{wind:0.7,travel:0.42,dmg:0,disarm:1,col:'#ff5f52',core:'#fff1d0',label:'DISARM',volley:[0],gap:0,tip:'Disarm: your own spell. A hit sends the last spell you cast back to a full wait, and you can not draw for 1 second.'},
+  glow:{wind:0.6,act:'glow',col:'#fff1a8',core:'#ffffff',label:'BOOST',tip:'Boost: their next 3 attacks do 1 more damage (within 10 seconds) and stop in mid-air for a moment before they strike.'},
+  viper:{wind:0.8,act:'viper',col:'#b8e24a',core:'#f4ffd0',label:'VIPER',tip:'Viper: a snake slithers slowly to you and bites: 1 damage and 3 seconds of poison.'},
+  guard:{tip:'Shield: it blocks your spells for a moment.'},
   fparry:{tip:'Parry: draws a circle as your spell flies in and blocks it. Storm, Hex and a spell thrown while they charge get through.'},
-  ward:{tip:'Mirror: your next spell comes back at you. Wait for it to fade, or break it with Storm.'},
-  fpot:{tip:'Healing potion: drinks one when badly hurt and gets a quarter of their health back. Hit them while they drink to spill it.'},
-  fbark:{tip:'Ironbark tonic: when hurt, drinks it and your hits do half for 8 seconds. Hit them while they drink to spill it.'},
-  fquick:{tip:'Quick tonic: drinks it and casts faster for 7 seconds. Hit them while they drink to spill it.'},
-  fdodge:{tip:'Dodge: sometimes steps aside from your spell as it flies in. Storm cannot be dodged.'},
+  ward:{tip:'Mirror: your next spell comes back at you.'},
+  fpot:{tip:'Healing potion: drinks one when badly hurt and gets a quarter of their health back.'},
+  fbark:{tip:'Ironbark tonic: when hurt, drinks it and your hits do half for 8 seconds.'},
+  fquick:{tip:'Quick tonic: drinks it and casts faster for 7 seconds.'},
+  fdodge:{tip:'Dodge: sometimes steps aside from your spell as it flies in.'},
   fread:{tip:'Reads your parry: parry 3 times in a row without attacking and the next attack is a curse or a volley too wide for one parry.'}
 };
 const FOE_DEFS={
-  pip:{name:'Pip Marlow',art:'pip',wand:[2,'#b08a5a','A short hazel wand, chewed at one end'],role:'First-year student',hp:18,speed:1,pow:1,student:1,pal:{h:'#3d5a48',H:'#8fd3a8',r:'#2a3d33',R:'#3a5546',k:'#8fd3a8'},
-    p1:{spark:1},p2:{spark:2,spark2:1},intro:'"I only learned this one last week. Ready?"',win:'"Ow. Okay, you are good."'},
+  pip:{sig:'mend',name:'Pip Marlow',art:'pip',wand:[2,'#b08a5a','A short hazel wand, chewed at one end'],role:'First-year student',hp:18,speed:1,pow:1,student:1,pal:{h:'#3d5a48',H:'#8fd3a8',r:'#2a3d33',R:'#3a5546',k:'#8fd3a8'},
+    p1:{spark:3,mend:1},p2:{spark:2,spark2:1,mend:2},intro:'"I only learned these two last week. Ready?"',win:'"Ow. Okay, you are good."'},
   bram:{name:'Bram Hollis',art:'bram',wand:[0,'#6b4a2e','A plain oak wand, a hand-me-down'],role:'Second-year student',hp:18,speed:0.9,pow:1,student:1,pal:{h:'#5a4a3d',H:'#e0b070',r:'#3d3229',R:'#55463a',k:'#e0b070'},
     p1:{spark:3,ember:1},p2:{spark:2,spark2:2,ember:1,guard:1},intro:'"Sparring? Sure. I will go easy on you."',win:'"Fine. That was not easy."'},
-  odile:{name:'Odile Crane',art:'odile',wand:[1,'#e6e2ea','A long silver birch wand'],role:'Top of her class',hp:22,speed:1,pow:1,student:1,pal:{h:'#5a3d4f',H:'#f0a0c8',r:'#3d2a36',R:'#553a4b',k:'#f0a0c8'},
-    p1:{spark:3,spark2:2,guard:1},p2:{spark:2,spark2:2,ember:1,hex:1,guard:1},intro:'"Try to keep up. I have a class in ten minutes."',win:'"Hm. Beginner\'s luck."'},
+  odile:{sig:'disarm',name:'Odile Crane',art:'odile',wand:[1,'#e6e2ea','A long silver birch wand'],role:'Top of her class',hp:22,speed:1,pow:1,student:1,pal:{h:'#5a3d4f',H:'#f0a0c8',r:'#3d2a36',R:'#553a4b',k:'#f0a0c8'},
+    p1:{spark:3,spark2:2,disarm:1,guard:1},p2:{spark:2,spark2:2,ember:1,hex:1,guard:1},intro:'"Try to keep up. I have a class in ten minutes."',win:'"Hm. Beginner\'s luck."'},
   vell:{name:'Prof. Vell',art:'vell',short:'Prof. Vell',wand:[0,'#8a6d4b','A tall elm staff'],role:'Charms teacher',hp:28,speed:1,pow:1,pal:{h:'#3b3656',H:'#9d8cff',r:'#2b2f45',R:'#3c4160',k:'#9d8cff'},
     p1:{spark:3,ember:5,hex:3,guard:1},p2:{spark:2,ember:3,spark2:3,hex:2,mend:1,guard:1},intro:'"Wands out. Show me what you have learned."',win:'"Well cast. Full marks."'},
   wren:{name:'Headmistress Wren',art:'wren',wand:[0,'#2a2a30','A blackwood staff with a gold cap'],role:'Head of the academy',hp:40,speed:1.1,pow:1,student:1,staff:1,pal:{h:'#2a2a30',H:'#f0d070',r:'#1f1f26',R:'#34343f',k:'#f0d070'},
     p1:{spark:3,ember:3,frost:2,hex:2,guard:1},p2:{spark:2,ember:2,frost:3,hex:2,storm:2,mend:1,guard:1},intro:'"The last exam of the year. Do not hold back."',win:'"Remarkable. The year is yours."'},
-  raider:{name:'Masked Raider',art:'raider',short:'Raider',wand:[3,'#5a4444','A stolen wand, cracked and taped'],role:'Ambush · thief',hp:18,speed:1,pow:1,student:1,pal:{h:'#3a2326',H:'#d85a5a',r:'#241a1c',R:'#3a2a2d',k:'#d85a5a',f:'#2b2b33'},
+  raider:{sig:'hex',name:'Masked Raider',art:'raider',short:'Raider',wand:[3,'#5a4444','A stolen wand, cracked and taped'],role:'Ambush · thief',hp:18,speed:1,pow:1,student:1,pal:{h:'#3a2326',H:'#d85a5a',r:'#241a1c',R:'#3a2a2d',k:'#d85a5a',f:'#2b2b33'},
     p1:{spark:3,ember:2,spark2:2,guard:1},p2:{spark:2,spark2:3,hex:1,guard:1},intro:'"Hand over the spellbook, kid, and nobody gets hexed."',win:'The raider drops a bag and runs for the gate.'},
   imp:{name:'Cinder Imp',art:'imp',short:'Imp',weak:'ice',weak2:'water',resist:'fire',role:'Ambush · creature',hp:12,speed:1.15,pow:0.75,spr:'imp',tip:[7.5,9.5],pal:{c:'#a8442e',C:'#d0714a',w:'#5a2a22',t:'#f2e6d0',e:'#ffe08a',H:'#ff8a3d'},
     p1:{fire:2,twin:2},p2:{twin:3,fire:1},intro:'It drops from the rafters, hissing and spitting sparks.',win:'The imp squeals and scurries into a vent.'},
@@ -1185,12 +1188,12 @@ const myWand=()=>RUN&&RUN.lab?RUN.wand:WANDS[META.wand]?META.wand:'ash',wandIs=k
 function findableWand(){const pool=Object.keys(WANDS).filter(k=>k!=='ash'&&k!=='storm'&&!wandIs(k));if(!wandIs('storm')&&Math.random()<0.15)return 'storm';return pool[Math.floor(Math.random()*pool.length)]}
 // Treasures from chests. They last for the rest of the year. `need` = only offered when that spell is in the spellbook.
 const BOONS={
-  quick:{name:'Quick wrist',desc:'Every spell is ready 15% sooner.',icon:'spell'},
+  quick:{name:'Head start',desc:'Your spells start every duel already loaded.',icon:'spell'},   // was 15% faster, too close to Tide Hall (his note, 2026-12-09)
   spark:{name:'Charged wand',desc:'Spark does 1 more damage.',need:'spark'},
   storm:{name:'Thunderhead',desc:'Storm does 2 more damage.',need:'storm'},
   frost:{name:'Deep cold',desc:'Frost freezes 1 second longer.',need:'frost'},
   ember:{name:'Hot coals',desc:'Ember burns for 3 more damage.',need:'ember'},
-  shield:{name:'Wide shield',desc:'Parry lasts longer, and the perfect moment is easier to hit.',need:'parry'},
+  shield:{name:'Wide shield',desc:'Parry stays up longer, so a block is easier to time.',need:'parry'},
   mend:{name:'Warm hands',desc:'Mend heals 2 more.',need:'mend'},
   brew:{name:'Strong brew',desc:'Healing potions heal 3 more.',icon:'potion'},
   steady:{name:'Steady hand',desc:'You use potions twice as fast, and a hit no longer spills them.',icon:'potion'},
@@ -1249,7 +1252,7 @@ function lootLine(L){if(!L)return '';const p=[matLine(L.got)];if(L.kp)p.push(L.k
 const has=k=>!!(RUN&&RUN.boons&&RUN.boons.includes(k));
 const mastered=id=>!!(META.master&&META.master.includes(id));
 const nameOf=id=>SPELLS[id].name+(mastered(id)?'+':'');
-const cdOf=id=>Math.round(SPELLS[id].cd*(mastered(id)?0.7:1)*(hallIs('tide')?HALL_K.tideCd:1)*(has('quick')?0.85:1)*(wandIs('willow')?0.9:wandIs('storm')?0.8:1)*10)/10;
+const cdOf=id=>Math.round(SPELLS[id].cd*(mastered(id)?0.7:1)*(hallIs('tide')?HALL_K.tideCd:1)*(wandIs('willow')?0.9:wandIs('storm')?0.8:1)*10)/10;
 const dmgOf=id=>(SPELLS[id].dmg||0)+(mastered(id)&&SPELLS[id].dmg>0?1:0)+(id==='spark'&&has('spark')?1:0)+(id==='storm'&&has('storm')?2:0)+(SPELLS[id].dmg>0&&wandIs('oak')?1:0);
 function masterSpell(id){META.master=META.master||[];if(!META.master.includes(id)){META.master.push(id);saveMeta()}}
 function learnForGood(id){if(!META.known.includes(id)){META.known.push(id);saveMeta()}}
@@ -1335,13 +1338,14 @@ function show(id){
   if(nc)letterOpen(nc);else if(snap)letterClose(snap.el,snap.r);
 }
 function spellCard(id,on){const s=SPELLS[id];return {svg:duo(id),name:nameOf(id),desc:s.desc,note:s.fin?s.how+' · finisher · its own place':s.util?s.how+' · opens chests · takes a spellbook place, not used in duels':s.how+' · wait '+cdOf(id)+' s'+(s.el?' · '+EL[s.el]:''),on,kind:'spell'}}
+const kpTag=n=>'<span class="kpcost" aria-label="'+n+' knowledge"><u>'+n+'</u>'+pic('n_spell')+'</span>';
 function choice(o){
-  $('chK').textContent=o.kicker||'';$('chT').textContent=o.title;$('chP').textContent=o.text||'';$('chP').hidden=!o.text;
+  $('chK').textContent=o.kicker||'';$('chKp').hidden=!o.kp;$('chKp').innerHTML=o.kp?'<span>You have</span>'+kpTag(kpHave()):'';$('chT').textContent=o.title;$('chP').textContent=o.text||'';$('chP').hidden=!o.text;
   const box=$('chCards');box.className=o.tiles?'cards tiles':'cards c'+(o.cols||o.cards.length);box.innerHTML='';
   $('chTop').hidden=!o.top;$('chTop').innerHTML=o.top||'';$('chInfo').hidden=!o.info;$('chInfo').textContent=o.info||'';
   o.cards.forEach(c=>{const b=document.createElement('button');b.className='opt';b.dataset.kind=c.kind||'';if(c.rar!=null)b.dataset.rar=c.rar;
     b.innerHTML=c.svg+'<div><b></b><span></span><i></i></div>';
-    b.querySelector('b').textContent=c.name;b.querySelector('span').textContent=c.desc;b.querySelector('i').textContent=c.note||'';if(c.cost)b.querySelector('i').insertAdjacentHTML('afterbegin','<span class="kpcost" aria-label="'+c.cost+' knowledge">'+pic('n_spell').repeat(c.cost)+'</span>');
+    b.querySelector('b').textContent=c.name;b.querySelector('span').textContent=c.desc;b.querySelector('i').textContent=c.note||'';if(c.cost)b.querySelector('i').insertAdjacentHTML('afterbegin',kpTag(c.cost));
     if(c.sel!=null){b.classList.toggle('sel',c.sel);b.setAttribute('aria-pressed',c.sel)}b.disabled=!!c.off;b.onclick=c.on;box.appendChild(b)});
   // Motion and sound for rewards (his note, 2026-12-08: "a transition for drop and also for pick one, rolling like other roguelike games, it's too silent").
   // o.fx 'drop': loot cards fall in one by one with a rising note, and Take all sweeps them up. o.fx 'ink': see below; the card you take pops
@@ -1373,7 +1377,7 @@ function choice(o){
   if(o.skip){sk.className=o.skip.big?'big':'ghost';sk.textContent=o.skip.label;const w=Math.max(o.skip.wait||0,fx==='ink'?all:0);
     sk.onclick=fx==='drop'?()=>{sk.disabled=true;chT.forEach(clearTimeout);chT=[];els.forEach((b,i)=>{b.classList.remove('drop');b.style.setProperty('--d',i*70+'ms');b.classList.add('take');T(()=>tone(700+i*130,0.07,'triangle',0.08),i*70)});T(()=>{sk.disabled=false;o.skip.on()},260+els.length*70)}:o.skip.on;
     sk.disabled=w>0;if(w)T(()=>{sk.disabled=false},w)}   // a wait: a second tap meant for the screen before must not land on this button
-  if(o.alt){al.innerHTML='';al.append(o.alt.label);if(o.alt.cost)al.insertAdjacentHTML('beforeend','<span class="kpcost" aria-label="'+o.alt.cost+' knowledge">'+pic('n_spell').repeat(o.alt.cost)+'</span>');al.onclick=o.alt.on;al.disabled=true;const off=!!o.alt.off;T(()=>{al.disabled=off},Math.max(o.alt.wait||0,fx==='ink'?all:0))}
+  if(o.alt){al.innerHTML='';al.append(o.alt.label);if(o.alt.cost)al.insertAdjacentHTML('beforeend',kpTag(o.alt.cost));al.onclick=o.alt.on;al.disabled=true;const off=!!o.alt.off;T(()=>{al.disabled=off},Math.max(o.alt.wait||0,fx==='ink'?all:0))}
   $('choice').scrollTop=0;show('choice');
 }
 let chT=[],chRaf=0;
@@ -1391,12 +1395,15 @@ const PL={ink:'#3b2a1a',mid:'#6b5238',wash:'#a08660',pale:'#d4c198',paper:['#eee
 const DUEL_ROOMS={0:['Duelling Hall'],3:['Library'],5:['Greenhouse']};
 const BOSS_ROOM={cellar:['The Cellars'],well:['Old Well','Courtyard'],forest:['Forest Edge'],cup:['Cup Arena'],hall:['The Old Hall'],tower:['North Tower'],gate:['School Gate']};
 const knowsUnlock=()=>META.known.includes('unlock'),bookUnlock=()=>!!(RUN&&RUN.book.includes('unlock'));
+const TEACH={spell:'quill',potion:'sorrel'};
+function profRow(foe,say){const k=FOE_DEFS[foe].art,f=INKI[k];if(!f)return '';const [y,w,h]=f;
+  return '<div class="prof"><span class="profw" style="width:'+w*2+'px;height:'+h*2+'px"><i class="inkf" style="left:0;top:0;width:'+w+'px;height:'+h+'px;--w:'+w+'px;background-position:0 '+(-y)+'px"></i></span><p><b>'+FOE_DEFS[foe].name+'</b> '+say+'</p></div>'}
 function roomOf(n,r,done){
   const d=n.foe&&FOE_DEFS[n.foe],who=d&&(d.short||d.name.split(' ')[0]);
   if(n.t==='boss')return {name:BOSS_ROOM[YEAR_BG[RUN.year-1]]||['Great Hall'],sub:d.name,fig:d.art,who:1,tag:who};
   if(n.t==='duel')return {name:n.spar?['Practice','Yard']:DUEL_ROOMS[r]||['Great Hall'],sub:who+(done?', beaten':''),fig:d.art,who:1,tag:who};
-  if(n.t==='spell')return {name:['Spell','Classroom'],sub:'Class',fig:'n_spell'};
-  if(n.t==='potion')return {name:['Potions','Cellar'],sub:'Class',fig:'n_potion'};
+  if(n.t==='spell')return {name:['Spell','Class'],sub:'Class',fig:TEACH.spell,who:1,tag:'Quill'};   // the teacher stands in the room (his request, 2026-12-09)
+  if(n.t==='potion')return {name:['Potions','Cellar'],sub:'Class',fig:TEACH.potion,who:1,tag:'Sorrel'};
   if(n.t==='chest')return {name:['Vault'],sub:bookUnlock()?'Locked chest':'Needs Unlock',fig:'chest'};
   return {name:['Dormitory'],sub:'Rest',fig:'n_dorm'};
 }
@@ -1700,7 +1707,7 @@ function fitMap(){const box=$('mapBox'),mi=box&&box.querySelector('.mapin');if(!
   if(innerWidth>=900&&innerHeight>=600)s=Math.max(1,Math.min(1.6,(box.clientHeight-30)/mi.offsetHeight,(box.clientWidth-4)/mi.offsetWidth));
   box._s=s;mi.style.transformOrigin='50% 0';mi.style.transform=s>1?'scale('+s.toFixed(3)+')':'';mi.style.marginBottom=s>1?Math.round((s-1)*mi.offsetHeight)+'px':'';box.style.overflowY=s>1?'hidden':''}
 function roomText(el){const r=+el.dataset.r,i=+el.dataset.i,n=RUN.rows[r]&&RUN.rows[r][i];if(!n)return '';const done=r<RUN.row&&RUN.picks[r]===i,rm=roomOf(n,r,done),d=n.foe&&FOE_DEFS[n.foe];
-  const what=n.t==='boss'?'Boss duel: '+d.name+'. '+(d.role||'')+'. Best of 3 rounds.':n.t==='duel'?(n.spar?'Practice duel: ':'Duel: ')+d.name+'. '+(d.role||'')+'.':n.t==='spell'?'Spell class: learn a new spell, yours for good.':n.t==='potion'?'Potions class: brew up to 2 potions.':n.t==='chest'?(bookUnlock()?'A locked chest. Unlock opens it.':knowsUnlock()?'A locked chest. Unlock is not in your spellbook this year.':'A locked chest. It needs the Unlock spell.'):'Dorm: sleep and get half your health back, and find 1 sunleaf and 1 spring water.';
+  const what=n.t==='boss'?'Boss duel: '+d.name+'. '+(d.role||'')+'. Best of 3 rounds.':n.t==='duel'?(n.spar?'Practice duel: ':'Duel: ')+d.name+'. '+(d.role||'')+'.':n.t==='spell'?'Spell class with Prof. Quill: learn a new spell with knowledge, yours for good.':n.t==='potion'?'Potions class with Prof. Sorrel: brew up to 2 potions.':n.t==='chest'?(bookUnlock()?'A locked chest. Unlock opens it.':knowsUnlock()?'A locked chest. Unlock is not in your spellbook this year.':'A locked chest. It needs the Unlock spell.'):'Dorm: sleep and get half your health back, and find 1 sunleaf and 1 spring water.';
   const st=done?'Done.':r===RUN.row?'Click to go in.':r<RUN.row?'You went the other way.':'Later: '+(r-RUN.row)+' step'+(r-RUN.row>1?'s':'')+' ahead.';
   return '<b>'+rm.name.join(' ')+'</b><br>'+what.replace('. .','.')+' <span class="small">'+st+'</span>'}
 function mapHover(e){const mi=$('mapBox').querySelector('.mapin');if(!mi)return;let hit=null;
@@ -1737,13 +1744,15 @@ function showMap(){
   h+='<div class="you" style="left:'+(M-6)+'px;top:'+here+'px"></div><div class="youl" style="left:'+M+'px;top:'+(here+16)+'px">You</div>';
   if(amb)h+='<div class="amb" style="top:'+(T+RH-6)+'px"></div>';
   box.innerHTML='<div class="mapin" style="width:'+W+'px;height:'+H+'px">'+h+'</div>';
-  if(amb)box.querySelector('.amb').textContent='Ambush: '+FOE_DEFS[amb].name+' blocks the way';
+  if(amb){box.querySelector('.amb').textContent='Ambush: '+FOE_DEFS[amb].name+' blocks the way';
+    const q=INKI[FOE_DEFS[amb].art]||INK[FOE_DEFS[amb].art]||[0,40,56],hit=document.createElement('button');hit.className='ambhit';hit.setAttribute('aria-label','Fight '+FOE_DEFS[amb].name);hit.style.cssText='left:'+(M-q[1]/2-8)+'px;top:'+(T+RH-12-q[2])+'px;width:'+(q[1]+16)+'px;height:'+(q[2]+26)+'px';
+    hit.onclick=()=>youWalk(-1);box.querySelector('.mapin').appendChild(hit)}   // tap the one in the way to fight it first (his note, 2026-12-09)
   box._walk={here,M,T,RH,amb,pair:rows[RUN.row].length>1};
   box.querySelectorAll('.node.open').forEach(b=>b.onclick=()=>youWalk(+b.dataset.i));
   const live=drawPlan(g);$('planCv').insertAdjacentHTML('afterend',live.map(idleFig).join(''));planTags=live.tags;putTags();
   $('mapTitle').textContent='Glyphwick · Year '+RUN.year;
   $('mapStep').textContent='Step '+(RUN.row+1)+' of '+rows.length;
-  $('mapHp').textContent=RUN.hp+' / '+RUN.maxHp;$('mapHpBar').style.width=(RUN.hp/RUN.maxHp*100)+'%';
+  $('mapHp').textContent=RUN.hp+' / '+RUN.maxHp;$('mapKp').innerHTML=kpTag(kpHave());$('mapHpBar').style.width=(RUN.hp/RUN.maxHp*100)+'%';
   paintBoxes();paintBag();
   paperPage();fitMap();box.scrollTop=Math.max(0,(T+RH/2)*(box._s||1)-box.clientHeight/2);
   if(!RUN.unfolded&&RUN.row===0){RUN.unfolded=1;save();if(!calm)unfoldMap(g,$('letter').querySelector('.card.fold')?860:0)}
@@ -1888,7 +1897,7 @@ function youWalk(i){
   const stop=w.amb?w.T+w.RH+16:w.T+34;
   for(y=w.here-14;y>stop;y-=14){pts.push([w.M-6+5*side,y,'u']);side=-side}
   if(!w.amb&&w.pair)for(let j=0;j<3;j++)pts.push([i?w.M+12+14*j:w.M-24-14*j,w.T+28+(j%2?5:-5),i?'r':'l']);
-  mi.querySelectorAll('.fp.go').forEach(f=>f.remove());mi.classList.add('walking');mi.querySelectorAll('.node').forEach(n=>n.disabled=true);
+  mi.querySelectorAll('.fp.go').forEach(f=>f.remove());mi.classList.add('walking');mi.querySelectorAll('.node,.ambhit').forEach(n=>n.disabled=true);
   let k=0;const done=()=>{clearInterval(walkT);walkT=0;box.removeEventListener('pointerdown',done);enterNode(i)};
   box.addEventListener('pointerdown',done);
   walkT=setInterval(()=>{if(screen!=='map'){clearInterval(walkT);walkT=0;return}
@@ -1948,9 +1957,9 @@ function introScreen(foe,ambush){
   $('inGo').onclick=()=>startDuel(foe,ambush);show('intro');
 }
 function ambushWon(foe){
-  RUN.ambDone[RUN.row]=1;RUN.stats.amb=(RUN.stats.amb||0)+1;const d=FOE_DEFS[foe],loot='You pick up '+lootLine(S.loot)+'.';
-  const go=()=>enterNode(RUN.cur);   // wands are rare and come only from chests now
-  save();msg('Ambush beaten',d.name+' is gone',d.win+' '+loot,()=>winPick(go),'Take all');
+  RUN.ambDone[RUN.row]=1;RUN.stats.amb=(RUN.stats.amb||0)+1;
+  const go=()=>RUN.cur<0?showMap():enterNode(RUN.cur);   // tapped the raider on the map (cur -1): back to the map to pick a room
+  save();rewardScreen(foe,go);   // the same loot cards as a beaten rival (his note, 2026-12-09)
 }
 function wandScreen(id,then){
   const w=WANDS[id],mine=WANDS[myWand()];
@@ -1991,13 +2000,13 @@ function learnSpell(id,then){
     cards:RUN.book.map((old,i)=>{const c=spellCard(old,()=>{RUN.book[i]=id;then()});c.note='Tap to replace';return c}),
     skip:{label:'Keep my spellbook',on:then}});
 }
-function rewardScreen(foe){   // a beaten rival leaves ingredients and nothing else (his rule, 2026-12-05): spells and potions come from class, boosts and rare things from chests
-  const boss=RUN.rows[RUN.row][RUN.cur].t==='boss',d=FOE_DEFS[foe],got=S.got||{};
+function rewardScreen(foe,amb){   // a beaten rival leaves ingredients and nothing else (his rule, 2026-12-05): spells and potions come from class, boosts and rare things from chests
+  const nd=RUN.rows[RUN.row][RUN.cur],boss=!amb&&!!nd&&nd.t==='boss',d=FOE_DEFS[foe],got=S.got||{};
   const use=m=>{const k=Object.keys(POTIONS).filter(p=>POTIONS[p].needs.includes(m));return m==='water'?'Goes into every potion.':'For the '+POTIONS[k[0]].name.toLowerCase()+'.'};
   const L=S.loot||{extra:[]},cards=Object.keys(got).map(m=>({svg:pic(m),ink:{pic:m},name:got[m]+' '+MATS[m],desc:use(m),kind:'loot',rar:0}));
   if(S.kpGot)cards.push({svg:pic('n_spell'),ink:{pic:'n_spell'},name:S.kpGot+' knowledge',desc:'Spend it in Spell class, or to study a recipe.',kind:'loot',rar:0});
   for(const x of L.extra)cards.push({svg:pic(x.k),ink:{pic:x.k},name:lootName(x),desc:x.t==='recipe'?(x.dup?'You have this one: the spare page gives 1 knowledge.':'Study it once in Potions class ('+KP_RECIPE[x.k]+' knowledge), then brew it.'):POTIONS[x.k].desc(x.q)+' In your bag for this year.',kind:'loot',rar:x.rar});
-  choice({kicker:'You beat '+d.name,title:'You pick up',text:d.win+(boss?'':' You catch your breath: +'+REST+' health.')+(S.kpGot?' +'+S.kpGot+' knowledge ('+kpHave()+').':''),cards,cols:Math.min(4,cards.length),fx:'drop',skip:{label:cards.length>1?'Take all':'Take it',big:1,on:()=>winPick(nextNode,boss)}});
+  choice({kicker:amb?'Ambush beaten · '+d.name:'You beat '+d.name,kp:1,title:'You pick up',text:d.win+(boss?'':' You catch your breath: +'+REST+' health.'),cards,cols:Math.min(4,cards.length),fx:'drop',skip:{label:cards.length>1?'Take all':'Take it',big:1,on:()=>winPick(amb||nextNode,boss)}});
 }
 function addPotion(p){if(RUN.potions.length<3){RUN.potions.push(p);return true}
   let w=0;RUN.potions.forEach((x,i)=>{if(x.q<RUN.potions[w].q)w=i});if(RUN.potions[w].q<p.q){RUN.potions[w]=p;return true}return false}
@@ -2012,7 +2021,8 @@ function spellClass(){
     .concat(up.map(id=>{const c=spellCard(id,()=>traceLab(id,true));c.name='Master '+SPELLS[id].name;c.desc='Ready 30% sooner'+(SPELLS[id].dmg>0?', and +1 damage.':id==='mend'?', and heals 5.':'.');c.note='Draw it 3 times from memory';c.kind='master';return c}))
     .concat(old.map(id=>{const c=spellCard(id,()=>learnSpell(id,nextNode));c.note='You know it · swap it in';return c}));
   const news=fresh.length+fin.length;
-  choice({kicker:'Spell class · Year '+RUN.year+' · '+kp+' knowledge',title:news?'Learn a spell with knowledge':up.length?'Pick one spell to master':'Nothing new this year. Swap a spell in?',text:news?'Win duels to earn knowledge: 1 a student, 2 a teacher, 3 a boss. Losing the year takes back what you got in it.':up.length?'Mastered for good, unless you lose this year.':'',cols:Math.max(2,Math.min(4,cards.length)),cards,skip:{label:'Skip class',on:nextNode}});
+  const say=news?'“Pick a spell and I will teach you its stroke. Knowledge comes from duels: 1 a student, 2 a teacher, 3 a boss.”':up.length?'“Draw it three times from memory, and it is mastered for good, unless you lose this year.”':'“Nothing new for you this year. Want to swap a spell in?”';
+  choice({kicker:'Spell class · Year '+RUN.year,kp:1,title:news?'Learn a spell with knowledge':up.length?'Pick one spell to master':'Nothing new this year. Swap a spell in?',top:profRow(TEACH.spell,say),cols:Math.max(2,Math.min(4,cards.length)),cards,skip:{label:'Skip class',on:nextNode}});
 }
 function potionClass(left){
   const all=Object.keys(POTIONS),any=all.some(canBrew);
@@ -2021,8 +2031,8 @@ function potionClass(left){
     if(taught(k)&&!studied(k)){const c=KP_RECIPE[k];return {svg:pic(k),name:P.name,desc:P.desc(1),note:'New recipe: study it once ('+c+' knowledge) · '+(ok?'uses '+P.needs.map(m=>MATS[m]).join(' + '):'missing '+miss.map(m=>MATS[m]).join(', ')),kind:'study',off:!ok||c>kpHave(),
       on:()=>{META.kp=kpHave()-c;(META.studied=META.studied||[]).push(k);saveMeta();brewLab(k,left)}}}
     return {svg:pic(k),name:P.name,desc:P.desc(1),note:!taught(k)?'Taught in Year '+P.year:ok?'Uses '+P.needs.map(m=>MATS[m]).join(' + ')+' · you '+BREW[P.brew][0].toLowerCase()+' it':'Missing: '+miss.map(m=>MATS[m]).join(', '),kind:'potion',off:!ok,on:()=>brewLab(k,left)}};
-  choice({kicker:'Potions class · '+left+' brew'+(left>1?'s':'')+' left · '+kpHave()+' knowledge',title:any?'What will you brew?':'Nothing to brew with',
-    text:'You have '+(matLine(META.mats||{})||'no ingredients')+'. Creatures drop the most. A new recipe is studied once with knowledge. You can carry 3 potions.',cols:all.length,cards:all.map(mk),skip:{label:left===2?'Skip class':'Done',on:nextNode}});
+  choice({kicker:'Potions class · '+left+' brew'+(left>1?'s':'')+' left',kp:1,title:any?'What will you brew?':'Nothing to brew with',
+    top:profRow(TEACH.potion,'“You have '+(matLine(META.mats||{})||'no ingredients')+'. Creatures drop the most. A new recipe is studied once with knowledge, and you can carry 3 potions.”'),cols:all.length,cards:all.map(mk),skip:{label:left===2?'Skip class':'Done',on:nextNode}});
 }
 
 // ---------- lab: trace a spell, brew a potion (stir, pour, heat, shake, crush) ----------
@@ -2374,8 +2384,9 @@ function paintWand(ctx,g,L){
 function placeOf(foe,ambush,nd){const d=FOE_DEFS[foe],here=YEAR_BG[(RUN?RUN.year:1)-1]||'class';return ambush||(nd&&nd.t==='boss')||!!d.tip||foe==='raider'||(RUN&&RUN.year===4)?here:'class'}
 // Year 1 is the easy year (his review, 2026-12-08: "Year 1 looks so hard, too fast; first-year rivals should have fewer spells").
 // YEAR_PACE slows every rival in the early years (charging, throwing, flying spells and waiting all scale with def.speed), and
-// FOE_Y1 gives the humans you meet in Year 1 a short spell list: Spark, Spark x2, and the boss adds Ember and Shield.
-const YEAR_PACE=[0.75,0.88],FOE_Y1={raider:{p1:{spark:3,spark2:1},p2:{spark:2,spark2:2}},odile:{p1:{spark:3,spark2:1},p2:{spark:2,spark2:2,guard:1}},vellx:{p1:{spark:3,ember:2},p2:{spark:2,ember:2,spark2:2,guard:1}}};
+// FOE_Y1 gives the humans you meet in Year 1 a short spell list: Spark and a signature of their own (2026-12-09, his question "why no
+// different spells?": Pip mends, Odile disarms, the raider hexes), and the boss adds Ember and Shield.
+const YEAR_PACE=[0.75,0.88],FOE_Y1={raider:{p1:{spark:3,hex:1},p2:{spark:2,spark2:2,hex:1}},odile:{p1:{spark2:3,disarm:1},p2:{spark2:2,spark:1,disarm:2}},vellx:{p1:{spark:3,ember:2},p2:{spark:2,ember:2,spark2:2,guard:1}}};
 const foeDefNow=foe=>Object.assign({},FOE_DEFS[foe],RUN&&RUN.year===1&&FOE_Y1[foe]||{});
 // A rival never has more moves than your spellbook holds that year (his choice, 2026-12-08: "having 2 spell places is hard
 // when rivals have more"): 2 in Year 1, 3 in Year 2, 4 from Year 3. Moves are the spells it casts (Spark x2 counts as one),
@@ -2388,7 +2399,9 @@ function capMoves(d){if(!RUN)return d;d.p1=Object.assign({},d.p1);d.p2=Object.as
   const nw=k=>!!(FOES[k]&&(FOES[k].act||FOES[k].disarm||k==='blast'||k==='soak')),dark=k=>!!(FOES[k]&&(FOES[k].dread||FOES[k].hollow)),late=k=>nw(k)&&YEARS.findIndex(Y=>Y.pool.includes(k))+1>RUN.year;for(const t of [d.p1,d.p2])for(const k in t)if(late(k))delete t[k];
   const atk=[...by(d.p1),...by(d.p2)].filter((k,i,a)=>a.indexOf(k)===i),hit=atk.filter(k=>!util(k)&&!nw(k)&&!dark(k)),def=[].concat(d.par?['parry']:[],d.dodge?['dodge']:[]),nws=atk.filter(nw).sort((x,y)=>YEARS.findIndex(Y=>Y.pool.includes(y))-YEARS.findIndex(Y=>Y.pool.includes(x)));   // this year's new spell first
  
-  const order=[...atk.filter(dark),...hit.slice(0,2),...def,...nws.slice(0,1),...hit.slice(2),...nws.slice(1),...atk.filter(util)];
+  // each rival keeps its signature spell (d.sig): in Year 1 right after its first attack, later after the year's new spell, so Year 1 rivals differ (his note, 2026-12-09: "why no different spells?")
+  const sg=d.sig&&atk.includes(d.sig)?[d.sig]:[],top=hit.filter(k=>!sg.includes(k));
+  const y1=RUN.year<=1,order=[...atk.filter(dark),...top.slice(0,1),...(y1?sg:[]),...top.slice(1,2),...def,...nws.slice(0,1),...(y1?[]:sg),...top.slice(2),...nws.slice(1),...atk.filter(util)].filter((k,i,a)=>a.indexOf(k)===i);
   const keep=new Set(order.slice(0,cap)),cut=t=>{const o={};for(const k in t)if(keep.has(k))o[k]=t[k];return o};
   d.p1=cut(d.p1);d.p2=cut(d.p2);if(!Object.keys(d.p1).length)d.p1=Object.assign({},d.p2);if(!Object.keys(d.p2).length)d.p2=Object.assign({},d.p1);
   if(!keep.has('parry'))d.par=0;if(!keep.has('dodge'))d.dodge=0;return d}
@@ -2407,7 +2420,7 @@ function blankDuel(foe,up){
 }
 S=blankDuel('vell');S.noFoe=1;S.bg='hall';
 function startDuel(foe,ambush,rounds){
-  wake();SHIELD=0.7+(has('shield')?0.3:0)+(wandIs('birch')?0.15:0);PERFECT=(0.32+(has('shield')?0.1:0)+(wandIs('birch')?0.08:0))*(hallIs('thorn')?HALL_K.thornWin:1);const nd=RUN.rows[RUN.row][RUN.cur];S=blankDuel(foe,ambush?1+0.15*(RUN.year-1):nd&&nd.foe===foe?nd.up:1);S.ambush=!!ambush;S.bg=placeOf(foe,!!ambush,nd);S.phase='count';S.count=rounds?2.2:3.2;for(const id of RUN.book)S.cds[id]=FIRST_LOAD?cdOf(id):0;if(FIRST_LOAD)foeFirstLoad(S.e);
+  wake();SHIELD=0.7+(has('shield')?0.3:0)+(wandIs('birch')?0.15:0);PERFECT=(0.32+(wandIs('birch')?0.08:0))*(hallIs('thorn')?HALL_K.thornWin:1);const nd=RUN.rows[RUN.row][RUN.cur];S=blankDuel(foe,ambush?1+0.15*(RUN.year-1):nd&&nd.foe===foe?nd.up:1);S.ambush=!!ambush;S.bg=placeOf(foe,!!ambush,nd);S.phase='count';S.count=rounds?2.2:3.2;for(const id of RUN.book)S.cds[id]=FIRST_LOAD&&!has('quick')?cdOf(id):0;if(FIRST_LOAD)foeFirstLoad(S.e);
   S.bo3=!RUN.lab&&!ambush&&!!nd&&nd.t==='boss'&&nd.foe===foe;S.rounds=rounds||[];   // a boss is best of 3 (his choice, 2026-12-08); each round starts from the health you came in with
   $('eName').innerHTML=crest(FOE_HALL[S.foe],1)+'<span class="enm">'+S.e.def.name+'</span>'+typeMini(S.e.def);renderHud();$('coach').hidden=true;
   if(!META.tutDone&&!RUN.lab&&RUN.year===1&&RUN.row===0&&foe==='pip'&&!ambush){S.tut={k:'',shown:0,tries:0};coach('watch');for(const k in S.cds)S.cds[k]=0;S.e.cds={};S.e.parNext=S.e.dgNext=0}   // the first lesson keeps its spells ready: it teaches the strokes, not the wait
@@ -2522,7 +2535,7 @@ function winPick(then,perm,n,seen){   // perm: the year is over (after its boss)
   if(!cards.length){then();return}
   // Reroll (his idea, 2026-12-08: "maybe reroll cost knowledge point?"): the pick is free, new cards cost knowledge: 1, then 2, then 3 on the same pick
   // no paragraph (his screenshot: the card was taller than his phone): every card's note already says "kept for good" or "this year"
-  choice({kicker:'Your reward · '+kp+' knowledge',title:'Pick one',cols:cards.length,cards,fx:'ink',
+  choice({kicker:'Your reward',kp:1,title:'Pick one',cols:cards.length,cards,fx:'ink',
     alt:more>0?{label:'Reroll',cost,off:kp<cost,wait:400,on:()=>{if(kpHave()<cost)return;META.kp=kpHave()-cost;saveMeta();winPick(then,perm,n+1,shown)}}:null,skip:{label:'Skip',on:then,wait:700}});
 }
 const comboPic=k=>{const C=COMBOS[k];return '<em class="cmb">'+duo(C.a)+(C.b?duo(C.b):'')+'</em>'};   // an em, not a span: choice() writes the card's text into its first span
@@ -3269,10 +3282,11 @@ function hud(){
     if(c<P.guardUntil)L.push(['guard',stN(P.guardUntil-c)]);if(c<P.undoUntil)L.push(['safe',stN(P.undoUntil-c)]);if(c<(P.lifted||0))L.push(['lift',stN(P.lifted-c)]);if(c<(P.smoked||0))L.push(['smoke','']);if(c<(P.muddled||0))L.push(['muddle','']);if(c<(P.bound||0))L.push(['bound',stN(P.bound-c)]);if(c<(P.glowUntil||0)&&P.glow>0)L.push(['boost',P.glow]);
     const h=stChips(L),el=$('pSt');if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h}}
   $('pHp').style.width=(S.p.hp/S.p.max*100)+'%';$('pTxt').textContent=S.p.hp+' / '+S.p.max;
-  const fx=[],L=[],c=S.clock;if(e.pots.length)fx.push(e.pots.length+(e.pots.length>1?' potions':' potion'));if(e.brace&&e.st==='wind')fx.push('Braced');if(e.wide&&e.st==='wind')fx.push('Spread');
+  const fx=[],L=[],c=S.clock;   // the rival's potions as small boxes like yours (his note, 2026-12-09), not "1 potion"
+  const ph=e.pots.map(k=>'<i class="epot pbox" title="'+POTIONS[k].name+'">'+pic(k)+'</i>').join('');if(e.brace&&e.st==='wind')fx.push('Braced');if(e.wide&&e.st==='wind')fx.push('Spread');
   if(e.st==='frozen')L.push([e.asleep?'sleep':'frozen',e.frozen>0&&e.frozen<60?stN(e.frozen):'']);if(e.st==='stagger')L.push(['para',e.t>0&&e.t<60?stN(e.t):'']);if(e.poison>0)L.push(['poison',stN(e.poison)]);if(e.burn>0)L.push(['burn',stN(e.burn)]);if(e.soak>0)L.push(['soak',stN(e.soak)]);if(e.slow>0)L.push(['slow',stN(e.slow)]);if(e.quick>0)L.push(['quick',stN(e.quick)]);if(e.bark>0)L.push(['bark',stN(e.bark)]);
   if(c<(e.guardUntil||0))L.push(['guard',stN(e.guardUntil-c)]);if(c<(e.undoUntil||0))L.push(['safe',stN(e.undoUntil-c)]);if(e.lift>0)L.push(['lift',stN(e.lift)]);if(e.smoke>0)L.push(['smoke','']);if(e.muddle>0)L.push(['muddle','']);if(c<(e.bound||0))L.push(['bound',stN(e.bound-c)]);if(c<(e.glowUntil||0)&&e.glow>0)L.push(['boost',e.glow]);
-  const fh=fx.length?'<span class="st">'+fx.join(' · ')+'</span>':'';if($('eFx').dataset.h!==fh){$('eFx').dataset.h=fh;$('eFx').innerHTML=fh}
+  const fh=ph+(fx.length?'<span class="st">'+fx.join(' · ')+'</span>':'');if($('eFx').dataset.h!==fh){$('eFx').dataset.h=fh;$('eFx').innerHTML=fh}
   {const h=stChips(L),el=$('eSt');if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h}}
   $('slots').querySelectorAll('.slot').forEach(b=>{const k=b.dataset.k,c=S.cds[k]||0;b.classList.toggle('wait',c>0);b.classList.toggle('ctr',k==='spark'&&c<=0&&S.clock<(S.p.riposte||0));b.querySelector('.cd').style.height=(c/cdOf(k)*100)+'%';const nn=c>0?String(Math.ceil(c)):'',ne=b.querySelector('.n');if(ne.textContent!==nn)ne.textContent=nn});
   $('pots').querySelectorAll('.pot').forEach(b=>b.classList.toggle('on',!!S.drink&&S.drink.i===+b.dataset.i));

@@ -144,7 +144,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   await E(()=>{__qw.S.p.sleep=0;__qw.META.known=__qw.META.known.filter(k=>k!=='disarm');__qw.setFin(false)});
   await E(()=>{__qw.S.p.hp=20;__qw.S.p.max=24});
   await win();await scr('choice');
-  ok(await E(()=>__qw.META.kp===101&&__qw.S.kpGot===2)&&(await p.textContent('#chP')).includes('+2 knowledge (101)'),'a win earns knowledge: 1 for a student, +1 for the clash won '+await E(()=>__qw.META.kp));
+  ok(await E(()=>__qw.META.kp===101&&__qw.S.kpGot===2)&&(await p.textContent('#chKp'))==='You have101','a win earns knowledge: 1 for a student, +1 for the clash won '+await E(()=>__qw.META.kp));
   ok((await p.textContent('#chT'))==='You pick up'&&await p.locator('#chCards [data-kind=loot]').count()===3&&await p.locator('#chCards [data-kind=spell]').count()===0&&await p.locator('#chCards [data-kind=heart]').count()===0,'a beaten student leaves spring water, knowledge and by luck its ingredient: no spell and no boost to pick');
   ok(await E(()=>__qw.RUN.hp===24&&__qw.RUN.maxHp===24),'and you get 6 health back');
   ok((await p.locator('#chCards [data-kind=loot] b').allTextContents()).join(', ')==='1 spring water, 1 moth wing, 2 knowledge'&&await E(()=>__qw.META.mats.moth===1&&__qw.META.mats.water===4),'Pip drops a moth wing and spring water');
@@ -156,18 +156,18 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   const tg=await E(()=>{const box=document.querySelector('#mapBox .mapin'),t=[...box.querySelectorAll('.ntag')].map(e=>({n:e.dataset.name,amb:!!e.dataset.amb,mid:e.classList.contains('mid'),x:e.offsetLeft,y:e.offsetTop,w:e.width,h:e.height})),
     nodes=[...box.querySelectorAll('.node')].map(n=>({x:n.offsetLeft,y:n.offsetTop,w:n.offsetWidth,h:n.offsetHeight})),rows=__qw.RUN.rows,row=__qw.RUN.row,
     nm=k=>__qw.FOE_DEFS[k].short||__qw.FOE_DEFS[k].name.split(' ')[0],
-    want=rows.slice(row).flat().filter(n=>n.foe).map(n=>nm(n.foe)).concat(Object.keys(__qw.RUN.amb).filter(r=>!__qw.RUN.ambDone[r]&&+r>=row).map(r=>nm(__qw.RUN.amb[r])));
+    want=rows.slice(row).flat().filter(n=>n.foe||n.t==='spell'||n.t==='potion').map(n=>n.foe?nm(n.foe):n.t==='spell'?'Quill':'Sorrel').concat(Object.keys(__qw.RUN.amb).filter(r=>!__qw.RUN.ambDone[r]&&+r>=row).map(r=>nm(__qw.RUN.amb[r])));
     const inside=t.every(a=>a.amb||nodes.some(r=>a.x>=r.x&&a.x+a.w<=r.x+r.w&&a.y>=r.y&&a.y+a.h<=r.y+r.h)),apart=t.every((a,i)=>t.every((q,j)=>i>=j||!(a.x<q.x+q.w&&q.x<a.x+a.w&&a.y<q.y+q.h&&q.y<a.y+a.h)));
     return {names:t.map(a=>a.n).sort().join(','),want:want.sort().join(','),inside,apart,troll:t.filter(a=>a.n==='Troll').every(a=>a.mid),amb:t.filter(a=>a.amb).length,subs:[...box.querySelectorAll('.sub')].map(e=>e.textContent)}});
-  ok(tg.names===tg.want&&tg.inside&&tg.apart&&tg.troll&&!tg.subs.some(x=>tg.want.split(',').includes(x)),'every rival still to come, ambushers too, has a curved name banner (the troll across its middle), inside its room, none touching '+tg.names+' · '+tg.amb+' in the passage');
+  ok(tg.names===tg.want&&tg.inside&&tg.apart&&tg.troll&&!tg.subs.some(x=>tg.want.split(',').includes(x)),'every rival still to come, ambushers and the class teachers too, has a curved name banner (the troll across its middle), inside its room, none touching '+tg.names+' · '+tg.amb+' in the passage');
   ok(await E(()=>__qw.RUN.rows.flat().filter(n=>n.chest||n.t==='chest').length===0),'Year 1 has no chests, and rivals never drop one');
   ok(await E(()=>__qw.RUN.maxHp===24&&__qw.RUN.hp===24&&__qw.RUN.row===1),'max health is unchanged (no heart reward any more) and the map moves on');
 
   await p.click('.node.open[data-t=spell]');await scr('choice');
   ok(await p.locator('#chCards [data-kind=spell]').count()===3&&await p.locator('#chCards [data-kind=fin]').count()===0,'spell class offers the 3 spells of Year 1, Disarm a duel spell now');
   await E(()=>{__qw.META.kp=0;__qw.spellClass()});await scr('choice');
-  const sc=await E(()=>[...document.querySelectorAll('#chCards .opt')].map(b=>({k:b.dataset.kind,off:b.disabled,icons:b.querySelectorAll('.kpcost .px').length,n:b.querySelector('i').textContent})));
-  ok(sc.length===3&&sc.map(c=>c.icons).join()==='1,1,3'&&sc.every(c=>c.off&&!/knowledge/.test(c.n))&&(await p.textContent('#chK')).includes('0 knowledge'),'each new spell shows its price as knowledge icons; what you can not pay for is greyed '+JSON.stringify(sc));
+  const sc=await E(()=>[...document.querySelectorAll('#chCards .opt')].map(b=>({k:b.dataset.kind,off:b.disabled,icons:b.querySelectorAll('.kpcost .px').length,cost:(b.querySelector('.kpcost u')||{}).textContent,n:b.querySelector('i').textContent})));
+  ok(sc.length===3&&sc.map(c=>c.icons).join()==='1,1,1'&&sc.map(c=>c.cost).join()==='1,1,3'&&sc.every(c=>c.off&&!/knowledge/.test(c.n))&&(await p.textContent('#chKp'))==='You have0'&&!(await p.textContent('#chK')).includes('knowledge')&&await p.locator('#chTop .prof .inkf').count()===1&&(await p.textContent('#chTop .prof b'))==='Prof. Quill','each new spell shows its price as one knowledge icon and a number; you see how much you have; Prof. Quill teaches; what you can not pay for is greyed '+JSON.stringify(sc));
   await E(()=>{__qw.META.kp=1;__qw.spellClass()});await scr('choice');
   await p.click('#chCards .opt');ok(await E(()=>__qw.META.kp===0),'learning a spell spends its knowledge');await scr('lab');
   const learn=await E(()=>__qw.LAB.spell);
@@ -232,12 +232,18 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
 
   await E(()=>__qw.ambush('imp'));
   ok((await p.textContent('.amb'))==='Ambush: Cinder Imp blocks the way','an ambush shows on the map');
-  await p.click('.node.open');await scr('intro');
+  await p.click('.node.open',{position:{x:14,y:14}});await scr('intro');
   ok((await p.textContent('#inName'))==='Cinder Imp'&&(await p.textContent('#inGo'))==='Fight','tapping a node starts the ambush first');
-  await p.click('#inGo');await fight();await win();await scr('msg');
-  ok((await p.textContent('#msgK'))==='Ambush beaten'&&(await p.textContent('#msgP')).includes('You pick up 1 spring water, 2 cinder salt')&&await E(()=>__qw.META.mats.cinder===2),'beating a creature leaves 2 of its ingredient');
-  await p.click('#msgBtn');await p.waitForFunction(()=>__qw.screen!=='msg');
-  ok(await E(()=>!!__qw.RUN.ambDone[__qw.RUN.row]),'then the run carries on to the node that was picked');
+  await p.click('#inGo');await fight();await win();await scr('choice');
+  const al=await E(()=>({k:document.getElementById('chK').textContent,t:document.getElementById('chT').textContent,c:[...document.querySelectorAll('#chCards [data-kind=loot] b')].map(b=>b.textContent).join(', ')}));
+  ok(al.k==='Ambush beaten · Cinder Imp'&&al.t==='You pick up'&&al.c.includes('2 cinder salt')&&await E(()=>__qw.META.mats.cinder===2),'beating an ambush shows the same loot cards as a rival: 2 of its ingredient '+JSON.stringify(al));
+  await skip();await p.waitForFunction(()=>!['You pick up','Pick one'].includes(document.getElementById('chT').textContent)||__qw.screen!=='choice');
+  ok(await E(()=>!!__qw.RUN.ambDone[__qw.RUN.row]&&__qw.screen!=='map'),'then the run carries on to the node that was picked');
+  // tapping the one in the way fights it first, then you pick a room (his note, 2026-12-09: tapping the raider did nothing)
+  await E(()=>{__qw.showMap();__qw.ambush('raider')});await scr('map');await p.click('.ambhit');await scr('intro');
+  ok((await p.textContent('#inName'))==='Masked Raider','tapping the raider on the map starts the ambush');
+  await p.click('#inGo');await fight();await win();await scr('choice');await skip();await scr('map');
+  ok(await E(()=>!!__qw.RUN.ambDone[__qw.RUN.row]&&!document.querySelector('.ambhit')&&document.querySelectorAll('.node.open').length>0),'after the raider you are back on the map to pick a room');
 
   await E(()=>{__qw.RUN.book=['gust','mirror','ember','hex'];__qw.open('duel','vell')});await scr('intro');await p.click('#inGo');await fight();
   await E(()=>{const S=__qw.S;S.p.hp=S.p.max=999;S.e.st='idle';S.e.t=30;S.e.def.par=0}); // he waits while the spells are tried
@@ -310,18 +316,18 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   await E(()=>__qw.open('duel','pip'));await scr('intro');
   ok(!(await p.isVisible('#inTypes'))&&await p.locator('#inMoves li .sh, #inMoves li .pxi').count()>=2,'students and teachers have no weakness, and their spells show ink pictures');
   ok(await E(()=>!document.querySelector('#inMoves li [data-k]')&&![...document.querySelectorAll('#inMoves button')].some(b=>b.getAttribute('aria-label')==='Parry')&&!__qw.FOE_DEFS.pip.par&&!__qw.FOE_DEFS.troll.par),'Pip and the creatures never parry');
-  ok(await E(()=>[...document.querySelectorAll('#inMoves button')].map(b=>b.getAttribute('aria-label')).join())==='Spark,Spark ×2','Pip, a first-year, only knows Spark (twice in a row when hurt)');
-  await p.click('#inMoves button[data-i="1"]');ok(/^Spark ×2: Spark cast twice/.test(await p.textContent('#inTip'))&&await E(()=>document.querySelector('#inMoves button[data-i="1"]').classList.contains('on')),'the rival\'s spells are one row of icons; tapping one shows what it does');
+  ok(await E(()=>[...document.querySelectorAll('#inMoves button')].map(b=>b.getAttribute('aria-label')).join())==='Spark,Mend','Pip, a first-year, knows Spark and his own Mend (each rival has a signature spell)');
+  await p.click('#inMoves button[data-i="1"]');ok(/^Mend: your own spell\. Heals them 2\.$/.test(await p.textContent('#inTip'))&&await E(()=>document.querySelector('#inMoves button[data-i="1"]').classList.contains('on')),'the rival\'s spells are one row of icons; tapping one shows what it does');
   ok(await E(()=>!/health/.test(document.getElementById('inRole').textContent)),'the intro names the hall only, no health number');
   await p.click('#inGo');await fight();await E(()=>{__qw.S.p.hp=__qw.S.p.max=999});
   await p.waitForFunction(()=>__qw.S.shots.some(s=>s.own==='foe'),null,{timeout:8000});
   ok(await E(()=>{const s=__qw.S.shots.find(s=>s.own==='foe');return s.k==='spark'&&s.dmg===1&&Math.abs(s.travel-__qw.SPELLS.spark.travel/0.75)<0.01}),'Pip\'s Spark is like yours, 1 damage, but slower in Year 1 (the first-year pace)');
-  ok(await E(()=>[...document.querySelectorAll('#eSp .eslot')].map(i=>i.dataset.k).join()==='spark'&&!!document.querySelector('#eSp .eslot .sh')),'his spells show under his health as boxes like yours, Spark with its stroke');
+  ok(await E(()=>[...document.querySelectorAll('#eSp .eslot')].map(i=>i.dataset.k).join()==='spark,mend'&&!!document.querySelector('#eSp .eslot .sh')),'his spells show under his health as boxes like yours: Spark with its stroke, and his Mend');
   ok(await E(()=>__qw.S.e.cds.spark>0),'and his Spark recharges after he casts it, like yours');
   // stronger rivals parry: a circle with the wand; it only blocks, never sends the spell back
   // a rival never has more moves than your spellbook holds: Year 1 Odile only attacks; from Year 2 she keeps her Parry
   await E(()=>{__qw.RUN.book=['spark','parry','storm'];__qw.open('duel','odile')});await scr('intro');
-  ok(await E(()=>[...document.querySelectorAll('#inMoves button')].map(b=>b.getAttribute('aria-label')).filter(t=>!/potion/i.test(t)).join()==='Spark,Spark ×2'),'Year 1: Odile has 2 moves, like your 2 spell places (no Parry, no Shield)');
+  ok(await E(()=>[...document.querySelectorAll('#inMoves button')].map(b=>b.getAttribute('aria-label')).filter(t=>!/potion/i.test(t)).join()==='Spark ×2,Disarm'),'Year 1: Odile has 2 moves, like your 2 spell places (no Parry, no Shield): Spark ×2 and her own Disarm');
   const yr0=await E(()=>__qw.RUN.year);await E(()=>{__qw.RUN.year=2;__qw.open('duel','odile')});await scr('intro');
   ok(await E(()=>{const t=[...document.querySelectorAll('#inMoves button')].map(b=>b.getAttribute('aria-label')).filter(t=>!/potion/i.test(t));return t.length===3&&t.includes('Parry')}),'Year 2: Odile has 3 moves, Parry among them');
   await E(y=>{__qw.RUN.year=y},yr0);
@@ -425,9 +431,9 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   await E(()=>{__qw.RUN.row=1;__qw.open('duel','bram',true)});await scr('intro');await p.click('#inGo');await fight();await win();await scr('choice');await E(()=>{window._kp=__qw.META.kp;__qw.META.kp=3});await p.click('#chSkip');
   await p.waitForFunction(()=>document.getElementById('chT').textContent==='Pick one');
   // reroll (2026-12-08): new cards for knowledge, 1 then 2 then 3 on the same pick
-  const names=()=>E(()=>[...document.querySelectorAll('#chCards .opt b')].map(b=>b.textContent)),alt=()=>E(()=>{const a=document.getElementById('chAlt');return {hid:a.hidden,dis:a.disabled,t:a.textContent,n:a.querySelectorAll('.kpcost .px').length,kp:__qw.META.kp,k:document.getElementById('chK').textContent}});
+  const names=()=>E(()=>[...document.querySelectorAll('#chCards .opt b')].map(b=>b.textContent)),alt=()=>E(()=>{const a=document.getElementById('chAlt');return {hid:a.hidden,dis:a.disabled,t:a.firstChild.textContent,n:+(a.querySelector('.kpcost u')||{}).textContent,kp:__qw.META.kp,k:document.getElementById('chKp').textContent}});
   const rA=await names(),a0=await alt();await p.click('#chAlt');const rB=await names(),a1=await alt();await p.click('#chAlt');await p.waitForTimeout(600);const rC=await names(),a2=await alt();
-  ok(!a0.hid&&a0.t==='Reroll'&&a0.n===1&&a0.k.includes('3 knowledge')&&a1.kp===2&&a1.n===2&&a1.k.includes('2 knowledge')&&rB.length===3&&!rB.some(x=>rA.includes(x)),'reroll: 1 knowledge gives three other cards, and the next one costs 2 '+JSON.stringify([rA,rB,a0,a1]));
+  ok(!a0.hid&&a0.t==='Reroll'&&a0.n===1&&a0.k==='You have3'&&a1.kp===2&&a1.n===2&&a1.k==='You have2'&&rB.length===3&&!rB.some(x=>rA.includes(x)),'reroll: 1 knowledge gives three other cards, and the next one costs 2 '+JSON.stringify([rA,rB,a0,a1]));
   ok(a2.kp===0&&a2.n===3&&a2.dis&&!rC.some(x=>rA.includes(x)||rB.includes(x)),'reroll: the third costs 3, and without the knowledge the button is off '+JSON.stringify([rC,a2]));
   await p.screenshot({path:path.join(__dirname,'shot-phone-reroll.png')});
   await E(()=>{__qw.META.kp=window._kp});await p.click('#chCards [data-kind=boon]');await scr('map');
