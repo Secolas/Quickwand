@@ -316,7 +316,7 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
 #isayGo{align-self:flex-end;min-width:140px;height:44px;padding:0 16px;font-weight:700;font-size:16px;border:2px solid transparent;background-clip:padding-box}
 #ihalls{gap:6px}#ihalls .opt{padding:8px 12px;gap:14px;justify-content:flex-start;text-align:left}#ihalls .opt .crest{margin:0}#ihalls .opt>div{flex:1;min-width:0}
 #imap{position:absolute;left:50%;top:max(4%,env(safe-area-inset-top,0px));transform:translateX(-50%);opacity:0;pointer-events:none;filter:drop-shadow(0 6px 0 rgba(0,0,0,.35))}
-#imap.on{opacity:1}#imap .fold3{top:0;height:100%}#boot:has(#imap.on) #iscene{filter:brightness(.55)}
+#imap.on{opacity:1}#imap .fold3{top:0;height:100%}#imap .giftink{position:absolute;inset:0}#imap .giftink canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}#boot:has(#imap.on) #iscene{filter:brightness(.55)}
 #igift{position:absolute;left:50%;top:12%;display:flex;align-items:flex-end;justify-content:center;gap:4px;transform:translateX(-50%) scale(.3);opacity:0;pointer-events:none;filter:drop-shadow(0 6px 0 rgba(0,0,0,.35))}
 #igift.pop{animation:igift .6s cubic-bezier(.3,1.6,.5,1) forwards}#igift .px{--s:160px}#igift .bagpic.big{width:132px;height:156px}#igift .gbadge{width:160px;height:160px;image-rendering:pixelated}
 #igift .gpot{position:absolute;left:50%;top:-30px;margin-left:-36px;opacity:0;animation:gpot .5s 1s cubic-bezier(.3,1.6,.5,1) forwards}#igift .gpot .px{--s:72px}
@@ -1029,7 +1029,7 @@ const typeMini=d=>d.weak||d.resist?'<span class="ety" role="img" aria-label="'+(
 const typeRow=(d,small)=>(d.weak?'<span class="tyk">Weak</span>'+tyBadge(d.weak,small)+(d.weak2?tyBadge(d.weak2,small):'')+(small?'':'<span class="tym">×2</span>'):'')+(d.resist?'<span class="tyk">Resists</span>'+tyBadge(d.resist,small)+(small?'':'<span class="tym">×0.5</span>'):'');
 // Each rival spell recharges like yours (his request, 2026-12-07: "like me loading my spells, rivals get the same"), from the
 // moment it starts charging, faster for a faster rival. A rival only picks spells that are ready.
-const FOE_CD={soak:8,blast:14,dread:16,hollow:9,disarm:10,bind:9,reveal:8,glow:12,viper:11,lift:8,undo:9,smoke:8,muddle:9,guardian:10,bulwark:20,spark:1.1,spark2:2.2,ember:5,frost:7,hex:9,storm:6,mend:10,fire:2.4,twin:2.4,hail:3,curse:5,meteor:7,rock:2.4,club:4.5,venom:2.4,gaze:5,tail:5,lunge:1.8,howl:3,bite:4.5,breath:4,wing:2.4,guard:4,ward:6};
+const FOE_CD={morph:16,soak:8,blast:14,dread:16,hollow:9,disarm:10,bind:9,reveal:8,glow:12,viper:11,lift:8,undo:9,smoke:8,muddle:9,guardian:10,bulwark:20,spark:1.1,spark2:2.2,ember:5,frost:7,hex:9,storm:6,mend:10,fire:2.4,twin:2.4,hail:3,curse:5,meteor:7,rock:2.4,club:4.5,venom:2.4,gaze:5,tail:5,lunge:1.8,howl:3,bite:4.5,breath:4,wing:2.4,guard:4,ward:6};
 const FOES={
   spark:{wind:0.5,travel:0.42,dmg:1,col:'#fff4dc',core:'#ffffff',label:'SPARK',volley:[0],gap:0,quick:1,tip:'Spark: a fast, weak shot, like yours.'},
   spark2:{wind:0.6,travel:0.42,dmg:1,col:'#fff4dc',core:'#ffffff',label:'SPARK ×2',volley:[-0.12,0.12],gap:0.35,quick:1,tip:'Spark ×2: Spark cast twice in a row, one right after the other.'},
@@ -1065,6 +1065,7 @@ const FOES={
   bind:{wind:0.7,act:'bind',col:'#e8a070',core:'#ffffff',label:'BIND',tip:'Bind: ties your hands for 6 seconds: no Mend and no healing potion.'},
   reveal:{wind:0.6,act:'reveal',col:'#a8f0ff',core:'#ffffff',label:'REVEAL',tip:'Reveal: tears down your Mirror, Guardian, Bulwark and Undo.'},
   blast:{wind:1.4,travel:0.62,dmg:8,heavy:1,big:1.5,col:'#ff9a4a',core:'#fff1d0',label:'BLAST',volley:[0],gap:0,tip:'Blast: your own spell. 8 damage, slow. Parry only blocks half of it, and it breaks your Bulwark.'},
+  morph:{wind:1.1,travel:0.5,dmg:0,morph:2,col:'#9be07a',core:'#eaffd8',label:'MORPH',volley:[0],gap:0,tip:'Morph: your own spell. A hit turns you into a toad for 2 seconds: you can only nibble for 1, no spells, parry or potions.'},
   nibble:{wind:0,travel:0.7,dmg:1,col:'#9be07a',core:'#eaffd8',label:'NIBBLE',volley:[0],gap:0,look:'fang',tip:'Nibble: a toad can only nibble, 1 damage.'},
   // forbidden curses (2026-12-08, his question "what about abracadabra? prohibited spells that bad people use?"): our own, never
   // taught, cast only by villains; they go through Parry but not through Mirror, Guardian, Bulwark or Gust, and Spark stops the charge
@@ -2490,7 +2491,7 @@ const WAND_LOOK={
   storm:{sh:['#6f3626','#512813'],w:t=>t<.62?2:3,st:[{at:0,rows:['.ww.','cwCc','cCCc','cCCc','cCcc','.cc.','bbbB'],c:{w:'#dbfdfb',c:'#1aebf3',C:'#a5dce7',b:'#1675c5',B:'#1f5d9e'}}]}
 };
 function drawMyWand(){
-  if(S.phase==='end'&&S.p.hp<=0)return;
+  if(S.phase==='end'&&S.p.hp<=0)return;if(S.clock<(S.p.toad||0))return;   // a toad has no wand
   const g=wandGeo();paintWand(ctx,g,WAND_LOOK[myWand()]||WAND_LOOK.ash);
   if(S.cast>0){const k=S.cast/0.18;glow(g.tx,g.ty,8+k*12,S.castCol,'#ffffff')}
   else if(S.stroke){ctx.globalAlpha=0.6;glow(g.tx,g.ty,7,'#f0d9a0','#fff4dc');ctx.globalAlpha=1}
@@ -2522,7 +2523,7 @@ const foeDefNow=foe=>Object.assign({},FOE_DEFS[foe],RUN&&RUN.year===1&&FOE_Y1[fo
 function capMoves(d){if(!RUN)return d;d.p1=Object.assign({},d.p1);d.p2=Object.assign({},d.p2);   // copies: never change FOE_DEFS
   const cap=YEARS[(RUN?RUN.year:1)-1].slots,util=k=>k==='guard'||k==='ward'||k==='mend',by=t=>Object.keys(t).sort((a,b)=>t[b]-t[a]);
   // a new spell (Lift and the rest) only from the year that teaches it, and at most one ahead of a third attack
-  const nw=k=>!!(FOES[k]&&(FOES[k].act||FOES[k].disarm||k==='blast'||k==='soak')),dark=k=>!!(FOES[k]&&(FOES[k].dread||FOES[k].hollow)),late=k=>nw(k)&&YEARS.findIndex(Y=>Y.pool.includes(k))+1>RUN.year;for(const t of [d.p1,d.p2])for(const k in t)if(late(k))delete t[k];
+  const nw=k=>!!(FOES[k]&&(FOES[k].act||FOES[k].disarm||k==='blast'||k==='soak'||k==='morph')),dark=k=>!!(FOES[k]&&(FOES[k].dread||FOES[k].hollow)),late=k=>nw(k)&&YEARS.findIndex(Y=>Y.pool.includes(k))+1>RUN.year;for(const t of [d.p1,d.p2])for(const k in t)if(late(k))delete t[k];
   const atk=[...by(d.p1),...by(d.p2)].filter((k,i,a)=>a.indexOf(k)===i),hit=atk.filter(k=>!util(k)&&!nw(k)&&!dark(k)),def=[].concat(d.par?['parry']:[],d.dodge?['dodge']:[]),nws=atk.filter(nw).sort((x,y)=>YEARS.findIndex(Y=>Y.pool.includes(y))-YEARS.findIndex(Y=>Y.pool.includes(x)));   // this year's new spell first
  
   // each rival keeps its signature spell (d.sig): in Year 1 right after its first attack, later after the year's new spell, so Year 1 rivals differ (his note, 2026-12-09: "why no different spells?")
@@ -2668,6 +2669,7 @@ function winPick(then,perm,n,seen){   // perm: the year is over (after its boss)
 const comboPic=k=>{const C=COMBOS[k];return '<em class="cmb">'+duo(C.a)+(C.b?duo(C.b):'')+'</em>'};   // an em, not a span: choice() writes the card's text into its first span
 function castPlayer(id){
   const sp=SPELLS[id],imp=impact();
+  if(S.clock<(S.p.toad||0)){float('A toad cannot cast',W/2,H*0.62,'#9be07a',18);sfx.fizzle();return false}
   if(S.cds[id]>0){float(sp.name+' not ready',W/2,H*0.62,'#c2ab84',18);sfx.fizzle();return false}
   if(id==='parry'&&S.clock<(S.p.lifted||0)){say('Lifted: you cannot parry','#c9e7ff');sfx.fizzle();return false}
   S.cds[id]=cdOf(id);if(id!=='parry')S.p.last=id;S.cast=0.18;S.castCol=sp.col||'#f0d9a0';
@@ -2705,11 +2707,11 @@ function castPlayer(id){
 }
 function launchFoe(k,dx){let bo=0;const F=FOES[k],e=S.e,d=e.def,p2=e.hp<d.hp/2,tp=tipPos(1),mine=(k==='spark'||k==='spark2')&&petOf('me'),petT=mine&&!S.shots.some(q=>q.petT===mine)&&!(S.clock<(e.bound||0)&&cOn('snakepit'))&&Math.random()<(d.student?VIPER.swat:VIPER.swatT)?mine:null,wide=S.clock<=(e.smokeV||-9);if(wide)dx=(dx||0)+(Math.random()<0.5?-0.4:0.4);if(!F.look){fx('flash',tp.x,tp.y,90*(F.big||1));burst(tp.x,tp.y,F.col,8,160)}   // a thrown rock or a swung club gets no magic flash
   
-  S.shots.push({own:'foe',k,ox:tp.x,oy:tp.y,t:0,travel:F.travel/(d.speed*(p2?1.1:1)*(e.quick>0?1.2:1))*(foeLv(S.foe,'tide')>=3?0.85:1),dmg:k==='nibble'?1:F.dmg?Math.max(1,Math.round(F.dmg*d.pow))+(S.clock<(e.glowUntil||0)&&e.glow>0&&e.glow--?(bo=1):0):0,burn:F.burn||0,freeze:F.freeze||0,hex:F.hex||0,soak:F.soak||0,col:F.col,core:F.core,dx,big:F.big||1,curse:F.curse||0,heavy:!!F.heavy,glyph:F.glyph,word:F.word,zz:F.zz,thru:F.thru,look:F.look,poison:F.poison||0,disarm:F.disarm||0,dread:F.dread||0,hollow:F.hollow||0,hang:!petT&&bo?FEINT:0,wide,petT})}
+  S.shots.push({own:'foe',k,ox:tp.x,oy:tp.y,t:0,travel:F.travel/(d.speed*(p2?1.1:1)*(e.quick>0?1.2:1))*(foeLv(S.foe,'tide')>=3?0.85:1),dmg:k==='nibble'?1:F.dmg?Math.max(1,Math.round(F.dmg*d.pow))+(S.clock<(e.glowUntil||0)&&e.glow>0&&e.glow--?(bo=1):0):0,burn:F.burn||0,freeze:F.freeze||0,hex:F.hex||0,soak:F.soak||0,col:F.col,core:F.core,dx,big:F.big||1,curse:F.curse||0,heavy:!!F.heavy,glyph:F.glyph,word:F.word,zz:F.zz,thru:F.thru,look:F.look,poison:F.poison||0,disarm:F.disarm||0,morph:F.morph||0,dread:F.dread||0,hollow:F.hollow||0,hang:!petT&&bo?FEINT:0,wide,petT})}
 // Feints (his request, 2026-12-07): from Year 2 some rival spells stop in mid-air for half a second, then come on, so a
 // circle drawn on the usual rhythm is early: a plain block (no streak) or a hit. The rival is no slower, only the spell.
 // when a rival may cast one of the new spells: not twice at once, Undo only with something to undo, Bulwark only with a spell of yours on the way
-function foeMay(x){const e=S.e,p=S.p,t=S.clock;if(x==='soak'&&p.burn>0)return false;   // it would put out the fire it lit
+function foeMay(x){const e=S.e,p=S.p,t=S.clock;if(x==='soak'&&p.burn>0)return false;if(x==='morph'&&t<(p.toad||0))return false;   // it would put out the fire it lit
   
   return x==='viper'?!petOf('foe'):x==='lift'?!(t<(p.lifted||0)):x==='smoke'?!(t<(p.smoked||0)):x==='muddle'?!(t<(p.muddled||0)):x==='guardian'?!(t<(e.guardUntil||0)):
     x==='bind'?!(t<(p.bound||0)):x==='glow'?!(t<(e.glowUntil||0)&&e.glow>0):x==='reveal'?t<p.wardUntil||t<p.guardUntil||t<p.wallUntil||t<p.undoUntil:
@@ -2787,6 +2789,9 @@ for(const k in FOE_NEW3)for(const t of ['p1','p2'])Object.assign(FOE_DEFS[k][t],
 // Soak (Year 3): Prof. Sorrel of Tide Hall casts it in Year 3 (weight above her Lift, so it takes her one place for a new spell); capMoves() drops it before Year 3
 const FOE_NEW6={sorrel:{soak:2}};
 for(const k in FOE_NEW6)for(const t of ['p1','p2'])if(FOE_DEFS[k])Object.assign(FOE_DEFS[k][t],FOE_NEW6[k]);
+// Morph (Year 6): rivals turn you into a toad too (his request, 2026-12-09: "rivals can use the same spells I have, like make me a toad"); capMoves() drops it before Year 6
+const FOE_NEW7={voss:{morph:1},quill:{morph:1},odile:{morph:1},wren:{morph:1},vellk:{morph:1}};
+for(const k in FOE_NEW7)for(const t of ['p1','p2'])if(FOE_DEFS[k])Object.assign(FOE_DEFS[k][t],FOE_NEW7[k]);
 const FOE_NEW5={voss:{viper:1},raider:{viper:1},idris:{viper:1},quill:{viper:1},vellk:{viper:1}};
 for(const k in FOE_NEW5)for(const t of ['p1','p2'])if(FOE_DEFS[k])Object.assign(FOE_DEFS[k][t],FOE_NEW5[k]);
 for(const k in FOE_NEW)for(const t of ['p1','p2'])Object.assign(FOE_DEFS[k][t],FOE_NEW[k]);
@@ -2812,7 +2817,7 @@ const DODGE_T=0.55;
 const foeRank=d=>d.student?'student':'teacher';
 const DRAW={student:{par:0.32,react:[0.02,0.2],wind:1},teacher:{par:0.25,react:[0,0.12],wind:0.85}};
 // the stroke a rival draws while charging each attack (creatures do not draw)
-const FOE_STROKE={soak:'drop',dread:'dreadS',hollow:'hollowS',blast:'ell',disarm:'rell',bind:'cross',reveal:'stun',glow:'star',viper:'ess',lift:'loop',undo:'wave',smoke:'dub',muddle:'em',guardian:'cee',bulwark:'eight',spark:'up',spark2:'up',ember:'caret',frost:'v',hex:'spiral',storm:'zig',mend:'down',fire:'caret',twin:'side',hail:'v',curse:'spiral',meteor:'zig'};
+const FOE_STROKE={morph:'box',soak:'drop',dread:'dreadS',hollow:'hollowS',blast:'ell',disarm:'rell',bind:'cross',reveal:'stun',glow:'star',viper:'ess',lift:'loop',undo:'wave',smoke:'dub',muddle:'em',guardian:'cee',bulwark:'eight',spark:'up',spark2:'up',ember:'caret',frost:'v',hex:'spiral',storm:'zig',mend:'down',fire:'caret',twin:'side',hail:'v',curse:'spiral',meteor:'zig'};
 function foeDodge(){
   const e=S.e,d=e.def;if(!d.dodge||RUN.lab&&RUN.still||e.lift>0||e.morph>0)return;
   for(const s of S.shots){if(s.own!=='me'||s.dd||s.t<s.travel*0.15)continue;s.dd=1;
@@ -2829,7 +2834,7 @@ function foeParry(){
 // The counter (his review, 2026-12-07: "parrying and stun is a cheat code"): only after a perfect parry, and it does no
 // damage, it only stuns. A plain block opens nothing.
 const COUNTER_WIN=1.5,COUNTER_STUN=1.5,COUNTER_COST=40,BOUNCE_MAX=4,METER={gain:40,block:15,hit:30,drain:5,hold:2};   // meter: +40 a perfect parry, -15 a plain block, -30 a hit, -5 a second from 2 s after the last perfect   // a bounce does at most 4: a perfect parry-only bot won 10 of 20 duels when heavy blows bounced at 8   // [after a plain block, after a perfect one], in seconds
-function reflect(s,mult){S.shots.push({own:'me',k:'reflect',t:0,travel:0.4,dmg:Math.min(12,Math.max(1,Math.round(s.dmg*mult))),col:s.col,core:s.core,sleep:!!s.curse,rally:s.rally||0})}
+function reflect(s,mult){S.shots.push({own:'me',k:'reflect',morph:s.morph||0,t:0,travel:0.4,dmg:s.morph?0:Math.min(12,Math.max(1,Math.round(s.dmg*mult))),col:s.col,core:s.core,sleep:!!s.curse,rally:s.rally||0})}
 // Viper (2026-12-08, his ask: a spell that sends a serpent at the rival; "a pixel walking slowly to rival to attack, rival can use it too", "target the
 // serpent with spark to kill it"). The snake is a thing on the floor, not a shot: S.pets = {own, t, travel}. It slithers from its caster to the other
 // side in VIPER.walk seconds and bites through hitFoe() / hitMe(), so a parry, a Guardian or a wall stops the bite. Spark kills it on the way: your
@@ -2859,6 +2864,9 @@ function drawPets(own){if(!fxOK('viper_fly'))return;for(const q of S.pets||[]){i
 const STORM_STUN=1;   // Storm paralyses for this long (his note, 2026-12-08: "storm should give paralysis?"): a rival loses the spell being charged, you cannot draw
 const WALL={hp:10,t:1e6};   // t: no time limit (his note, 2026-12-08: "the wall should stay until hp is over"); the recharge only runs once the wall is down
 function wallTake(o,s,dmg){if(o.wallHp==null)o.wallHp=WALL.hp;const n=Math.max(1,dmg||0,s.curse||s.dread||s.hollow||s.hex?3:0);o.wallHp-=n;o.wallHit=S.clock;if(o.wallHp<=0){o.wallHp=0;o.wallUntil=o===S.p?-9:0;return true}return false}
+// You as a toad (a rival's Morph): for 2 s every stroke is a nibble, 1 damage, at most one every 0.6 s, like a rival toad
+function meNibble(end){const p=S.p;if(S.clock<(p.nibT||0)){float('Ribbit',end.x,end.y-30,'#9be07a',16);return}p.nibT=S.clock+0.6;
+  S.shots.push({own:'me',k:'nibble',t:0,travel:0.55,dmg:1,col:'#9be07a',core:'#eaffd8'});tone(520,0.06,'square',0.05);float('Nibble',end.x,end.y-30,'#9be07a',18)}
 function hitMe(s){
   const p=S.p,since=S.clock-p.shieldAt,imp=impact();let dmg=s.dmg;
   if(s.wide){float('Missed! Lost in the smoke',imp.x,imp.y-125,'#b9b3c4',18);return}
@@ -2885,7 +2893,7 @@ function hitMe(s){
   if(S.clock<p.guardUntil){p.guardUntil=-9;float('Guardian blocked it',imp.x,imp.y-125,'#f0d9a0',20);sfx.parry();burst(imp.x,imp.y+30,'#f0c860',12,200);pulse(myDome(),'guard');return}
   if(s.dread)dmg=Math.max(3,Math.ceil(p.hp/2));   // the Dread Curse takes half of what you have
   p.meter=Math.max(0,(p.meter||0)-METER.hit);if(p.bark>0)dmg=Math.ceil(dmg/2);
-  const safe=S.clock<p.undoUntil;if(safe&&(s.poison||s.curse||s.burn||s.freeze||s.hex||s.soak))float('Undo: no effect',W/2,H*0.6,'#bfe8c8',18);
+  const safe=S.clock<p.undoUntil;if(safe&&(s.poison||s.curse||s.burn||s.freeze||s.hex||s.soak||s.morph))float('Undo: no effect',W/2,H*0.6,'#bfe8c8',18);
   if(since<SHIELD&&(s.curse||s.hex||s.dread||s.hollow))float(s.thru||'Curses go through parry!',imp.x,imp.y-90,'#b07cff',16);
   if(dmg>0){hurtBar(p.hp,dmg);p.hp=Math.max(0,p.hp-dmg);finGain('e',dmg*FIN.deal);finGain('p',dmg*FIN.take);S.shake=0.12;S.red=0.22;sfx.hit();buzz(dmg>=4?120:60);float('-'+dmg,imp.x,imp.y-120,'#ff8a8a',24)}
   burst(imp.x,imp.y-60,s.col,6,150);fx(HIT_FX[s.k]||'spark_hit',imp.x+(s.dx||0)*Math.min(W,720),imp.y-60,96,false,0.6);   // kept small and above the drawing area, like the parry (his note: the battle has to stay clean)
@@ -2901,6 +2909,7 @@ function hitMe(s){
   if(s.hollow&&dmg>0){S.sap={at:S.clock};const e=S.e,n=Math.min(dmg,e.def.hp-e.hp);if(n>0){e.hp+=n;const f=foePos();float('+'+n,f.x+f.w/2+40,f.y+f.h*0.45,'#a070c8',24)}say('Hollow Curse: your health feeds theirs','#a070c8')}
   if(s.disarm&&p.hp>0){const l=p.last;if(l&&SPELLS[l])S.cds[l]=cdOf(l);p.sleep=Math.max(p.sleep||0,1);p.zz='Disarmed';S.stroke=null;say(l&&SPELLS[l]?'Disarmed! '+SPELLS[l].name+' must recharge':'Disarmed! Your wand dropped','#fff1a8')}
   if(s.hex&&p.hp>0&&!safe){p.hex=s.hex;say('Hexed: your spells recharge slowly','#b07cff')}
+  if(s.morph&&p.hp>0&&!safe){p.toad=S.clock+s.morph;p.toads=(p.toads||0)+1;S.stroke=null;S.drink=null;$('drink').hidden=true;say('You are a toad! Draw to nibble','#9be07a');fx('morph',W/2,hudTop-90,Math.min(W*0.5,220),false,0.8)}
   if(S.drink&&!has('steady')){S.drink=null;$('drink').hidden=true;float('Spilled!',W/2,H*0.66,'#ff8a8a',18)}
   if(p.hp<=0)endDuel(false);
 }
@@ -2952,7 +2961,7 @@ function hitFoe(s){
   if(s.poison&&!safe&&e.hp>0){e.poison=s.poison;e.poisonT=1;float('Bitten: poisoned',cx,f.y-10,'#8fe07a',22)}
   if(s.k==='ember'&&!res&&!safe&&!wet){e.burn=(weak?5:2)+(has('ember')?3:0);e.burnT=0.7;float('Burning',cx,f.y-10,'#ff8a3d',22);
     if(e.poison>0&&cOn('fumes')){e.poison+=FUMES;combo('fumes')}}
-  if(s.k==='morph'&&!safe&&e.hp>0){e.morph=2;e.st='idle';e.t=0.8;e.spell=null;e.guard=0;e.ward=false;e.frozen=0;e.asleep=false;e.morphed=(e.morphed||0)+1;float('Toad!',cx,f.y-10,'#9be07a',24);fx('morph',cx,cy,f.w*1.4,false,0.8)}
+  if((s.k==='morph'||s.morph)&&!safe&&e.hp>0){e.morph=2;e.st='idle';e.t=0.8;e.spell=null;e.guard=0;e.ward=false;e.frozen=0;e.asleep=false;e.morphed=(e.morphed||0)+1;float('Toad!',cx,f.y-10,'#9be07a',24);fx('morph',cx,cy,f.w*1.4,false,0.8)}
   if(s.k==='soak'&&!safe&&e.hp>0){e.soak=SOAK.t;float('Soaked',cx,f.y-10,SOAK.col,22);burst(cx,cy,SOAK.col,14,150);
     if(e.burn>0){e.burn=0;fx('smoke',cx,f.y+f.h*0.4,f.w*1.3,false,0.6);float('Fire out',cx,f.y-38,'#cfe6f0',20)}}   // water puts the fire out: the price of soaking a burning rival
   if(s.k==='hex'&&!safe){e.slow=5;float('Slowed',cx,f.y-10,'#b07cff',22);burst(cx,cy,'#b07cff',16,160)}
@@ -3036,6 +3045,7 @@ cv.addEventListener('pointermove',e=>{if(S.stroke)S.stroke.push({x:e.clientX,y:e
 const finish=()=>{
   if(!S.stroke)return;const pts=S.stroke;S.stroke=null;
   const r=recognize(pts),end=pts[pts.length-1];let col='#8a7558';
+  if(S.clock<(S.p.toad||0)){meNibble(end);return}   // a toad has no wand: any stroke is a nibble
   if(r.k===FINISHER.shape&&!FIN_OFF){if(!finOn()){float('Learn Disarm in Spell class first',end.x,end.y-30,'#c2ab84',16);sfx.fizzle()}else if(S.p.fin>=100){startFin('me');col=FINISHER.col}else{float('Finisher not ready: fill the meter',end.x,end.y-30,'#c2ab84',16);sfx.fizzle()}}
   else if(r.k){const id=(S.practice?[S.practice.id]:RUN.book).find(b=>SPELLS[b].shape===r.k&&!SPELLS[b].util);
     if(id){if(castPlayer(id))col=SPELLS[id].col||'#f0d9a0'}
@@ -3051,6 +3061,7 @@ cv.addEventListener('pointerup',finish);cv.addEventListener('pointercancel',fini
 let holding=false;
 function openPotion(i){
   if(screen!=='duel'||S.phase!=='fight'||S.paused)return;
+  if(S.clock<(S.p.toad||0)){say('A toad cannot drink','#9be07a');sfx.fizzle();return}
   if(S.drink){const same=S.drink.i===i;S.drink=null;$('drink').hidden=true;if(same)return}
   const p=RUN.potions[i];if(!p)return;
   if(p.k==='heal'&&S.p.hp>=S.p.max&&!S.p.poison){float('Already full',W/2,H*0.66,'#c2ab84',18);return}
@@ -3372,6 +3383,8 @@ function drawShots(){
   drawRings();
   if(S.phase==='fight'&&S.clock<S.p.wallUntil&&drawWall(imp.x,imp.y-36,ringPx(),S.p.wallUntil-S.clock,W>=380,S.p.wallHit,S.p.wallHp)){}
   else if(S.phase==='fight'&&S.clock<S.p.wallUntil){ctx.fillStyle='rgba(255,244,220,.14)';ctx.strokeStyle='#fff4dc';ctx.lineWidth=4;ctx.fillRect(imp.x-rx*1.2,imp.y-90,rx*2.4,14);ctx.strokeRect(imp.x-rx*1.2,imp.y-90,rx*2.4,14)}
+  if(S.phase==='fight'&&S.clock<(S.p.toad||0)){const z=Math.min(W*0.32,140),hop=Math.abs(Math.sin(S.clock*7))*z*0.08,x=W/2,y=hudTop-z*0.55-hop;   // you are a toad
+    if(fxOK('toad'))drawFxFrame(ctx,'toad',Math.floor(S.clock*FX.toad.fps)%FX.toad.n,x,y,z*1.33,false);else drawPic(ctx,'toad',x,y,z)}
   pass('me');   // your own spells and your snake pass in front of your wall; the rival's stop behind it
   if(S.phase==='fight'&&S.clock<S.p.guardUntil){const lf=S.p.guardUntil-S.clock;ring(myDome(),'guard',{k:1+0.06*Math.max(0,1-(8-lf)/0.1),a:0.9,fade:lf>1.2?1:0.6})}   // Guardian: the same circle, in turning gold pieces, thinning in its last second
   if(S.phase==='fight'&&S.clock<S.p.wardUntil){ctx.strokeStyle='#fff4dc';ctx.lineWidth=3;ctx.fillStyle='rgba(255,244,220,.08)';ctx.beginPath();ctx.moveTo(imp.x,imp.y-80);ctx.lineTo(imp.x+rx,imp.y+20);ctx.lineTo(imp.x-rx,imp.y+20);ctx.closePath();ctx.fill();ctx.stroke()}
@@ -3427,8 +3440,8 @@ function hud(){
 // spells you also know show their stroke (Spark, Parry, Mirror), the rest their picture; the one being charged fills with its
 // colour, then it recharges (dark from the top, like yours). Parry and Dodge recharge too. Spells it only uses when hurt
 // appear at half health.
-const ESP_NAME={soak:'Soak',nibble:'Nibble',blast:'Blast',dread:'Dread',hollow:'Hollow',disarm:'Disarm',bind:'Bind',reveal:'Reveal',glow:'Boost',viper:'Viper',lift:'Lift',undo:'Undo',smoke:'Smoke',muddle:'Muddle',guardian:'Guardian',bulwark:'Bulwark',spark:'Spark',spark2:'Spark ×2',ember:'Ember',frost:'Frost',hex:'Hex',storm:'Storm',mend:'Mend',fire:'Fireball',twin:'Twin',hail:'Hail',curse:'Sleep',meteor:'Meteor',rock:'Boulder',club:'Club',venom:'Venom',gaze:'Gaze',tail:'Tail',lunge:'Lunge',howl:'Howl',bite:'Bite',breath:'Breath',wing:'Wings',guard:'Shield',ward:'Mirror',parry:'Parry',dodge:'Dodge'};
-const ESP_SHAPE={dread:'dreadS',hollow:'hollowS',blast:'ell',disarm:'rell',bind:'cross',reveal:'stun',glow:'star',viper:'ess',lift:'loop',undo:'wave',smoke:'dub',muddle:'em',guardian:'cee',bulwark:'eight',spark:'up',spark2:'up',ember:'caret',frost:'v',hex:'spiral',storm:'zig',mend:'down',parry:'circle',ward:'tri'};
+const ESP_NAME={morph:'Morph',soak:'Soak',nibble:'Nibble',blast:'Blast',dread:'Dread',hollow:'Hollow',disarm:'Disarm',bind:'Bind',reveal:'Reveal',glow:'Boost',viper:'Viper',lift:'Lift',undo:'Undo',smoke:'Smoke',muddle:'Muddle',guardian:'Guardian',bulwark:'Bulwark',spark:'Spark',spark2:'Spark ×2',ember:'Ember',frost:'Frost',hex:'Hex',storm:'Storm',mend:'Mend',fire:'Fireball',twin:'Twin',hail:'Hail',curse:'Sleep',meteor:'Meteor',rock:'Boulder',club:'Club',venom:'Venom',gaze:'Gaze',tail:'Tail',lunge:'Lunge',howl:'Howl',bite:'Bite',breath:'Breath',wing:'Wings',guard:'Shield',ward:'Mirror',parry:'Parry',dodge:'Dodge'};
+const ESP_SHAPE={morph:'box',dread:'dreadS',hollow:'hollowS',blast:'ell',disarm:'rell',bind:'cross',reveal:'stun',glow:'star',viper:'ess',lift:'loop',undo:'wave',smoke:'dub',muddle:'em',guardian:'cee',bulwark:'eight',spark:'up',spark2:'up',ember:'caret',frost:'v',hex:'spiral',storm:'zig',mend:'down',parry:'circle',ward:'tri'};
 // every other attack is an ink pixel icon in the same style as the strokes (his request, 2026-12-07: "follow the same style
 // of spell lines drawing"); the coloured pictures stay for the spells in flight
 const ESP_PX={fire:'fire',twin:'a_twin',hail:'a_hail',curse:'a_curse',meteor:'a_meteor',rock:'a_rock',club:'a_club',venom:'a_venom',gaze:'a_gaze',tail:'a_tail',lunge:'a_lunge',howl:'howl',bite:'a_bite',nibble:'a_bite',breath:'fire',wing:'a_wing',guard:'guard',dodge:'a_dodge'};
@@ -3596,15 +3609,41 @@ function wrenSay(txt,o){o=o||{};return new Promise(res=>{
   $('isay').onclick=()=>{if(typing)end()};go.onclick=e=>{e.stopPropagation();if(typing)end();else res()};tick();
 })}
 // The map she hands you is the title's plan of the school, folded in three like the run's map, and it opens the same way.
+// The welcome map unfolds blank and then inks itself from the entrance, like the run's first map (his request, 2026-12-09):
+// the plan is compared with the bare paper in 2 px cells, each ink cell gets a cost from the entrance (1 along ink, 4 across
+// paper), and the cells appear in that order, pale first, so walls run along their lines and each room fills in as the ink
+// reaches it. Off under reduced motion (the drawn plan unfolds as before).
 function mapGift(on){
-  const box=$('imap'),src=$('homeCv');box.innerHTML='';box.classList.toggle('on',!!on);if(!on||!src||!src.width)return;
-  const r=Math.min(innerWidth*.9/src.width,innerHeight*.5/src.height),w3=Math.round(src.width*r/3),w=w3*3,h=Math.round(src.height*r);box.style.width=w+'px';box.style.height=h+'px';
+  const box=$('imap'),src=$('homeCv');clearTimeout(box._t);cancelAnimationFrame(box._raf);box.innerHTML='';box.classList.toggle('on',!!on);if(!on||!src||!src.width)return;
+  const SW=src.width,SH=src.height,r=Math.min(innerWidth*.9/SW,innerHeight*.5/SH),w3=Math.round(SW*r/3),w=w3*3,h=Math.round(SH*r);box.style.width=w+'px';box.style.height=h+'px';
+  const paper=paperOf(SW,SH),blank=!calm;
   const slice=(i,back)=>{const c=document.createElement('canvas');c.width=w3;c.height=h;const x=c.getContext('2d');x.imageSmoothingEnabled=false;
-    if(back){x.fillStyle=PL.paper[3];x.fillRect(0,0,w3,h);x.fillStyle='rgba(59,42,26,.22)';x.fillRect(0,0,w3,h)}else x.drawImage(src,i*src.width/3,0,src.width/3,src.height,0,0,w3,h);
+    if(back){x.fillStyle=PL.paper[3];x.fillRect(0,0,w3,h);x.fillStyle='rgba(59,42,26,.22)';x.fillRect(0,0,w3,h)}
+    else if(blank)x.drawImage(paper,i*SW/6,0,SW/6,SH/2,0,0,w3,h);else x.drawImage(src,i*SW/3,0,SW/3,SH,0,0,w3,h);
     x.fillStyle='rgba(59,42,26,.35)';x.fillRect(back?0:i?0:w3-2,0,2,h);if(!back&&i===1)x.fillRect(w3-2,0,2,h);return c};
   const f=document.createElement('div');f.className='fold3';
   const lf=(i,cls)=>{const d=document.createElement('div');d.className='lf '+cls;const fr=slice(i),bk=slice(i,1);fr.className='fr';bk.className='bk';d.append(fr,bk);return d};
-  f.append(lf(0,'l'),slice(1),lf(2,'r'));box.appendChild(f);
+  f.append(lf(0,'l'),slice(1),lf(2,'r'));box.appendChild(f);if(!blank)return;
+  box._t=setTimeout(()=>{
+    const L=document.createElement('div');L.className='giftink';const mk=()=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.imageSmoothingEnabled=false;L.appendChild(c);return [c,x]};
+    const [,fx]=mk(),[bl,b]=mk();fx.drawImage(src,0,0,w,h);b.drawImage(paper,0,0,w,h);box.appendChild(L);f.remove();
+    const cw=SW+1>>1,ch=SH+1>>1,N=cw*ch,ink=new Uint8Array(N);
+    try{const t=document.createElement('canvas');t.width=SW;t.height=SH;const tx=t.getContext('2d');tx.imageSmoothingEnabled=false;tx.drawImage(paper,0,0,SW,SH);
+      const P=src.getContext('2d').getImageData(0,0,SW,SH).data,Q=tx.getImageData(0,0,SW,SH).data;
+      for(let y=0;y<SH;y++)for(let x=0;x<SW;x++){const o=(y*SW+x)*4;if(Math.abs(P[o]-Q[o])+Math.abs(P[o+1]-Q[o+1])+Math.abs(P[o+2]-Q[o+2])>24)ink[(y>>1)*cw+(x>>1)]=1}}
+    catch(e){ink.fill(1)}   // a canvas that cannot be read: the ink spreads as an area
+    box.dataset.ink=ink.some(v=>!v)?'lines':'area';
+    const dist=new Int32Array(N).fill(1e9),bk=[],o0=(ch-6)*cw+(cw>>1);dist[o0]=0;bk[0]=[o0];   // from the entrance, the middle of the bottom wall
+    for(let d=0;d<bk.length;d++){const q=bk[d];if(!q)continue;for(const c of q){if(dist[c]!==d)continue;const x=c%cw,y=(c-x)/cw;
+      for(const n of [x>0?c-1:-1,x<cw-1?c+1:-1,y>0?c-cw:-1,y<ch-1?c+cw:-1]){if(n<0)continue;const nd=d+(ink[n]?1:4);if(nd<dist[n]){dist[n]=nd;(bk[nd]||(bk[nd]=[])).push(n)}}}}
+    const cells=[];let dmax=1;for(let c=0;c<N;c++)if(ink[c]){cells.push(c);if(dist[c]>dmax)dmax=dist[c]}cells.sort((p,q)=>dist[p]-dist[q]);
+    const DUR=4200,WET=Math.max(8,dmax*0.04),k2=2*r,sz=Math.ceil(k2)+1;let k=0,wet=0,t0=0;
+    const frame=now=>{if(!t0)t0=now;const u=Math.min(1,(now-t0)/DUR),rr=(dmax+WET)*(u<.15?u*u/.3:u-.075)/.925;
+      b.save();b.globalCompositeOperation='destination-out';b.globalAlpha=.55;
+      for(;wet<cells.length&&dist[cells[wet]]<=rr;wet++){const c=cells[wet];b.fillRect(Math.floor(c%cw*k2),Math.floor((c/cw|0)*k2),sz,sz)}b.restore();
+      for(;k<cells.length&&dist[cells[k]]<=rr-WET;k++){const c=cells[k];b.clearRect(Math.floor(c%cw*k2),Math.floor((c/cw|0)*k2),sz,sz)}
+      if(u<1)box._raf=requestAnimationFrame(frame);else{bl.style.transition='opacity .3s';bl.style.opacity=0;box.dataset.done='1'}};
+    box._raf=requestAnimationFrame(frame)},1100);
 }
 // The halls come alive while she describes them (his idea, 2026-12-07, "like a famous show's opening titles"): art/emblems.png, one
 // row per hall of 64 px frames: the element alive (0-8: the lantern flashes, the wave rolls, the rose blooms), twice, then it turns
@@ -3738,7 +3777,7 @@ async function bootStart(o){   // o.reset: after Reset account, the loading and 
   await bootEnd();BOOT.busy=false;
 }
 bootStart();
-window.__qw={set scenes(v){window.__qwScenes=v},pracStart,bootBg:()=>BOOT.bg&&BOOT.bg.src,get CAU(){return CAU},COMBOS,winPick,cOn,startFin,setFin(on){FIN_OFF=!on},setLoad(on){FIRST_LOAD=!!on},introScreen,showMap,blankDuelDef:f=>blankDuel(f,1).e.def,get S(){return S},startYear,endRun,endDuel,potionClass,spellClass,rollLoot,chestLoot,setRoll(v){ROLL=v==null?null:typeof v==='function'?v:()=>v},perfect(){return PERFECT},lanternHp,foeDef(k){const d=blankDuel(k).e.def;return {hp:d.hp,par:d.par||0,cdx:d.cdx||1}},homeIcons(){return HOME.g?homeRooms(HOME.g).filter(r=>r.fits).map(r=>r.fig||'crest:'+r.crest):[]},homeHall(){const g=HOME.g;return g?{L:g.hallL,R:g.hallR,spots:HOME.nodes.filter(n=>n.room&&n.y>g.ctY1&&n.y<g.cbY0).length}:null},sim:{K:HALL_K,foes:LAB_FOES,load:labLoad,duel:labDuel,set(o){PR=o},drink:openPotion,hold(v){holding=v},meta(k,v){META[k]=v},update,hud,cast:castPlayer},get RUN(){return RUN},foeMay,foeAct,launchFoe,get LAB(){return LAB},get screen(){return screen},recognize,shapePts,SPELLS,FOE_DEFS,FOES,YEARS,BOONS,WANDS,POTIONS,MATS,DROPS,tip(){return tipPos()},art(){return !!artOf(S.e.def)},arts(){return Object.keys(FOE_DEFS).filter(k=>artOf(FOE_DEFS[k]))},fx(){return {ready:fxImg.complete&&fxImg.naturalWidth>0,names:Object.keys(FX),playing:S.fx.map(q=>q.k),missing:Object.values(FLY_FX).concat(Object.values(HIT_FX),['flash','heal','block','gust','unlock','toad','wall','wall_w','parry_hit','parry_perfect']).filter(k=>!FX[k]),rings:(S&&S.rings||[]).length,ringLast:S&&S.ringLast,ringLooks:Object.keys(RING),cols:{storm:SPELLS.storm.col,foeStorm:FOES.storm.col,dread:FOES.dread.col,glow:SPELLS.glow.col},dome:S&&S.e?{me:myDome(),foe:foeDome(),imp:impact(),box:foePos(),H}:null,fly:FLY_FX,hit:HIT_FX,stroke:FOE_STROKE,foot:FX.toad&&FX.toad.foot}},pix(){return {ready:pixImg.complete&&pixImg.naturalWidth>0,names:PIX.names.length,bg:S.bg,arena:AR.key,cam:AR.cam,all:Object.keys(SHOT_PIC).map(k=>SHOT_PIC[k]).concat(Object.keys(SPELLS).filter(k=>!SHAPE_IDS.includes(SPELLS[k].shape)).map(k=>'stroke:'+k),Object.keys(POTIONS),Object.keys(MATS),Object.keys(WANDS).map(k=>'w_'+k),Object.keys(BOONS).map(k=>'b_'+k),Object.values(NODE_PIC),['heart','chest_open']).filter(n=>PIXI[n]==null)}},place(f,a,b){return placeOf(f,!!a,b?{t:'boss'}:null)},pose(){return artPose(S.e)},myWand(){return Object.assign({hudTop},wandGeo())},findWand(id){wandScreen(id,showMap)},plan(){return {ready:inkImg.complete&&inkImg.naturalWidth>0,missing:Object.keys(FOE_DEFS).filter(k=>k!=='dummy').map(k=>FOE_DEFS[k].art).concat(['n_spell','n_potion','n_dorm','chest']).filter(k=>k&&!INK[k]),w:$('planCv')?$('planCv').width:0,go:document.querySelectorAll('#mapBox .fp.go').length,walked:document.querySelectorAll('#mapBox .fp:not(.go)').length}},get META(){return META},
+window.__qw={set scenes(v){window.__qwScenes=v},pracStart,mapGift,meNibble,foeMoves(k){const d=blankDuel(k).e.def;return Object.keys(Object.assign({},d.p1,d.p2))},bootBg:()=>BOOT.bg&&BOOT.bg.src,get CAU(){return CAU},COMBOS,winPick,cOn,startFin,setFin(on){FIN_OFF=!on},setLoad(on){FIRST_LOAD=!!on},introScreen,showMap,blankDuelDef:f=>blankDuel(f,1).e.def,get S(){return S},startYear,endRun,endDuel,potionClass,spellClass,rollLoot,chestLoot,setRoll(v){ROLL=v==null?null:typeof v==='function'?v:()=>v},perfect(){return PERFECT},lanternHp,foeDef(k){const d=blankDuel(k).e.def;return {hp:d.hp,par:d.par||0,cdx:d.cdx||1}},homeIcons(){return HOME.g?homeRooms(HOME.g).filter(r=>r.fits).map(r=>r.fig||'crest:'+r.crest):[]},homeHall(){const g=HOME.g;return g?{L:g.hallL,R:g.hallR,spots:HOME.nodes.filter(n=>n.room&&n.y>g.ctY1&&n.y<g.cbY0).length}:null},sim:{K:HALL_K,foes:LAB_FOES,load:labLoad,duel:labDuel,set(o){PR=o},drink:openPotion,hold(v){holding=v},meta(k,v){META[k]=v},update,hud,cast:castPlayer},get RUN(){return RUN},foeMay,foeAct,launchFoe,get LAB(){return LAB},get screen(){return screen},recognize,shapePts,SPELLS,FOE_DEFS,FOES,YEARS,BOONS,WANDS,POTIONS,MATS,DROPS,tip(){return tipPos()},art(){return !!artOf(S.e.def)},arts(){return Object.keys(FOE_DEFS).filter(k=>artOf(FOE_DEFS[k]))},fx(){return {ready:fxImg.complete&&fxImg.naturalWidth>0,names:Object.keys(FX),playing:S.fx.map(q=>q.k),missing:Object.values(FLY_FX).concat(Object.values(HIT_FX),['flash','heal','block','gust','unlock','toad','wall','wall_w','parry_hit','parry_perfect']).filter(k=>!FX[k]),rings:(S&&S.rings||[]).length,ringLast:S&&S.ringLast,ringLooks:Object.keys(RING),cols:{storm:SPELLS.storm.col,foeStorm:FOES.storm.col,dread:FOES.dread.col,glow:SPELLS.glow.col},dome:S&&S.e?{me:myDome(),foe:foeDome(),imp:impact(),box:foePos(),H}:null,fly:FLY_FX,hit:HIT_FX,stroke:FOE_STROKE,foot:FX.toad&&FX.toad.foot}},pix(){return {ready:pixImg.complete&&pixImg.naturalWidth>0,names:PIX.names.length,bg:S.bg,arena:AR.key,cam:AR.cam,all:Object.keys(SHOT_PIC).map(k=>SHOT_PIC[k]).concat(Object.keys(SPELLS).filter(k=>!SHAPE_IDS.includes(SPELLS[k].shape)).map(k=>'stroke:'+k),Object.keys(POTIONS),Object.keys(MATS),Object.keys(WANDS).map(k=>'w_'+k),Object.keys(BOONS).map(k=>'b_'+k),Object.values(NODE_PIC),['heart','chest_open']).filter(n=>PIXI[n]==null)}},place(f,a,b){return placeOf(f,!!a,b?{t:'boss'}:null)},pose(){return artPose(S.e)},myWand(){return Object.assign({hudTop},wandGeo())},findWand(id){wandScreen(id,showMap)},plan(){return {ready:inkImg.complete&&inkImg.naturalWidth>0,missing:Object.keys(FOE_DEFS).filter(k=>k!=='dummy').map(k=>FOE_DEFS[k].art).concat(['n_spell','n_potion','n_dorm','chest']).filter(k=>k&&!INK[k]),w:$('planCv')?$('planCv').width:0,go:document.querySelectorAll('#mapBox .fp.go').length,walked:document.querySelectorAll('#mapBox .fp:not(.go)').length}},get META(){return META},
   setMeta(m){META=Object.assign({passed:0,known:START_KNOWN.slice(),book:START_KNOWN.slice(),master:[],hall:'-',kp:99,recipes:Object.keys(KP_RECIPE),studied:Object.keys(KP_RECIPE)},m);saveMeta();goTitle()},
   open(t,foe,chest){RUN.cur=0;RUN.ambDone[RUN.row]=1;RUN.rows[RUN.row]=[foe?{t,foe,chest:!!chest}:{t}];enterNode(0)},ambush(foe){RUN.amb[RUN.row]=foe;delete RUN.ambDone[RUN.row];showMap()}};
 }

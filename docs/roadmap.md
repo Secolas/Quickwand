@@ -9,7 +9,13 @@ Last updated 2026-12-07.
 ## Intro and name (built 2026-12-07, see CLAUDE.md)
 
 - **The school badge** (his pick, 2026-12-07: #12, the three halls together over an open book, `art/badge.png`). Shown when Wren welcomes you. Still to place: the loading screen, the letters, the end of each year.
-- Next ideas, not built: the signature on the "You" banner of the title plan and the run map, and on the end-of-year page; the welcome map inking itself room by room like the run's first map; a typed name for screen readers.
+- Built 2026-12-09: the welcome map inks itself room by room like the run's first map.
+- Next ideas, not built: the signature on the "You" banner of the title plan and the run map, and on the end-of-year page; a typed name for screen readers.
+
+## Rivals cast your spells (2026-12-09)
+
+- Built: rivals turn you into a toad with Morph from Year 6 (Voss, Prof. Quill, Wren).
+- Not yet: rivals casting Gust (they have no Gust today).
 
 ## Z. Base spell review, Years 3 to 7 (to do)
 
@@ -234,9 +240,35 @@ Order of work: 1, 2, 3, 4, 5. Each step is shown to him before the next.
 - Run map: when you pick a room, your "You" marker walks there step by step along the corridor (footprints), then the room opens.
 - Changed the same day (his note "great hall: only the names moving around with lots of steps, no characters, just icons, logo dormitories"): no figures on the title; You and six rivals walk as name banners only; rooms show icons only, and the bottom row starts with the three hall dormitories and their crests; the Great Hall has a door on each free side of the card and a loop inside.
 
+## G. Creatures class (his request, 2026-12-09, not built)
+
+A third class beside Spell class and Potion class: you find a familiar and keep it for the run.
+
+### What the player sees
+- A class node on the map, like the other two. The teacher is a new character (a keeper of beasts; one PixelLab character, about 6 generations with the practice-dummy pipeline).
+- The class is a short search: three or four covered nests or cages in the classroom; you tap one, a creature peeks out, you can keep it or try once more (the second pick is final).
+- One familiar per run. It sits by your health bar in the duel (a small animated sprite) and has one effect.
+
+### First familiars (guesses to try)
+- **Owl**: shows the rival's next spell a moment earlier (the tell lasts longer).
+- **Toad**: takes the first hit of each duel for you (once per duel).
+- **Fox**: your Ember burns a second longer.
+- **Cat**: one free dodge per duel when your health is low.
+- **Raven**: picks up a little more gold after each duel.
+- Later years: a familiar grows (level 2 from Year 4), like the hall ladder.
+
+### To build (in order)
+1. The class node and the teacher (art first, shown to him).
+2. The nest search scene and the keep / try again choice.
+3. The familiar in the duel: sprite by the health bar and the effects above, each with a test.
+4. Saved in the run (`RUN.pet`), shown on the map and in the end-of-year page.
+
+### Cost
+About 6 generations for the teacher, about 2 per familiar (a 32 px sprite plus an idle clip), so 15 to 20 for five familiars. Check the balance first.
+
 ## C. Later
 
-- Creatures class: a search for a familiar, one kept per run (owl shows the next spell, toad takes a hit, fox boosts fire).
+- Creatures class: see section G.
 - The full potion patterns: tilt to pour, blow to cool.
 - Swing and voice casting.
 - A shop (now part of E, the maze).

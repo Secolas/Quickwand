@@ -765,6 +765,15 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   ok(vp.foe&&vp.aim&&vp.kill&&vp.gust&&vp.bitten&&vp.swat&&vp.swatKill,'Viper: a rival sends one too; your Spark goes at it and kills it, Gust blows it away, left alone it bites and poisons you, and a rival\'s Spark can kill yours '+JSON.stringify(vp));
   ok(vp.wallHp&&vp.holds&&vp.falls&&vp.open&&vp.stays&&vp.recharge,'Bulwark has health: it stands until 10 damage is done (a curse counts as 3), the spell that breaks it is still stopped, and it recharges only once it has fallen '+JSON.stringify(vp));
   ok(vp.atWall&&vp.gnaw&&vp.through&&vp.myWall,'Viper: a snake that meets a wall stays and gnaws it down, then bites; a rival\'s snake does the same to yours '+JSON.stringify(vp));
+  // rival Morph (his request, 2026-12-09: "rivals can use the same spells I have, like make me a toad"): from Year 6 a hit makes you a toad for 2 s
+  const tm=await L.evaluate(()=>{const Q=__qw.sim,o=Q.load();o.foe='voss';o.book=['spark','parry','mend','frost'];o.endless=true;o.still=false;Q.set(o);Q.duel();const S=__qw.S,e=S.e,r={};S.phase='fight';e.def.par=0;e.def.dodge=0;
+    const run=(n,f)=>{for(let i=0;i<n&&!(f&&f());i++)Q.update(1/60)};e.st='frozen';e.frozen=99;S.shots.length=0;S.pend.length=0;S.p.undoUntil=-9;S.p.shieldAt=-9;
+    const h0=S.p.hp;__qw.launchFoe('morph',0);const s=S.shots[S.shots.length-1];r.shot=s.morph===2&&s.dmg===0;s.t=s.travel*0.97;run(10);
+    r.toad=S.p.toad>S.clock+1.5&&S.p.hp===h0&&!__qw.foeMay('morph');S.cds.spark=0;r.noCast=Q.cast('spark')===false&&!S.shots.some(q=>q.own==='me');
+    const eh=e.hp;__qw.meNibble({x:200,y:400});__qw.meNibble({x:200,y:400});r.one=S.shots.filter(q=>q.own==='me'&&q.k==='nibble').length===1;run(60);r.nibble=e.hp===eh-1;
+    run(120);S.cds.spark=0;r.back=!(S.clock<S.p.toad)&&Q.cast('spark')!==false;return r});
+  const yr=await L.evaluate(()=>{__qw.setMeta({passed:6,known:['spark','parry'],book:['spark','parry'],tutDone:1,kp:9});__qw.startYear(5);const a=__qw.foeMoves('voss');__qw.startYear(6);const b=__qw.foeMoves('voss');return {y5:a.includes('morph'),y6:b.includes('morph')}});
+  ok(Object.values(tm).every(Boolean)&&!yr.y5&&yr.y6,'rival Morph: from Year 6 a hit turns you into a toad for 2 s; you can only nibble for 1 (one per 0.6 s), no spells; then you are back '+JSON.stringify([tm,yr]));
   ok(vp.chips&&vp.right&&vp.toad&&vp.back&&vp.lines,'status icons show by both life bars, the rival\'s at the right under the health number; a toad shows only Nibble; the Dread Curse and the nibble fly as their own drawings '+JSON.stringify(vp));
   ok(await L.evaluate(()=>{const Y=__qw.YEARS;return Y[2].pool.includes('lift')&&Y[3].pool.includes('undo')&&Y[3].pool.includes('blast')&&Y[4].pool.includes('smoke')&&Y[5].pool.join()==='muddle,guardian,morph'&&Y[6].pool.join()==='bulwark,glow'&&Y[1].pool.includes('bind')&&Y[4].pool.includes('reveal')}),'new spells: each year from 3 to 7 teaches its new ones');
   // His three notes, 2026-12-08: every spell and attack starts a duel unloaded (the first load); Storm paralyses; a spell stops in mid-air only when boosted
@@ -1029,7 +1038,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   ok(br.lane,'battle: words go to one lane under the rival; only numbers float');
   ok(br.bar,'battle: your health bar flashes and shows the part you lost');
   // wizards use your spell list, and its effects hit you too (his rule, 2026-12-07)
-  const sp3=await L.evaluate(()=>{const Q=__qw.sim,D=__qw.FOE_DEFS,OK=['spark','spark2','ember','frost','hex','storm','mend','guard','ward','lift','undo','smoke','muddle','guardian','bulwark','bind','reveal','glow','disarm','blast','viper','soak','dread','hollow'],r={};
+  const sp3=await L.evaluate(()=>{const Q=__qw.sim,D=__qw.FOE_DEFS,OK=['spark','spark2','ember','frost','hex','storm','mend','guard','ward','lift','undo','smoke','muddle','guardian','bulwark','bind','reveal','glow','disarm','blast','viper','soak','morph','dread','hollow'],r={};
     r.lists=['pip','bram','odile','vell','vellx','sorrel','voss','kaja','idris','odilex','quill','ghost','wren','raider','vellk'].every(k=>Object.keys(D[k].p1).concat(Object.keys(D[k].p2)).every(x=>OK.includes(x)));
     r.teach=['vell','vellx','sorrel','wren','quill','vellk'].every(k=>D[k].p2.mend);r.beast=D.troll.p1.rock&&D.wolf.p1.lunge&&!D.troll.p1.ember;
     const o=Q.load();o.foe='sorrel';o.endless=true;o.still=true;Q.set(o);Q.duel();const S=__qw.S,e=S.e;S.phase='fight';const run=(n)=>{for(let i=0;i<n;i++)Q.update(1/60)};
@@ -1040,7 +1049,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
     S.cds.spark=1;S.p.shieldAt=S.clock;S.shots.push(shot('hex',{dmg:0,hex:5}));run(10);r.hex=S.p.hex>4&&S.said.includes('Hexed: your spells recharge slowly');const c0=S.cds.spark;run(30);r.slow=Math.abs((c0-S.cds.spark)-0.25)<0.03;
     __qw.RUN.still=false;e.hp=10;e.st='wind';e.spell='mend';e.windMax=1;e.t=0.01;run(2);r.mend=e.hp===12;
     return r});
-  ok(sp3.lists&&sp3.teach&&sp3.beast,'rivals: students and teachers cast only your spells (Spark, Ember, Frost, Hex, Storm, Mend, Mirror, Disarm, Blast, Soak and the 9 new ones, and only villains the forbidden curses) plus their Shield; teachers can Mend; creatures keep their own '+JSON.stringify(sp3));
+  ok(sp3.lists&&sp3.teach&&sp3.beast,'rivals: students and teachers cast only your spells (Spark, Ember, Frost, Hex, Storm, Mend, Mirror, Disarm, Blast, Soak, Morph and the 9 new ones, and only villains the forbidden curses) plus their Shield; teachers can Mend; creatures keep their own '+JSON.stringify(sp3));
   ok(sp3.frozen&&sp3.thaw,'rivals: their Frost freezes your wand for a second: no drawing');
   ok(sp3.burn&&sp3.out,'rivals: their Ember burns you for 2 more, and Mend puts the fire out');
   ok(sp3.hex&&sp3.slow,'rivals: their Hex goes through Parry and your spells recharge at half speed');
