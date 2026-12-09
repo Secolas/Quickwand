@@ -174,11 +174,13 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   await E(()=>{__qw.META.kp=0;__qw.spellClass()});await scr('choice');
   const sc=await E(()=>[...document.querySelectorAll('#chCards .opt')].map(b=>({k:b.dataset.kind,off:b.disabled,icons:b.querySelectorAll('.kpcost .px').length,cost:(b.querySelector('.kpcost u')||{}).textContent,n:b.querySelector('i').textContent})));
   ok(sc.length===3&&sc.map(c=>c.icons).join()==='1,1,1'&&sc.map(c=>c.cost).join()==='1,1,3'&&sc.every(c=>c.off&&!/knowledge/.test(c.n))&&(await p.textContent('#chKp'))==='You have0'&&!(await p.textContent('#chK')).includes('knowledge')&&await p.locator('#chTop .prof').count()===0,'each new spell shows its price as one knowledge icon and a number; you see how much you have; what you can not pay for is greyed '+JSON.stringify(sc));
+  ok(sc.every(c=>/Load time \d+ s$/.test(c.n)&&!/wait|Flick|shape/.test(c.n)),'spell cards give the load time, no stroke words: '+sc.map(c=>c.n).join(' | '));
   await E(()=>{__qw.META.kp=1;__qw.spellClass()});await scr('choice');
   await p.click('#chCards .opt');ok(await E(()=>__qw.META.kp===0),'learning a spell spends its knowledge');await scr('lab');
   const learn=await E(()=>__qw.LAB.spell);
   const mb=await p.locator('#mini').boundingBox(),box={x:mb.x+mb.width*0.16,y:mb.y+mb.width*0.16,s:mb.width*0.68};
-  for(let i=0;i<3;i++){await shape(await E(i=>__qw.SPELLS[i].shape,learn),box);await p.waitForTimeout(150)}
+  for(let i=0;i<3;i++){await shape(await E(i=>__qw.SPELLS[i].shape,learn),box);await p.waitForTimeout(150)
+    if(i===1)ok(await p.locator('#dumCv').isVisible()&&await E(()=>__qw.LAB.dum.hp===1),'each good stroke casts at the practice dummy and takes 1 of its 3 health')}
   await scr('choice');
   ok((await p.textContent('#chT')).includes('Swap one for'),'tracing it 3 times learns it; a full spellbook asks which to swap');
   await p.locator('#chCards .opt').nth(3).click();await scr('map');

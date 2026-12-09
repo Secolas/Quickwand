@@ -172,6 +172,7 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
 .stats b{display:block;font:700 24px 'QW Digits','Pixelify Sans',system-ui,sans-serif}
 .stats span{font-size:12px;color:var(--ink3)}
 #portrait{width:128px;height:176px;align-self:center;image-rendering:pixelated}
+#dumCv{width:100%;max-width:300px;height:124px;display:block;margin:0 auto -14px;background:var(--slate);border:2px solid transparent;border-bottom:0;border-image:var(--box-blk) 2}#dumCv[hidden]{display:none}#dumCv:not([hidden])+#mini{max-width:300px}
 #mini{width:100%;max-width:400px;aspect-ratio:1;background:var(--slate);border:2px solid transparent;border-image:var(--box-blk) 2;touch-action:none;display:block;margin:0 auto;cursor:crosshair}
 #labS{text-align:center;min-height:20px;color:var(--ink);font-weight:700}
 
@@ -646,6 +647,7 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
     <div class="card">
       <div><div class="small" id="labK"></div><h1 id="labT"></h1></div>
       <p id="labP"></p>
+      <canvas id="dumCv" hidden aria-label="Practice dummy"></canvas>
       <canvas id="mini"></canvas>
       <div id="labS"></div>
     </div>
@@ -939,7 +941,7 @@ const SPELLS={
   frost:{name:'Frost',el:'ice',shape:'v',how:'V shape',cd:7,dmg:1,travel:0.36,col:'#7fd8ff',desc:'Freezes your rival for 2 seconds.'},
   storm:{name:'Storm',el:'storm',shape:'zig',how:'Zigzag',cd:6,dmg:6,travel:0.5,col:'#ffd23a',desc:'6 damage and paralyses for 1 second. Breaks a shield.'},
   ember:{name:'Ember',el:'fire',shape:'caret',how:'Peak, like ^',cd:5,dmg:1,travel:0.42,col:'#ff8a3d',desc:'Sets your rival on fire: 3 damage in all, over about 2 seconds (more on a rival weak to fire).'},
-  gust:{name:'Gust',shape:'side',how:'Swipe sideways',cd:6,desc:'Blows away every spell in the air, even curses.'},
+  gust:{name:'Gust',shape:'side',how:'A line across',cd:6,desc:'Blows away every spell in the air, even curses.'},
   hex:{name:'Hex',shape:'spiral',how:'Spiral, 2 turns',cd:9,dmg:0,travel:0.5,col:'#b07cff',desc:'Slows your rival for 5 seconds.'},
   mirror:{name:'Mirror',shape:'tri',how:'Triangle',cd:10,desc:'For 3 seconds, sends back the next spell, even a curse.'},
   mend:{name:'Mend',shape:'down',how:'Flick down',cd:10,desc:'Heals 2 health.'},
@@ -1070,7 +1072,7 @@ const FOES={
   // taught, cast only by villains; they go through Parry but not through Mirror, Guardian, Bulwark or Gust, and Spark stops the charge
   dread:{wind:1.7,travel:1.3,dmg:1,dread:1,big:1.4,col:'#5fd06a',core:'#0b1a0e',label:'DREAD CURSE',volley:[0],gap:0,thru:'A forbidden curse goes through parry!',tip:'Dread Curse: a forbidden curse. It takes half your health and goes through Parry.'},
   hollow:{wind:1.2,travel:1.2,dmg:2,hollow:1,col:'#a070c8',core:'#1a0f24',label:'HOLLOW CURSE',volley:[0],gap:0,thru:'A forbidden curse goes through parry!',tip:'Hollow Curse: a forbidden curse. It goes through Parry, takes 2 health and gives it to them.'},
-  disarm:{wind:0.7,travel:0.42,dmg:0,disarm:1,col:'#ff5f52',core:'#fff1d0',label:'DISARM',volley:[0],gap:0,tip:'Disarm: your own spell. A hit sends the last spell you cast back to a full wait, and you can not draw for 1 second.'},
+  disarm:{wind:0.7,travel:0.42,dmg:0,disarm:1,col:'#ff5f52',core:'#fff1d0',label:'DISARM',volley:[0],gap:0,tip:'Disarm: your own spell. A hit sends the last spell you cast back to the start of its load time, and you can not draw for 1 second.'},
   glow:{wind:0.6,act:'glow',col:'#fff1a8',core:'#ffffff',label:'BOOST',tip:'Boost: their next 3 attacks do 1 more damage (within 10 seconds) and stop in mid-air for a moment before they strike.'},
   viper:{wind:0.8,act:'viper',col:'#b8e24a',core:'#f4ffd0',label:'VIPER',tip:'Viper: a snake slithers slowly to you and bites: 1 damage and 3 seconds of poison.'},
   guard:{tip:'Shield: it blocks your spells for a moment.'},
@@ -1314,7 +1316,7 @@ function startYear(y){
   const go=book=>{newRun(y,book);backdrop('hall');msg('Glyphwick · Year '+y,Y.title,Y.story+grew,showMap,'Open the map')};
   if(known.length<=Y.slots){go(known);return}
   let sel=(META.book||[]).filter(id=>known.includes(id)).slice(0,Y.slots);for(const id of known)if(sel.length<Y.slots&&!sel.includes(id))sel.push(id);
-  let last=null;const tell=id=>nameOf(id)+': '+SPELLS[id].desc+' '+SPELLS[id].how+(SPELLS[id].util?'.':', wait '+cdOf(id)+' s.');
+  let last=null;const tell=id=>nameOf(id)+': '+SPELLS[id].desc+(SPELLS[id].util?'':' Load time '+cdOf(id)+' s.');
   const paint=()=>{
     const top='<h3>Your spellbook · '+sel.length+' of '+Y.slots+'</h3><div class="slotrow">'+Array.from({length:Y.slots},(_,i)=>sel[i]?'<button class="bx pbox bk" data-id="'+sel[i]+'" aria-label="Take out '+nameOf(sel[i])+'">'+duo(sel[i])+'<span>'+nameOf(sel[i])+'</span></button>':'<span class="bx none" aria-label="Empty place"></span>').join('')+'</div><h3>Spells you know</h3>';
     choice({kicker:'Year '+y,title:'Pick '+Y.slots+' spells to bring',text:'Tap a spell to put it in your spellbook or take it out.',tiles:1,top,info:last?tell(last):'',
@@ -1342,7 +1344,7 @@ function show(id){
   if(!move||id==='duel'||RUN&&(id==='intro'||prev==='intro'))return;const nc=SCREENS.includes(id)?$(id).querySelector(':scope > .card'):null;
   if(nc)letterOpen(nc);else if(snap)letterClose(snap.el,snap.r);
 }
-function spellCard(id,on){const s=SPELLS[id];return {svg:duo(id),name:nameOf(id),desc:s.desc,note:s.fin?s.how+' · finisher · its own place':s.util?s.how+' · opens chests · takes a spellbook place, not used in duels':s.how+' · wait '+cdOf(id)+' s'+(s.el?' · '+EL[s.el]:''),on,kind:'spell'}}
+function spellCard(id,on){const s=SPELLS[id];return {svg:duo(id),name:nameOf(id),desc:s.desc,note:s.fin?'Finisher · its own place':s.util?'Opens chests · takes a spellbook place, not used in duels':'Load time '+cdOf(id)+' s'+(s.el?' · '+EL[s.el]:''),on,kind:'spell'}}
 const kpTag=n=>'<span class="kpcost" aria-label="'+n+' knowledge"><u>'+n+'</u>'+pic('n_spell')+'</span>';
 function choice(o){
   $('chK').textContent=o.kicker||'';$('chKp').hidden=!o.kp;$('chKp').innerHTML=o.kp?'<span>You have</span>'+kpTag(kpHave()):'';$('chT').textContent=o.title;$('chP').textContent=o.text||'';$('chP').hidden=!o.text;
@@ -1779,9 +1781,9 @@ function paintBoxes(){
   document.querySelectorAll('.side .bx').forEach(el=>el.onclick=()=>{
     document.querySelectorAll('.side .bx.on').forEach(o=>o.classList.remove('on'));el.classList.add('on');
     const [t,v]=el.dataset.k.split(':');
-    info.textContent=t==='s'?(v?nameOf(v)+': '+SPELLS[v].desc+' '+SPELLS[v].how+(SPELLS[v].util?'.':', wait '+cdOf(v)+' s.'):'An empty place in your spellbook. Spells are learned in Spell class.')
+    info.textContent=t==='s'?(v?nameOf(v)+': '+SPELLS[v].desc+(SPELLS[v].util?'':' Load time '+cdOf(v)+' s.'):'An empty place in your spellbook. Spells are learned in Spell class.')
       :t==='p'?(v?(p=>potLine(p)[0].toUpperCase()+potLine(p).slice(1)+': '+POTIONS[p.k].desc(p.q))(RUN.potions[+v]):'Room for a potion. You can carry 3. Brew them in Potions class.')
-      :v?SPELLS[v].name+', a map spell: '+SPELLS[v].desc+' '+SPELLS[v].how+'.'+(RUN.book.includes(v)?' In your spellbook.':' Not in your spellbook this year.'):'Map spells work outside duels and need a place in your spellbook. The first one, Unlock, is taught in Spell class from Year 2.'});
+      :v?SPELLS[v].name+', a map spell: '+SPELLS[v].desc+(RUN.book.includes(v)?' In your spellbook.':' Not in your spellbook this year.'):'Map spells work outside duels and need a place in your spellbook. The first one, Unlock, is taught in Spell class from Year 2.'});
 }
 // The bag holds the ingredients, the wand and the year's treasures. Tapping it opens it: the satchel hops, the flap flips up,
 // sparkles fly and each ingredient jumps out into its own box.
@@ -1850,11 +1852,11 @@ function paintBook(){
   $('bookBody').querySelectorAll('[data-k]').forEach(el=>el.onclick=()=>{
     $('bookBody').querySelectorAll('.on2').forEach(o=>o.classList.remove('on2'));el.classList.add('on2');
     const [t,v]=el.dataset.k.split(':');let tx='';
-    if(t==='s')tx=v?nameOf(v)+': '+SPELLS[v].desc+' '+SPELLS[v].how+(SPELLS[v].util?'.':', wait '+cdOf(v)+' s.')+(RUN.book.includes(v)?' In your spellbook.':' Left at school this year.'):'An empty place. Spells are learned in Spell class.';
+    if(t==='s')tx=v?nameOf(v)+': '+SPELLS[v].desc+(SPELLS[v].util?'':' Load time '+cdOf(v)+' s.')+(RUN.book.includes(v)?' In your spellbook.':' Left at school this year.'):'An empty place. Spells are learned in Spell class.';
     else if(t==='x')tx='A spell you have not learned yet. Spell class teaches it for '+kpOf(v)+' knowledge.';
-    else if(t==='f')tx=v?SPELLS[v].name+': '+SPELLS[v].desc+' '+SPELLS[v].how+'.':'A finisher you have not learned yet. Disarm is taught in Spell class from Year 1, for '+kpOf('disarm')+' knowledge.';
+    else if(t==='f')tx=v?SPELLS[v].name+': '+SPELLS[v].desc:'A finisher you have not learned yet. Disarm is taught in Spell class from Year 1, for '+kpOf('disarm')+' knowledge.';
     else if(t==='c'){const C=COMBOS[v],got=(META.combos||[]).includes(v),both=META.known.includes(C.a)&&(!C.b||META.known.includes(C.b));tx=got?C.name+', unlocked: '+C.desc:both?'A locked combo for '+nameOf(C.a)+(C.b?' and '+nameOf(C.b):'')+'. Win a duel with '+(C.b?'both':'it')+' in your spellbook, and it can be one of the three rewards to pick from.':'A locked combo for spells you do not know yet.'}
-    else if(t==='u')tx=v?SPELLS[v].name+', a map spell: '+SPELLS[v].desc+' '+SPELLS[v].how+'.'+(RUN.book.includes(v)?' In your spellbook.':' Left at school this year: it needs a place in your spellbook.'):'A map spell you have not learned yet. Unlock is taught in Spell class from Year 2.';
+    else if(t==='u')tx=v?SPELLS[v].name+', a map spell: '+SPELLS[v].desc+(RUN.book.includes(v)?' In your spellbook.':' Left at school this year: it needs a place in your spellbook.'):'A map spell you have not learned yet. Unlock is taught in Spell class from Year 2.';
     $('bookInfo').textContent=tx});
 }
 let bookT=0,inkRaf=0,ownerRaf=0;
@@ -2116,10 +2118,10 @@ function cauFrame(now){
 
 // ---------- lab: trace a spell, brew a potion (stir, pour, heat, shake, crush) ----------
 const mini=$('mini'),mx=mini.getContext('2d');
-function labOpen(k,t,p){$('labK').textContent=k;$('labT').textContent=t;$('labP').textContent=p;show('lab');mini.width=Math.round(mini.clientWidth*DPR);mini.height=Math.round(mini.clientHeight*DPR)}
+function labOpen(k,t,p){$('labK').textContent=k;$('labT').textContent=t;$('labP').textContent=p;const dc=$('dumCv');dc.hidden=!(LAB&&LAB.dum);show('lab');mini.width=Math.round(mini.clientWidth*DPR);mini.height=Math.round(mini.clientHeight*DPR);if(!dc.hidden){dc.width=Math.round(dc.clientWidth*DPR);dc.height=Math.round(dc.clientHeight*DPR)}}
 function traceLab(id,master){
-  LAB={mode:'trace',spell:id,master:!!master,n:0,stroke:null,trail:null,done:false,miss:0};
-  labOpen('Spell class',(master?'Master ':'')+SPELLS[id].name,master?'Draw the shape 3 times from memory. The guide is almost gone.':'Draw the shape 3 times. The guide fades each time.');labText();
+  LAB={mode:'trace',spell:id,master:!!master,n:0,stroke:null,trail:null,done:false,miss:0,dum:{hp:3,bolts:[],wob:0,fall:0,pops:[],sparks:[]}};
+  labOpen('Spell class',(master?'Master ':'')+SPELLS[id].name,master?'Draw it 3 times from memory at the practice dummy. The guide is almost gone.':'Draw it 3 times at the practice dummy. The guide fades each time.');labText();
 }
 function brewLab(k,left){
   const m=POTIONS[k].brew,L={mode:m,kind:k,left,started:false,down:false,done:false,wait:0,res:'',ok:false};
@@ -2172,12 +2174,49 @@ mini.addEventListener('pointermove',e=>{if(!LAB||!LAB.down||LAB.done)return;cons
 const labUp=()=>{if(!LAB)return;LAB.down=false;if(LAB.mode==='pour'&&LAB.pouring&&!LAB.done)pourEnd(false);
   if(LAB.mode==='trace'&&LAB.stroke&&!LAB.done){const pts=LAB.stroke;LAB.stroke=null;const r=recognize(pts);
     if(r.why==='tap')return;const ok=r.k===SPELLS[LAB.spell].shape;LAB.trail={pts,ok,t:0.5};
-    if(ok){LAB.n++;LAB.miss=0;sfx.cast();if(LAB.n>=3){LAB.done=true;LAB.openAt=performance.now();sfx.good();const id=LAB.spell,ms=LAB.master,ch=LAB.chest;setTimeout(()=>{LAB=null;if(ch)chestLoot(ch.then,ch.perm);else if(ms){masterSpell(id);msg('Spell class',SPELLS[id].name+' mastered','It is now ready 30% sooner'+(SPELLS[id].dmg>0?' and does 1 more damage':id==='mend'?' and heals 5':'')+'. Mastered spells show a + after their name.',nextNode)}else learnSpell(id,nextNode)},ch?1100:700)}}
+    if(ok){LAB.n++;LAB.miss=0;sfx.cast();if(LAB.dum)LAB.dum.bolts.push({t:0});if(LAB.n>=3){LAB.done=true;LAB.openAt=performance.now();sfx.good();const id=LAB.spell,ms=LAB.master,ch=LAB.chest;setTimeout(()=>{LAB=null;if(ch)chestLoot(ch.then,ch.perm);else if(ms){masterSpell(id);msg('Spell class',SPELLS[id].name+' mastered','It is now ready 30% sooner'+(SPELLS[id].dmg>0?' and does 1 more damage':id==='mend'?' and heals 5':'')+'. Mastered spells show a + after their name.',nextNode)}else learnSpell(id,nextNode)},ch?1100:LAB.dum&&!calm?1500:700)}}
     else{LAB.miss=1.5;sfx.fizzle()}
     labText()}};
 mini.addEventListener('pointerup',labUp);mini.addEventListener('pointercancel',labUp);
+// The practice dummy (his idea, 2026-12-09: "in spell class you practice spells, should we create a dummy with HP for practice?"):
+// in Spell class a straw dummy stands above the drawing pad with 3 health, one for each time you draw the shape. A good stroke
+// casts the spell at it in the spell's colour; it rocks and loses 1, and the third knocks it over. Drawn in code as pixel art.
+const DUMMY=['......oooooooo......','.....otttttttso.....','.....otktttktso.....','.....otttttttso.....','.....ottkkkttso.....','.....otttttttso.....','......osssssso......','.......owwwwo.......',
+ '.oooooooooooooooooo.','.owwwwwwwwwwwwwwwwo.','.oooooooooooooooooo.','....otttttttttso....','....otttcccttsso....','....ottcrrrcttso....','....ottcrcrcttso....','....ottcrrrcttso....','....otttcccttsso....',
+ '....otttttttttso....','....ottsttttstso....','....otttttttttso....','....osssssssssso....','.....oooooooooo.....','........owwo........','........owwo........','........owwo........','........owwo........',
+ '........owwo........','........owwo........','....oooooooooooo....','....owwwwwwwwwwo....','....oooooooooooo....'];
+const DUM_COL={o:'#3a2a1a',t:'#c9a46a',s:'#a07c48',k:'#3a2a1a',w:'#7a5532',r:'#b8503a',c:'#f0e0b8'};
+let dumSpr=null;
+function dumSprite(){if(dumSpr)return dumSpr;const c=document.createElement('canvas');c.width=20;c.height=DUMMY.length;const g=c.getContext('2d');
+  DUMMY.forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch!=='.'){g.fillStyle=DUM_COL[ch];g.fillRect(x,y,1,1)}}));return dumSpr=c}
+const BOLT_S=0.32;
+function dumUpdate(D,dt){
+  D.bolts.forEach(b=>{b.t+=calm?BOLT_S:dt;if(b.t>=BOLT_S&&!b.hit){b.hit=1;D.hp=Math.max(0,D.hp-1);D.wob=1;D.pops.push({t:0});tone(180,0.09,'square',0.05);buzz(12);
+    for(let i=0;i<8;i++){const a=Math.random()*TAU,v=60+Math.random()*90;D.sparks.push({a:Math.cos(a)*v,b:Math.sin(a)*v,x:0,y:0,t:0.4})}}});
+  D.bolts=D.bolts.filter(b=>!b.hit);D.wob=Math.max(0,D.wob-dt*1.6);
+  if(D.hp<=0)D.fall=Math.min(1,D.fall+(calm?1:dt*2.2));
+  D.pops.forEach(q=>q.t+=dt);D.pops=D.pops.filter(q=>q.t<0.9);
+  D.sparks.forEach(q=>{q.t-=dt;q.x+=q.a*dt;q.y+=q.b*dt});D.sparks=D.sparks.filter(q=>q.t>0);
+}
+function dumDraw(D){
+  const cv=$('dumCv');if(cv.hidden)return;const g=cv.getContext('2d'),w=cv.width/DPR,h=cv.height/DPR;g.setTransform(DPR,0,0,DPR,0,0);g.clearRect(0,0,w,h);
+  const u=Math.max(2,Math.floor((h-26)/DUMMY.length)),sw=20*u,sh=DUMMY.length*u,bx=w*0.64,by=h-2,cx=bx,cy=by-sh+15.5*u;   // base centre and chest (the target)
+  // health: 3 blocks over the dummy's head
+  const hw=14,hg=4,hx=bx-(3*hw+2*hg)/2,hy=8;g.font="700 13px 'QW Digits','Pixelify Sans',sans-serif";g.textAlign='right';g.fillStyle='rgba(255,244,220,.75)';g.fillText('Practice dummy',hx-10,hy+9);
+  for(let i=0;i<3;i++){g.fillStyle=i<D.hp?'#d8584a':'rgba(255,244,220,.18)';g.fillRect(hx+i*(hw+hg),hy,hw,10)}
+  // the dummy rocks on its base when hit and tips over at 0
+  const rk=Math.sin(D.wob*18)*D.wob*0.22,fall=D.fall*D.fall*1.45;g.save();g.translate(bx,by);g.rotate(rk+fall);g.imageSmoothingEnabled=false;
+  g.globalAlpha=1-D.fall*0.35;g.drawImage(dumSprite(),-sw/2,-sh,sw,sh);
+  if(D.wob>0.7){g.globalCompositeOperation='lighter';g.globalAlpha=(D.wob-0.7)*2;g.drawImage(dumSprite(),-sw/2,-sh,sw,sh)}g.restore();
+  // a bolt in the spell's colour flies up from the drawing pad to the target
+  const col=(SPELLS[LAB.spell]||{}).col||'#fff4dc';
+  D.bolts.forEach(b=>{const p=Math.min(1,b.t/BOLT_S);for(let k=0;k<4;k++){const q=Math.max(0,p-k*0.07),x=w*0.3+(cx-w*0.3)*q,y=h+6+(cy-h-6)*q-Math.sin(q*Math.PI)*22;
+    g.globalAlpha=1-k*0.22;glow(x,y,k?4-k:6,col,'#fff8e8',g)}g.globalAlpha=1});
+  D.sparks.forEach(q=>{g.globalAlpha=q.t/0.4;g.fillStyle=col;g.fillRect(cx+q.x-2,cy+q.y-2,4,4)});g.globalAlpha=1;
+  D.pops.forEach(q=>{g.globalAlpha=1-q.t/0.9;g.textAlign='center';g.font="700 18px 'QW Digits','Pixelify Sans',sans-serif";g.fillStyle='#ffd0c0';g.fillText('-1',cx+sw*0.55,cy-12-q.t*30)});g.globalAlpha=1;
+}
 function labUpdate(dt){
-  if(!LAB)return;
+  if(!LAB)return;if(LAB.dum)dumUpdate(LAB.dum,dt);
   if(LAB.trail){LAB.trail.t-=dt;if(LAB.trail.t<=0)LAB.trail=null}
   if(LAB.miss>0){LAB.miss-=dt;if(LAB.miss<=0)labText()}
   const m=LAB.mode;if(LAB.done||m==='trace')return;
@@ -2203,7 +2242,7 @@ function labUpdate(dt){
   }
 }
 function labDraw(){
-  if(!LAB||screen!=='lab')return;
+  if(!LAB||screen!=='lab')return;if(LAB.dum)dumDraw(LAB.dum);
   const w=mini.width/DPR,h=mini.height/DPR;mx.setTransform(DPR,0,0,DPR,0,0);mx.clearRect(0,0,w,h);mx.lineCap='round';mx.lineJoin='round';
   if(LAB.mode==='trace'){
     if(LAB.chest){mx.globalAlpha=LAB.done?1:0.7;drawPic(mx,LAB.done?'chest_open':'chest',w/2,h*0.5,Math.max(48,Math.floor(w*0.62/48)*48));mx.globalAlpha=1;
@@ -2594,7 +2633,7 @@ const COMBOS={
   snakepit:{name:'Snake pit',a:'bind',b:'viper',col:'#b8e24a',desc:'While your rival is bound, they cannot strike your viper down with Spark.'},
   swallow:{name:'Swallow',a:'viper',b:'morph',col:'#9be07a',desc:'Your viper bites a rival who is a toad: 3 more damage. Send the viper first, then Morph just before it arrives.'},
   overload:{name:'Overload',a:'storm',b:'disarm',col:'#ffd23a',desc:'Your finisher on a rival paralysed by Storm: disarmed 2 seconds longer.'},
-  reload:{name:'Recharge',a:'parry',col:'#f0d9a0',desc:'A perfect parry takes 1.5 seconds off the wait of every spell that is still loading.'}
+  reload:{name:'Recharge',a:'parry',col:'#f0d9a0',desc:'A perfect parry takes 1.5 seconds off the load time of every spell that is still loading.'}
 };
 const CONDUCT=1.5,ICEBLOCK=1.5,FLASH=3,FUMES=3,SLAM=3,GALE=1,SWALLOW=3,OVERLOAD=2,RELOAD=1.5;
 const cOn=k=>!!(RUN&&RUN.lab)||(META.combos||[]).includes(k);   // a combo you own (the test lab has them all)
@@ -3051,7 +3090,7 @@ function paintLab(note){
   $('prInfo').textContent=note;
   const tell=t=>{$('prInfo').textContent=t};
   $('prFoes').querySelectorAll('.mat').forEach(b=>b.onclick=()=>{PR.foe=b.dataset.f;labSave();const d=FOE_DEFS[PR.foe];paintLab(d.name+' · '+d.role+' · '+d.hp+' health'+(d.weak?' · weak to '+EL[d.weak]+(d.weak2?' and '+EL[d.weak2]:''):'')+(d.resist?' · resists '+EL[d.resist]:'')+(d.par?' · parries':''))});
-  $('prSpells').querySelectorAll('.mat').forEach(b=>b.onclick=()=>{const id=b.dataset.s,s=SPELLS[id];let t=s.name+': '+s.desc+' '+s.how+', wait '+cdOf(id)+' s.';
+  $('prSpells').querySelectorAll('.mat').forEach(b=>b.onclick=()=>{const id=b.dataset.s,s=SPELLS[id];let t=s.name+': '+s.desc+' Load time '+cdOf(id)+' s.';
     if(PR.book.includes(id))PR.book=PR.book.filter(x=>x!==id);else if(PR.book.length<4)PR.book.push(id);else t='Your spellbook holds 4. Tap one to take it out first.';labSave();paintLab(t)});
   $('prSlots').querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=PR.pots.splice(+b.dataset.i,1)[0];labSave();paintLab(POTIONS[k].name+' taken out.')});
   $('prPots').querySelectorAll('.mat').forEach(b=>b.onclick=()=>{const k=b.dataset.p;let t=POTIONS[k].name+' (good): '+POTIONS[k].desc(1);
