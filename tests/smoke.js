@@ -16,10 +16,13 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   const shape=async(id,box={x:106,y:420,s:200},steps=3)=>{const pts=await p.evaluate(i=>__qw.shapePts(i),id);await stroke(pts.map(q=>[box.x+q[0]*box.s,box.y+q[1]*box.s]),steps)};
   const fight=()=>p.waitForFunction(()=>__qw.screen==='duel'&&__qw.S.phase==='fight',null,{timeout:8000});
   // Spell class practice: a duel with the practice dummy; cast the spell 3 times, each takes 1 of its 3 health
-  const practise=async(steps=3)=>{await fight();const id=await E(()=>__qw.S.practice.id),hp=[];
-    for(let i=0;i<3;i++){await E(()=>{for(const k in __qw.S.cds)__qw.S.cds[k]=0});const h0=await E(()=>__qw.S.e.hp);await shape(await E(i=>__qw.SPELLS[i].shape,id),undefined,steps);
-      await p.waitForFunction(h=>__qw.S.e.hp<h,h0,{timeout:5000,polling:'raf'}).catch(()=>{});hp.push(await E(()=>__qw.S.e.hp))}
-    return {id,hp:hp.join()}};
+  const practise=async(steps=3)=>{await fight();const id=await E(()=>__qw.S.practice.id),kind=await E(()=>__qw.S.practice.kind),hp=[];
+    for(let i=0;i<3;i++){await E(()=>{for(const k in __qw.S.cds)__qw.S.cds[k]=0});
+      if(kind==='block')await p.waitForFunction(()=>__qw.S.shots.some(q=>q.own==='foe'&&q.t/q.travel>0.15),null,{timeout:8000,polling:'raf'});
+      if(kind==='undo')await p.waitForFunction(()=>__qw.S.p.burn>0,null,{timeout:8000,polling:'raf'});
+      await shape(await E(i=>__qw.SPELLS[i].shape,id),undefined,steps);
+      await p.waitForFunction(n=>!__qw.S.practice||__qw.S.practice.n>n||__qw.S.phase==='end',i,{timeout:5000,polling:'raf'}).catch(()=>{});hp.push(await E(()=>__qw.S.e.hp))}
+    return {id,kind,hp:hp.join()}};
   // after a boss: what it drops (ingredients, no chest), then the end screen
   const bossEnd=async()=>{await scr('choice');const r={loot:await p.locator('#chCards [data-kind=loot]').count(),chest:await p.locator('#chCards [data-kind=boon], #chCards [data-kind=wand]').count(),skip:await p.textContent('#chSkip')};
     await skip();await scr('end');return r};
@@ -184,7 +187,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   await p.click('#chCards .opt');ok(await E(()=>__qw.META.kp===0),'learning a spell spends its knowledge');await scr('duel');
   const pd=await E(()=>({foe:__qw.S.foe,bg:__qw.S.bg,hp:__qw.S.e.hp,slots:[...document.querySelectorAll('#slots .slot')].map(b=>b.dataset.k).join(),pots:document.querySelectorAll('#pots .pot').length}));
   const pr=await practise(),learn=pr.id;
-  ok(pd.foe==='dummy'&&pd.bg==='class'&&pd.hp===3&&pd.slots===learn&&pd.pots===0&&pr.hp==='2,1,0'&&await E(()=>__qw.S.e.def.art==='dummy'&&!!__qw.arts().includes('dummy')),'Spell class practice is a duel with the practice dummy in the classroom: only the new spell, no potions, each cast takes 1 of its 3 health '+JSON.stringify([pd,pr]));
+  ok(pd.foe==='dummy'&&pd.bg==='class'&&pd.hp===3&&pd.slots===learn&&pd.pots===0&&pr.hp===(pr.kind==='hit'?'2,1,0':'3,3,3')&&await E(()=>__qw.S.e.def.art==='dummy'&&!!__qw.arts().includes('dummy')),'Spell class practice is a duel with the practice dummy in the classroom: only the new spell, no potions, an attack takes 1 of its 3 health a cast, other spells leave it whole '+JSON.stringify([pd,pr]));
   await scr('choice');
   ok((await p.textContent('#chT')).includes('Swap one for'),'hitting the dummy 3 times learns it; a full spellbook asks which to swap');
   await p.locator('#chCards .opt').nth(3).click();await scr('map');
@@ -1134,6 +1137,22 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
    await W.waitForFunction(()=>__qw.screen==='map',null,{timeout:4000});
    ok(g.got===1&&g.gone===2&&g.s==='choice'&&g.c===0&&await W.evaluate(()=>__qw.META.combos.length===1),'reward motion: the card you take pops, the others fade, then it is yours '+JSON.stringify(g));
    await W.close()}
+  // practice fits the spell (his note, 2026-12-09: "Mend is not an attack spell"): Mend heals you, a block spell blocks the dummy's Sparks
+  {const P=await (await b.newContext({viewport:{width:412,height:800},reducedMotion:'reduce'})).newPage();watch(P);await P.goto(URL);await P.waitForTimeout(500);
+   const E2=f=>P.evaluate(f),drawP=async(id,steps=3)=>{const pts=await P.evaluate(i=>__qw.shapePts(__qw.SPELLS[i].shape),id);const bx={x:106,y:420,s:200};
+     await P.mouse.move(bx.x+pts[0][0]*bx.s,bx.y+pts[0][1]*bx.s);await P.mouse.down();for(const q of pts.slice(1))await P.mouse.move(bx.x+q[0]*bx.s,bx.y+q[1]*bx.s,{steps});await P.mouse.up()};
+   const go=async id=>{await E2(()=>{__qw.setMeta({passed:0,known:['spark','parry'],book:['spark','parry'],tutDone:1,kp:9});__qw.startYear(1)});await P.waitForTimeout(300);
+     await P.evaluate(i=>__qw.pracStart(i),id);await P.waitForFunction(()=>__qw.screen==='duel'&&__qw.S.phase==='fight',null,{timeout:8000})};
+   await go('mend');const m0=await E2(()=>({hp:__qw.S.p.hp,max:__qw.S.p.max,kind:__qw.S.practice.kind}));
+   for(let i=0;i<3;i++){await E2(()=>{__qw.S.cds.mend=0});await drawP('mend');await P.waitForTimeout(250)}
+   const m1=await E2(()=>({hp:__qw.S.p.hp,dummy:__qw.S.e.hp,phase:__qw.S.phase}));
+   ok(m0.kind==='self'&&m0.hp===m0.max-12&&m1.hp===m0.hp+6&&m1.dummy===3&&m1.phase==='end','Mend practice: you start hurt and heal yourself 3 times; the dummy is not touched '+JSON.stringify([m0,m1]));
+   await P.waitForFunction(()=>__qw.screen==='choice',null,{timeout:8000});
+   await go('parry');const k=await E2(()=>__qw.S.practice.kind);
+   for(let i=0;i<3;i++){await P.waitForFunction(()=>__qw.S.shots.some(q=>q.own==='foe'&&q.t/q.travel>0.15),null,{timeout:8000,polling:'raf'});await drawP('parry',1);
+     await P.waitForFunction(n=>!__qw.S.practice||__qw.S.practice.n>n||!__qw.S.shots.some(q=>q.own==='foe'),i,{timeout:5000,polling:'raf'});await P.waitForTimeout(100)}
+   const p1=await E2(()=>({n:__qw.S.practice&&__qw.S.practice.n,phase:__qw.S.phase,hp:__qw.S.p.hp,max:__qw.S.p.max,dummy:__qw.S.e.hp}));
+   ok(k==='block'&&p1.phase==='end'&&p1.hp===p1.max&&p1.dummy===3,'Parry practice: the dummy throws slow Sparks and 3 blocks learn it '+JSON.stringify([k,p1]))}
   await b.close();
   console.log(fails?fails+' failed':'all passed');process.exit(fails?1:0);
 })().catch(e=>{console.error(e);process.exit(1)});

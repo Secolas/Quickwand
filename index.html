@@ -2126,12 +2126,16 @@ function labOpen(k,t,p){$('labK').textContent=k;$('labT').textContent=t;$('labP'
 // flies when it lands, any other at once), nothing else hurts it. The shape is shown for the first two casts (not when mastering).
 // Load time is capped at 1.5 s so practice keeps moving. At 0 the dummy falls, and the spell is learned or mastered as before.
 const PRAC_CD=1.5,PRAC_HP=3;
+// what practice means for each spell (his note, 2026-12-09: "Mend is not an attack spell"): an attack hits the dummy; a block
+// spell blocks the Sparks the dummy throws; Undo clears the fire the dummy sets on you; Mend heals you (you start hurt); Boost is cast on you
+const PRAC_KIND=id=>['parry','mirror','guardian','gust','bulwark'].includes(id)?'block':id==='undo'?'undo':id==='mend'||id==='glow'?'self':'hit';
 async function pracStart(id,master){
   const sp=SPELLS[id];if(sp.util){traceLab(id,master);return}   // a map spell (Unlock) can not be cast in a duel: it is drawn 3 times on the pad
   if(!(BOOT.busy||(navigator.webdriver&&!window.__qwScenes))){
     const el=$('boot'),who=$('isay').querySelector('.who');BOOT.busy=true;BOOT.bg=new Image();BOOT.bg.src='art/bg/class.png';BOOT.who=FOE_DEFS[TEACH.spell].art;who.textContent=FOE_DEFS[TEACH.spell].name;
     el.hidden=false;el.className='on scene talk';sceneSize();BOOT.scene=true;BOOT.in=performance.now()-2000;BOOT.out=0;requestAnimationFrame(sceneDraw);
-    await wrenSay(master?'Master '+sp.name+'? Then no guide this time. Hit the dummy with it three times, from memory.':sp.name+'. Watch the shape, then show me on the practice dummy. Three good casts and it is yours.',{btn:'Ready'});
+    const K=PRAC_KIND(id),task=K==='block'?'The dummy will throw Sparks at you. Block three with '+sp.name+'.':K==='undo'?'The dummy will set you on fire. Clear it three times with Undo.':id==='mend'?'I have taken some of your health. Heal yourself three times with Mend.':K==='self'?'Cast it on yourself three times, here by the dummy.':'Show me on the practice dummy. Three good hits and it is yours.';
+    await wrenSay(master?'Master '+sp.name+'? Then no guide this time. '+task:sp.name+'. Watch the shape, then try it. '+task,{btn:'Ready'});
     el.classList.remove('talk');BOOT.out=performance.now();sfx.cast();await iwait(calm?0:700);
     BOOT.who='dummy';BOOT.out=0;BOOT.in=performance.now();tone(220,0.12,'triangle',0.06);await iwait(calm?0:1100);
     await bootEnd();who.textContent='Headmistress Wren';BOOT.who='wren';BOOT.busy=false}
@@ -2139,19 +2143,24 @@ async function pracStart(id,master){
 }
 function pracDuel(id,master){
   wake();const book=RUN.book;RUN.book=[id];
-  S=blankDuel('dummy');S.practice={id,master:!!master,n:0,book,due:0,ok:0};S.e.hp=S.e.def.hp=PRAC_HP;S.bg='class';S.phase='count';S.count=1.2;S.cds[id]=0;S.e.def.par=0;S.e.def.dodge=0;
+  S=blankDuel('dummy');S.practice={id,master:!!master,n:0,book,due:0,ok:0,kind:PRAC_KIND(id)};S.e.hp=S.e.def.hp=PRAC_HP;S.e.def.speed=0.5;S.e.t=1.6;S.p.hp=S.p.max;if(id==='mend')S.p.hp=Math.max(1,S.p.max-12);S.bg='class';S.phase='count';S.count=1.2;S.cds[id]=0;S.e.def.par=0;S.e.def.dodge=0;
   $('eName').innerHTML='<span class="enm">'+S.e.def.name+'</span>';renderHud();RUN.book=book;show('duel');pracCoach();
 }
 function pracCoach(){const P=S.practice,c=$('coach'),left=PRAC_HP-P.n;if(!P)return;
-  const nm=SPELLS[P.id].name;c.textContent=left<=0?(P.master?'Mastered!':'Learned!'):P.master?'From memory: cast '+nm+' at the dummy · '+left+' to go':left===1?'Now from memory: cast '+nm+' · 1 more':'Cast '+nm+' at the dummy'+(P.n?' · '+left+' more':'');c.hidden=false}
-function pracFoe(e,dt){e.morph=Math.max(0,(e.morph||0)-dt);if(e.st==='frozen'){e.frozen-=dt;if(e.frozen<=0){e.st='idle';e.asleep=false}}else if(e.st!=='idle'){e.t-=dt;if(e.t<=0)e.st='idle'}}
+  const nm=SPELLS[P.id].name,K=P.kind,act=K==='block'?'block the dummy\'s Spark with '+nm:K==='undo'?'clear the fire with Undo':P.id==='mend'?'heal yourself with Mend':K==='self'?'cast '+nm+' on yourself':'cast '+nm+' at the dummy';
+  c.textContent=left<=0?(P.master?'Mastered!':'Learned!'):(P.master?'From memory: ':left===1?'Now from memory: ':'')+act+(P.n||P.master?' · '+left+' more':'');c.textContent=c.textContent[0].toUpperCase()+c.textContent.slice(1);c.hidden=false}
+function pracFoe(e,dt){const K=S.practice.kind;if((K==='block'||K==='undo')&&e.st==='idle'&&!S.shots.some(q=>q.own==='foe')&&!(K==='undo'&&S.p.burn>0)){e.t-=dt;if(e.t<=0){launchFoe(K==='undo'?'ember':'spark',0);if(K==='undo'){const q=S.shots[S.shots.length-1];if(q&&q.own==='foe')q.burn=6}e.t=K==='undo'?1.2:2.2}}   // the dummy throws slow Sparks (or Ember) for you to block or clear
+  e.morph=Math.max(0,(e.morph||0)-dt);if(e.st==='frozen'){e.frozen-=dt;if(e.frozen<=0){e.st='idle';e.asleep=false}}else if(e.st!=='idle'){e.t-=dt;if(e.t<=0)e.st='idle'}}
 function pracCast(id){const P=S.practice;if(id!==P.id)return;S.cds[id]=Math.min(S.cds[id],PRAC_CD);
+  if(P.kind==='self'){pracDone();return}if(P.kind!=='hit')return;   // blocks count when the Spark is stopped, Undo when it clears something
   const sh=S.shots[S.shots.length-1];if(sh&&sh.own==='me'&&sh.k===id&&!sh.prac)sh.prac=1;else P.due=S.clock+0.45}
+function pracDone(){const P=S.practice;if(!P||S.phase!=='fight')return;P.n++;sfx.perfect();float(P.n+' of '+PRAC_HP,W/2,H*0.56,'#f0d9a0',24);pracCoach();if(P.n>=PRAC_HP)pracEnd()}
+function pracBlocked(h){const P=S.practice;if(!P||P.kind!=='block')return;if(S.p.hp>=h)pracDone();else say('Too late: block it before it lands','#c2ab84')}
 function pracHit(col){const P=S.practice;if(!P||S.phase!=='fight')return;P.n++;pracCoach();P.ok=1;hurtFoe(1,col||'#f0d9a0');P.ok=0}
 function pracTick(dt){const P=S.practice;$('coach').style.bottom=(innerHeight-hudTop+10)+'px';if(S.phase!=='fight')return;
   if(P.due&&S.clock>=P.due){P.due=0;pracHit(SPELLS[P.id].col)}
   if(!P.master&&P.n<PRAC_HP-1&&!S.stroke)S.ghost={k:P.id,t:P.n?0.55:1}}
-function pracEnd(){const P=S.practice;S.phase='end';S.ghost=null;pracCoach();sfx.good();const f=foePos();float(P.master?'Mastered!':'Learned!',W/2,H*0.6,'#f0d9a0',40);sparkle(f.x+f.w/2,f.y+f.h*0.4,'#f0d9a0',16);
+function pracEnd(){const P=S.practice;if(S.phase==='end')return;S.phase='end';S.ghost=null;pracCoach();sfx.good();const f=foePos();float(P.master?'Mastered!':'Learned!',W/2,H*0.6,'#f0d9a0',40);sparkle(f.x+f.w/2,f.y+f.h*0.4,'#f0d9a0',16);
   const id=P.id,tok=S;setTimeout(()=>{if(S!==tok||!RUN)return;$('coach').hidden=true;S.practice=null;
     if(P.master){masterSpell(id);msg('Spell class',SPELLS[id].name+' mastered','It is now ready 30% sooner'+(SPELLS[id].dmg>0?' and does 1 more damage':id==='mend'?' and heals 5':'')+'. Mastered spells show a + after their name.',nextNode)}
     else learnSpell(id,nextNode)},calm?700:1800)}
@@ -2579,7 +2588,7 @@ function renderHud(){
 function paintRounds(){const r=$('rounds');r.hidden=!(S&&S.bo3);if(r.hidden)return;r.innerHTML=[0,1,2].map(i=>'<i class="'+(S.rounds[i]==null?'':S.rounds[i]?'w':'l')+'"></i>').join('');
   r.setAttribute('aria-label','Best of 3: '+S.rounds.filter(x=>x).length+' won, '+S.rounds.filter(x=>!x).length+' lost')}
 function endDuel(win){
-  if(S.phase==='end')return;if(S.practice){pracEnd();return}
+  if(S.phase==='end')return;if(S.practice){if(win)pracEnd();else S.p.hp=S.p.max;return}
   if(S.bo3){const r=S.rounds.concat(win?1:0),w=r.filter(x=>x).length;S.rounds=r;
     if(w<2&&r.length-w<2){S.phase='end';S.drink=null;S.fin=null;$('drink').hidden=true;paintRounds();float(win?'Round '+r.length+' won':'Round '+r.length+' lost',W/2,H*0.6,win?'#f0d9a0':'#ff8a8a',36);if(win)sfx.good();else tone(260,0.5,'triangle',0.07,150);
       const tok=S;setTimeout(()=>{if(S!==tok||!RUN)return;startDuel(tok.foe,false,r);float('Round '+(r.length+1),W/2,H*0.45,'#f0d9a0',40)},1700);return}}
@@ -2666,7 +2675,7 @@ function castPlayer(id){
   else if(id==='mirror'){S.p.wardUntil=S.clock+3;sfx.perfect();float('Mirror up',imp.x,imp.y-70,'#f0d9a0',20);fx('mirror',imp.x,imp.y-40,Math.min(W*0.6,240),false,0.8)}   // the triangle (PixelLab, his request 2026-12-08)
   else if(id==='lift'){const e=S.e,f=foePos();e.lift=2.5;if(e.st==='guard'){e.st='idle';e.t=0.6;e.guard=0;e.ward=false;float('Shield dropped!',f.x+f.w/2,f.y-10,'#c9e7ff',22)}
     if(e.st==='parry'){e.st='idle';e.t=0.5}float('Lifted',f.x+f.w/2,f.y-40,'#c9e7ff',24);sparkle(f.x+f.w/2,f.y+f.h,'#c9e7ff',12);fx('lift',f.x+f.w/2,f.y+f.h*0.6,f.w*1.4,false,0.8);sfx.cast()}
-  else if(id==='undo'){const p=S.p,t=S.clock,had=p.burn>0||p.poison>0||p.hex>0||p.soak>0||t<(p.lifted||0)||t<(p.bound||0)||t<(p.smoked||0)||t<(p.muddled||0);p.burn=0;p.poison=0;p.hex=0;p.soak=0;p.lifted=p.smoked=p.muddled=p.bound=0;p.undoUntil=S.clock+3;
+  else if(id==='undo'){const p=S.p,t=S.clock,had=p.burn>0||p.poison>0||p.hex>0||p.soak>0||t<(p.lifted||0)||t<(p.bound||0)||t<(p.smoked||0)||t<(p.muddled||0);p.burn=0;p.poison=0;p.hex=0;p.soak=0;p.lifted=p.smoked=p.muddled=p.bound=0;p.undoUntil=S.clock+3;if(S.practice&&had)pracDone();
     float(had?'Undone! Safe for 3 s':'Safe for 3 s',W/2,H*0.66,'#bfe8c8',22);fx('undo',W/2,H*0.74,Math.min(W*0.7,280),false,0.8);burst(W/2,H*0.8,'#bfe8c8',14,160);sfx.drink()}
   else if(id==='smoke'){const e=S.e,f=foePos();e.smoke=6;float('Smoke!',f.x+f.w/2,f.y-40,'#b9b3c4',24);fx('smoke',f.x+f.w/2,f.y+f.h*0.45,f.w*1.7,false,0.8);burst(f.x+f.w/2,f.y+f.h*0.4,'#8a8496',18,120);sfx.cast()}
   else if(id==='muddle'){const e=S.e,f=foePos();e.muddle=6;float('Muddled',f.x+f.w/2,f.y-40,'#e0a0ff',24);fx('muddle',f.x+f.w/2,f.y+f.h*0.15,f.w*1.1,false,0.9);sparkle(f.x+f.w/2,f.y+f.h*0.3,'#e0a0ff',10);sfx.cast()}
@@ -2682,7 +2691,7 @@ function castPlayer(id){
   else if(id==='glow'){S.p.glow=3;S.p.glowUntil=S.clock+10;float('Boost: +1 on your next 3',imp.x,imp.y-70,'#fff1a8',20);fx('boost',W/2,H*0.72,Math.min(W*0.6,240),false,0.8);sfx.perfect()}
   else if(id==='mend'&&S.clock<(S.p.bound||0)){S.cds[id]=0.5;say('Bound: no healing','#e8a070');sfx.fizzle();return false}
   else if(id==='mend'){const n=Math.min((mastered(id)?5:2)+(has('mend')?2:0)+(wandIs('rowan')?2:0),S.p.max-S.p.hp);S.p.hp+=n;float('+'+n,W/2,H*0.7,'#f0d9a0',28);if(S.p.poison>0){S.p.poison=0;float('Poison cured',W/2,H*0.64,'#8fe07a',18)}if(S.p.burn>0){S.p.burn=0;say('Fire out','#f0d9a0')}burst(W/2,H*0.8,'#f0d9a0',16,160);fx('heal',W/2,H*0.7,Math.min(W*0.7,300));sfx.drink()}
-  else if(id==='gust'){const fp=petOf('foe');if(fp){fp.dead=1;const o=petPos(fp);burst(o.x,o.y,VIPER.col,8,180)}const n=S.shots.filter(s=>s.own==='foe').length+S.pend.length+(fp?1:0);S.shots=S.shots.filter(s=>s.own!=='foe');S.pend=[];S.gust=0.45;fx('gust',W/2,H*0.56,Math.min(W*1.1,520));
+  else if(id==='gust'){const fp=petOf('foe');if(fp){fp.dead=1;const o=petPos(fp);burst(o.x,o.y,VIPER.col,8,180)}const n=S.shots.filter(s=>s.own==='foe').length+S.pend.length+(fp?1:0);S.shots=S.shots.filter(s=>s.own!=='foe');if(S.practice&&n)pracDone();S.pend=[];S.gust=0.45;fx('gust',W/2,H*0.56,Math.min(W*1.1,520));
     float(n?'Blown away!':S.e.burn>0&&cOn('wildfire')||S.e.lift>0&&cOn('gale')?'':'Nothing to blow away',imp.x,imp.y-70,n?'#f4ead2':'#c2ab84',20);sfx.cast();
     if(S.e.burn>0&&cOn('wildfire')){S.e.burn+=4;hurtFoe(2,'#ff8a3d');combo('wildfire')}
     const e=S.e;if(e.lift>0&&cOn('gale')&&e.hp>0&&e.st!=='frozen'&&!(e.morph>0)){const lost=e.st==='wind'&&e.spell&&FOES[e.spell]?e.spell:null;if(lost)e.cds[lost]=(FOE_CD[lost]||2)*(e.def.cdx||1);
@@ -3180,7 +3189,7 @@ function update(dt){
   for(const k in S.e.cds)if(S.e.cds[k]>0&&!(k==='bulwark'&&S.clock<(S.e.wallUntil||0)))S.e.cds[k]-=dt*(S.e.soak>0&&FIRE_K[k]?SOAK.rate:1);
   foeParry();foeDodge();if(S.e.dg>0)S.e.dg=Math.max(0,S.e.dg-dt);meterTick(dt);
   const done=S.shots.filter(s=>s.t>=s.travel);S.shots=S.shots.filter(s=>s.t<s.travel);
-  for(const s of done){if(S.phase!=='fight')break;if(s.petT){if(!s.petT.dead)petKill(s.petT);continue}if(s.own==='foe')hitMe(s);else hitFoe(s)}
+  for(const s of done){if(S.phase!=='fight')break;if(s.petT){if(!s.petT.dead)petKill(s.petT);continue}if(s.own==='foe'){const h=S.p.hp;hitMe(s);if(S.practice)pracBlocked(h)}else hitFoe(s)}
   if(S.phase==='fight')petTick(dt);S.pets=(S.pets||[]).filter(q=>!q.dead);
   if(S.phase==='fight')secondWind();
   if(S.drink&&S.phase==='fight'){
@@ -3729,7 +3738,7 @@ async function bootStart(o){   // o.reset: after Reset account, the loading and 
   await bootEnd();BOOT.busy=false;
 }
 bootStart();
-window.__qw={set scenes(v){window.__qwScenes=v},bootBg:()=>BOOT.bg&&BOOT.bg.src,get CAU(){return CAU},COMBOS,winPick,cOn,startFin,setFin(on){FIN_OFF=!on},setLoad(on){FIRST_LOAD=!!on},introScreen,showMap,blankDuelDef:f=>blankDuel(f,1).e.def,get S(){return S},startYear,endRun,endDuel,potionClass,spellClass,rollLoot,chestLoot,setRoll(v){ROLL=v==null?null:typeof v==='function'?v:()=>v},perfect(){return PERFECT},lanternHp,foeDef(k){const d=blankDuel(k).e.def;return {hp:d.hp,par:d.par||0,cdx:d.cdx||1}},homeIcons(){return HOME.g?homeRooms(HOME.g).filter(r=>r.fits).map(r=>r.fig||'crest:'+r.crest):[]},homeHall(){const g=HOME.g;return g?{L:g.hallL,R:g.hallR,spots:HOME.nodes.filter(n=>n.room&&n.y>g.ctY1&&n.y<g.cbY0).length}:null},sim:{K:HALL_K,foes:LAB_FOES,load:labLoad,duel:labDuel,set(o){PR=o},drink:openPotion,hold(v){holding=v},meta(k,v){META[k]=v},update,hud,cast:castPlayer},get RUN(){return RUN},foeMay,foeAct,launchFoe,get LAB(){return LAB},get screen(){return screen},recognize,shapePts,SPELLS,FOE_DEFS,FOES,YEARS,BOONS,WANDS,POTIONS,MATS,DROPS,tip(){return tipPos()},art(){return !!artOf(S.e.def)},arts(){return Object.keys(FOE_DEFS).filter(k=>artOf(FOE_DEFS[k]))},fx(){return {ready:fxImg.complete&&fxImg.naturalWidth>0,names:Object.keys(FX),playing:S.fx.map(q=>q.k),missing:Object.values(FLY_FX).concat(Object.values(HIT_FX),['flash','heal','block','gust','unlock','toad','wall','wall_w','parry_hit','parry_perfect']).filter(k=>!FX[k]),rings:(S&&S.rings||[]).length,ringLast:S&&S.ringLast,ringLooks:Object.keys(RING),cols:{storm:SPELLS.storm.col,foeStorm:FOES.storm.col,dread:FOES.dread.col,glow:SPELLS.glow.col},dome:S&&S.e?{me:myDome(),foe:foeDome(),imp:impact(),box:foePos(),H}:null,fly:FLY_FX,hit:HIT_FX,stroke:FOE_STROKE,foot:FX.toad&&FX.toad.foot}},pix(){return {ready:pixImg.complete&&pixImg.naturalWidth>0,names:PIX.names.length,bg:S.bg,arena:AR.key,cam:AR.cam,all:Object.keys(SHOT_PIC).map(k=>SHOT_PIC[k]).concat(Object.keys(SPELLS).filter(k=>!SHAPE_IDS.includes(SPELLS[k].shape)).map(k=>'stroke:'+k),Object.keys(POTIONS),Object.keys(MATS),Object.keys(WANDS).map(k=>'w_'+k),Object.keys(BOONS).map(k=>'b_'+k),Object.values(NODE_PIC),['heart','chest_open']).filter(n=>PIXI[n]==null)}},place(f,a,b){return placeOf(f,!!a,b?{t:'boss'}:null)},pose(){return artPose(S.e)},myWand(){return Object.assign({hudTop},wandGeo())},findWand(id){wandScreen(id,showMap)},plan(){return {ready:inkImg.complete&&inkImg.naturalWidth>0,missing:Object.keys(FOE_DEFS).filter(k=>k!=='dummy').map(k=>FOE_DEFS[k].art).concat(['n_spell','n_potion','n_dorm','chest']).filter(k=>k&&!INK[k]),w:$('planCv')?$('planCv').width:0,go:document.querySelectorAll('#mapBox .fp.go').length,walked:document.querySelectorAll('#mapBox .fp:not(.go)').length}},get META(){return META},
+window.__qw={set scenes(v){window.__qwScenes=v},pracStart,bootBg:()=>BOOT.bg&&BOOT.bg.src,get CAU(){return CAU},COMBOS,winPick,cOn,startFin,setFin(on){FIN_OFF=!on},setLoad(on){FIRST_LOAD=!!on},introScreen,showMap,blankDuelDef:f=>blankDuel(f,1).e.def,get S(){return S},startYear,endRun,endDuel,potionClass,spellClass,rollLoot,chestLoot,setRoll(v){ROLL=v==null?null:typeof v==='function'?v:()=>v},perfect(){return PERFECT},lanternHp,foeDef(k){const d=blankDuel(k).e.def;return {hp:d.hp,par:d.par||0,cdx:d.cdx||1}},homeIcons(){return HOME.g?homeRooms(HOME.g).filter(r=>r.fits).map(r=>r.fig||'crest:'+r.crest):[]},homeHall(){const g=HOME.g;return g?{L:g.hallL,R:g.hallR,spots:HOME.nodes.filter(n=>n.room&&n.y>g.ctY1&&n.y<g.cbY0).length}:null},sim:{K:HALL_K,foes:LAB_FOES,load:labLoad,duel:labDuel,set(o){PR=o},drink:openPotion,hold(v){holding=v},meta(k,v){META[k]=v},update,hud,cast:castPlayer},get RUN(){return RUN},foeMay,foeAct,launchFoe,get LAB(){return LAB},get screen(){return screen},recognize,shapePts,SPELLS,FOE_DEFS,FOES,YEARS,BOONS,WANDS,POTIONS,MATS,DROPS,tip(){return tipPos()},art(){return !!artOf(S.e.def)},arts(){return Object.keys(FOE_DEFS).filter(k=>artOf(FOE_DEFS[k]))},fx(){return {ready:fxImg.complete&&fxImg.naturalWidth>0,names:Object.keys(FX),playing:S.fx.map(q=>q.k),missing:Object.values(FLY_FX).concat(Object.values(HIT_FX),['flash','heal','block','gust','unlock','toad','wall','wall_w','parry_hit','parry_perfect']).filter(k=>!FX[k]),rings:(S&&S.rings||[]).length,ringLast:S&&S.ringLast,ringLooks:Object.keys(RING),cols:{storm:SPELLS.storm.col,foeStorm:FOES.storm.col,dread:FOES.dread.col,glow:SPELLS.glow.col},dome:S&&S.e?{me:myDome(),foe:foeDome(),imp:impact(),box:foePos(),H}:null,fly:FLY_FX,hit:HIT_FX,stroke:FOE_STROKE,foot:FX.toad&&FX.toad.foot}},pix(){return {ready:pixImg.complete&&pixImg.naturalWidth>0,names:PIX.names.length,bg:S.bg,arena:AR.key,cam:AR.cam,all:Object.keys(SHOT_PIC).map(k=>SHOT_PIC[k]).concat(Object.keys(SPELLS).filter(k=>!SHAPE_IDS.includes(SPELLS[k].shape)).map(k=>'stroke:'+k),Object.keys(POTIONS),Object.keys(MATS),Object.keys(WANDS).map(k=>'w_'+k),Object.keys(BOONS).map(k=>'b_'+k),Object.values(NODE_PIC),['heart','chest_open']).filter(n=>PIXI[n]==null)}},place(f,a,b){return placeOf(f,!!a,b?{t:'boss'}:null)},pose(){return artPose(S.e)},myWand(){return Object.assign({hudTop},wandGeo())},findWand(id){wandScreen(id,showMap)},plan(){return {ready:inkImg.complete&&inkImg.naturalWidth>0,missing:Object.keys(FOE_DEFS).filter(k=>k!=='dummy').map(k=>FOE_DEFS[k].art).concat(['n_spell','n_potion','n_dorm','chest']).filter(k=>k&&!INK[k]),w:$('planCv')?$('planCv').width:0,go:document.querySelectorAll('#mapBox .fp.go').length,walked:document.querySelectorAll('#mapBox .fp:not(.go)').length}},get META(){return META},
   setMeta(m){META=Object.assign({passed:0,known:START_KNOWN.slice(),book:START_KNOWN.slice(),master:[],hall:'-',kp:99,recipes:Object.keys(KP_RECIPE),studied:Object.keys(KP_RECIPE)},m);saveMeta();goTitle()},
   open(t,foe,chest){RUN.cur=0;RUN.ambDone[RUN.row]=1;RUN.rows[RUN.row]=[foe?{t,foe,chest:!!chest}:{t}];enterNode(0)},ambush(foe){RUN.amb[RUN.row]=foe;delete RUN.ambDone[RUN.row];showMap()}};
 }
