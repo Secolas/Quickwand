@@ -278,6 +278,11 @@ Creatures have no potion boxes today. Later they could carry their own items in 
 ### Final bosses bigger without fatter pixels (his question, 2026-12-09, not built)
 Today the Grey Duelist and the Cinder Drake are drawn one pixel size up (`big:1`), so their pixels are chunkier than everyone else's. "Zoom out" on its own would shrink the boss too, because every picture shares one pixel size. The true fix is to redraw each final boss on a larger frame (for example 96 px instead of 64): bigger at the same pixel size, with the arena kept as it is. Cost: a new base picture plus its clips, about 9 to 10 generations a boss. Ask him which bosses first.
 
+## I. Duel entrances and the salute (his request, 2026-12-09) · built 2026-12-09
+- Each rival arrives its own way from the side, on the floor: walking, running, stomping (the screen shakes), flying in, drifting as a ghost, dark smoke for villains, a bird that turns into Wren or Quill, a blink for advanced students. Then wand and staff users salute with the wand in front of the face.
+- Dodges are clips for the beasts; the drake spits fireballs from its mouth; bites are snapping fangs.
+- Not done: a blink for the player (Pip side) and exits after a win.
+
 ## C. Later
 
 - Creatures class: see section G.

@@ -96,6 +96,37 @@ C['serpent'].update(hurt='it is hit hard: it recoils, its head jerks back and it
                      out_a='it whips the end of its tail forward at the camera in a fast arc with a big bright white flash at the tip, then pulls the tail back into its coil')})
 C['wolf'].update(sleep='it lies down flat on its belly, rests its head on its front paws and falls asleep, eyes closed, its tail stays curled flat on the ground beside it',
   cheer='it wins: it lifts its head and howls, its tail stays low and still behind it')
+# Entrances and dodges (his request, 2026-12-09: "rivals walking normally to duel, wolf running to show up, troll when walk the view
+# shake, dragon can fly to land", "we need pixel for avoid as well"). Extra clips, each one more row on the sheet (meta rows):
+#   walk / run: a loop toward the viewer, the game brings the rival in from the back of the room; fly: hovering on beating wings;
+#   dodge: a quick hop aside and back. 1 generation each.
+C['pip']=dict(kind='wand',p='he',size=(32,48),who='young wizard school student, nervous first year boy',hold='holding a short wand in one hand down at his side')   # only for extra clips: Pip's sheet is made by pip_anim.py, base = pip-base.png
+# The duelling salute before the countdown ends (his request, 2026-12-09: "when they start getting ready, the wand in front of the face"). 1 generation each.
+for k in ['pip','bram','odile','voss','kaja','idris','raider','vell','wren','sorrel','quill','ghost','vellk']:
+    c=C[k];p=c.get('p','he');P={'he':'his','she':'her','it':'its'}[p]
+    C[k].setdefault('extra',{})['salute']=(p+' lifts '+P+' wand and holds it straight up in front of '+P+' face, the wand upright close to '+P+' nose with the tip pointing at the sky, a formal duelling salute, '+p+' holds it there, then lowers it to '+P+' side again') if c['kind']=='wand' else \
+        (p+' lifts '+P+' staff off the ground and holds it upright in front of '+P+' face with one hand, a formal duelling salute, '+p+' holds it there, then stands it back on the ground beside '+P+' again')
+# Teachers who arrive as an animal and change back (his request, 2026-12-09; Wren in her welcome and her duel): a wren for Headmistress Wren,
+# an owl for Prof. Quill. Only a base and a fly clip each; the clip is packed into fx.png (entry.py), not a sheet of their own.
+C['wrenbird']=dict(kind='beast',size=(32,32),who='small round brown wren songbird with a short upturned tail and a pale cream belly, flying with its wings spread wide, small black eyes',extra={'fly':'it flies in place flapping its wings quickly, its wings beat fully down and fully up again, its body stays in place'})
+C['owl']=dict(kind='beast',size=(36,32),who='small tawny brown owl with big round yellow eyes and short ear tufts, flying with its wings spread wide, pale speckled chest',extra={'fly':'it flies in place flapping its wide wings slowly, its wings beat fully down and fully up again, its body stays in place'})
+WALK=lambda p,P:p+' walks forward toward the viewer with a calm steady walk cycle: left foot steps forward, then the right foot, '+P+' free arm swings a little, '+P+' body and face stay turned to the front'
+for k,p,P in [('pip','he','his'),('bram','he','his'),('odile','she','her'),('voss','he','his'),('kaja','she','her'),('idris','he','his')]:
+    C.setdefault(k,{}).setdefault('extra',{})['walk']=WALK(p,P)
+C['troll']['extra']={'walk':'it stomps forward toward the viewer with slow heavy steps, one huge foot then the other, its big belly bouncing, dragging its club at its side'}
+C['wolf']['extra']={'run':'it runs straight toward the viewer at full speed: a fast gallop cycle, front legs reaching forward and back legs pushing, ears flat, eyes fixed on the viewer',
+  'dodge':'it dodges: it springs quickly to one side out of the way with all four legs, then hops straight back to where it stood'}
+C['drake']['extra']={'fly':'it hovers in the air flapping its big wings, the wings beat fully down and then fully up again, its legs and tail hang below it, it keeps facing the viewer',
+  'dodge':'it dodges: it beats its wings once and hops quickly to one side out of the way, then lands back where it stood'}
+C['imp']['extra']={'dodge':'it dodges: it hops quickly to one side out of the way with a flap of its little wings, then hops straight back'}
+C['wisp']['extra']={'dodge':'it dodges: it zips quickly to one side leaving a thin trail of mist, then floats straight back to where it was'}
+C['serpent']['extra']={'dodge':'it dodges: it sways its raised head and neck quickly far to one side out of the way, then swings back upright'}
+# the drake breathes from its mouth (his note, 2026-12-09: "it throws fire circles, match the fire coming out of his mouth like wands"):
+# raise and strike redone (old ones in raw/drake_rev1/), and a bite of its own (it used drawn teeth)
+C['drake'].update(up_a='it rears up, spreads its wings wide and pulls its head back, its jaws open and a small bright orange flame glows inside its mouth, and holds that pose',
+  out_a='it thrusts its head forward at the camera and breathes a roaring stream of orange and yellow fire out of its open mouth straight toward the viewer, then closes its mouth',
+  moves={'bite':dict(zoom=0.35,up_a='it lowers its head and pulls its long neck back like a spring, jaws half open showing its fangs, eyes fixed on the viewer, and holds that pose',
+                     out_a='it lunges its head straight at the camera with its jaws wide open, its fangs very close to the viewer, then snaps its jaws shut hard and pulls its head back')})
 def prompt(id):
     c=C[id];return c['who']+', '+(c['hold']+', '+HUMAN if c['kind']!='beast' else BEAST)
 def pad(id,im):
@@ -118,6 +149,7 @@ def actions(id):
      'beaten':(F+(c.get('beaten') or p+' is defeated, '+p+' drops to '+P+' knees, '+('still holding '+P+' wand in the same hand' if k=='wand' else 'leaning on '+P+' staff')+', lowers '+P+' head and looks sad'),8,None),
      'cheer':(F+(c.get('cheer') or (p+' wins, grins with joy and lifts '+P+' wand in triumph above '+P+' head' if k=='wand' else p+' wins: '+p+' laughs, throws '+P+' free arm up in the air and shakes '+P+' staff up and down in triumph, a bright spark on the top of the staff')),6,'loop'),
     }
+    for x,v in c.get('extra',{}).items():A[x]=(F+v,6,'loop')
     for m,v in c.get('moves',{}).items():
         if 'up_a' in v:A[m+'_raise']=(F+v['up_a'],6,None)
         A[m+'_strike']=(F+v['out_a'],4,'raise:'+(m+'_raise' if 'up_a' in v else 'raise'))
@@ -147,7 +179,7 @@ def do_clip(id,name,seed=11):
     r=wait(call('POST','/animate-with-text-v3',body));fr=[dec(b) for b in imgs(r.get('last_response',r),[])]
     sheet(fr).save(out);print('clip',id,name,len(fr),flush=True)
 def do_anim(id,clips,seed):
-    for n in ['raise','strike','idle','hurt','sleep','beaten','cheer']+sorted(k for k in actions(id) if '_' in k):   # x_raise sorts before x_strike
+    for n in ['raise','strike','idle','hurt','sleep','beaten','cheer']+sorted(k for k in actions(id) if '_' in k)+list(C[id].get('extra',{})):   # x_raise sorts before x_strike
         if clips and n not in clips:continue
         try:do_clip(id,n,seed)
         except Exception as e:print('FAILED',id,n,str(e)[:300],flush=True)
@@ -193,6 +225,9 @@ def build(id):
         rows[m]=[mu[i] for i in mc.get('up',[0,1,2,4,5,6])]+[ms[i] for i in mc.get('out',[1,2,3,4])];mv[m]={'row':len(order)};order.append(m)
         if v.get('zoom'):mv[m]['zoom']=v['zoom']
         if mc.get('tips'):mv[m]['tips']=mc['tips']
+    xr={}
+    for x in C.get(id,{}).get('extra',{}):   # entrance and dodge clips: all their frames, one row each
+        if os.path.exists(os.path.join(d,x+'.png')):rows[x]=g(x)[:10];xr[x]=len(order);order.append(x)
     o=Image.new('RGBA',(640,64*len(order)),(0,0,0,0))
     for r,k in enumerate(order):o.paste(sheet(rows[k]),(0,64*r))
     hard(o);q=o.quantize(255,method=Image.Quantize.FASTOCTREE,dither=Image.Dither.NONE)   # 8-bit: about a third of the size
@@ -203,6 +238,11 @@ def build(id):
     out=[round(sum(p[0] for p in pts)/len(pts)+0.5,1),round(sum(p[1] for p in pts)/len(pts)+0.5,1)] if len(pts)>=6 else [32,(bb[1]+bb[3])//2]
     m={'g':bb[3]+C.get(id,{}).get('up',0),'box':list(bb),'top':min(bb[1],hb[1],rows['cast'][4].getbbox()[1]),'tips':{'rest':[32,(bb[1]+bb[3])//2+6],'up':[round(upt[0],1),upt[1]],'out':out}}
     m['tips'].update(cfg.get('tips',{}))
+    if xr:
+        m['rows']={k:[v,len(rows[k])] for k,v in xr.items()}
+        if 'dodge' in xr:   # which way the dodge clip hops (-1 left, 1 right): the game slides the same way
+            cx=[(f.getbbox()[0]+f.getbbox()[2])/2 for f in rows['dodge'] if f.getbbox()];far=max(cx,key=lambda v:abs(v-cx[0]))
+            m['rows']['dodge'].append(-1 if far<cx[0] else 1)
     if mv:m['moves']=mv;m['top']=min([m['top']]+[rows[k][f].getbbox()[1] for k in mv for f in (4,5)])
     return m
 if __name__=='__main__':

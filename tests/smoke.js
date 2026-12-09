@@ -95,7 +95,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   const fxs=await E(()=>__qw.fx());
   {const f=fxs,own=['blast','morph','disarm'].map(k=>f.fly[k]);ok(own.join()==='blast_fly,morph_fly,disarm_fly'&&!own.includes(f.fly.ember)&&!f.fly.hollow&&f.hit.disarm==='disarm_hit'&&f.hit.dread==='dread_hit'&&f.hit.hollow==='hollow_hit'&&f.hit.spark!=='block'&&f.stroke.dread==='dreadS'&&f.stroke.hollow==='hollowS',
     'his review of 2026-12-08: Blast, Morph and Disarm fly as their own effects (not Ember\'s fireball), the curses and Disarm hit with their own, Parry blocks with its own, Hollow flies as drawn lines, and the curses show a stroke nobody else can draw '+JSON.stringify({fly:own,hit:[f.hit.disarm,f.hit.dread,f.hit.hollow],st:[f.stroke.dread,f.stroke.hollow]}))}
-  ok(fxs.ready&&fxs.names.length===49&&fxs.missing.length===0,'the animated effects are loaded: every flying attack and every hit has one '+JSON.stringify(fxs.missing));
+  ok(fxs.ready&&fxs.names.length===56&&['blink','darktrail','darksmoke','dust','fangs','wrenbird_fly','owl_fly'].every(k=>fxs.names.includes(k))&&fxs.missing.length===0,'the animated effects are loaded: every flying attack and every hit has one '+JSON.stringify(fxs.missing));
   ok(px.bg==='class'&&px.arena.startsWith('class|')&&px.places==='class,cellar,cellar,cellar,class','students duel in the classroom; the troll, an ambush and the boss in the Year 1 cellar '+px.places);
   await p.waitForTimeout(100);const mw=await E(()=>__qw.myWand());
   ok(mw.hudTop>300&&mw.ty<mw.hudTop-60&&mw.tx>206&&mw.tx<412&&mw.by>mw.hudTop,'your own wand shows above the spell buttons, on the right');
@@ -759,7 +759,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
     S.p.poison=3;S.p.burn=2;S.p.sleep=2;S.p.zz='Frozen';e.poison=3;e.st='frozen';e.frozen=2;e.asleep=false;Q.hud();const has=(q,k)=>!!document.querySelector(q+' .stc[data-s="'+k+'"]');
     r.chips=has('#pSt','poison')&&has('#pSt','burn')&&has('#pSt','frozen')&&has('#eSt','poison')&&has('#eSt','frozen')&&!has('#pSt','sleep');const cr=[...document.querySelectorAll('#eSt .stc')].pop().getBoundingClientRect(),nr=document.getElementById('eName').getBoundingClientRect(),br=document.getElementById('eHp').parentElement.getBoundingClientRect(),tx=document.getElementById('eTxt').getBoundingClientRect();r.right=cr.right>br.right-110&&cr.right<=tx.left&&cr.top<nr.bottom&&cr.bottom>nr.top&&cr.bottom<=br.top;S.p.poison=S.p.burn=S.p.sleep=0;e.poison=0;
     e.st='idle';e.frozen=0;e.morph=2;Q.hud();r.toad=[...document.querySelectorAll('#eSp .eslot')].map(x=>x.dataset.k).join()==='nibble';e.morph=0;Q.hud();r.back=document.querySelectorAll('#eSp .eslot').length>1;
-    const F=__qw.fx().fly;r.lines=!F.dread&&!F.nibble&&!F.hollow;
+    const F=__qw.fx().fly;r.lines=!F.dread&&F.nibble==='fangs'&&F.bite==='fangs'&&!F.hollow;
     return r});
   ok(vp.spell&&vp.out&&vp.one&&vp.slow&&vp.bite&&vp.poison,'Viper: S casts a snake that walks slowly to the rival, bites for 1 and poisons for 3 more; only one at a time '+JSON.stringify(vp));
   ok(vp.foe&&vp.aim&&vp.kill&&vp.gust&&vp.bitten&&vp.swat&&vp.swatKill,'Viper: a rival sends one too; your Spark goes at it and kills it, Gust blows it away, left alone it bites and poisons you, and a rival\'s Spark can kill yours '+JSON.stringify(vp));
@@ -774,7 +774,19 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
     run(120);S.cds.spark=0;r.back=!(S.clock<S.p.toad)&&Q.cast('spark')!==false;return r});
   const yr=await L.evaluate(()=>{__qw.setMeta({passed:6,known:['spark','parry'],book:['spark','parry'],tutDone:1,kp:9});__qw.startYear(5);const a=__qw.foeMoves('voss');__qw.startYear(6);const b=__qw.foeMoves('voss');return {y5:a.includes('morph'),y6:b.includes('morph')}});
   ok(Object.values(tm).every(Boolean)&&!yr.y5&&yr.y6,'rival Morph: from Year 6 a hit turns you into a toad for 2 s; you can only nibble for 1 (one per 0.6 s), no spells; then you are back '+JSON.stringify([tm,yr]));
-  ok(vp.chips&&vp.right&&vp.toad&&vp.back&&vp.lines,'status icons show by both names, the rival\'s on its name row before the health number, above its bar (variant A, 2026-12-09); a toad shows only Nibble; the Dread Curse and the nibble fly as their own drawings '+JSON.stringify(vp));
+  ok(vp.chips&&vp.right&&vp.toad&&vp.back&&vp.lines,'status icons show by both names, the rival\'s on its name row before the health number, above its bar (variant A, 2026-12-09); a toad shows only Nibble; the Dread Curse flies as its own drawing and the nibble as pixel jaws (2026-12-09) '+JSON.stringify(vp));
+  // entrances (his request, 2026-12-09): each rival arrives its own way during the countdown, only in the first round; dodges and breath
+  const en=await E(()=>{const Q=__qw.sim,r={};const go=(foe,y)=>{const o=Q.load();o.foe=foe;o.year=y||3;o.book=['spark','parry','frost','ember'];o.endless=true;o.still=false;Q.set(o);Q.duel();return __qw.S};
+    for(const [f,y] of [['bram',3],['bram',5],['troll'],['wolf'],['drake'],['vellk'],['wren'],['quill'],['ghost'],['wisp'],['serpent'],['imp'],['sorrel']]){const S=go(f,y);r[f+(y||'')]=S.entry&&S.entry.k}
+    let S=go('troll');let shook=0,hidden=0;for(let i=0;i<400&&S.phase==='count';i++){Q.update(0.02);if(S.shake>0.05&&S.entry)shook=1}r.trollShakes=shook;r.done=S.phase==='fight'&&!S.entry;
+    S=go('drake');r.over=S.entry.d+0.8<S.count;
+    S=go('bram');let sal=0;for(let i=0;i<400&&S.phase==='count';i++){Q.update(0.02);if(S.salute&&!S.entry&&__qw.pose()[0]===6)sal=1}r.salute=sal&&S.phase==='fight'&&!S.salute;
+    S=go('troll');sal=0;for(let i=0;i<400&&S.phase==='count';i++){Q.update(0.02);if(S.salute)sal=1}r.noSaluteTroll=!sal;
+    S=go('wolf');S.entry=null;S.phase='fight';const e=S.e;e.dg=0.55;e.dgDir=1;r.dodgeRow=__qw.pose()[0];
+    S=go('drake');S.entry=null;const f=__qw.fx().dome.box;r.mouth=__qw.tip().y<f.y+f.h*0.45;
+    return r});
+  ok(en.bram3==='walk'&&en.bram5==='blink'&&en.troll==='stomp'&&en.wolf==='run'&&en.drake==='fly'&&en.vellk==='smoke'&&en.wren==='animal'&&en.quill==='animal'&&en.ghost==='ghost'&&en.wisp==='ghost'&&en.serpent==='slide'&&en.imp==='pop'&&en.sorrel==='blink'
+    &&en.trollShakes&&en.done&&en.over&&en.dodgeRow===10&&en.mouth&&en.salute&&en.noSaluteTroll,'entrances: students walk in (Years 1-4) or blink in (5+), the troll stomps and shakes the floor, the wolf runs, the drake flies in, villains come as smoke, Wren and Quill as birds; the wolf dodges with its own clip and the drake\'s fire leaves its mouth; wand and staff users salute (wand in front of the face) before the fight, beasts do not '+JSON.stringify(en));
   ok(await L.evaluate(()=>{const Y=__qw.YEARS;return Y[2].pool.includes('lift')&&Y[3].pool.includes('undo')&&Y[3].pool.includes('blast')&&Y[4].pool.includes('smoke')&&Y[5].pool.join()==='muddle,guardian,morph'&&Y[6].pool.join()==='bulwark,glow'&&Y[1].pool.includes('bind')&&Y[4].pool.includes('reveal')}),'new spells: each year from 3 to 7 teaches its new ones');
   // His three notes, 2026-12-08: every spell and attack starts a duel unloaded (the first load); Storm paralyses; a spell stops in mid-air only when boosted
   const fl=await L.evaluate(()=>{const Q=__qw.sim,r={},run=(n,f)=>{for(let i=0;i<n&&!(f&&f());i++)Q.update(1/60)};

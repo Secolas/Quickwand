@@ -873,7 +873,7 @@ function drawPic(c,n,x,y,size,rot,flip){
   c.save();c.imageSmoothingEnabled=false;c.translate(x,y);if(rot)c.rotate(rot);if(flip)c.scale(-1,1);c.drawImage(pixImg,(i%PIX.cols)*48+o,Math.floor(i/PIX.cols)*48+o,s,s,-size/2,-size/2,size,size);c.restore();return true;
 }
 // Animated effects (art/fx.py): one row of 64 px frames per effect in art/fx.png. FX is written by `python3 art/fx.py`.
-const FX={"bind":{"row":0,"n":9,"fps":12,"loop":0},"blast":{"row":1,"n":9,"fps":12,"loop":0},"blast_fly":{"row":2,"n":8,"fps":10,"loop":1},"block":{"row":3,"n":9,"fps":12,"loop":0},"bolt":{"row":4,"n":8,"fps":12,"loop":0},"boost":{"row":5,"n":9,"fps":12,"loop":0},"bulwark":{"row":6,"n":9,"fps":12,"loop":0},"disarm_fly":{"row":7,"n":8,"fps":10,"loop":1},"disarm_hit":{"row":8,"n":9,"fps":12,"loop":0},"dread":{"row":9,"n":8,"fps":10,"loop":1},"dread_hit":{"row":10,"n":8,"fps":12,"loop":0},"fire_hit":{"row":11,"n":9,"fps":12,"loop":0},"fireball":{"row":12,"n":8,"fps":12,"loop":1},"flash":{"row":13,"n":5,"fps":10,"loop":0},"guardian":{"row":14,"n":9,"fps":12,"loop":0},"gust":{"row":15,"n":9,"fps":12,"loop":0},"heal":{"row":16,"n":9,"fps":12,"loop":0},"hex_hit":{"row":17,"n":9,"fps":12,"loop":0},"hollow_hit":{"row":18,"n":7,"fps":12,"loop":0},"ice":{"row":19,"n":8,"fps":10,"loop":1},"ice_hit":{"row":20,"n":9,"fps":12,"loop":0},"lift":{"row":21,"n":9,"fps":12,"loop":0},"meteor":{"row":22,"n":8,"fps":10,"loop":1},"mirror":{"row":23,"n":8,"fps":12,"loop":0},"morph":{"row":24,"n":9,"fps":12,"loop":0},"morph_fly":{"row":25,"n":8,"fps":10,"loop":1},"muddle":{"row":26,"n":9,"fps":12,"loop":0},"orb":{"row":27,"n":8,"fps":10,"loop":1},"parry_hit":{"row":28,"n":9,"fps":12,"loop":0},"parry_perfect":{"row":29,"n":9,"fps":12,"loop":0},"reveal":{"row":30,"n":9,"fps":12,"loop":0},"rock":{"row":31,"n":8,"fps":10,"loop":1},"slash":{"row":32,"n":8,"fps":15,"loop":0},"smash":{"row":33,"n":9,"fps":12,"loop":0},"smoke":{"row":34,"n":9,"fps":12,"loop":0},"soak_fly":{"row":35,"n":8,"fps":10,"loop":1},"soak_hit":{"row":36,"n":9,"fps":12,"loop":0},"spark":{"row":37,"n":8,"fps":10,"loop":1},"spark_hit":{"row":38,"n":9,"fps":12,"loop":0},"toad":{"row":39,"n":8,"fps":10,"loop":1,"foot":[59,59,57,53,50,54,57,57]},"twin":{"row":40,"n":8,"fps":12,"loop":1},"undo":{"row":41,"n":9,"fps":12,"loop":0},"unlock":{"row":42,"n":9,"fps":12,"loop":0},"venom":{"row":43,"n":8,"fps":10,"loop":1},"venom_hit":{"row":44,"n":9,"fps":12,"loop":0},"viper_fly":{"row":45,"n":8,"fps":10,"loop":1},"wall":{"row":46,"n":1,"fps":1,"loop":1},"wall_w":{"row":47,"n":2,"fps":1,"loop":1},"wave":{"row":48,"n":8,"fps":12,"loop":1}};
+const FX={"bind":{"row":0,"n":9,"fps":12,"loop":0},"blast":{"row":1,"n":9,"fps":12,"loop":0},"blast_fly":{"row":2,"n":8,"fps":10,"loop":1},"blink":{"row":3,"n":8,"fps":12,"loop":0},"block":{"row":4,"n":9,"fps":12,"loop":0},"bolt":{"row":5,"n":8,"fps":12,"loop":0},"boost":{"row":6,"n":9,"fps":12,"loop":0},"bulwark":{"row":7,"n":9,"fps":12,"loop":0},"darksmoke":{"row":8,"n":9,"fps":12,"loop":0},"darktrail":{"row":9,"n":8,"fps":12,"loop":1},"disarm_fly":{"row":10,"n":8,"fps":10,"loop":1},"disarm_hit":{"row":11,"n":9,"fps":12,"loop":0},"dread":{"row":12,"n":8,"fps":10,"loop":1},"dread_hit":{"row":13,"n":8,"fps":12,"loop":0},"dust":{"row":14,"n":8,"fps":12,"loop":0},"fangs":{"row":15,"n":8,"fps":12,"loop":1},"fire_hit":{"row":16,"n":9,"fps":12,"loop":0},"fireball":{"row":17,"n":8,"fps":12,"loop":1},"flash":{"row":18,"n":5,"fps":10,"loop":0},"guardian":{"row":19,"n":9,"fps":12,"loop":0},"gust":{"row":20,"n":9,"fps":12,"loop":0},"heal":{"row":21,"n":9,"fps":12,"loop":0},"hex_hit":{"row":22,"n":9,"fps":12,"loop":0},"hollow_hit":{"row":23,"n":7,"fps":12,"loop":0},"ice":{"row":24,"n":8,"fps":10,"loop":1},"ice_hit":{"row":25,"n":9,"fps":12,"loop":0},"lift":{"row":26,"n":9,"fps":12,"loop":0},"meteor":{"row":27,"n":8,"fps":10,"loop":1},"mirror":{"row":28,"n":8,"fps":12,"loop":0},"morph":{"row":29,"n":9,"fps":12,"loop":0},"morph_fly":{"row":30,"n":8,"fps":10,"loop":1},"muddle":{"row":31,"n":9,"fps":12,"loop":0},"orb":{"row":32,"n":8,"fps":10,"loop":1},"owl_fly":{"row":33,"n":7,"fps":10,"loop":1},"parry_hit":{"row":34,"n":9,"fps":12,"loop":0},"parry_perfect":{"row":35,"n":9,"fps":12,"loop":0},"reveal":{"row":36,"n":9,"fps":12,"loop":0},"rock":{"row":37,"n":8,"fps":10,"loop":1},"slash":{"row":38,"n":8,"fps":15,"loop":0},"smash":{"row":39,"n":9,"fps":12,"loop":0},"smoke":{"row":40,"n":9,"fps":12,"loop":0},"soak_fly":{"row":41,"n":8,"fps":10,"loop":1},"soak_hit":{"row":42,"n":9,"fps":12,"loop":0},"spark":{"row":43,"n":8,"fps":10,"loop":1},"spark_hit":{"row":44,"n":9,"fps":12,"loop":0},"toad":{"row":45,"n":8,"fps":10,"loop":1,"foot":[59,59,57,53,50,54,57,57]},"twin":{"row":46,"n":8,"fps":12,"loop":1},"undo":{"row":47,"n":9,"fps":12,"loop":0},"unlock":{"row":48,"n":9,"fps":12,"loop":0},"venom":{"row":49,"n":8,"fps":10,"loop":1},"venom_hit":{"row":50,"n":9,"fps":12,"loop":0},"viper_fly":{"row":51,"n":8,"fps":10,"loop":1},"wall":{"row":52,"n":1,"fps":1,"loop":1},"wall_w":{"row":53,"n":2,"fps":1,"loop":1},"wave":{"row":54,"n":8,"fps":12,"loop":1},"wrenbird_fly":{"row":55,"n":7,"fps":10,"loop":1}};
 const fxImg=new Image();fxImg.src='art/fx.png';
 const fxOK=k=>!!FX[k]&&fxImg.complete&&fxImg.naturalWidth>0;
 function fx(k,x,y,size,flip,al){if(S&&S.fx&&FX[k])S.fx.push({k,x,y,size,t:0,flip:!!flip,al:al||1})}   // play one once
@@ -937,7 +937,7 @@ const FX_FADE={parry_hit:4};   // an effect whose last frames are still solid fa
 function drawFx(){if(!fxImg.complete||!fxImg.naturalWidth)return;for(const q of S.fx){const F=FX[q.k],fr=Math.floor(q.t*F.fps);if(fr<F.n){const fd=FX_FADE[q.k];ctx.globalAlpha=q.al*(fd&&fr>=fd?Math.max(0.15,1-(q.t*F.fps-fd)/(F.n-fd)):1);drawFxFrame(ctx,q.k,fr,q.x,q.y,q.size,q.flip);ctx.globalAlpha=1}}}
 // which animated effect an attack or spell flies as, and which one plays where it lands
 const FLY_BIG={rock:1.7,wave:1.7,morph_fly:1.6},MY_BIG={blast_fly:2.1,morph_fly:1.9,disarm_fly:1.25};   // your own Blast is drawn twice the size of Ember (his note: "more powerful")   // these fill less of their frame, so they are drawn larger
-const FLY_FX={soak:'soak_fly',blast:'blast_fly',morph:'morph_fly',disarm:'disarm_fly',spark2:'spark',storm:'spark',rock:'rock',club:'wave',fire:'fireball',breath:'fireball',twin:'twin',hail:'ice',curse:'orb',meteor:'meteor',venom:'venom',back:'spark',spark:'spark',frost:'ice',ember:'fireball',hex:'orb',reflect:'spark'};
+const FLY_FX={nibble:'fangs',bite:'fangs',soak:'soak_fly',blast:'blast_fly',morph:'morph_fly',disarm:'disarm_fly',spark2:'spark',storm:'spark',rock:'rock',club:'wave',fire:'fireball',breath:'fireball',twin:'twin',hail:'ice',curse:'orb',meteor:'meteor',venom:'venom',back:'spark',spark:'spark',frost:'ice',ember:'fireball',hex:'orb',reflect:'spark'};
 const HIT_FX={soak:'soak_hit',viper:'venom_hit',blast:'blast',disarm:'disarm_hit',dread:'dread_hit',hollow:'hollow_hit',ember:'fire_hit',frost:'ice_hit',hex:'hex_hit',storm:'bolt',fire:'fire_hit',breath:'fire_hit',meteor:'fire_hit',hail:'ice_hit',twin:'spark_hit',curse:'hex_hit',gaze:'hex_hit',rock:'smash',club:'smash',tail:'smash',wing:'smash',venom:'venom_hit',lunge:'slash',bite:'slash',howl:'spark_hit',back:'spark_hit',
   blast:'blast',disarm:'disarm_hit',morph:'morph',spark:'spark_hit',frost:'ice_hit',storm:'bolt',ember:'fire_hit',hex:'hex_hit',reflect:'spark_hit'};
 const NODE_PIC={duel:'n_duel',boss:'n_boss',spell:'n_spell',potion:'n_potion',dorm:'n_dorm',chest:'chest'};
@@ -1135,9 +1135,9 @@ Object.assign(FOE_DEFS,{
     p1:{spark:3,ember:2,spark2:3,hex:2,guard:1},p2:{spark:2,spark2:3,frost:2,hex:2,storm:1,guard:2},intro:'"You and me in the final. Of course it is."',win:'"Next time I win." She is almost smiling.'},
   quill:{name:'Prof. Quill',art:'quill',wand:[0,'#a89a6a','A staff carved with runes'],short:'Prof. Quill',role:'Runes teacher',hp:40,speed:1.05,pow:1,pal:{h:'#4a4436',H:'#e0d8a0',r:'#34302a',R:'#4a453a',k:'#e0d8a0'},
     p1:{spark:3,hex:2,frost:2,ember:2,ward:1},p2:{spark:2,hex:2,frost:3,spark2:2,ward:2,mend:1},intro:'"Careful what you throw at me. It may come back."',win:'"Noted. I shall mark that down as a pass."'},
-  ghost:{name:'The Grey Duelist',big:1,art:'ghost',short:'Grey Duelist',wand:[0,'#9fb0c0','A staff you can see through'],weak:'storm',resist:'ice',role:'Ghost · the old duelling hall',hp:50,speed:1.15,pow:1,pal:{h:'#6a7a8a',H:'#dfeaf2',r:'#55657a',R:'#7c8da2',k:'#dfeaf2',f:'#c8d6e2',b:'#dfeaf2',s:'#9fb0c0',w:'#c8d6e2',e:'#2a3440'},
+  ghost:{name:'The Grey Duelist',art:'ghost',big:1,art:'ghost',short:'Grey Duelist',wand:[0,'#9fb0c0','A staff you can see through'],weak:'storm',resist:'ice',role:'Ghost · the old duelling hall',hp:50,speed:1.15,pow:1,pal:{h:'#6a7a8a',H:'#dfeaf2',r:'#55657a',R:'#7c8da2',k:'#dfeaf2',f:'#c8d6e2',b:'#dfeaf2',s:'#9fb0c0',w:'#c8d6e2',e:'#2a3440'},
     p1:{spark:3,spark2:3,ember:2,hex:2,ward:2},p2:{spark:2,frost:3,spark2:2,hex:2,storm:1,ward:2},intro:'The candles in the old hall light themselves. "Two hundred years, and no one has beaten me. Bow."',win:'He bows first, at last, and fades with the candle smoke.'},
-  drake:{name:'The Cinder Drake',big:1,art:'drake',short:'Drake',weak:'ice',weak2:'water',resist:'fire',role:'Creature · nesting on the north tower',hp:60,speed:1.1,pow:1,spr:'drake',tip:[8,7.2],pal:{d:'#6a2a22',D:'#b04a32',B:'#e0a060',W:'#7a3a2a',e:'#ffe08a',n:'#3a1612',H:'#ff8a3d'},
+  drake:{name:'The Cinder Drake',art:'drake',big:1,art:'drake',short:'Drake',weak:'ice',weak2:'water',resist:'fire',role:'Creature · nesting on the north tower',hp:60,speed:1.1,pow:1,spr:'drake',tip:[8,7.2],pal:{d:'#6a2a22',D:'#b04a32',B:'#e0a060',W:'#7a3a2a',e:'#ffe08a',n:'#3a1612',H:'#ff8a3d'},
     p1:{breath:3,wing:2,bite:1},p2:{breath:3,wing:2,bite:2},intro:'The roof tiles are hot under your shoes. It unfolds its wings and looks straight at you.',win:'The drake shakes itself, leaps off the tower, and flies north.'},
   vellk:{name:'Vell, the Raider King',art:'vellk',wand:[0,'#5a2a2a','His old staff, wrapped in red cloth'],short:'Vell',role:'Back for the school',hp:64,speed:1.2,pow:1,pal:{h:'#3a2326',H:'#d85a5a',r:'#241a1c',R:'#3a2a2d',k:'#d85a5a',b:'#8a8696'},
     p1:{spark:3,ember:3,spark2:3,hex:2,guard:1,ward:1},p2:{spark:2,spark2:3,frost:2,hex:2,storm:2,ward:2,mend:1,guard:1},intro:'"Six years ago a child cost me this school. Look at you now. Shall we finish it?"',win:'His wand snaps. The raiders at the gate see it, and run.'}
@@ -2403,7 +2403,7 @@ function drawSprite(c,def,x,y,px,o){
 // g = the row of the ground under the feet, top = the highest row the body reaches while charging, box = the body in the first frame, tips = where the wand tip (or the mouth) is:
 // at rest, raised while charging, and pointed at you. moves = attacks with their own row (wind-up and strike), and zoom = how far
 // the rival also jumps at you on that strike. Written by art/install.py from art/meta.json.
-const ART={pip:{g:63,top:2,box:[20,17,43,63],tips:{rest:[29,57],up:[22.5,4],out:[44,40]}},bram:{g:63,top:2,box:[16,16,44,63],tips:{rest:[32,45],up:[20.0,6],out:[32,39]}},odile:{g:63,top:4,box:[18,17,44,63],tips:{rest:[32,46],up:[21.5,7],out:[32,40]}},voss:{g:63,top:2,box:[19,13,45,63],tips:{rest:[32,44],up:[20.5,4],out:[32,38]}},kaja:{g:63,top:0,box:[16,17,48,63],tips:{rest:[32,46],up:[23.0,6],out:[31.2,31.3]}},idris:{g:64,top:4,box:[16,16,44,64],tips:{rest:[32,46],up:[20.5,9],out:[32,40]}},raider:{g:63,top:1,box:[16,12,47,63],tips:{rest:[32,43],up:[20.0,4],out:[32,37]}},vell:{g:64,top:0,box:[16,9,48,64],tips:{rest:[32,42],up:[20.5,4],out:[21.2,13.9]}},wren:{g:64,top:1,box:[16,8,49,64],tips:{rest:[32,42],up:[32.5,8],out:[32.0,17.1]}},sorrel:{g:63,top:2,box:[14,8,50,63],tips:{rest:[32,41],up:[24.2,6],out:[32,35]}},quill:{g:62,top:2,box:[15,13,48,62],tips:{rest:[32,43],up:[24.5,6],out:[32,37]}},ghost:{g:62,top:6,box:[16,6,48,59],tips:{rest:[32,38],up:[24.5,8],out:[31.5,35.2]}},vellk:{g:64,top:3,box:[15,8,48,64],tips:{rest:[32,42],up:[19.5,9],out:[19.5,9]}},imp:{g:64,top:7,box:[12,28,52,64],tips:{rest:[32,52],up:[31.1,9],out:[32.5,46.0]}},wisp:{g:64,top:7,box:[19,18,45,58],tips:{rest:[32,44],up:[32,30],out:[31,28]}},troll:{g:64,top:3,box:[2,3,62,64],tips:{rest:[52,12],up:[25.9,6],out:[36,52]}},serpent:{g:64,top:5,box:[7,17,57,64],tips:{rest:[32,27],up:[32,22],out:[30,23]},moves:{tail:{row:6,tips:{up:[42,10],out:[43,9]}}}},wolf:{g:63,top:6,box:[8,17,59,63],tips:{rest:[32,46],up:[31,36],out:[31,38]},moves:{lunge:{row:6,zoom:0.55},bite:{row:7,zoom:0.4},howl:{row:8}}},drake:{g:64,top:3,box:[2,4,62,64],tips:{rest:[32,19],up:[32,17],out:[32,36]}},dummy:{g:63,top:17,box:[17,17,47,63],tips:{rest:[32,46],up:[32.0,19],out:[32,40]}}};
+const ART={pip:{g:63,top:2,box:[20,17,43,63],tips:{rest:[29,57],up:[22.5,4],out:[44,40]},rows:{walk:[6,7],salute:[7,7]}},bram:{g:63,top:2,box:[16,16,44,63],tips:{rest:[32,45],up:[20.0,6],out:[32,39]},rows:{salute:[6,7],walk:[7,7]}},odile:{g:63,top:4,box:[18,17,44,63],tips:{rest:[32,46],up:[21.5,7],out:[32,40]},rows:{salute:[6,7],walk:[7,7]}},voss:{g:63,top:2,box:[19,13,45,63],tips:{rest:[32,44],up:[20.5,4],out:[32,38]},rows:{salute:[6,7],walk:[7,7]}},kaja:{g:63,top:0,box:[16,17,48,63],tips:{rest:[32,46],up:[23.0,6],out:[31.2,31.3]},rows:{salute:[6,7],walk:[7,7]}},idris:{g:64,top:4,box:[16,16,44,64],tips:{rest:[32,46],up:[20.5,9],out:[32,40]},rows:{salute:[6,7],walk:[7,7]}},raider:{g:63,top:1,box:[16,12,47,63],tips:{rest:[32,43],up:[20.0,4],out:[32,37]},rows:{salute:[6,7]}},vell:{g:64,top:0,box:[16,9,48,64],tips:{rest:[32,42],up:[20.5,4],out:[21.2,13.9]},rows:{salute:[6,7]}},wren:{g:64,top:1,box:[16,8,49,64],tips:{rest:[32,42],up:[32.5,8],out:[32.0,17.1]},rows:{salute:[6,7]}},sorrel:{g:63,top:2,box:[14,8,50,63],tips:{rest:[32,41],up:[24.2,6],out:[32,35]},rows:{salute:[6,7]}},quill:{g:62,top:2,box:[15,13,48,62],tips:{rest:[32,43],up:[24.5,6],out:[32,37]},rows:{salute:[6,7]}},ghost:{g:62,top:6,box:[16,6,48,59],tips:{rest:[32,38],up:[24.5,8],out:[31.5,35.2]},rows:{salute:[6,7]}},vellk:{g:64,top:3,box:[15,8,48,64],tips:{rest:[32,42],up:[19.5,9],out:[19.5,9]},rows:{salute:[6,7]}},imp:{g:64,top:7,box:[12,28,52,64],tips:{rest:[32,52],up:[31.1,9],out:[32.5,46.0]},rows:{dodge:[6,7,-1]}},wisp:{g:64,top:7,box:[19,18,45,58],tips:{rest:[32,44],up:[32,30],out:[31,28]},rows:{dodge:[6,7,-1]}},troll:{g:64,top:3,box:[2,3,62,64],tips:{rest:[52,12],up:[25.9,6],out:[36,52]},rows:{walk:[6,7]}},serpent:{g:64,top:5,box:[7,17,57,64],tips:{rest:[32,27],up:[32,22],out:[30,23]},moves:{tail:{row:6,tips:{up:[42,10],out:[43,9]}}},rows:{dodge:[7,7,1]}},wolf:{g:63,top:6,box:[8,17,59,63],tips:{rest:[32,46],up:[31,36],out:[31,38]},moves:{lunge:{row:6,zoom:0.55},bite:{row:7,zoom:0.4},howl:{row:8}},rows:{run:[9,7],dodge:[10,7,-1]}},drake:{g:64,top:1,box:[2,4,62,64],tips:{rest:[32,24],up:[32,24],out:[32,25]},moves:{bite:{row:6,zoom:0.35,tips:{up:[32,25],out:[32,25]}}},rows:{fly:[7,7],dodge:[8,7,1]}},dummy:{g:63,top:17,box:[17,17,47,63],tips:{rest:[32,46],up:[32.0,19],out:[32,40]}}};
 for(const k in ART){ART[k].img=new Image();ART[k].img.src='art/'+k+'.png'}
 const ROW={idle:0,cast:1,hurt:2,sleep:3,beaten:4,cheer:5};
 const artOf=d=>{const A=d.art&&ART[d.art];return A&&A.img.complete&&A.img.naturalWidth?A:null};
@@ -2442,6 +2442,8 @@ function artPose(e){
   if(S.phase==='end'&&S.p.hp<=0){const t=set('cheer');return [ROW.cheer,t<0.3?Math.floor(t/0.1):3+Math.floor((t-0.3)/0.17)%2]}
   if(e.st==='frozen'){if(!e.asleep){e.anK='ice';return [ROW.idle,0]}const t=set('sleep');return [ROW.sleep,t<0.6?Math.floor(t/0.12):5+Math.floor((t-0.6)/0.5)%2]}
   const A=e.def.art&&ART[e.def.art],mv=k=>A&&A.moves&&A.moves[k];
+  if(S.salute&&A&&A.rows&&A.rows.salute){const r=A.rows.salute;e.anK='salute';return [r[0],Math.min(r[1]-1,Math.floor(S.salute.t/S.salute.d*r[1]))]}
+  if(e.dg>0&&A&&A.rows&&A.rows.dodge){const r=A.rows.dodge;e.anK='dodge';return [r[0],Math.min(r[1]-1,Math.floor((1-e.dg/DODGE_T)*r[1]))]}   // its own hop aside (his note, 2026-12-09: "pixel for avoid")
   if(e.st==='wind'&&e.spell){const t=set('wind');e.anMove=e.spell;return [mv(e.spell)?mv(e.spell).row:ROW.cast,t<0.32?Math.floor(t/0.08):4+Math.floor((t-0.32)/0.2)%2]}
   if(e.flash>0.15&&e.anK==='hurt')e.anK='';
   if(e.flash>0||e.st==='stagger'||e.anK==='hurt'){const n=Math.floor(set('hurt')/0.08);if(e.st==='stagger')return [ROW.hurt,shocked(e)&&n>=3?[3,2,3,1][Math.floor(now/0.07)%4]:Math.min(3,n)];if(n<7)return [ROW.hurt,n];e.anK=''}
@@ -2464,7 +2466,7 @@ const FINE=matchMedia('(pointer:fine)');
 const WIDE=()=>W>=900&&H>=600&&W>H*1.2;   // desktop: the rival is drawn bigger (his desktop review, 2026-12-07)
 const PX=()=>Math.max(4,Math.floor(Math.min(W*0.5/16,H*(WIDE()?0.36:0.3)/22)));
 // big:1 (the Grey Duelist, the Cinder Drake; his review, 2026-12-09) draws a rival one pixel size up and a step closer (head where a normal rival's head is, clear of the top strip); its box, rings and dome grow with it
-function foePos(){const px=PX(),e=S&&S.e,h0=22*px,s0=Math.max(2,Math.round(h0*0.9/48)),k=e&&e.def.big?(s0+1)/s0:1;const w=Math.round(16*px*k),h=Math.round(h0*k),dx=e&&e.dg>0?Math.round(Math.sin((1-e.dg/DODGE_T)*Math.PI)*w*1.1*(e.dgDir||1)):0;let y=Math.round(H*0.47-h0);const A=k>1&&artOf(e.def);if(A&&hudBot){const t=y+h+(A.top-A.g)*(s0+1);if(t<hudBot+8)y+=Math.min(Math.round(hudBot+8-t),Math.round(H*0.12))}   // a short screen: one more step closer so the head clears the top strip
+function foePos(){const px=PX(),e=S&&S.e,h0=22*px,s0=Math.max(2,Math.round(h0*0.9/48)),k=e&&e.def.big?(s0+1)/s0:1;const w=Math.round(16*px*k),h=Math.round(h0*k),dx=e&&e.dg>0?Math.round(Math.sin((1-e.dg/DODGE_T)*Math.PI)*w*(artOf(e.def)&&artOf(e.def).rows&&artOf(e.def).rows.dodge?0.45:1.1)*(e.dgDir||1)):0;let y=Math.round(H*0.47-h0);const A=k>1&&artOf(e.def);if(A&&hudBot){const t=y+h+(A.top-A.g)*(s0+1);if(t<hudBot+8)y+=Math.min(Math.round(hudBot+8-t),Math.round(H*0.12))}   // a short screen: one more step closer so the head clears the top strip
   return {x:Math.round(W/2-w/2)+dx,y,w,h,px,s:s0+(k>1?1:0)}}
 const foePose=()=>{const e=S.e;return {wk:e.st==='wind'&&e.spell?1-Math.max(0,e.t)/e.windMax:0,fl:e.flick>0?e.flick/0.22:0}};
 const tipPos=out=>{const f=foePos(),d0=S.e.def,ps=foePose(),A=artOf(d0);let t;if(out)ps.fl=1;   // out: where an attack leaves from, whatever the pose is right now
@@ -2558,7 +2560,7 @@ function blankDuel(foe,up){
 S=blankDuel('vell');S.noFoe=1;S.bg='hall';
 function startDuel(foe,ambush,rounds){
   wake();SHIELD=0.7+(has('shield')?0.3:0)+(wandIs('birch')?0.15:0);PERFECT=(0.32+(wandIs('birch')?0.08:0))*(hallIs('thorn')?HALL_K.thornWin:1);const nd=RUN.rows[RUN.row][RUN.cur];S=blankDuel(foe,ambush?1+0.15*(RUN.year-1):nd&&nd.foe===foe?nd.up:1);S.ambush=!!ambush;S.bg=placeOf(foe,!!ambush,nd);S.phase='count';S.count=rounds?2.2:3.2;for(const id of RUN.book)S.cds[id]=FIRST_LOAD&&!has('quick')?cdOf(id):0;if(FIRST_LOAD)foeFirstLoad(S.e);
-  S.bo3=!RUN.lab&&!ambush&&!!nd&&nd.t==='boss'&&nd.foe===foe;S.rounds=rounds||[];   // a boss is best of 3 (his choice, 2026-12-08); each round starts from the health you came in with
+  S.bo3=!RUN.lab&&!ambush&&!!nd&&nd.t==='boss'&&nd.foe===foe;S.rounds=rounds||[];S.entry=rounds&&rounds.length?null:entryOf(foe);S.salute=null;if(!S.entry&&!(rounds&&rounds.length))saluteGo();   // a boss is best of 3 (his choice, 2026-12-08); each round starts from the health you came in with
   $('eName').innerHTML=crest(FOE_HALL[S.foe],1)+'<span class="enm">'+S.e.def.name+'</span>'+typeMini(S.e.def);$('pName').innerHTML=crest(META.hall,1)+'<span>You</span>';renderHud();$('coach').hidden=true;
   if(!META.tutDone&&!RUN.lab&&RUN.year===1&&RUN.row===0&&foe==='pip'&&!ambush){S.tut={k:'',shown:0,tries:0};coach('watch');for(const k in S.cds)S.cds[k]=0;S.e.cds={};S.e.parNext=S.e.dgNext=0}   // the first lesson keeps its spells ready: it teaches the strokes, not the wait
   show('duel');
@@ -2835,7 +2837,7 @@ function foeDodge(){
   const e=S.e,d=e.def;if(!d.dodge||RUN.lab&&RUN.still||e.lift>0||e.morph>0)return;
   for(const s of S.shots){if(s.own!=='me'||s.dd||s.t<s.travel*0.15)continue;s.dd=1;
     if(e.st!=='idle'||s.k==='storm'||s.riposte||s.bounce||S.clock<(e.dgNext||0))continue;
-    if(Math.random()<d.dodge){s.miss=1;e.dg=DODGE_T;e.dgDir=Math.random()<0.5?-1:1;e.dgNext=S.clock+2.4;const f=foePos();burst(f.x+f.w/2,f.y+f.h,'#c9b48a',10,160);float('Dodged!',f.x+f.w/2,f.y-10,'#f4ead2',26)}}
+    if(Math.random()<d.dodge){s.miss=1;e.dg=DODGE_T;{const r=artOf(d)&&artOf(d).rows&&artOf(d).rows.dodge;e.dgDir=r?r[2]||1:Math.random()<0.5?-1:1}e.dgNext=S.clock+2.4;const f=foePos();burst(f.x+f.w/2,f.y+f.h,'#c9b48a',10,160);float('Dodged!',f.x+f.w/2,f.y-10,'#f4ead2',26)}}
 }
 function foeParry(){
   const e=S.e,d=e.def;if(!d.par||RUN.lab&&RUN.still||e.lift>0||e.morph>0)return;const D=DRAW[foeRank(d)];
@@ -3194,7 +3196,9 @@ function update(dt){
   if(S.paused)return;
   if(S.tut){tutTick(dt);if(S.tut&&S.tut.slow)dt*=S.tut.slow}
   if(S.practice)pracTick(dt);
-  if(S.phase==='count'){S.count-=dt;if(S.count<=0){S.phase='fight';S.e.t=1.0}}
+  if(S.entry){S.entry.t+=dt;entryTick()}
+  if(S.salute){S.salute.t+=dt;if(S.salute.t>=S.salute.d||S.phase!=='count')S.salute=null}
+  if(S.phase==='count'){S.count-=dt;if(S.count<=0){S.phase='fight';S.e.t=1.0;S.entry=null}}
   if(S.phase!=='fight')return;
   if(S.fin){finTick(dt);return}   // a finisher stops the duel until it is over
   S.clock+=dt;const e=S.e;
@@ -3269,7 +3273,49 @@ function drawArenaPlain(){
 // The pixel font joins f+i and f+l into a glyph that reads as another letter; a zero-width non-joiner keeps them apart on the canvas.
 const noLig=t=>String(t).replace(/f(?=[il])/g,'f\u200c');
 function label(text,col,y,size=26){text=noLig(text);ctx.font='700 '+size+"px 'QW Digits','Pixelify Sans',sans-serif";ctx.textAlign='center';ctx.fillStyle=col;ctx.fillText(text,W/2,y)}
+// Entrances (his request, 2026-12-09): during the countdown the rival arrives in its own way, then the numbers show. Students walk in from one
+// side along the floor (Years 1-4; from Year 5 they blink in like the teachers), the wolf runs, the troll stomps and the floor shakes, the drake
+// flies down and lands, ghosts flicker in, villains fly in as black smoke and step out of it, Headmistress Wren and Prof. Quill fly in as a
+// wren and an owl and change back, the serpent slithers in and the imp pops out of a burst of fire. Only the first round of a duel.
+const ENTRY_BY={wolf:'run',troll:'stomp',drake:'fly',ghost:'ghost',wisp:'ghost',raider:'smoke',vellk:'smoke',vellx:'smoke',wren:'animal',quill:'animal',serpent:'slide',imp:'pop',odilex:'blink'};
+const ENTRY_ANIMAL={wren:'wrenbird_fly',quill:'owl_fly'},ENTRY_T={walk:1.5,run:1.0,stomp:1.8,fly:1.6,ghost:1.4,smoke:1.6,animal:1.9,blink:0.9,slide:1.4,pop:0.8},RUN_FR={wolf:[0,1,6,5]};
+function entryOf(foe){const d=FOE_DEFS[foe];if(!d||foe==='dummy')return null;const A=artOf(d),R=A&&A.rows||{};let k=ENTRY_BY[foe]||(d.student&&!d.staff?((RUN&&RUN.year)||1)>=5?'blink':'walk':'blink');
+  if((k==='walk'||k==='stomp')&&!R.walk||k==='run'&&!R.run||k==='fly'&&!R.fly||k==='animal'&&!fxOK(ENTRY_ANIMAL[foe])||!A&&k!=='smoke')k=A?'blink':null;return k?{k,t:0,d:ENTRY_T[k]}:null}
+function entryTick(){const en=S.entry,f=foePos(),cx=f.x+f.w/2,gy=f.y+f.h,t=en.t,once=(k,at,fn)=>{if(t>=at&&!en[k]){en[k]=1;fn()}};
+  if(en.k==='stomp'){const st=Math.floor(t*3);if(st!==en.st){en.st=st;S.shake=Math.max(S.shake,0.08+0.14*Math.min(1,t/en.d));tone(70,0.2,'sine',0.16,38);buzz(25)}}
+  else if(en.k==='walk'||en.k==='run'){const st=Math.floor(t*(en.k==='run'?7:4));if(st!==en.st){en.st=st;tone(en.k==='run'?170:120,0.05,'triangle',0.03)}}
+  else if(en.k==='blink')once('a',0.12,()=>{fx('blink',cx,gy-f.h*0.5,f.h*1.5);tone(1400,0.07,'square',0.06,260)});
+  else if(en.k==='smoke'){once('a',0,()=>tone(170,0.7,'sawtooth',0.03,60));once('b',0.75,()=>{fx('darksmoke',cx,gy-f.h*0.45,f.h*1.6);tone(90,0.4,'triangle',0.08,50)})}
+  else if(en.k==='animal')once('a',1.15,()=>{sparkle(cx,gy-f.h*0.5,'#f0d9a0',14);tone(880,0.25,'triangle',0.08,1320)});
+  else if(en.k==='slide')once('a',0,()=>tone(2400,0.6,'sawtooth',0.012,1800));
+  else if(en.k==='pop')once('a',0.1,()=>{fx('fire_hit',cx,gy-f.h*0.5,f.h*1.3);tone(300,0.15,'square',0.06,600)});
+  else if(en.k==='ghost')once('a',0,()=>tone(330,0.9,'sine',0.04,660));
+  else if(en.k==='fly')once('a',0,()=>tone(110,1.2,'triangle',0.04,150));
+  if(t>=en.d){if(en.k==='fly'||en.k==='stomp'){fx('dust',cx,gy-f.h*0.1,f.w*1.9);S.shake=0.3;tone(60,0.3,'sine',0.18,35);buzz(60)}S.entry=null;saluteGo()}}
+// then a rival with a wand or a staff salutes (his request, 2026-12-09: "the wand in front of the face, getting ready to duel")
+function saluteGo(){const A=artOf(S.e.def);S.salute=A&&A.rows&&A.rows.salute&&S.phase==='count'?{t:0,d:0.95}:null}
+function drawEntry(){const en=S.entry,e=S.e,f=foePos(),A=artOf(e.def),s=artScale(f),cx=f.x+f.w/2,gy=f.y+f.h,t=en.t,u=Math.min(1,t/en.d),ez=x=>1-Math.pow(1-Math.max(0,Math.min(1,x)),2),R=A&&A.rows||{},fi=Math.floor(S.clock*4)%5;
+  const side=S.foe.length%2?-1:1,from=v=>lerp(cx+side*(W*0.5+f.w),cx,v),shadow=(y,k,a,x)=>{ctx.globalAlpha=a;ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(x==null?cx:x,y,f.w*0.45*k,f.px*1.2*k,0,0,TAU);ctx.fill();ctx.globalAlpha=1};   // everyone comes in from one side along the floor (his note, 2026-12-09)
+  const squeeze=(sx,sy,fn)=>{ctx.save();ctx.translate(cx,gy);ctx.scale(sx,sy);ctx.translate(-cx,-gy);fn();ctx.restore()};
+  if(!A){if(en.k==='smoke'&&t<0.8)drawSmokeTrail(en,f);return t<0.8}
+  if(en.k==='walk'||en.k==='run'||en.k==='stomp'){const r=R[en.k==='run'?'run':'walk'],L=RUN_FR[e.def.art]&&en.k==='run'?RUN_FR[e.def.art]:null,n=L?L.length:r[1],i=Math.floor(t*(en.k==='run'?12:en.k==='stomp'?6:8))%n,x=from(en.k==='run'?u:0.15*u+0.85*ez(u)),bob=en.k==='run'?-Math.abs(Math.sin(t*14))*f.px*1.5:0;
+    shadow(gy,1,1,x);drawArt(ctx,A,r[0],L?L[i]:i,x,gy+bob,s,{});return true}
+  if(en.k==='fly'){const r=R.fly,v=ez(u),x=from(v),h=(1-v)*H*0.3;shadow(gy,0.4+0.6*u,u,x);drawArt(ctx,A,r[0],Math.floor(t*10)%r[1],x,gy-h,s,{});return true}   // from the side, high, gliding down to land
+  if(en.k==='ghost'){const a=u*(0.65+0.35*Math.sin(t*40)),sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;ctx.globalAlpha=Math.max(0,a);   // bands of the picture sway like a reflection in water until it settles
+    const gx=from(ez(u));for(let b=0;b<16;b++){const ox=Math.round(Math.sin(b*0.9+t*12)*(1-u)*s*4);ctx.drawImage(A.img,fi*64,b*4,64,4,Math.round(gx-32*s+ox),Math.round(gy-A.g*s+b*4*s),64*s,4*s)}ctx.globalAlpha=1;ctx.imageSmoothingEnabled=sm;return true}
+  if(en.k==='smoke'){if(t<0.8){drawSmokeTrail(en,f);return true}const v=Math.min(1,(t-0.8)/0.6);ctx.globalAlpha=Math.min(1,(t-0.75)/0.2);shadow(gy,1,ctx.globalAlpha);drawArt(ctx,A,ROW.idle,fi,cx,gy,s,{tint:'rgba(12,8,14,'+(1-v).toFixed(2)+')'});ctx.globalAlpha=1;return true}
+  if(en.k==='animal'){const k=ENTRY_ANIMAL[S.foe],F=FX[k],sz=f.h*1.25;
+    if(t<1.3){const v=ez(t/1.1),x=lerp(-sz,cx,v),y=lerp(H*0.08,gy-f.h*0.6,v)-Math.sin(v*Math.PI)*H*0.06;ctx.globalAlpha=t<1.15?1:Math.max(0,1-(t-1.15)/0.15);drawFxFrame(ctx,k,Math.floor(t*F.fps*1.4)%F.n,x,y,sz,false);ctx.globalAlpha=1}
+    if(t>=1.15){const v=Math.min(1,(t-1.15)/0.45);shadow(gy,v,v);squeeze(1,0.25+0.75*ez(v),()=>drawArt(ctx,A,ROW.idle,fi,cx,gy,s,{tint:'rgba(255,250,230,'+(1-v).toFixed(2)+')'}))}return true}
+  if(en.k==='blink'){if(t<0.12)return true;const v=Math.min(1,(t-0.12)/0.35);shadow(gy,v,v);squeeze(0.08+0.92*ez(v),1,()=>drawArt(ctx,A,ROW.idle,fi,cx,gy,s,{tint:'rgba(255,255,255,'+(1-v).toFixed(2)+')'}));return true}
+  if(en.k==='slide'){const x=from(ez(u)),sw=Math.round(Math.sin(t*9)*f.px*(1-u));shadow(gy,1,1,x);drawArt(ctx,A,ROW.idle,fi,x+sw,gy,s,{});return true}   // the serpent slithers in along the floor
+  if(en.k==='pop'){if(t<0.15)return true;const v=Math.min(1,(t-0.15)/0.35);shadow(gy,v,v);squeeze(0.6+0.4*ez(v),0.6+0.4*ez(v),()=>drawArt(ctx,A,ROW.idle,fi,cx,gy,s,{tint:'rgba(255,220,160,'+(1-v).toFixed(2)+')'}));return true}
+  return false}
+// a villain's black smoke streaks down from a top corner to where it will stand
+function drawSmokeTrail(en,f){if(!fxOK('darktrail'))return;const F=FX.darktrail,left=(S.foe.length%2)===0,v=Math.min(1,en.t/0.8),e2=v*v*(3-2*v),x0=left?-W*0.1:W*1.1,x=lerp(x0,f.x+f.w/2,e2),y=lerp(H*0.06,f.y+f.h*0.55,e2)-Math.sin(e2*Math.PI)*H*0.05;
+  drawFxFrame(ctx,'darktrail',Math.floor(en.t*F.fps)%F.n,x,y,f.h*1.8,!left)}
 function drawFoe(){
+  if(S.entry&&drawEntry())return;
   const e=S.e,f=foePos(),px=f.px,ps=foePose(),A=artOf(e.def),bob=A?0:ps.wk||ps.fl?Math.round((ps.fl*0.7-ps.wk*0.5)*px):e.st==='idle'?Math.round(Math.sin(S.clock*3)*px*0.25):0,top=A?Math.min(f.y-18,f.y+f.h+(A.tips.up[1]-A.g)*artScale(f)-30,f.y+f.h+(A.top-A.g)*artScale(f)-12):f.y-18;
   ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(f.x+f.w/2,f.y+f.h,f.w*0.45,px*1.2,0,0,TAU);ctx.fill();
   const lf=e.lift>0?Math.min(1,e.lift*3,(2.5-e.lift)*4)*f.h*0.14*(1+0.08*Math.sin(S.clock*5)):0;ctx.save();ctx.translate(0,-lf);
@@ -3430,7 +3476,7 @@ function draw(){
   {const t=S.clock,p=S.p,l=[];if(t<(p.lifted||0))l.push('Lifted · no parry '+(p.lifted-t).toFixed(1));if(t<(p.smoked||0))l.push('In smoke · next attack misses');if(t<(p.muddled||0))l.push('Muddled · next attack hits you');if(t<(p.bound||0))l.push('Bound · no healing '+(p.bound-t).toFixed(1));
     if(S.phase==='fight'&&l.length){if(t<(p.smoked||0)){ctx.fillStyle='rgba(150,144,162,.16)';ctx.fillRect(0,H*0.5,W,H*0.5)}l.forEach((x,i)=>label(x,t<(p.lifted||0)&&i===0?'#c9e7ff':'#e6dcf0',H*0.56+i*24,18))}}
   if(S.p.sleep>0){const ice=S.p.zz==='Frozen';ctx.fillStyle=ice?'rgba(40,90,120,.4)':'rgba(20,12,40,.55)';ctx.fillRect(0,H*0.5,W,H*0.5);label((S.p.zz||'Zzz')+' '+S.p.sleep.toFixed(1),ice?'#7fd8ff':S.p.zz==='Paralysed'?'#ffd23a':'#b07cff',H*0.62,32)}
-  if(S.phase==='count'){const n=Math.ceil(S.count-0.2),t=n>0?String(n):'DUEL!';ctx.font="700 96px 'QW Digits','Pixelify Sans',sans-serif";ctx.textAlign='center';ctx.lineWidth=8;ctx.strokeStyle='#140d08';ctx.strokeText(t,W/2,H*0.62);ctx.fillStyle='#f0d9a0';ctx.fillText(t,W/2,H*0.62)}
+  if(S.phase==='count'&&!S.entry){const n=Math.ceil(S.count-0.2),t=n>0?String(n):'DUEL!';ctx.font="700 96px 'QW Digits','Pixelify Sans',sans-serif";ctx.textAlign='center';ctx.lineWidth=8;ctx.strokeStyle='#140d08';ctx.strokeText(t,W/2,H*0.62);ctx.fillStyle='#f0d9a0';ctx.fillText(t,W/2,H*0.62)}
 }
 function hud(){
   if(screen!=='duel')return;const e=S.e;hudTop=document.querySelector('#hud .bot').getBoundingClientRect().top;hudBot=document.querySelector('#hud .top').getBoundingClientRect().bottom;
@@ -3604,9 +3650,14 @@ function sceneDraw(now){
   if(bg&&bg.complete&&bg.naturalWidth){const k=Math.max(W/384,H*.8/192),w=384*k,h=192*k;c.drawImage(bg,Math.round((W-w)/2),Math.round(Math.min(0,H*.8-h)),w,h);
     const g=c.createLinearGradient(0,H*.62,0,H);g.addColorStop(0,'rgba(18,12,7,0)');g.addColorStop(1,'rgba(18,12,7,.92)');c.fillStyle=g;c.fillRect(0,H*.55,W,H*.45)}
   const A=ART[BOOT.who||'wren'],im=A&&A.img;if(im&&im.complete&&im.naturalWidth){
-    const s=Math.max(2,Math.round(Math.min(H*.4,W*.9)/64)),f=Math.floor(now/260)%5,a=Math.min(1,(now-BOOT.in)/600)*(BOOT.out?Math.max(0,1-(now-BOOT.out)/600):1);
+    const s=Math.max(2,Math.round(Math.min(H*.4,W*.9)/64)),f=Math.floor(now/260)%5,an=BOOT.ani?(now-BOOT.in)/1000:9;let a=Math.min(1,(now-BOOT.in)/600)*(BOOT.out?Math.max(0,1-(now-BOOT.out)/600):1);
+    // her welcome (his request, 2026-12-09): she flies in as a wren, lands and changes back
+    if(an<1.65){a=0;const fy=H*.6-63*s,sz=Math.round(s*64*0.55);if(an<1.3&&fxOK('wrenbird_fly')){const v=Math.min(1,Math.max(0,an)/1.1),e2=1-(1-v)*(1-v);c.globalAlpha=an<1.15?1:Math.max(0,1-(an-1.15)/0.15);
+        drawFxFrame(c,'wrenbird_fly',Math.floor(an*14)%FX.wrenbird_fly.n,lerp(-sz,W/2,e2),lerp(H*.1,fy+34*s,e2)-Math.sin(e2*Math.PI)*H*.06,sz,false);c.globalAlpha=1}
+      if(an>=1.15){const v=Math.min(1,(an-1.15)/0.45),sy=0.25+0.75*(1-(1-v)*(1-v)),t=A.tmp||(A.tmp=document.createElement('canvas'));t.width=t.height=64;const g=t.getContext('2d');g.drawImage(im,f*64,0,64,64,0,0,64,64);g.globalCompositeOperation='source-atop';g.fillStyle='rgba(255,250,230,'+(1-v).toFixed(2)+')';g.fillRect(0,0,64,64);
+        c.drawImage(t,0,0,64,64,Math.round(W/2-32*s),Math.round(H*.6-63*s*sy),64*s,Math.round(64*s*sy));if(!BOOT.poof){BOOT.poof=1;tone(880,0.25,'triangle',0.08,1320)}}}
     c.globalAlpha=Math.max(0,a);c.drawImage(im,f*64,0,64,64,Math.round(W/2-32*s),Math.round(H*.6-63*s),64*s,64*s);c.globalAlpha=1;
-    if(a>0&&a<1){c.fillStyle='#f0d9a0';for(let i=0;i<14;i++){const r=(now*7+i*997)%1000/1000;c.fillRect(Math.round(W/2+Math.sin(i*2.4)*s*20*r),Math.round(H*.6-s*(10+i*3.5)*(1-r*.2)),s,s)}}}
+    if(an>=1.15&&an<1.9||a>0&&a<1){c.fillStyle='#f0d9a0';for(let i=0;i<14;i++){const r=(now*7+i*997)%1000/1000;c.fillRect(Math.round(W/2+Math.sin(i*2.4)*s*20*r),Math.round(H*.6-s*(10+i*3.5)*(1-r*.2)),s,s)}}}
   requestAnimationFrame(sceneDraw);
 }
 function wrenSay(txt,o){o=o||{};return new Promise(res=>{
@@ -3732,8 +3783,8 @@ async function practice(id,pg){
   BOOT.inked.push({id,x,y});
 }
 async function welcome(){
-  const el=$('boot');BOOT.bg=new Image();BOOT.bg.src='art/bg/class.png';sceneSize();BOOT.scene=true;BOOT.in=performance.now()+400;requestAnimationFrame(sceneDraw);
-  el.classList.add('scene');await iwait(1100);el.classList.add('talk');
+  const el=$('boot');BOOT.bg=new Image();BOOT.bg.src='art/bg/class.png';sceneSize();BOOT.scene=true;BOOT.in=performance.now()+400;BOOT.ani=!calm&&fxOK('wrenbird_fly');BOOT.poof=0;requestAnimationFrame(sceneDraw);
+  el.classList.add('scene');await iwait(BOOT.ani?2100:1100);BOOT.ani=false;el.classList.add('talk');
   // the school badge (his pick, 2026-12-07: #12 of docs/review/school-badges.png, the three halls on an open book) pops up above her
   sayPic('art/badge.png','The Glyphwick badge');await wrenSay('Ah, there you are. Welcome to Glyphwick Academy.');sayPic();   // the badge sits in the message box, not over her face (his screenshot, 2026-12-08)
   await wrenSay('I am Wren, head of this school. Here you learn to duel with a wand: draw a spell\'s shape faster than your rival, and it flies.');

@@ -44,6 +44,21 @@ J={
  'soak_fly':'A ball of water floating alone: one round blob of clear bright blue water with a white shine on it, wobbling as it flies, with a few small blue droplets splashing off behind it. Only the water ball, no background fill, no face, no ice, no snowflake.'+LOOP,
  'soak_hit':'A water splash: a big burst of bright blue water splashes outward and upward from the centre with a white foam crown and chunky blue droplets flying up and falling back, then it drains away and fades. Blue and white only, no ice, no snowflake, no letters.'+ONCE,
  'boost':'A power up spell: a bright gold five pointed star pops up in the centre, flashes white, and a ring of small gold stars and sparkles rises upward around it, then it fades. Gold and white only, no letters.'+ONCE,
+ # entrances (his request, 2026-12-09): a teleport pop, the villains' dark smoke (a flying streak, then the cloud they step out of),
+ # dust when something heavy lands; and the drake's breath and a bite as pixel art (his note: "it throws fire circles", "a bite not pixel generated")
+ 'blink':'A teleport arrival: a tight vertical twist of swirling black and white air snaps open in the centre with a sharp bright white crack of light, a ring of small dust specks bursts outward along the ground, then it fades. Plain light and air, no letters, no symbols.'+ONCE,
+ 'darktrail':'A streak of thick black smoke flying fast, seen alone: a dense swirling head of black and dark grey smoke with a few dark red embers, trailing long torn wisps behind it, churning. Only the smoke, no background fill, no face.'+LOOP,
+ 'darksmoke':'A cloud of thick black smoke with a few dark red embers swirling inside it billows out from the centre into big rolling puffs, then thins out and vanishes. Black, dark grey and dark red only, no face.'+ONCE,
+ 'dust':'A puff of dust kicked up from the ground: brown and pale tan dust clouds burst out sideways along the bottom of the canvas with small pebbles, then settle and fade.'+ONCE,
+ 'breath_fly':'A gout of dragon fire flying toward the viewer, seen alone: a roaring billowing ball of orange and yellow flame with a white hot core and licking flame tongues at its edges, flickering. Only the flame, no background fill, no ring, no circle outline.'+LOOP,
+ # the first breath_fly was a round fireball again: a plume the game stretches from the drake's mouth to where the fire has reached
+ 'breath_jet':'A stream of dragon fire breath pouring straight down from the top edge of the canvas: a narrow jet of white hot and yellow flame at the top that widens into a broad roaring cone of orange and red flame at the bottom edge, flame tongues licking along its sides, flickering. Only the flame, no background fill, no ball, no circle.'+LOOP,
+ 'drake_jaws':'A dragon bite seen from the front, alone: the open jaws of a dark crimson scaly dragon snout lunging at the viewer, a row of long sharp ivory fangs on top and on the bottom, a glowing orange throat inside, the jaws snap shut and open again. Only the jaws and snout, no eyes, no background fill.'+LOOP,
+ # his note on the jaws above (2026-12-09): "bites look ugly, just bite fangs triggering"
+ 'fangs':'Monster teeth snapping, seen alone from the front: an upper row of five sharp ivory white triangular fangs pointing down, two long canines at the ends, and a lower row of matching fangs pointing up, each tooth with a dark outline and a light grey shade on one side; the two rows slam shut in the centre with a small spark and open again, over and over. Only the teeth, no gums, no lips, no face, no background fill.'+LOOP,
+ # first take (raw/fx_old/fangs1): four white blobs
+ 'fangs_old':'A bite seen alone: two big curved sharp white fangs at the top pointing down and two at the bottom pointing up, they snap together in the centre with a small white flash and spring apart again, over and over. Only the four fangs, no gums, no mouth, no lips, no face, no background fill.'+LOOP,
+ 'bite_fly':'A pair of snapping monster jaws seen from the front, alone: an upper and a lower row of sharp white fangs in dark red gums open wide and snap shut, again and again. Only the jaws, no background fill, no face, no eyes.'+LOOP,
 }
 def one(k):
     if os.path.exists('%s.resp.json'%k):return
