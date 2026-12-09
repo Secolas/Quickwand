@@ -133,15 +133,17 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
 .opt i{display:block;font-style:normal;font-size:12px;color:var(--ink3);margin-top:2px}.kpcost{display:flex;gap:2px;margin-bottom:2px}
 #chBtns{display:flex;gap:8px}#chBtns>button{flex:1;min-width:0}#chBtns>button:disabled{opacity:.45}
 .opt.drop{animation:dropIn .36s cubic-bezier(.2,.9,.3,1.2) var(--d,0ms) both}.opt.take{animation:takeUp .26s ease-in var(--d,0ms) both}
-.opt.rolling{pointer-events:none;box-shadow:none!important}.opt.rolling span,.opt.rolling i{visibility:hidden}.opt.rolling>:first-child{animation:rollPic .15s steps(2) infinite}
-.opt.land{animation:landPop .3s cubic-bezier(.2,.9,.3,1.4)}.cards.lock .opt{pointer-events:none}
+.inkc{display:block;flex:none;image-rendering:pixelated;transform-origin:left center;transition:transform .28s cubic-bezier(.2,.8,.3,1),filter .4s}.inkc.raw{filter:sepia(1) saturate(.8) brightness(.45) contrast(1.5)}
+.opt.inkwait{box-shadow:none!important}.opt.inkwait b,.opt.inkwait span,.opt.inkwait i{visibility:hidden}.opt.inkwait .inkc{transform:scale(1.5)}
+.opt.inked b{animation:inkWipe .32s steps(8) both}.opt.inked span,.opt.inked i{animation:inkFade .4s .12s both}
+.cards.lock .opt,.cards.inking .opt{pointer-events:none}
 .opt.got{animation:gotPop .5s both;border-image:var(--box-blk) 2;box-shadow:inset 0 0 0 2px var(--blk)}.opt.gone{opacity:.25;transition:opacity .25s}
 @keyframes dropIn{0%{opacity:0;transform:translateY(-34px) scale(.92)}70%{opacity:1;transform:translateY(3px)}100%{opacity:1;transform:none}}
 @keyframes takeUp{to{opacity:0;transform:translateY(-26px) scale(.8)}}
-@keyframes rollPic{50%{transform:translateY(-3px)}}
-@keyframes landPop{0%{transform:scale(.94)}55%{transform:scale(1.04)}100%{transform:none}}
+@keyframes inkWipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes inkFade{from{opacity:0}to{opacity:1}}
 @keyframes gotPop{0%{transform:none}35%{transform:scale(1.06)}100%{transform:scale(1.02)}}
-@media(prefers-reduced-motion:reduce){.opt.drop,.opt.take,.opt.land,.opt.got,.opt.rolling>:first-child{animation:none}}
+@media(prefers-reduced-motion:reduce){.opt.drop,.opt.take,.opt.got,.opt.inked b,.opt.inked span,.opt.inked i{animation:none}}
 #chAlt{display:flex;align-items:center;justify-content:center;gap:8px}#chAlt[hidden]{display:none}#chAlt .kpcost{margin:0}#chAlt:disabled{opacity:.45}.kpcost .px{--s:20px}
 .opt.sel i{color:var(--ink)}
 @media(min-width:640px){.cards.c3{grid-template-columns:repeat(3,minmax(0,1fr))}.cards.c2{grid-template-columns:repeat(2,minmax(0,1fr))}.cards.c4{grid-template-columns:repeat(4,minmax(0,1fr))}.cards.c5{grid-template-columns:repeat(5,minmax(0,1fr))}.cards.c3 .opt,.cards.c4 .opt,.cards.c5 .opt{flex-direction:column;align-items:flex-start;padding:14px}}
@@ -1342,25 +1344,39 @@ function choice(o){
     b.querySelector('b').textContent=c.name;b.querySelector('span').textContent=c.desc;b.querySelector('i').textContent=c.note||'';if(c.cost)b.querySelector('i').insertAdjacentHTML('afterbegin','<span class="kpcost" aria-label="'+c.cost+' knowledge">'+pic('n_spell').repeat(c.cost)+'</span>');
     if(c.sel!=null){b.classList.toggle('sel',c.sel);b.setAttribute('aria-pressed',c.sel)}b.disabled=!!c.off;b.onclick=c.on;box.appendChild(b)});
   // Motion and sound for rewards (his note, 2026-12-08: "a transition for drop and also for pick one, rolling like other roguelike games, it's too silent").
-  // o.fx 'drop': loot cards fall in one by one with a rising note, and Take all sweeps them up. o.fx 'roll': each card spins through o.roll
-  // (pictures and names) and stops in turn; the card you take pops while the others fade. Reduced motion: nothing moves, one sound.
+  // o.fx 'drop': loot cards fall in one by one with a rising note, and Take all sweeps them up. o.fx 'ink': see below; the card you take pops
+  // while the others fade. Reduced motion: nothing moves, one sound.
   chT.forEach(clearTimeout);chT=[];const T=(f,ms)=>chT.push(setTimeout(f,ms)),fx=calm?'':o.fx||'',lead=fx&&screen!=='choice'?820:0,els=[...box.children];let all=0;
   if(o.fx&&calm)sfx.good();
   if(fx==='drop')els.forEach((b,i)=>{const d=lead+120+i*230,c=o.cards[i];b.classList.add('drop');b.style.setProperty('--d',d+'ms');all=d+340;
     T(()=>{tone(480+i*90,0.09,'triangle',0.09);if(c.rar>0||/knowledge/.test(c.name))T(()=>tone(960+i*90,0.14,'triangle',0.07),70)},d+200)});
-  if(fx==='roll'){const pool=o.roll&&o.roll.length?o.roll:o.cards,set=(b,x)=>{b.firstElementChild.outerHTML=x.svg;b.querySelector('b').textContent=x.name};let live=els.length,k=Math.floor(Math.random()*pool.length);
-    els.forEach(b=>b.classList.add('rolling'));tone(300,0.2,'sawtooth',0.035,720);
-    const spin=()=>{if(!live)return;els.forEach((b,i)=>{if(b.classList.contains('rolling'))set(b,pool[(k+i*2)%pool.length])});k++;tone(230+Math.random()*70,0.025,'square',0.022);T(spin,75)};T(spin,lead);
-    els.forEach((b,i)=>{const d=lead+560+i*340,c=o.cards[i];all=d+220;T(()=>{live--;set(b,c);b.classList.remove('rolling');b.classList.add('land');if(c.rar>0){tone(880,0.1,'triangle',0.1);T(()=>tone(1320,0.18,'triangle',0.09),70)}else tone(660,0.1,'triangle',0.09);buzz(12)},d);
-      b.onclick=()=>{if(box.classList.contains('lock'))return;box.classList.add('lock');els.forEach(x=>x.classList.add(x===b?'got':'gone'));$('chAlt').disabled=$('chSkip').disabled=true;sfx.good();T(()=>tone(1480,0.22,'triangle',0.08),170);buzz(30);T(c.on,520)}})}
+  // Ink reveal (his next note, 2026-12-09: "I need magic showing those choices: draw the strokes so it is exciting which spell I got, the item shows like
+  // the map's ink"; this replaced a slot-machine roll built the day before). A card with c.ink gets a canvas in place of its picture: {sh:[...]} = the
+  // strokes are written one after another by a gold pen (inkIcon), {pic:name} = the picture soaks in cell by cell in brown ink, then takes its colours.
+  // fx 'ink' (the pick): cards are blank paper, each is written in turn at 1.5x and settles as its name is wiped in; a tap finishes it at once.
+  // fx 'drop' (the loot): the pictures soak in as the cards land.
+  cancelAnimationFrame(chRaf);box.onclick=null;const jobs=[];
+  if(fx)els.forEach((b,i)=>{const c=o.cards[i],k=c.ink;if(!k)return;const n=k.sh?k.sh.length:1,sz=k.pic&&PIX.big.includes(k.pic)?48:32,w=k.sh?n*32+(n-1)*2:sz,cv=document.createElement('canvas');
+    cv.className='inkc'+(k.pic?' raw':'');cv.width=w*2;cv.height=sz*2;cv.style.width=w+'px';cv.style.height=sz+'px';b.firstElementChild.replaceWith(cv);
+    const at=fx==='ink'?lead+180+i*560:lead+120+i*230+200,dur=k.sh?440+(n-1)*320:fx==='ink'?560:420,ord=[];if(k.pic){const sx=Math.random()*8,sy=Math.random()*8;for(let j=0;j<64;j++)ord.push([Math.hypot(j%8-sx,(j>>3)-sy)+Math.random()*2.2,j]);ord.sort((x,y)=>x[0]-y[0])}
+    if(fx==='ink')b.classList.add('inkwait');jobs.push({b,c,k,cv,x:cv.getContext('2d'),at,dur,ord,sz,done:0});all=Math.max(all,at+dur+160)});
+  if(jobs.length){const t0=performance.now();let fast=0,tick=0;if(fx==='ink'){box.classList.add('inking');tone(620,0.6,'sine',0.03,1240);box.onclick=()=>{fast=1;$('chSkip').disabled=false;$('chAlt').disabled=!!(o.alt&&o.alt.off)}}
+    const end=j=>{j.done=1;j.cv.classList.remove('raw');if(fx!=='ink')return;j.b.classList.remove('inkwait');j.b.classList.add('inked');if(j.c.rar>0){tone(880,0.1,'triangle',0.09);T(()=>tone(1320,0.2,'triangle',0.08),80)}else tone(660,0.12,'triangle',0.08);buzz(10)};
+    const frame=now=>{let busy=0;const t=now-t0;for(const j of jobs){if(j.done)continue;const f=fast?1:Math.max(0,Math.min(1,(t-j.at)/j.dur)),x=j.x;x.clearRect(0,0,j.cv.width,j.cv.height);
+        if(j.k.sh)j.k.sh.forEach((sh,q)=>inkIcon(x,sh,q*68,0,64,fast?1:Math.max(0,Math.min(1,(t-j.at-q*320)/440))));
+        else{const m=Math.round(f*64),u=j.sz*2/8;x.save();x.beginPath();for(let q=0;q<m;q++){const id=j.ord[q][1];x.rect((id%8)*u,(id>>3)*u,u,u)}x.clip();drawPic(x,j.k.pic,j.sz,j.sz,j.sz*2);x.restore()}
+        if(f>=1)end(j);else{busy=1;if(f>0&&now-tick>62){tick=now;tone(1400+Math.random()*900,0.018,'triangle',fx==='ink'?0.02:0.012)}}}
+      if(busy)chRaf=requestAnimationFrame(frame);else if(fx==='ink')T(()=>{box.classList.remove('inking');box.onclick=null},fast?0:120)};
+    chRaf=requestAnimationFrame(frame);
+    if(fx==='ink')els.forEach((b,i)=>{const c=o.cards[i];b.onclick=()=>{if(box.classList.contains('lock')||box.classList.contains('inking'))return;box.classList.add('lock');els.forEach(x=>x.classList.add(x===b?'got':'gone'));$('chAlt').disabled=$('chSkip').disabled=true;sfx.good();T(()=>tone(1480,0.22,'triangle',0.08),170);buzz(30);T(c.on,520)}})}
   const sk=$('chSkip'),al=$('chAlt');$('chBtns').hidden=!o.skip&&!o.alt;sk.hidden=!o.skip;al.hidden=!o.alt;
-  if(o.skip){sk.className=o.skip.big?'big':'ghost';sk.textContent=o.skip.label;const w=Math.max(o.skip.wait||0,fx==='roll'?all:0);
+  if(o.skip){sk.className=o.skip.big?'big':'ghost';sk.textContent=o.skip.label;const w=Math.max(o.skip.wait||0,fx==='ink'?all:0);
     sk.onclick=fx==='drop'?()=>{sk.disabled=true;chT.forEach(clearTimeout);chT=[];els.forEach((b,i)=>{b.classList.remove('drop');b.style.setProperty('--d',i*70+'ms');b.classList.add('take');T(()=>tone(700+i*130,0.07,'triangle',0.08),i*70)});T(()=>{sk.disabled=false;o.skip.on()},260+els.length*70)}:o.skip.on;
     sk.disabled=w>0;if(w)T(()=>{sk.disabled=false},w)}   // a wait: a second tap meant for the screen before must not land on this button
-  if(o.alt){al.innerHTML='';al.append(o.alt.label);if(o.alt.cost)al.insertAdjacentHTML('beforeend','<span class="kpcost" aria-label="'+o.alt.cost+' knowledge">'+pic('n_spell').repeat(o.alt.cost)+'</span>');al.onclick=o.alt.on;al.disabled=true;const off=!!o.alt.off;T(()=>{al.disabled=off},Math.max(o.alt.wait||0,fx==='roll'?all:0))}
+  if(o.alt){al.innerHTML='';al.append(o.alt.label);if(o.alt.cost)al.insertAdjacentHTML('beforeend','<span class="kpcost" aria-label="'+o.alt.cost+' knowledge">'+pic('n_spell').repeat(o.alt.cost)+'</span>');al.onclick=o.alt.on;al.disabled=true;const off=!!o.alt.off;T(()=>{al.disabled=off},Math.max(o.alt.wait||0,fx==='ink'?all:0))}
   $('choice').scrollTop=0;show('choice');
 }
-let chT=[];
+let chT=[],chRaf=0;
 function msg(kicker,title,text,then,btn){$('msgK').textContent=kicker;$('msgT').textContent=title;$('msgP').textContent=text;$('msgBtn').textContent=btn||'Continue';$('msgBtn').onclick=then;show('msg')}
 function potLine(p){return QUAL[p.q]+' '+POTIONS[p.k].name.toLowerCase()}
 
@@ -1978,9 +1994,9 @@ function learnSpell(id,then){
 function rewardScreen(foe){   // a beaten rival leaves ingredients and nothing else (his rule, 2026-12-05): spells and potions come from class, boosts and rare things from chests
   const boss=RUN.rows[RUN.row][RUN.cur].t==='boss',d=FOE_DEFS[foe],got=S.got||{};
   const use=m=>{const k=Object.keys(POTIONS).filter(p=>POTIONS[p].needs.includes(m));return m==='water'?'Goes into every potion.':'For the '+POTIONS[k[0]].name.toLowerCase()+'.'};
-  const L=S.loot||{extra:[]},cards=Object.keys(got).map(m=>({svg:pic(m),name:got[m]+' '+MATS[m],desc:use(m),kind:'loot',rar:0}));
-  if(S.kpGot)cards.push({svg:pic('n_spell'),name:S.kpGot+' knowledge',desc:'Spend it in Spell class, or to study a recipe.',kind:'loot',rar:0});
-  for(const x of L.extra)cards.push({svg:pic(x.k),name:lootName(x),desc:x.t==='recipe'?(x.dup?'You have this one: the spare page gives 1 knowledge.':'Study it once in Potions class ('+KP_RECIPE[x.k]+' knowledge), then brew it.'):POTIONS[x.k].desc(x.q)+' In your bag for this year.',kind:'loot',rar:x.rar});
+  const L=S.loot||{extra:[]},cards=Object.keys(got).map(m=>({svg:pic(m),ink:{pic:m},name:got[m]+' '+MATS[m],desc:use(m),kind:'loot',rar:0}));
+  if(S.kpGot)cards.push({svg:pic('n_spell'),ink:{pic:'n_spell'},name:S.kpGot+' knowledge',desc:'Spend it in Spell class, or to study a recipe.',kind:'loot',rar:0});
+  for(const x of L.extra)cards.push({svg:pic(x.k),ink:{pic:x.k},name:lootName(x),desc:x.t==='recipe'?(x.dup?'You have this one: the spare page gives 1 knowledge.':'Study it once in Potions class ('+KP_RECIPE[x.k]+' knowledge), then brew it.'):POTIONS[x.k].desc(x.q)+' In your bag for this year.',kind:'loot',rar:x.rar});
   choice({kicker:'You beat '+d.name,title:'You pick up',text:d.win+(boss?'':' You catch your breath: +'+REST+' health.')+(S.kpGot?' +'+S.kpGot+' knowledge ('+kpHave()+').':''),cards,cols:Math.min(4,cards.length),fx:'drop',skip:{label:cards.length>1?'Take all':'Take it',big:1,on:()=>winPick(nextNode,boss)}});
 }
 function addPotion(p){if(RUN.potions.length<3){RUN.potions.push(p);return true}
@@ -2500,14 +2516,13 @@ function winPick(then,perm,n,seen){   // perm: the year is over (after its boss)
   const c1=fresh(cs),b1=fresh(bs.map(k=>'b:'+k)).map(k=>k.slice(2));let pc=c1.slice(0,b1.length?2:3),pb=b1.slice(0,3-pc.length);
   if(pc.length+pb.length<3){pc=pc.concat(old(cs).slice(0,3-pc.length-pb.length));pb=pb.concat(old(bs.map(k=>'b:'+k)).map(k=>k.slice(2)).slice(0,3-pc.length-pb.length))}   // not enough new ones: fill with ones already shown
   const cards=[],shown=seen.concat(pc,pb.map(k=>'b:'+k)),more=cs.length+bs.length-new Set(shown).size,cost=n+1,kp=kpHave();
-  for(const k of pc){const C=COMBOS[k];cards.push({svg:comboPic(k),name:C.name,desc:C.desc,note:'A combo · kept for good',kind:'combo',rar:1,on:()=>{META.combos=META.combos||[];META.combos.push(k);saveMeta();save();then()}})}
-  for(const k of pb){const b=BOONS[k];cards.push({svg:pic('b_'+k),name:b.name,desc:b.desc,note:b.need?'Boosts '+SPELLS[b.need].name+' · this year':b.icon==='potion'?'Boosts potions · this year':'This year',kind:'boon',rar:0,
+  for(const k of pc){const C=COMBOS[k];cards.push({svg:comboPic(k),ink:{sh:[SPELLS[C.a].shape].concat(C.b?[SPELLS[C.b].shape]:[])},name:C.name,desc:C.desc,note:'Learn this combo',kind:'combo',rar:1,on:()=>{META.combos=META.combos||[];META.combos.push(k);saveMeta();save();then()}})}
+  for(const k of pb){const b=BOONS[k];cards.push({svg:pic('b_'+k),ink:{pic:'b_'+k},name:b.name,desc:b.desc,note:b.need?'Boosts '+SPELLS[b.need].name+' · this year':b.icon==='potion'?'Boosts potions · this year':'This year',kind:'boon',rar:0,
     on:()=>{RUN.boons.push(k);if(k==='heart'){RUN.maxHp+=6;RUN.hp=Math.min(RUN.maxHp,RUN.hp+6)}save();then()}})}
   if(!cards.length){then();return}
   // Reroll (his idea, 2026-12-08: "maybe reroll cost knowledge point?"): the pick is free, new cards cost knowledge: 1, then 2, then 3 on the same pick
   // no paragraph (his screenshot: the card was taller than his phone): every card's note already says "kept for good" or "this year"
-  const roll=cs.map(k=>({svg:comboPic(k),name:COMBOS[k].name})).concat(bs.map(k=>({svg:pic('b_'+k),name:BOONS[k].name})));
-  choice({kicker:'Your reward · '+kp+' knowledge',title:'Pick one',cols:cards.length,cards,fx:'roll',roll,
+  choice({kicker:'Your reward · '+kp+' knowledge',title:'Pick one',cols:cards.length,cards,fx:'ink',
     alt:more>0?{label:'Reroll',cost,off:kp<cost,wait:400,on:()=>{if(kpHave()<cost)return;META.kp=kpHave()-cost;saveMeta();winPick(then,perm,n+1,shown)}}:null,skip:{label:'Skip',on:then,wait:700}});
 }
 const comboPic=k=>{const C=COMBOS[k];return '<em class="cmb">'+duo(C.a)+(C.b?duo(C.b):'')+'</em>'};   // an em, not a span: choice() writes the card's text into its first span
