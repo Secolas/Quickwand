@@ -76,6 +76,10 @@ C={
           'bite':dict(zoom=0.4,out_a='it thrusts its head straight at the camera with its jaws wide open, showing all its fangs very close to the viewer, then snaps its jaws shut hard, then pulls its head back'),
           'howl':dict(up_a='it lifts its head, points its muzzle straight up at the sky and takes a deep breath, its chest swelling, and stays in that pose',
                       out_a='it howls loudly with its muzzle pointing up and its mouth open, pale rings of sound spreading out from its mouth, then lowers its head again')}),
+ # the practice dummy in Spell class (his idea, 2026-12-09): only idle, hurt and beaten are made; the other rows reuse idle
+ 'dummy':dict(kind='beast',size=(32,48),who='wooden training dummy for spell practice in a wizard school, a burlap sack body stuffed with straw and a round burlap sack head with a simple stitched face, a red and white round target painted on its chest, a wooden crossbar through its shoulders for arms, standing on one wooden post fixed in a small wooden cross stand, no legs, no wand',
+   idle='it stands still on its post and sways very slightly, a few straws stick out',hurt='it is hit hard by a spell: it rocks back on its post, a puff of straw bursts from its chest, then it swings back upright',
+   beaten='it is knocked over: it tips backwards off its stand and falls flat on the ground, straw spilling out'),
  'drake':dict(kind='beast',size=(60,60),who='fierce adult dragon, lean and muscular, dark crimson scales with a dull ember orange belly, narrow glowing yellow eyes, long sharp horns, jaws open in a snarl showing fangs, big tattered wings spread wide, crouching on four clawed legs ready to strike, menacing, dark muted colours, not cute',
    up_a='it rears up, spreads its wings wide and draws its head back, fire glowing in its open mouth',out_a='it thrusts its head forward at the camera and breathes a burst of bright fire straight toward the viewer, then closes its mouth',
    sleep='it folds its wings, lowers its head to the ground and falls asleep, eyes closed',beaten='it is defeated: it collapses on the ground with its wings limp, eyes shut',cheer='it wins: it spreads its wings and roars at the sky with a puff of fire'),
@@ -92,12 +96,12 @@ def actions(id):
     elif k=='staff':
         up=F+p+' grips '+P+' staff with both hands and holds it upright in front of '+P+' chest. a large ball of bright glowing light swells at the top of the staff and keeps growing brighter. '+p+' leans back a little, '+P+' robe blown by the wind of the magic, and stays in that pose. '+P+' body and face stay turned to the front, feet planted'
         out='front view, shoulders square to the camera the whole time, '+p+' never turns sideways: '+p+' thrusts the glowing top of the staff straight out at the camera and the ball of light flies at the viewer with a big bright white starburst flash, then '+p+' stands the staff back on the ground at '+P+' side'
-    else:up=F+c['up_a'];out=F+c['out_a']
+    else:up=F+c.get('up_a','it stands still');out=F+c.get('out_a','it stands still')
     hum=k!='beast'
     A={
      'raise':(up,6,None),'strike':(out,4,'raise'),
-     'idle':(F+'idle loop: '+p+' breathes calmly, blinks once'+(', '+P+' cloak sways a little' if hum else ', and shifts a little'),4,'loop'),
-     'hurt':(F+p+' is hit hard, flinches backwards, head jerks back, eyes squeezed shut, mouth open in pain, then steadies again',6,'loop'),
+     'idle':(F+'idle loop: '+(c.get('idle') or p+' breathes calmly, blinks once'+(', '+P+' cloak sways a little' if hum else ', and shifts a little')),4,'loop'),
+     'hurt':(F+(c.get('hurt') or p+' is hit hard, flinches backwards, head jerks back, eyes squeezed shut, mouth open in pain, then steadies again'),6,'loop'),
      'sleep':(F+(c.get('sleep') or p+' falls asleep on '+P+' feet, '+P+' eyes close, '+P+' head droops forward, '+P+' arms hang limp and '+p+' sways gently'),6,None),
      'beaten':(F+(c.get('beaten') or p+' is defeated, '+p+' drops to '+P+' knees, '+('still holding '+P+' wand in the same hand' if k=='wand' else 'leaning on '+P+' staff')+', lowers '+P+' head and looks sad'),8,None),
      'cheer':(F+(c.get('cheer') or (p+' wins, grins with joy and lifts '+P+' wand in triumph above '+P+' head' if k=='wand' else p+' wins: '+p+' laughs, throws '+P+' free arm up in the air and shakes '+P+' staff up and down in triumph, a bright spark on the top of the staff')),6,'loop'),
@@ -159,7 +163,7 @@ def solo(f):
     return f
 def build(id):
     d=os.path.join(RAW,id);cfg=json.load(open(os.path.join(d,'fix.json'))) if os.path.exists(os.path.join(d,'fix.json')) else {}
-    g=lambda n:frames(os.path.join(d,n+'.png'))
+    g=lambda n:frames(os.path.join(d,n+'.png')) if os.path.exists(os.path.join(d,n+'.png')) else [frames(os.path.join(d,'idle.png'))[i] for i in cfg.get('rest',[0])]*10   # a clip not made (the dummy) reuses idle
     up,st,ch=g('raise'),g('strike'),g('cheer')
     rows={'idle':[g('idle')[i] for i in cfg.get('idle',[0,1,2,3,4])],'cast':[up[i] for i in cfg.get('up',[0,1,2,4,5,6])]+[st[i] for i in cfg.get('out',[1,2,3,4])],'hurt':[g('hurt')[i] for i in cfg.get('hurt',range(7))],'sleep':[g('sleep')[i] for i in cfg.get('sleep',range(7))],'beaten':[g('beaten')[i] for i in cfg.get('beaten',range(9))],'cheer':[ch[i] for i in cfg.get('cheer',[0,1,2,3,4,6])]}
     for k in cfg.get('clean',[]):   # stray marks drawn apart from the figure (a scribbled halo in Odile's hurt clip): keep only the biggest piece

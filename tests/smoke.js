@@ -15,6 +15,11 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   async function stroke(pts,steps=3){await p.mouse.move(pts[0][0],pts[0][1]);await p.mouse.down();for(const q of pts.slice(1))await p.mouse.move(q[0],q[1],{steps});await p.mouse.up()}
   const shape=async(id,box={x:106,y:420,s:200},steps=3)=>{const pts=await p.evaluate(i=>__qw.shapePts(i),id);await stroke(pts.map(q=>[box.x+q[0]*box.s,box.y+q[1]*box.s]),steps)};
   const fight=()=>p.waitForFunction(()=>__qw.screen==='duel'&&__qw.S.phase==='fight',null,{timeout:8000});
+  // Spell class practice: a duel with the practice dummy; cast the spell 3 times, each takes 1 of its 3 health
+  const practise=async(steps=3)=>{await fight();const id=await E(()=>__qw.S.practice.id),hp=[];
+    for(let i=0;i<3;i++){await E(()=>{for(const k in __qw.S.cds)__qw.S.cds[k]=0});const h0=await E(()=>__qw.S.e.hp);await shape(await E(i=>__qw.SPELLS[i].shape,id),undefined,steps);
+      await p.waitForFunction(h=>__qw.S.e.hp<h,h0,{timeout:5000,polling:'raf'}).catch(()=>{});hp.push(await E(()=>__qw.S.e.hp))}
+    return {id,hp:hp.join()}};
   // after a boss: what it drops (ingredients, no chest), then the end screen
   const bossEnd=async()=>{await scr('choice');const r={loot:await p.locator('#chCards [data-kind=loot]').count(),chest:await p.locator('#chCards [data-kind=boon], #chCards [data-kind=wand]').count(),skip:await p.textContent('#chSkip')};
     await skip();await scr('end');return r};
@@ -73,7 +78,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
     [e.st,e.spell,e.t,e.windMax,e.asleep,e.frozen,e.flash,e.flick,e.hp,S.phase]=keep;e.anK='';return r});
   ok(pose.art&&pose.idle===0&&pose.wind.join()==='1,0'&&pose.held[0]===1&&pose.held[1]>=4&&pose.held[1]<=5&&pose.out.join()==='1,6'&&pose.hurt===2&&pose.sleep===3&&pose.ice.join()==='0,0'&&pose.beaten===4&&pose.cheer===5,
     'Pip is animated: waits, raises and holds the wand, snaps it out, flinches, sleeps, kneels when beaten, cheers when he wins '+JSON.stringify(pose));
-  ok(await E(()=>__qw.arts().length===Object.keys(__qw.FOE_DEFS).length&&Object.keys(__qw.FOE_DEFS).length===21),'every rival has its PixelLab sheet loaded: '+await E(()=>__qw.arts().length));
+  ok(await E(()=>__qw.arts().length===Object.keys(__qw.FOE_DEFS).length&&Object.keys(__qw.FOE_DEFS).length===22),'every rival has its PixelLab sheet loaded: '+await E(()=>__qw.arts().length));
   // the wolf has its own animation for each attack, and jumps at you for the lunge and the bite
   const wolf=await E(()=>{const S=__qw.S,keep=S.e,st=S.phase;S.e={def:__qw.FOE_DEFS.wolf,hp:9,st:'wind',spell:'lunge',t:1,windMax:1,flash:0,flick:0};const r={};
     for(const k of ['lunge','bite','howl']){S.e.st='wind';S.e.spell=k;S.e.anK='';r[k]=__qw.pose()[0];S.e.st='idle';S.e.spell=null;S.e.flick=0.22;r[k+'Out']=__qw.pose().join();S.e.flick=0;S.e.anK=''}
@@ -176,13 +181,12 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   ok(sc.length===3&&sc.map(c=>c.icons).join()==='1,1,1'&&sc.map(c=>c.cost).join()==='1,1,3'&&sc.every(c=>c.off&&!/knowledge/.test(c.n))&&(await p.textContent('#chKp'))==='You have0'&&!(await p.textContent('#chK')).includes('knowledge')&&await p.locator('#chTop .prof').count()===0,'each new spell shows its price as one knowledge icon and a number; you see how much you have; what you can not pay for is greyed '+JSON.stringify(sc));
   ok(sc.every(c=>/Load time \d+ s$/.test(c.n)&&!/wait|Flick|shape/.test(c.n)),'spell cards give the load time, no stroke words: '+sc.map(c=>c.n).join(' | '));
   await E(()=>{__qw.META.kp=1;__qw.spellClass()});await scr('choice');
-  await p.click('#chCards .opt');ok(await E(()=>__qw.META.kp===0),'learning a spell spends its knowledge');await scr('lab');
-  const learn=await E(()=>__qw.LAB.spell);
-  const mb=await p.locator('#mini').boundingBox(),box={x:mb.x+mb.width*0.16,y:mb.y+mb.width*0.16,s:mb.width*0.68};
-  for(let i=0;i<3;i++){await shape(await E(i=>__qw.SPELLS[i].shape,learn),box);await p.waitForTimeout(150)
-    if(i===1)ok(await p.locator('#dumCv').isVisible()&&await E(()=>__qw.LAB.dum.hp===1),'each good stroke casts at the practice dummy and takes 1 of its 3 health')}
+  await p.click('#chCards .opt');ok(await E(()=>__qw.META.kp===0),'learning a spell spends its knowledge');await scr('duel');
+  const pd=await E(()=>({foe:__qw.S.foe,bg:__qw.S.bg,hp:__qw.S.e.hp,slots:[...document.querySelectorAll('#slots .slot')].map(b=>b.dataset.k).join(),pots:document.querySelectorAll('#pots .pot').length}));
+  const pr=await practise(),learn=pr.id;
+  ok(pd.foe==='dummy'&&pd.bg==='class'&&pd.hp===3&&pd.slots===learn&&pd.pots===0&&pr.hp==='2,1,0'&&await E(()=>__qw.S.e.def.art==='dummy'&&!!__qw.arts().includes('dummy')),'Spell class practice is a duel with the practice dummy in the classroom: only the new spell, no potions, each cast takes 1 of its 3 health '+JSON.stringify([pd,pr]));
   await scr('choice');
-  ok((await p.textContent('#chT')).includes('Swap one for'),'tracing it 3 times learns it; a full spellbook asks which to swap');
+  ok((await p.textContent('#chT')).includes('Swap one for'),'hitting the dummy 3 times learns it; a full spellbook asks which to swap');
   await p.locator('#chCards .opt').nth(3).click();await scr('map');
   ok(await E(l=>__qw.RUN.book[3]===l&&__qw.RUN.row===2,learn),'the new spell replaces the chosen one');
   ok(await E(l=>__qw.META.known.join()==='spark,parry,'+l,learn),'and it is known for good');
@@ -203,6 +207,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   const z1=await cz();
   ok(z0.pot.join()==='sunleaf,moth'&&!z0.brew&&/not a recipe/.test(z0.say)&&z1.pot.join()==='sunleaf,water'&&z1.brew==='Brew: healing potion'&&/healing potion/.test(z1.say),'the cauldron: two that are not a recipe do nothing; take one out, drag spring water in, and a Brew button appears '+JSON.stringify([z0,z1]));
   await p.click('#cauBrew');await scr('lab');ok(await E(()=>__qw.LAB.mode==='stir'&&__qw.META.mats.sunleaf===2),'Brew starts stirring the healing potion; nothing is used up yet');
+  const mb=await p.locator('#mini').boundingBox();
   const c={x:mb.x+mb.width/2,y:mb.y+mb.height/2};let ang=0;
   await p.mouse.move(c.x+80,c.y);await p.mouse.down();
   for(let i=0;i<2000&&await E(()=>__qw.screen==='lab');i++){ang+=(await E(()=>__qw.LAB?__qw.LAB.dir:1))*0.5;await p.mouse.move(c.x+Math.cos(ang)*80,c.y+Math.sin(ang)*80)}
@@ -540,12 +545,10 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   // the rest of this test is about mastery: with the new spells of Years 3 to 6 known, Mirror is the only new one left
   await E(()=>{__qw.META.known.push('lift','undo','smoke','muddle','guardian','bind','reveal','disarm','blast','morph','viper','soak');__qw.open('spell')});await scr('choice');
   ok((await p.locator('#chCards b').allTextContents()).includes('Mirror')&&await p.locator('#chCards [data-kind=master]').count()===2,'Year 6 spell class offers the spell skipped in Year 5, and 2 spells to master');
-  await p.click('#chCards [data-kind=master]');await scr('lab');
-  const ms=await E(()=>__qw.LAB.spell);
-  const mb2=await p.locator('#mini').boundingBox(),box2={x:mb2.x+mb2.width*0.16,y:mb2.y+mb2.width*0.16,s:mb2.width*0.68};
-  for(let i=0;i<3;i++){await shape(await E(i=>__qw.SPELLS[i].shape,ms),box2,ms==='parry'?1:3);await p.waitForTimeout(150)}
-  await scr('msg');
-  ok(await E(m=>__qw.META.master.join()===m,ms)&&(await p.textContent('#msgT')).includes('mastered'),'drawing it 3 times from memory masters it for good');
+  await p.click('#chCards [data-kind=master]');await scr('duel');
+  const ms=await E(()=>__qw.S.practice.id),noGuide=await E(()=>__qw.S.practice.master);await practise(ms==='parry'?1:3);
+  await scr('msg');ok(noGuide,'mastering is practised on the dummy from memory');
+  ok(await E(m=>__qw.META.master.join()===m,ms)&&(await p.textContent('#msgT')).includes('mastered'),'hitting the dummy 3 times from memory masters it for good');
   await p.click('#msgBtn');await scr('map');
   await E(()=>{__qw.RUN.row=7;__qw.open('boss','drake')});await scr('intro');await p.click('#inGo');await fight();
   ok(await p.locator('#slots .slot',{hasText:'+'}).count()===1,'a mastered spell shows a + in the duel');
