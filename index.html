@@ -39,13 +39,16 @@ p{margin:0;color:var(--cream2)}
 .bar{height:8px;background:var(--slate);box-shadow:0 0 0 2px var(--blk);overflow:hidden;margin-top:8px}
 .bar i{display:block;height:100%;width:100%;background:var(--cream);transition:width .2s}
 /* your health bar when you are hit (his request, 2026-12-07): the lost part shows red and drains, the bar flashes */
-.me .bar{position:relative}
+.bar.hp{position:relative}
 .pmeter{height:4px;margin-top:4px;background:var(--slate);box-shadow:0 0 0 2px var(--blk)}.fmeter{height:4px;margin-top:5px;background:var(--slate);box-shadow:0 0 0 2px var(--blk)}.fmeter i{display:block;height:100%;width:0;background:#e0a040;transition:width .2s}.fmeter.foe i{background:#d86a6a}.fmeter.full i{background:#fff1a8;animation:ctr .5s infinite alternate}.fmeter.foe.full i{background:#ff9a9a}.pmeter i{display:block;height:100%;width:0;background:#f0d9a0}.pmeter.full i{background:#fff1a8;animation:ctr .5s infinite alternate}
-.me .bar b{position:absolute;top:0;height:100%;width:0;background:#d85a5a}
-.me .bar.hurt{animation:barHit .45s ease-out}
-.me.hurt #pTxt{color:#ff8a8a}
+.bar.hp b{position:absolute;top:0;height:100%;width:0;background:var(--lc,#d85a5a)}
+.bar.hp.hurt{animation:barHit .45s ease-out}
+/* damage from a status (burn, poison) drains in the status colour and shakes the bar (his request, 2026-12-09) */
+.bar.hp.dot{animation:barDot .4s steps(6)}
+@keyframes barDot{0%{transform:translateX(0);box-shadow:0 0 0 2px var(--lc),0 0 10px 1px var(--lc)}17%{transform:translateX(-4px)}33%{transform:translateX(4px)}50%{transform:translateX(-3px)}67%{transform:translateX(3px)}83%{transform:translateX(-1px)}100%{transform:none;box-shadow:0 0 0 2px var(--blk)}}
+.me.hurt #pTxt,.top.hurt #eTxt{color:var(--lc,#ff8a8a)}
 @keyframes barHit{0%{box-shadow:0 0 0 2px #ff8a8a,0 0 14px 2px rgba(255,90,90,.7);transform:scaleY(1.8)}100%{box-shadow:0 0 0 2px var(--blk);transform:none}}
-@media(prefers-reduced-motion:reduce){.me .bar.hurt{animation:none}}
+@media(prefers-reduced-motion:reduce){.bar.hp.hurt,.bar.hp.dot{animation:none}}
 /* the guided first duel (his request, 2026-12-07) */
 #coach{position:absolute;left:50%;transform:translateX(-50%);width:min(calc(100vw - 32px),420px);padding:8px 12px;font-size:15px;line-height:20px;text-align:center;pointer-events:none;z-index:2}
 .in{width:100%;max-width:720px;margin:0 auto}
@@ -61,13 +64,13 @@ p{margin:0;color:var(--cream2)}
 .top .small{color:var(--cream2)}
 #pauseBtn{pointer-events:auto;width:44px;height:44px;margin:-10px -10px -10px 0;border:0;background:transparent;color:var(--cream2);display:grid;place-items:center}
 #pauseBtn svg{width:20px;height:20px}
-#eFx{min-height:16px;margin-top:6px;color:var(--cream2)}
+#eFx{color:var(--cream2)}
 .bot{position:absolute;left:0;right:0;bottom:0;padding:0 max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 12px) max(16px,env(safe-area-inset-left,0px));pointer-events:none}
 .bot .in{display:flex;flex-direction:column;gap:10px}
 .bot .small{color:var(--cream2);text-shadow:0 2px 0 var(--blk)}
-.slots{display:flex;gap:6px}
-.slot{position:relative;width:58px;height:54px;flex:none;font-weight:700;font-size:11px;line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;overflow:hidden;pointer-events:auto;padding:0;border-image:var(--box-ink) 2}
-.slot .sh{width:30px;height:30px;background-position:calc(var(--c)*-30px) 0}
+.slots{display:flex;gap:5px}
+.slot{position:relative;width:48px;height:50px;flex:none;font-weight:700;font-size:10px;line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;overflow:hidden;pointer-events:auto;padding:0;border-image:var(--box-ink) 2}
+.slot .sh{width:28px;height:28px;background-position:calc(var(--c)*-28px) 0}
 .slot .cd{position:absolute;left:0;right:0;bottom:0;height:0;background:rgba(59,42,26,.5)}
 .slot .n{position:absolute;right:4px;top:2px;font-size:12px;font-weight:700;color:var(--ink)}
 .slot.wait{color:var(--ink3);border-image:var(--box) 2}
@@ -76,27 +79,27 @@ p{margin:0;color:var(--cream2)}
 .row2{display:flex;gap:10px;align-items:center}
 .me{flex:1}
 .pots{display:flex;gap:6px}
-.pot,.pot0{width:46px;height:46px;flex:none;position:relative;pointer-events:auto;display:grid;place-items:center;padding:0}
+.pot,.pot0{width:48px;height:50px;flex:none;position:relative;pointer-events:auto;display:grid;place-items:center;padding:0}
 .pot{border-image:var(--box-ink) 2}
 .pot0{border:2px solid transparent;border-image:var(--box-cream) 2;pointer-events:none}
-.pot{padding-bottom:9px}.pot .px{--s:28px}
+.pot{padding-bottom:9px}.pot .px{--s:26px}
 .pot b{position:absolute;left:0;right:0;bottom:1px;font-size:10px;font-weight:700;color:var(--ink2);text-align:center}
 .pot.on{border-image:var(--box-blk) 2;box-shadow:inset 0 0 0 2px var(--blk)}
 #drink{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 150px);transform:translateX(-50%);width:min(320px,86vw);padding:6px;display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center}
 #drink .bar{width:100%;margin:0;background:var(--paper2);box-shadow:0 0 0 2px var(--ink)}
 #drink .bar i{width:0;transition:none;background:var(--ink)}
 #holdBtn{width:100%;height:46px;touch-action:none}
-@media(min-width:900px){.slot{width:72px;height:66px;font-size:12px}.slot .sh{width:32px;height:32px;background-position:calc(var(--c)*-32px) 0}.pot,.pot0{width:56px;height:56px}}
+@media(min-width:900px){.slot,.pot,.pot0{width:72px;height:66px;font-size:12px}.slot .sh{width:32px;height:32px;background-position:calc(var(--c)*-32px) 0}}
 /* desktop (his review, 2026-12-07): a wider HUD, bigger buttons and bars, the keys under the bars */
 #keyHint{display:none;text-align:center}
 @media(min-width:900px) and (min-height:600px){
   .top .in,.bot .in{max-width:1080px}
   .name{font-size:30px}
-  .top .bar,.me .bar{height:12px}
+  .top .bar{height:10px}.me .bar{height:12px}
   .slots{gap:10px}
   .slot{width:96px;height:84px;font-size:14px}
   .slot .sh{width:40px;height:40px;background-position:calc(var(--c)*-40px) 0}
-  .pot,.pot0{width:68px;height:68px}.pot{padding-bottom:12px}.pot .px{--s:36px}.pot b{font-size:12px}
+  .pot,.pot0{width:96px;height:84px}.pot{padding-bottom:12px}.pot .px{--s:36px}.pot b{font-size:12px}
   .pmeter{height:7px;margin-top:6px}
 }
 @media(min-width:900px) and (min-height:600px) and (pointer:fine){#keyHint{display:block}}
@@ -113,7 +116,7 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
 .cards{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
 .opt:disabled{opacity:.45;cursor:default}
 #end.lost #endT{color:#9a3f33}#end.lost #endK{color:#9a3f33;letter-spacing:.12em;text-transform:uppercase}
-#rounds{display:flex;justify-content:center;gap:8px;margin:2px 0 4px}#rounds i{width:12px;height:12px;border:2px solid #f0d9a0;background:rgba(0,0,0,.35)}#rounds i.w{background:#f0d9a0}#rounds i.l{background:#b0503f;border-color:#b0503f}
+#rounds{display:flex;justify-content:center;gap:6px;margin:0}#rounds[hidden]{display:none}#rounds i{width:12px;height:12px;border:2px solid #f0d9a0;background:rgba(0,0,0,.35)}#rounds i.w{background:#f0d9a0}#rounds i.l{background:#b0503f;border-color:#b0503f}
 .opt[data-kind=loot]{pointer-events:none}
 .opt[data-rar] i::before{content:'Common';color:var(--ink3)}.opt[data-rar] i:not(:empty)::before{content:'Common · '}
 .opt[data-rar="1"]{box-shadow:inset 0 0 0 2px #9c9cb0}.opt[data-rar="1"] i::before{content:'Rare';color:#6e6e86}.opt[data-rar="1"] i:not(:empty)::before{content:'Rare · '}
@@ -389,7 +392,7 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
 .ty{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 9px 0 7px;color:#fff4dc;font:700 13px/1 'QW Digits','Pixelify Sans',system-ui,sans-serif;border:2px solid transparent;border-image:var(--box-blk) 2;background-clip:padding-box}
 .ty .pxi{fill:currentColor;flex:none}
 .ty.fire{background:#b4502a}.ty.ice{background:#3f86b4}.ty.storm{background:#b8861a}.ty.water{background:#2a5fa8}
-#eSp{display:flex;gap:5px;margin-top:7px;flex-wrap:wrap}
+#eSp{display:flex;gap:5px;flex-wrap:wrap}
 .eslot{text-shadow:none;position:relative;width:48px;height:44px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;overflow:hidden;font-style:normal;border-image:var(--box-ink) 2}
 .eslot b{font-size:9px;line-height:1;font-weight:700;position:relative;z-index:1;white-space:nowrap}
 .eslot .sh{width:27px;height:27px;background-position:calc(var(--c)*-27px) 0;position:relative;z-index:1}
@@ -403,15 +406,23 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
 .eslot.on{animation:ctr .4s infinite alternate}
 .eslot.new{animation:espNew .6s steps(3) 2}
 @keyframes espNew{50%{transform:scale(1.2)}}
-@media(min-width:900px){.eslot{width:58px;height:52px}.eslot b{font-size:10px}.eslot .sh{width:27px;height:27px;background-position:calc(var(--c)*-27px) 0}}
+@media(min-width:900px){.eslot,.epot{width:44px;height:44px}.eslot b{font-size:10px}.eslot .sh{width:27px;height:27px;background-position:calc(var(--c)*-27px) 0}}
 #eFx{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
 /* status chips: at the right, under the rival's health number and beside yours (his sketch, 2026-12-08); a pixel icon in the status colour and a number */
 .stc{display:inline-flex;align-items:center;gap:2px;height:22px;padding:0 4px;background:rgba(20,14,8,.78);box-shadow:0 0 0 2px var(--blk);font-style:normal;text-shadow:none}
 .stc .pxi{fill:currentColor;flex:none}.stc b{font:500 12px/1 'QW Digits','Pixelify Sans',sans-serif;color:var(--cream)}
 .stbox{display:flex;flex-wrap:wrap;justify-content:flex-end;align-content:flex-start;gap:6px}
-.erow{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.erow #eSp{flex:none;max-width:70%}#eSt{margin-top:9px;flex:1}
+/* duel HUD, variant A (his choice, 2026-12-09): the rival's strip at the top (name row with the health number, bar, mini boxes) and yours at
+   the bottom in mirror order (boxes, bar, name row) */
+.top{background:rgba(20,13,8,.55);padding-bottom:8px}
+.erow1{display:flex;align-items:center;gap:6px;min-height:32px}.erow1 #eName{flex:1 1 0;min-width:0}.erow1 #eSt{flex:0 1 auto;flex-wrap:nowrap;align-self:center;gap:4px}#eSt .stc{height:20px;padding:0 3px}#eSt .stc .pxi{width:16px;height:16px}
+.erow{display:flex;align-items:center;gap:5px;margin-top:6px}.erow #eSp{flex:none}
+.eslot{width:36px;height:36px}.eslot b{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#eTxt{flex:none;white-space:nowrap}.top .bar{margin-top:4px}
+.mine{display:flex;align-items:flex-end;gap:5px}.mine .pots{gap:5px}.sep{flex:none;width:2px;align-self:stretch;margin:4px 3px;background:rgba(244,234,210,.35)}
+.me .row{margin-top:6px;align-items:center}#pName{display:inline-flex;align-items:center;gap:5px;flex:none}
 #pSt{flex:1;align-self:center;gap:4px}#pSt .stc{height:20px;padding:0 3px}#pSt .stc .pxi{width:16px;height:16px}#pTxt{flex:none;white-space:nowrap}
-#eFx .st{margin-left:0}#eFx:empty{display:none}.epot{display:grid;place-items:center;width:30px;height:30px}.epot .px{--s:24px}
+#eFx .st{margin-left:0}#eFx:empty{display:none}.epot{display:grid;place-items:center;width:36px;height:36px;font-style:normal}.epot .px{--s:24px}.epot.e0{border:2px solid transparent;border-image:var(--box-cream) 2;background:none}
 #eName{display:flex;flex-wrap:wrap;align-items:center;gap:4px 7px;min-width:0}#eName .crest{margin-right:-1px}
 .ety{display:inline-flex;align-items:center;gap:3px}.ety .ty.ico{height:20px;width:20px;padding:0;justify-content:center;gap:0}.ety b{font:700 12px/1 'QW Digits','Pixelify Sans',system-ui,sans-serif;color:var(--cream2);margin:0 5px 0 1px}
 .moves{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:19px;color:var(--ink2)}
@@ -499,18 +510,15 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
 
   <div id="hud" hidden>
     <header class="top"><div class="in">
-      <div class="row"><span class="name" id="eName"></span><span class="row" style="align-items:center"><span class="small" id="eTxt"></span><button id="pauseBtn" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button></span></div>
-      <div id="rounds" role="img" hidden></div><div class="bar"><i id="eHp"></i></div><div class="fmeter foe" id="eFinBox" title="Finisher meter"><i id="eFin"></i></div>
-      <div class="erow"><div class="esp" id="eSp" aria-label="Rival spells"></div><div class="stbox" id="eSt" aria-label="Rival status"></div></div>
-      <div class="small" id="eFx"></div>
+      <div class="erow1"><span class="name" id="eName"></span><span class="stbox" id="eSt" aria-label="Rival status"></span><span class="small" id="eTxt"></span><div id="rounds" role="img" hidden></div><button id="pauseBtn" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button></div>
+      <div class="bar hp"><i id="eHp"></i><b id="eLoss"></b></div><div class="fmeter foe" id="eFinBox" title="Finisher meter"><i id="eFin"></i></div>
+      <div class="erow"><div class="esp" id="eSp" aria-label="Rival spells"></div><div class="small" id="eFx"></div></div>
     </div></header>
     <div id="coach" class="pbox" hidden></div>
     <footer class="bot"><div class="in">
-      <div class="slots" id="slots"></div>
-      <div class="row2">
-        <div class="me"><div class="row"><span class="small" id="pName">You</span><span class="stbox" id="pSt" aria-label="Your status"></span><span class="small" id="pTxt"></span></div><div class="bar"><i id="pHp"></i><b id="pLoss"></b></div><div class="pmeter" title="Parry meter"><i id="pMeter"></i></div><div class="fmeter" title="Finisher meter"><i id="pFin"></i></div></div>
-        <div class="pots" id="pots"></div>
-      </div>
+      <div class="mine"><div class="slots" id="slots"></div><i class="sep" id="pSep"></i><div class="pots" id="pots"></div></div>
+      <div class="me"><div class="bar hp"><i id="pHp"></i><b id="pLoss"></b></div><div class="pmeter" title="Parry meter"><i id="pMeter"></i></div><div class="fmeter" title="Finisher meter"><i id="pFin"></i></div>
+        <div class="row"><span class="small" id="pName">You</span><span class="stbox" id="pSt" aria-label="Your status"></span><span class="small" id="pTxt"></span></div></div>
       <div class="small" id="keyHint">Hold the mouse button and draw · point at a spell to see its shape · Space drink · 1 2 3 potions · Esc pause · F full screen</div>
     </div></footer>
   </div>
@@ -1127,9 +1135,9 @@ Object.assign(FOE_DEFS,{
     p1:{spark:3,ember:2,spark2:3,hex:2,guard:1},p2:{spark:2,spark2:3,frost:2,hex:2,storm:1,guard:2},intro:'"You and me in the final. Of course it is."',win:'"Next time I win." She is almost smiling.'},
   quill:{name:'Prof. Quill',art:'quill',wand:[0,'#a89a6a','A staff carved with runes'],short:'Prof. Quill',role:'Runes teacher',hp:40,speed:1.05,pow:1,pal:{h:'#4a4436',H:'#e0d8a0',r:'#34302a',R:'#4a453a',k:'#e0d8a0'},
     p1:{spark:3,hex:2,frost:2,ember:2,ward:1},p2:{spark:2,hex:2,frost:3,spark2:2,ward:2,mend:1},intro:'"Careful what you throw at me. It may come back."',win:'"Noted. I shall mark that down as a pass."'},
-  ghost:{name:'The Grey Duelist',art:'ghost',short:'Grey Duelist',wand:[0,'#9fb0c0','A staff you can see through'],weak:'storm',resist:'ice',role:'Ghost · the old duelling hall',hp:50,speed:1.15,pow:1,pal:{h:'#6a7a8a',H:'#dfeaf2',r:'#55657a',R:'#7c8da2',k:'#dfeaf2',f:'#c8d6e2',b:'#dfeaf2',s:'#9fb0c0',w:'#c8d6e2',e:'#2a3440'},
+  ghost:{name:'The Grey Duelist',big:1,art:'ghost',short:'Grey Duelist',wand:[0,'#9fb0c0','A staff you can see through'],weak:'storm',resist:'ice',role:'Ghost · the old duelling hall',hp:50,speed:1.15,pow:1,pal:{h:'#6a7a8a',H:'#dfeaf2',r:'#55657a',R:'#7c8da2',k:'#dfeaf2',f:'#c8d6e2',b:'#dfeaf2',s:'#9fb0c0',w:'#c8d6e2',e:'#2a3440'},
     p1:{spark:3,spark2:3,ember:2,hex:2,ward:2},p2:{spark:2,frost:3,spark2:2,hex:2,storm:1,ward:2},intro:'The candles in the old hall light themselves. "Two hundred years, and no one has beaten me. Bow."',win:'He bows first, at last, and fades with the candle smoke.'},
-  drake:{name:'The Cinder Drake',art:'drake',short:'Drake',weak:'ice',weak2:'water',resist:'fire',role:'Creature · nesting on the north tower',hp:60,speed:1.1,pow:1,spr:'drake',tip:[8,7.2],pal:{d:'#6a2a22',D:'#b04a32',B:'#e0a060',W:'#7a3a2a',e:'#ffe08a',n:'#3a1612',H:'#ff8a3d'},
+  drake:{name:'The Cinder Drake',big:1,art:'drake',short:'Drake',weak:'ice',weak2:'water',resist:'fire',role:'Creature · nesting on the north tower',hp:60,speed:1.1,pow:1,spr:'drake',tip:[8,7.2],pal:{d:'#6a2a22',D:'#b04a32',B:'#e0a060',W:'#7a3a2a',e:'#ffe08a',n:'#3a1612',H:'#ff8a3d'},
     p1:{breath:3,wing:2,bite:1},p2:{breath:3,wing:2,bite:2},intro:'The roof tiles are hot under your shoes. It unfolds its wings and looks straight at you.',win:'The drake shakes itself, leaps off the tower, and flies north.'},
   vellk:{name:'Vell, the Raider King',art:'vellk',wand:[0,'#5a2a2a','His old staff, wrapped in red cloth'],short:'Vell',role:'Back for the school',hp:64,speed:1.2,pow:1,pal:{h:'#3a2326',H:'#d85a5a',r:'#241a1c',R:'#3a2a2d',k:'#d85a5a',b:'#8a8696'},
     p1:{spark:3,ember:3,spark2:3,hex:2,guard:1,ward:1},p2:{spark:2,spark2:3,frost:2,hex:2,storm:2,ward:2,mend:1,guard:1},intro:'"Six years ago a child cost me this school. Look at you now. Shall we finish it?"',win:'His wand snaps. The raiders at the gate see it, and run.'}
@@ -2395,11 +2403,11 @@ function drawSprite(c,def,x,y,px,o){
 // g = the row of the ground under the feet, top = the highest row the body reaches while charging, box = the body in the first frame, tips = where the wand tip (or the mouth) is:
 // at rest, raised while charging, and pointed at you. moves = attacks with their own row (wind-up and strike), and zoom = how far
 // the rival also jumps at you on that strike. Written by art/install.py from art/meta.json.
-const ART={pip:{g:63,top:2,box:[20,17,43,63],tips:{rest:[29,57],up:[22.5,4],out:[44,40]}},bram:{g:63,top:2,box:[16,16,44,63],tips:{rest:[32,45],up:[20.0,6],out:[32,39]}},odile:{g:63,top:4,box:[18,17,44,63],tips:{rest:[32,46],up:[21.5,7],out:[32,40]}},voss:{g:63,top:2,box:[19,13,45,63],tips:{rest:[32,44],up:[20.5,4],out:[32,38]}},kaja:{g:63,top:0,box:[16,17,48,63],tips:{rest:[32,46],up:[23.0,6],out:[31.2,31.3]}},idris:{g:64,top:4,box:[16,16,44,64],tips:{rest:[32,46],up:[20.5,9],out:[32,40]}},raider:{g:63,top:1,box:[16,12,47,63],tips:{rest:[32,43],up:[20.0,4],out:[32,37]}},vell:{g:64,top:0,box:[16,9,48,64],tips:{rest:[32,42],up:[20.5,4],out:[21.2,13.9]}},wren:{g:64,top:1,box:[16,8,49,64],tips:{rest:[32,42],up:[32.5,8],out:[32.0,17.1]}},sorrel:{g:63,top:2,box:[14,8,50,63],tips:{rest:[32,41],up:[24.2,6],out:[32,35]}},quill:{g:62,top:2,box:[15,13,48,62],tips:{rest:[32,43],up:[24.5,6],out:[32,37]}},ghost:{g:62,top:6,box:[16,6,48,59],tips:{rest:[32,38],up:[24.5,8],out:[31.5,35.2]}},vellk:{g:64,top:3,box:[15,8,48,64],tips:{rest:[32,42],up:[19.5,9],out:[19.5,9]}},imp:{g:64,top:7,box:[12,28,52,64],tips:{rest:[32,52],up:[31.1,9],out:[32.5,46.0]}},wisp:{g:64,top:7,box:[19,18,45,58],tips:{rest:[32,44],up:[32,30],out:[31,28]}},troll:{g:64,top:3,box:[2,3,62,64],tips:{rest:[52,12],up:[25.9,6],out:[36,52]}},serpent:{g:64,top:13,box:[7,17,57,64],tips:{rest:[32,27],up:[32,22],out:[30,23]}},wolf:{g:63,top:6,box:[8,17,59,63],tips:{rest:[32,46],up:[31,36],out:[31,38]},moves:{lunge:{row:6,zoom:0.55},bite:{row:7,zoom:0.4},howl:{row:8}}},drake:{g:64,top:3,box:[2,4,62,64],tips:{rest:[32,19],up:[32,17],out:[32,36]}},dummy:{g:63,top:17,box:[17,17,47,63],tips:{rest:[32,46],up:[32.0,19],out:[32,40]}}};
+const ART={pip:{g:63,top:2,box:[20,17,43,63],tips:{rest:[29,57],up:[22.5,4],out:[44,40]}},bram:{g:63,top:2,box:[16,16,44,63],tips:{rest:[32,45],up:[20.0,6],out:[32,39]}},odile:{g:63,top:4,box:[18,17,44,63],tips:{rest:[32,46],up:[21.5,7],out:[32,40]}},voss:{g:63,top:2,box:[19,13,45,63],tips:{rest:[32,44],up:[20.5,4],out:[32,38]}},kaja:{g:63,top:0,box:[16,17,48,63],tips:{rest:[32,46],up:[23.0,6],out:[31.2,31.3]}},idris:{g:64,top:4,box:[16,16,44,64],tips:{rest:[32,46],up:[20.5,9],out:[32,40]}},raider:{g:63,top:1,box:[16,12,47,63],tips:{rest:[32,43],up:[20.0,4],out:[32,37]}},vell:{g:64,top:0,box:[16,9,48,64],tips:{rest:[32,42],up:[20.5,4],out:[21.2,13.9]}},wren:{g:64,top:1,box:[16,8,49,64],tips:{rest:[32,42],up:[32.5,8],out:[32.0,17.1]}},sorrel:{g:63,top:2,box:[14,8,50,63],tips:{rest:[32,41],up:[24.2,6],out:[32,35]}},quill:{g:62,top:2,box:[15,13,48,62],tips:{rest:[32,43],up:[24.5,6],out:[32,37]}},ghost:{g:62,top:6,box:[16,6,48,59],tips:{rest:[32,38],up:[24.5,8],out:[31.5,35.2]}},vellk:{g:64,top:3,box:[15,8,48,64],tips:{rest:[32,42],up:[19.5,9],out:[19.5,9]}},imp:{g:64,top:7,box:[12,28,52,64],tips:{rest:[32,52],up:[31.1,9],out:[32.5,46.0]}},wisp:{g:64,top:7,box:[19,18,45,58],tips:{rest:[32,44],up:[32,30],out:[31,28]}},troll:{g:64,top:3,box:[2,3,62,64],tips:{rest:[52,12],up:[25.9,6],out:[36,52]}},serpent:{g:64,top:5,box:[7,17,57,64],tips:{rest:[32,27],up:[32,22],out:[30,23]},moves:{tail:{row:6,tips:{up:[42,10],out:[43,9]}}}},wolf:{g:63,top:6,box:[8,17,59,63],tips:{rest:[32,46],up:[31,36],out:[31,38]},moves:{lunge:{row:6,zoom:0.55},bite:{row:7,zoom:0.4},howl:{row:8}}},drake:{g:64,top:3,box:[2,4,62,64],tips:{rest:[32,19],up:[32,17],out:[32,36]}},dummy:{g:63,top:17,box:[17,17,47,63],tips:{rest:[32,46],up:[32.0,19],out:[32,40]}}};
 for(const k in ART){ART[k].img=new Image();ART[k].img.src='art/'+k+'.png'}
 const ROW={idle:0,cast:1,hurt:2,sleep:3,beaten:4,cheer:5};
 const artOf=d=>{const A=d.art&&ART[d.art];return A&&A.img.complete&&A.img.naturalWidth?A:null};
-const artScale=f=>Math.max(2,Math.round(f.h*0.9/48));
+const artScale=f=>f.s||Math.max(2,Math.round(f.h*0.9/48));
 const LINE_K={storm:1,hollow:1,dread:1};   // rival spells drawn as a line from the wand
 // Which clip and frame the rival shows now. The wand goes up and stays up while a spell charges, then snaps toward you.
 // Paralysed by Storm (his note, 2026-12-08: "rival gets a paralysed body animation until it wears off... the storm effect leaves the rival paralysed"):
@@ -2455,7 +2463,9 @@ function drawArt(c,A,row,fr,x,y,s,o){
 const FINE=matchMedia('(pointer:fine)');
 const WIDE=()=>W>=900&&H>=600&&W>H*1.2;   // desktop: the rival is drawn bigger (his desktop review, 2026-12-07)
 const PX=()=>Math.max(4,Math.floor(Math.min(W*0.5/16,H*(WIDE()?0.36:0.3)/22)));
-function foePos(){const px=PX();const w=16*px,h=22*px,e=S&&S.e,dx=e&&e.dg>0?Math.round(Math.sin((1-e.dg/DODGE_T)*Math.PI)*w*1.1*(e.dgDir||1)):0;return {x:Math.round(W/2-w/2)+dx,y:Math.round(H*0.47-h),w,h,px}}
+// big:1 (the Grey Duelist, the Cinder Drake; his review, 2026-12-09) draws a rival one pixel size up and a step closer (head where a normal rival's head is, clear of the top strip); its box, rings and dome grow with it
+function foePos(){const px=PX(),e=S&&S.e,h0=22*px,s0=Math.max(2,Math.round(h0*0.9/48)),k=e&&e.def.big?(s0+1)/s0:1;const w=Math.round(16*px*k),h=Math.round(h0*k),dx=e&&e.dg>0?Math.round(Math.sin((1-e.dg/DODGE_T)*Math.PI)*w*1.1*(e.dgDir||1)):0;let y=Math.round(H*0.47-h0);const A=k>1&&artOf(e.def);if(A&&hudBot){const t=y+h+(A.top-A.g)*(s0+1);if(t<hudBot+8)y+=Math.min(Math.round(hudBot+8-t),Math.round(H*0.12))}   // a short screen: one more step closer so the head clears the top strip
+  return {x:Math.round(W/2-w/2)+dx,y,w,h,px,s:s0+(k>1?1:0)}}
 const foePose=()=>{const e=S.e;return {wk:e.st==='wind'&&e.spell?1-Math.max(0,e.t)/e.windMax:0,fl:e.flick>0?e.flick/0.22:0}};
 const tipPos=out=>{const f=foePos(),d0=S.e.def,ps=foePose(),A=artOf(d0);let t;if(out)ps.fl=1;   // out: where an attack leaves from, whatever the pose is right now
   
@@ -2549,7 +2559,7 @@ S=blankDuel('vell');S.noFoe=1;S.bg='hall';
 function startDuel(foe,ambush,rounds){
   wake();SHIELD=0.7+(has('shield')?0.3:0)+(wandIs('birch')?0.15:0);PERFECT=(0.32+(wandIs('birch')?0.08:0))*(hallIs('thorn')?HALL_K.thornWin:1);const nd=RUN.rows[RUN.row][RUN.cur];S=blankDuel(foe,ambush?1+0.15*(RUN.year-1):nd&&nd.foe===foe?nd.up:1);S.ambush=!!ambush;S.bg=placeOf(foe,!!ambush,nd);S.phase='count';S.count=rounds?2.2:3.2;for(const id of RUN.book)S.cds[id]=FIRST_LOAD&&!has('quick')?cdOf(id):0;if(FIRST_LOAD)foeFirstLoad(S.e);
   S.bo3=!RUN.lab&&!ambush&&!!nd&&nd.t==='boss'&&nd.foe===foe;S.rounds=rounds||[];   // a boss is best of 3 (his choice, 2026-12-08); each round starts from the health you came in with
-  $('eName').innerHTML=crest(FOE_HALL[S.foe],1)+'<span class="enm">'+S.e.def.name+'</span>'+typeMini(S.e.def);renderHud();$('coach').hidden=true;
+  $('eName').innerHTML=crest(FOE_HALL[S.foe],1)+'<span class="enm">'+S.e.def.name+'</span>'+typeMini(S.e.def);$('pName').innerHTML=crest(META.hall,1)+'<span>You</span>';renderHud();$('coach').hidden=true;
   if(!META.tutDone&&!RUN.lab&&RUN.year===1&&RUN.row===0&&foe==='pip'&&!ambush){S.tut={k:'',shown:0,tries:0};coach('watch');for(const k in S.cds)S.cds[k]=0;S.e.cds={};S.e.parNext=S.e.dgNext=0}   // the first lesson keeps its spells ready: it teaches the strokes, not the wait
   show('duel');
 }
@@ -2606,10 +2616,13 @@ function endDuel(win){
 // damage numbers all popped up in the same area). Numbers still float where the hit lands; every word goes to one lane
 // under the rival's feet: the newest on top, the one before it smaller below, nothing else. S.said keeps them for the tests.
 const FLOAT_KEEP=/^[-+]\d|^You win!$|^Defeated$/;
-function hurtBar(hp,dmg){const b=$('pHp').parentElement,l=$('pLoss'),me=b.parentElement,lost=Math.min(hp,dmg),mx=S.p.max;clearTimeout(hurtBar.t);
+function hurtBar(hp,dmg,col){barLoss('p',hp,dmg,S.p.max,col)}
+// the lost part of a health bar shows and drains: red for a hit, the status colour with a shake for burn and poison ticks (his request, 2026-12-09)
+function barLoss(w,hp,dmg,mx,col){const me=w==='p',l=$(me?'pLoss':'eLoss'),b=l.parentElement,box=me?b.parentElement:document.querySelector('#hud .top'),lost=Math.min(hp,dmg);if(lost<=0)return;
+  const T=barLoss.t||(barLoss.t={});clearTimeout(T[w]);const c=col||'#d85a5a';b.style.setProperty('--lc',c);box.style.setProperty('--lc',col||'#ff8a8a');
   l.style.transition='none';l.style.left=((hp-lost)/mx*100)+'%';l.style.width=(lost/mx*100)+'%';void l.offsetWidth;
-  b.classList.remove('hurt');me.classList.remove('hurt');void b.offsetWidth;b.classList.add('hurt');me.classList.add('hurt');
-  hurtBar.t=setTimeout(()=>{l.style.transition='width .45s ease-in';l.style.width='0';me.classList.remove('hurt')},380)}
+  b.classList.remove('hurt','dot');box.classList.remove('hurt');void b.offsetWidth;b.classList.add(col?'dot':'hurt');box.classList.add('hurt');b.dataset.lc=c;
+  T[w]=setTimeout(()=>{l.style.transition='width .45s ease-in';l.style.width='0';box.classList.remove('hurt')},380)}
 function float(text,x,y,col='#f4ead2',size=22){if(!text)return;if(!FLOAT_KEEP.test(text)){say(text,col);return}S.floats.push({text,x,y,col,size,t:1.1})}
 function say(text,col){const L=S.lane;S.said.push(text);if(S.said.length>40)S.said.shift();
   if(L[0]&&L[0].text===text){L[0].t=1.5;L[0].a=0;return}L.unshift({text,col,t:1.5,a:0});if(L.length>2)L.length=2;if(L[1])L[1].t=Math.min(L[1].t,0.9)}
@@ -2920,8 +2933,8 @@ function secondWind(){
   const p=S.p,e=S.e;
   if(hallLv('lantern')>=3&&!p.wind&&p.hp>0&&p.hp<p.max*WIND_AT){p.wind=1;const n=Math.min(WIND_HP,p.max-p.hp);p.hp+=n;RUN.stats.wind=(RUN.stats.wind||0)+1;float('Second wind +'+n,W/2,H*0.7,'#f0d9a0',26);burst(W/2,H*0.78,'#f0d9a0',16,170)}
   if(foeLv(S.foe,'lantern')>=3&&!e.wind&&e.hp>0&&e.hp<e.def.hp*WIND_AT){e.wind=1;const f=foePos(),n=Math.min(WIND_HP,e.def.hp-e.hp);e.hp+=n;float('Second wind +'+n,f.x+f.w/2+40,f.y+f.h*0.45,'#8fe07a',24)}}
-function hurtFoe(n,col){const e=S.e,f=foePos(),cx=f.x+f.w/2,cy=f.y+f.h*0.45;if(n<=0||S.practice&&!S.practice.ok)return;if(e.bark>0&&n>1)n=Math.ceil(n/2);
-  e.hp=Math.max(0,e.hp-n);finGain('p',n*FIN.deal);finGain('e',n*FIN.take);e.flash=0.18;sparkle(cx,cy,col,Math.min(12,5+n));float('-'+n,cx+40+Math.random()*20,cy,'#f4ead2',24);tone(300,0.15,'square',0.08,150);
+function hurtFoe(n,col,dot){const e=S.e,f=foePos(),cx=f.x+f.w/2,cy=f.y+f.h*0.45;if(n<=0||S.practice&&!S.practice.ok)return;if(e.bark>0&&n>1)n=Math.ceil(n/2);
+  barLoss('e',e.hp,n,e.def.hp,dot?col:null);e.hp=Math.max(0,e.hp-n);finGain('p',n*FIN.deal);finGain('e',n*FIN.take);e.flash=0.18;sparkle(cx,cy,col,Math.min(12,5+n));float('-'+n,cx+40+Math.random()*20,cy,'#f4ead2',24);tone(300,0.15,'square',0.08,150);
   if(e.hp<=0)endDuel(true)}
 function hitFoe(s){
   const e=S.e,f=foePos(),cx=f.x+f.w/2,cy=f.y+f.h*0.45;let dmg=s.dmg;
@@ -3187,13 +3200,13 @@ function update(dt){
   S.clock+=dt;const e=S.e;
   for(const k in S.cds)if(!(k==='bulwark'&&S.clock<S.p.wallUntil))S.cds[k]=Math.max(0,S.cds[k]-dt*(S.p.quick>0?2:1)*(S.p.hex>0?0.5:1)*(S.p.soak>0&&fireSpell(k)?SOAK.rate:1));S.p.hex=Math.max(0,(S.p.hex||0)-dt);S.p.soak=Math.max(0,(S.p.soak||0)-dt);S.p.quick=Math.max(0,S.p.quick-dt);S.p.bark=Math.max(0,S.p.bark-dt);
   S.p.sleep=Math.max(0,S.p.sleep-dt);
-  if(S.p.poison>0){S.p.poisonT-=dt;if(S.p.poisonT<=0){S.p.poison--;S.p.poisonT=1;hurtBar(S.p.hp,1);S.p.hp=Math.max(0,S.p.hp-1);const im=impact();float('-1',im.x+50,im.y-40,'#8fe07a',22);burst(im.x,im.y+40,'#8fe07a',6,90);if(S.p.hp<=0){endDuel(false);return}}}
-  if(S.p.burn>0){S.p.burnT-=dt;if(S.p.burnT<=0){S.p.burn--;S.p.burnT=0.7;hurtBar(S.p.hp,1);S.p.hp=Math.max(0,S.p.hp-1);const im=impact();float('-1',im.x+50,im.y-40,'#ff8a3d',22);burst(im.x,im.y+40,'#ff8a3d',6,90);if(S.p.hp<=0){endDuel(false);return}}}
+  if(S.p.poison>0){S.p.poisonT-=dt;if(S.p.poisonT<=0){S.p.poison--;S.p.poisonT=1;hurtBar(S.p.hp,1,'#8fe07a');S.p.hp=Math.max(0,S.p.hp-1);const im=impact();float('-1',im.x+50,im.y-40,'#8fe07a',22);burst(im.x,im.y+40,'#8fe07a',6,90);if(S.p.hp<=0){endDuel(false);return}}}
+  if(S.p.burn>0){S.p.burnT-=dt;if(S.p.burnT<=0){S.p.burn--;S.p.burnT=0.7;hurtBar(S.p.hp,1,'#ff8a3d');S.p.hp=Math.max(0,S.p.hp-1);const im=impact();float('-1',im.x+50,im.y-40,'#ff8a3d',22);burst(im.x,im.y+40,'#ff8a3d',6,90);if(S.p.hp<=0){endDuel(false);return}}}
   const slow=e.slow>0?0.5:1;e.slow=Math.max(0,e.slow-dt);e.soak=Math.max(0,(e.soak||0)-dt);e.lift=Math.max(0,(e.lift||0)-dt);e.smoke=Math.max(0,(e.smoke||0)-dt);e.muddle=Math.max(0,(e.muddle||0)-dt);
   enemyAI(dt*slow);
   if(e.burn>0){e.burnT-=dt;   // the flames are drawn by statusFx()
-    if(e.burnT<=0){e.burn--;e.burnT=0.7;hurtFoe(1,'#ff8a3d')}}
-  if(e.poison>0){e.poisonT-=dt;if(e.poisonT<=0){e.poison--;e.poisonT=1;hurtFoe(1,'#8fe07a')}}
+    if(e.burnT<=0){e.burn--;e.burnT=0.7;hurtFoe(1,'#ff8a3d',1)}}
+  if(e.poison>0){e.poisonT-=dt;if(e.poisonT<=0){e.poison--;e.poisonT=1;hurtFoe(1,'#8fe07a',1)}}
   if(S.phase!=='fight')return;
   S.pend=S.pend.filter(q=>{if(S.clock>=q.at){if(e.st!=='frozen')launchFoe(q.k,q.dx);return false}return true});
   for(const s of S.shots){if(s.hang&&s.hold==null&&s.t>=s.travel*0.55)s.hold=s.hang;if(s.hold>0){s.hold-=dt;continue}s.t+=dt*(s.own==='foe'&&slow<1?0.6:1)}
@@ -3427,7 +3440,7 @@ function hud(){
     const h=stChips(L),el=$('pSt');if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h}}
   $('pHp').style.width=(S.p.hp/S.p.max*100)+'%';$('pTxt').textContent=S.p.hp+' / '+S.p.max;
   const fx=[],L=[],c=S.clock;   // the rival's potions as small boxes like yours (his note, 2026-12-09), not "1 potion"
-  const ph=e.pots.map(k=>'<i class="epot pbox" title="'+POTIONS[k].name+'">'+pic(k)+'</i>').join('');if(e.brace&&e.st==='wind')fx.push('Braced');if(e.wide&&e.st==='wind')fx.push('Spread');
+  const ph=e.def.spr?'':'<i class="sep"></i>'+[0,1,2].map(i=>{const k=e.pots[i];return k?'<i class="epot pbox" title="'+POTIONS[k].name+'">'+pic(k)+'</i>':'<i class="epot e0"></i>'}).join('');   // creatures carry no potions (his note, 2026-12-09)if(e.brace&&e.st==='wind')fx.push('Braced');if(e.wide&&e.st==='wind')fx.push('Spread');
   if(e.st==='frozen')L.push([e.asleep?'sleep':'frozen',e.frozen>0&&e.frozen<60?stN(e.frozen):'']);if(e.st==='stagger')L.push(['para',e.t>0&&e.t<60?stN(e.t):'']);if(e.poison>0)L.push(['poison',stN(e.poison)]);if(e.burn>0)L.push(['burn',stN(e.burn)]);if(e.soak>0)L.push(['soak',stN(e.soak)]);if(e.slow>0)L.push(['slow',stN(e.slow)]);if(e.quick>0)L.push(['quick',stN(e.quick)]);if(e.bark>0)L.push(['bark',stN(e.bark)]);
   if(c<(e.guardUntil||0))L.push(['guard',stN(e.guardUntil-c)]);if(c<(e.undoUntil||0))L.push(['safe',stN(e.undoUntil-c)]);if(e.lift>0)L.push(['lift',stN(e.lift)]);if(e.smoke>0)L.push(['smoke','']);if(e.muddle>0)L.push(['muddle','']);if(c<(e.bound||0))L.push(['bound',stN(e.bound-c)]);if(c<(e.glowUntil||0)&&e.glow>0)L.push(['boost',e.glow]);
   const fh=ph+(fx.length?'<span class="st">'+fx.join(' · ')+'</span>':'');if($('eFx').dataset.h!==fh){$('eFx').dataset.h=fh;$('eFx').innerHTML=fh}
@@ -3453,6 +3466,7 @@ function stChips(L){return L.map(([k,n])=>'<i class="stc" data-s="'+k+'" style="
 const stN=v=>Math.max(1,Math.ceil(v));
 function espKeys(e){if(e.morph>0)return ['nibble'];const d=e.def,t=e.hp<d.hp/2?d.p2:d.p1,ks=Object.keys(t).filter(k=>FOES[k]&&(FOES[k].volley||FOES[k].mend||FOES[k].act||k==='guard'||k==='ward'));if(d.par)ks.push('parry');if(d.dodge)ks.push('dodge');return ks}
 function espCd(e,k){const t=k==='parry'?(e.parNext||0)-S.clock:k==='dodge'?(e.dgNext||0)-S.clock:e.cds[k]||0,m=k==='parry'||k==='dodge'?2.4:(FOE_CD[k]||2)*(e.def.cdx||1)/Math.max(0.5,e.def.speed);return [Math.max(0,t),Math.min(1,Math.max(0,t)/m)]}
+// the rival's health bar sits over its head (his request, 2026-12-09), below the top strip
 function espPaint(){if(screen!=='duel'||!S||!S.e)return;const e=S.e,box=$('eSp'),ks=espKeys(e),key=ks.join();
   if(box._S!==S){box._S=S;box.dataset.k='';delete box.dataset.seen}
   if(box.dataset.k!==key){const had=(box.dataset.k||'').split(',');box.dataset.k=key;

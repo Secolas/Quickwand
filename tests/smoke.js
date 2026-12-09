@@ -757,7 +757,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
     still();e.poison=0;S.p.wallUntil=S.clock+1e6;S.p.wallHp=10;__qw.foeAct('viper');const p4=S.p.hp;run(200);r.myWall=S.pets.length===1&&S.pets[0].atWall===1&&S.p.wallHp<10&&S.p.hp===p4;S.pets.length=0;S.p.wallUntil=-9;
     // status icons by the life bars; a toad shows only its nibble
     S.p.poison=3;S.p.burn=2;S.p.sleep=2;S.p.zz='Frozen';e.poison=3;e.st='frozen';e.frozen=2;e.asleep=false;Q.hud();const has=(q,k)=>!!document.querySelector(q+' .stc[data-s="'+k+'"]');
-    r.chips=has('#pSt','poison')&&has('#pSt','burn')&&has('#pSt','frozen')&&has('#eSt','poison')&&has('#eSt','frozen')&&!has('#pSt','sleep');const cr=document.querySelector('#eSt .stc').getBoundingClientRect(),br=document.getElementById('eHp').parentElement.getBoundingClientRect();r.right=cr.right>br.right-60&&cr.top>=br.bottom;S.p.poison=S.p.burn=S.p.sleep=0;e.poison=0;
+    r.chips=has('#pSt','poison')&&has('#pSt','burn')&&has('#pSt','frozen')&&has('#eSt','poison')&&has('#eSt','frozen')&&!has('#pSt','sleep');const cr=[...document.querySelectorAll('#eSt .stc')].pop().getBoundingClientRect(),nr=document.getElementById('eName').getBoundingClientRect(),br=document.getElementById('eHp').parentElement.getBoundingClientRect(),tx=document.getElementById('eTxt').getBoundingClientRect();r.right=cr.right>br.right-110&&cr.right<=tx.left&&cr.top<nr.bottom&&cr.bottom>nr.top&&cr.bottom<=br.top;S.p.poison=S.p.burn=S.p.sleep=0;e.poison=0;
     e.st='idle';e.frozen=0;e.morph=2;Q.hud();r.toad=[...document.querySelectorAll('#eSp .eslot')].map(x=>x.dataset.k).join()==='nibble';e.morph=0;Q.hud();r.back=document.querySelectorAll('#eSp .eslot').length>1;
     const F=__qw.fx().fly;r.lines=!F.dread&&!F.nibble&&!F.hollow;
     return r});
@@ -774,7 +774,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
     run(120);S.cds.spark=0;r.back=!(S.clock<S.p.toad)&&Q.cast('spark')!==false;return r});
   const yr=await L.evaluate(()=>{__qw.setMeta({passed:6,known:['spark','parry'],book:['spark','parry'],tutDone:1,kp:9});__qw.startYear(5);const a=__qw.foeMoves('voss');__qw.startYear(6);const b=__qw.foeMoves('voss');return {y5:a.includes('morph'),y6:b.includes('morph')}});
   ok(Object.values(tm).every(Boolean)&&!yr.y5&&yr.y6,'rival Morph: from Year 6 a hit turns you into a toad for 2 s; you can only nibble for 1 (one per 0.6 s), no spells; then you are back '+JSON.stringify([tm,yr]));
-  ok(vp.chips&&vp.right&&vp.toad&&vp.back&&vp.lines,'status icons show by both life bars, the rival\'s at the right under the health number; a toad shows only Nibble; the Dread Curse and the nibble fly as their own drawings '+JSON.stringify(vp));
+  ok(vp.chips&&vp.right&&vp.toad&&vp.back&&vp.lines,'status icons show by both names, the rival\'s on its name row before the health number, above its bar (variant A, 2026-12-09); a toad shows only Nibble; the Dread Curse and the nibble fly as their own drawings '+JSON.stringify(vp));
   ok(await L.evaluate(()=>{const Y=__qw.YEARS;return Y[2].pool.includes('lift')&&Y[3].pool.includes('undo')&&Y[3].pool.includes('blast')&&Y[4].pool.includes('smoke')&&Y[5].pool.join()==='muddle,guardian,morph'&&Y[6].pool.join()==='bulwark,glow'&&Y[1].pool.includes('bind')&&Y[4].pool.includes('reveal')}),'new spells: each year from 3 to 7 teaches its new ones');
   // His three notes, 2026-12-08: every spell and attack starts a duel unloaded (the first load); Storm paralyses; a spell stops in mid-air only when boosted
   const fl=await L.evaluate(()=>{const Q=__qw.sim,r={},run=(n,f)=>{for(let i=0;i<n&&!(f&&f());i++)Q.update(1/60)};
@@ -996,6 +996,9 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
     // your health bar flashes and shows what you lost
     S.shots.length=0;S.pend.length=0;e.st='frozen';e.frozen=9;S.p.shieldAt=-9;S.shots.push({own:'foe',k:'fire',t:0.95,travel:1,dmg:4,col:'#f80',core:'#fff',dx:0,big:1,curse:0,heavy:false});run(10);
     r.bar=document.querySelector('.me .bar').classList.contains('hurt')&&parseFloat(document.getElementById('pLoss').style.width)>0;
+    // burn and poison ticks drain the bar in the status colour and shake it, yours and the rival's (his request, 2026-12-09)
+    S.p.hp=20;S.p.poison=1;S.p.poisonT=0.01;run(3);const pb=document.querySelector('.me .bar');r.dotMe=pb.classList.contains('dot')&&pb.style.getPropertyValue('--lc')==='#8fe07a'&&parseFloat(document.getElementById('pLoss').style.width)>0;
+    e.st='idle';e.frozen=0;e.t=99;e.hp=20;e.burn=1;e.burnT=0.01;run(3);const eb=document.querySelector('#hud .top .bar');r.dotFoe=e.hp===19&&eb.classList.contains('dot')&&eb.style.getPropertyValue('--lc')==='#ff8a3d'&&parseFloat(document.getElementById('eLoss').style.width)>0;
     return r});
   ok(br.block&&br.glow,'battle: a perfect parry blocks, sends nothing back, and Spark glows for the counter '+JSON.stringify(br));
   ok(br.stun&&br.mcounter,'battle: Spark right after a perfect parry is a Counter: no damage, a 1.5 s stun, and it costs 40 of the parry meter');
@@ -1037,6 +1040,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   ok(br.quick,'battle: a Quick tonic makes the rival faster');
   ok(br.lane,'battle: words go to one lane under the rival; only numbers float');
   ok(br.bar,'battle: your health bar flashes and shows the part you lost');
+  ok(br.dotMe&&br.dotFoe,'battle: a poison or burn tick drains your bar and the rival\'s in the status colour, with a shake '+JSON.stringify({me:br.dotMe,foe:br.dotFoe}));
   // wizards use your spell list, and its effects hit you too (his rule, 2026-12-07)
   const sp3=await L.evaluate(()=>{const Q=__qw.sim,D=__qw.FOE_DEFS,OK=['spark','spark2','ember','frost','hex','storm','mend','guard','ward','lift','undo','smoke','muddle','guardian','bulwark','bind','reveal','glow','disarm','blast','viper','soak','morph','dread','hollow'],r={};
     r.lists=['pip','bram','odile','vell','vellx','sorrel','voss','kaja','idris','odilex','quill','ghost','wren','raider','vellk'].every(k=>Object.keys(D[k].p1).concat(Object.keys(D[k].p2)).every(x=>OK.includes(x)));

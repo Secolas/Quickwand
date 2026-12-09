@@ -1,1 +1,1 @@
-{"up": [0, 1, 2, 3, 4, 5], "out": [1, 2, 4, 4], "idle_clear": true, "tips": {"up": [32, 30], "out": [31, 28]}}
+{"up": [0, 1, 2, 3, 4, 5], "out": [1, 2, 4, 4], "idle_clear": true, "tips": {"up": [32, 30], "out": [31, 28]}, "clean": [], "clear_above": ["hurt", "cheer"]}

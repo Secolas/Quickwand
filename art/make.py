@@ -84,6 +84,18 @@ C={
    up_a='it rears up, spreads its wings wide and draws its head back, fire glowing in its open mouth',out_a='it thrusts its head forward at the camera and breathes a burst of bright fire straight toward the viewer, then closes its mouth',
    sleep='it folds its wings, lowers its head to the ground and falls asleep, eyes closed',beaten='it is defeated: it collapses on the ground with its wings limp, eyes shut',cheer='it wins: it spreads its wings and roars at the sky with a puff of fire'),
 }
+# His review of the Year 3 to 7 sheets (2026-12-09): clips redone (the replaced ones are in raw/<id>_rev1/)
+C['kaja'].update(cheer_up=1,cheer='she wins: she smiles and keeps her wand held high in the same hand, shaking it a little in triumph with a few sparks at its tip, her other arm stays down at her side')
+C['kaja']['hurt']='she is hit hard, flinches backwards, her head jerks back and her eyes squeeze shut, then she steadies again; no halo, no aura, no glow, nothing around her head'
+C['idris'].update(cheer_up=1,cheer='he wins: he grins and keeps his wand held high in the same hand, shaking it a little in triumph with a few sparks at its tip, his other arm stays down at his side')
+C['ghost'].update(cheer='he wins: he nods slowly and lifts his staff a little, a faint glow at its top, his mouth stays closed the whole time, calm and proud')
+C['wisp'].update(cheer='it wins: it bobs up and down happily and glows a little brighter, its mouth stays closed the whole time, nothing appears above its head')
+C['serpent'].update(hurt='it is hit hard: it recoils, its head jerks back and it hisses with its jaws open showing two long thin white snake fangs and its forked tongue, then it coils again',
+  idle='it sways its head slowly from side to side and flicks its forked tongue, both eyes stay open the whole time, no blinking',
+  moves={'tail':dict(up_a='it lifts the end of its tail high up beside its head, the tail tip curled back ready to whip, and holds that pose',
+                     out_a='it whips the end of its tail forward at the camera in a fast arc with a big bright white flash at the tip, then pulls the tail back into its coil')})
+C['wolf'].update(sleep='it lies down flat on its belly, rests its head on its front paws and falls asleep, eyes closed, its tail stays curled flat on the ground beside it',
+  cheer='it wins: it lifts its head and howls, its tail stays low and still behind it')
 def prompt(id):
     c=C[id];return c['who']+', '+(c['hold']+', '+HUMAN if c['kind']!='beast' else BEAST)
 def pad(id,im):
@@ -129,6 +141,7 @@ def do_clip(id,name,seed=11):
     if os.path.exists(out):return
     action,n,mode=actions(id)[name];base=pad(id,Image.open(os.path.join(d,'base.png')).convert('RGBA'));first=base
     if mode and mode.startswith('raise'):first=frames(os.path.join(d,(mode.split(':')+['raise'])[1]+'.png'))[-1]
+    if name=='cheer' and C[id].get('cheer_up'):first=base=frames(os.path.join(d,'raise.png'))[-1]   # his review 2026-12-09: start and end with the wand already up in its own hand
     body={'first_frame':enc(first),'action':action,'frame_count':n,'no_background':True,'seed':seed,'drift_threshold':0}
     if mode=='loop' or (mode and mode.startswith('raise')):body['last_frame']=enc(base)
     r=wait(call('POST','/animate-with-text-v3',body));fr=[dec(b) for b in imgs(r.get('last_response',r),[])]
@@ -168,6 +181,9 @@ def build(id):
     rows={'idle':[g('idle')[i] for i in cfg.get('idle',[0,1,2,3,4])],'cast':[up[i] for i in cfg.get('up',[0,1,2,4,5,6])]+[st[i] for i in cfg.get('out',[1,2,3,4])],'hurt':[g('hurt')[i] for i in cfg.get('hurt',range(7))],'sleep':[g('sleep')[i] for i in cfg.get('sleep',range(7))],'beaten':[g('beaten')[i] for i in cfg.get('beaten',range(9))],'cheer':[ch[i] for i in cfg.get('cheer',[0,1,2,3,4,6])]}
     for k in cfg.get('clean',[]):   # stray marks drawn apart from the figure (a scribbled halo in Odile's hurt clip): keep only the biggest piece
         rows[k]=[solo(f) for f in rows[k]]
+    for k in cfg.get('clear_above',[]):   # a halo or a heart drawn on the head (his review, 2026-12-09): nothing above the head line of the idle frame
+        top=rows['idle'][0].getbbox()[1]-cfg.get('clear_pad',1)
+        for f in rows[k]:f.paste((0,0,0,0),(0,0,64,max(0,top)))
     if cfg.get('idle_clear'):   # a stray mark above the head in the waiting clip
         top=rows['idle'][0].getbbox()[1]-1
         for f in rows['idle']:f.paste((0,0,0,0),(0,0,64,max(0,top)))

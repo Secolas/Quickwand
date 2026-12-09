@@ -268,9 +268,15 @@ A third class beside Spell class and Potion class: you find a familiar and keep 
 ### Cost
 About 6 generations for the teacher, about 2 per familiar (a 32 px sprite plus an idle clip), so 15 to 20 for five familiars. Check the balance first.
 
-## H. Duel HUD redesign (his request, 2026-12-09, not built)
+## H. Duel HUD redesign (his request, 2026-12-09) · built 2026-12-09 as variant A
 
-He wants the rival's and his own HUD to match: the same parts in mirror order (hall crest in the name, health, status, weakness for beasts, spells, potions), every box the same size on a side, the rival's smaller ("mini boxes") so the duel has room. Four variants beside today's, each with a rival (Voss) and a beast (Moon Wolf), on the design canvas https://claude.ai/artifact/Lqo7KThZCZAfWBzJNp7LgM: A Mirror strips, B Paper plates, C Centred, D Slim. Waiting for his pick; then build it in `#hud` and re-check the desktop HUD.
+He wants the rival's and his own HUD to match: the same parts in mirror order (hall crest in the name, health, status, weakness for beasts, spells, potions), every box the same size on a side, the rival's smaller ("mini boxes") so the duel has room. Four variants beside today's, each with a rival (Voss) and a beast (Moon Wolf), on the design canvas https://claude.ai/artifact/Lqo7KThZCZAfWBzJNp7LgM: A Mirror strips, B Paper plates, C Centred, D Slim. He chose **A, Mirror strips** ("i like A design"), with "beast or creatures dnt have potion slots" and the rival's health bar in the strip, not over its head. Built: see CLAUDE.md, Duel HUD variant A. Checked at 412 x 735, 1024 x 700, 1280 x 720 and 1440 x 900.
+
+### Creature items in the potion places (his idea, 2026-12-09, not built)
+Creatures have no potion boxes today. Later they could carry their own items in those places: a bone to gnaw or food to eat that heals (and maybe a meat that makes them quick). Same rules as a rival's potion: it shows as a mini box, eating takes a moment, and a hit spills it. Needs small item pictures (hand-drawn in code or 1 PixelLab generation each) and an eat pose per creature (1 generation each), or reuse the cheer row.
+
+### Final bosses bigger without fatter pixels (his question, 2026-12-09, not built)
+Today the Grey Duelist and the Cinder Drake are drawn one pixel size up (`big:1`), so their pixels are chunkier than everyone else's. "Zoom out" on its own would shrink the boss too, because every picture shares one pixel size. The true fix is to redraw each final boss on a larger frame (for example 96 px instead of 64): bigger at the same pixel size, with the arena kept as it is. Cost: a new base picture plus its clips, about 9 to 10 generations a boss. Ask him which bosses first.
 
 ## C. Later
 
