@@ -204,6 +204,8 @@ Order of work: 1, 2, 3, 4, 5. Each step is shown to him before the next.
 - He marks what is wrong (wrong arm, a frame out of style, a pose that makes no sense); the list goes into this section.
 - Seen already in his screenshots (2026-12-07): Prof. Vell's parry circle is drawn at his free hand, away from the staff, because there is no parry pose: the game uses the idle frame and a tip point that does not match the staff.
 
+- Years 3 to 7 (2026-12-09, his request): `python3 art/review.py voss kaja idris quill sorrel ghost wren vellk wisp serpent wolf drake` wrote the other 12 sheets; they are on a private review page with Looks right / Needs fixing and a note per character (https://claude.ai/artifact/T3eYEWui3vhyEWAixDyVLJ). Waiting for his marks.
+
 ### 2. Missing poses, then fix the wrong frames (PixelLab, estimate first)
 
 - Rows that do not exist yet and are faked with the idle frame: **parry** (drawing a circle with the wand), **shield** (wand up, holding), **drink** (a potion to the mouth), **healed** (a small glow, standing tall), **dodge** for creatures (a step to the side), **stunned** (dazed, after your counter). Emotions: a short **angry** frame when hit hard, a **smug** one when your spell is parried.
@@ -265,6 +267,10 @@ A third class beside Spell class and Potion class: you find a familiar and keep 
 
 ### Cost
 About 6 generations for the teacher, about 2 per familiar (a 32 px sprite plus an idle clip), so 15 to 20 for five familiars. Check the balance first.
+
+## H. Duel HUD redesign (his request, 2026-12-09, not built)
+
+He wants the rival's and his own HUD to match: the same parts in mirror order (hall crest in the name, health, status, weakness for beasts, spells, potions), every box the same size on a side, the rival's smaller ("mini boxes") so the duel has room. Four variants beside today's, each with a rival (Voss) and a beast (Moon Wolf), on the design canvas https://claude.ai/artifact/Lqo7KThZCZAfWBzJNp7LgM: A Mirror strips, B Paper plates, C Centred, D Slim. Waiting for his pick; then build it in `#hud` and re-check the desktop HUD.
 
 ## C. Later
 

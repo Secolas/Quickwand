@@ -7,7 +7,7 @@ ART=json.loads(re.sub(r'([{,])([a-z]+):',r'\1"\2":',re.search(r'const ART=(\{.*?
 F=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',22);f=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',15)
 PAPER=(240,229,204);INK=(43,30,18);RED=(214,40,40);S=2;C=64*S;L=170
 ROWS=[('idle',0,5,'rest'),('cast',1,10,None),('hurt',2,7,None),('sleep',3,7,None),('beaten',4,9,None),('cheer',5,5,None)]
-NAMES={'pip':'Pip Marlow','bram':'Bram Hollis','odile':'Odile Crane','vell':'Prof. Vell (Year 1 boss as raider leader)','raider':'Masked Raider','imp':'Cinder Imp','troll':'Cellar Troll'}
+NAMES={'pip':'Pip Marlow','bram':'Bram Hollis','odile':'Odile Crane','vell':'Prof. Vell (Year 1 boss as raider leader)','raider':'Masked Raider','imp':'Cinder Imp','troll':'Cellar Troll','voss':'Lysander Voss','kaja':'Kaja','idris':'Idris','quill':'Prof. Quill','sorrel':'Prof. Sorrel','ghost':'The ghost','wren':'Headmistress Wren','vellk':'Prof. Vellk','wisp':'Wisp','serpent':'Serpent','wolf':'Wolf','drake':'Cinder Drake'}
 def sheet(k):
   A=ART[k];im=Image.open('art/'+k+'.png').convert('RGBA');rows=list(ROWS)
   for m,v in (A.get('moves') or {}).items():rows.append((m,v['row'],10,None))
