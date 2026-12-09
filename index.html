@@ -3281,12 +3281,13 @@ function label(text,col,y,size=26){text=noLig(text);ctx.font='700 '+size+"px 'QW
 // Ghosts flicker in where they will stand; teachers and Year 5+ students blink in there; villains fly in as black smoke from the left, circle
 // round the middle and land; Headmistress Wren and Prof. Quill drop in from above as a small flapping bird and change back. First round only.
 const ENTRY_BY={wolf:'run',troll:'stomp',drake:'fly',ghost:'ghost',wisp:'ghost',raider:'smoke',vellk:'smoke',vellx:'smoke',wren:'animal',quill:'animal',serpent:'slither',imp:'pop',odilex:'blink'};
+const ENTRY_SIDE={bram:1,odile:1,kaja:1,idris:1,troll:1,voss:-1};   // the side that keeps the wand or club on the same side of the screen from the walk to the stance (the walk clips face right)
 const ENTRY_ANIMAL={wren:'wrenbird_fly',quill:'owl_fly'},ENTRY_T={ghost:1.8,blink:1.2,pop:0.9};
 const GAIT={walk:{st:18,fps:8},stomp:{st:24,fps:5},run:{st:46,fps:9},slither:{st:16,fps:8}};   // art pixels moved per walk cycle, and the cycle's frame rate
 function entryOf(foe){const d=FOE_DEFS[foe];if(!d||foe==='dummy')return null;const A=artOf(d),R=A&&A.rows||{};
   let k=ENTRY_BY[foe]||(d.student&&!d.staff?((RUN&&RUN.year)||1)>=5?'blink':'walk':'blink');
   if(GAIT[k]&&!(R.swalk&&R.turn)||k==='fly'&&!(R.fly&&R.flys&&R.bank&&R.land)||k==='animal'&&!fxOK(ENTRY_ANIMAL[foe])||!A&&k!=='smoke')k=A?'blink':null;
-  if(!k)return null;const en={k,t:0,side:S.foe.length%2?1:-1};   // side -1: from the left
+  if(!k)return null;const en={k,t:0,side:ENTRY_SIDE[d.art]||(S.foe.length%2?1:-1)};   // side -1: from the left
   if(GAIT[k]){const f=foePos(),s=artScale(f),g=GAIT[k],n=R.swalk[1]-1,dist=W/2+f.w*0.7,v=g.st*s*g.fps/n,tw=dist/v;en.dist=dist;en.a=Math.min(3.4,tw);en.fps=g.fps*tw/en.a;en.n=n;en.d=en.a+R.turn[1]/(k==='slither'?8:10)}
   else if(k==='fly'){en.p=[1.9,2.2,3.5,5.5];en.a=en.p[3];en.d=en.a+R.land[1]/9}   // across the sky, bank, toward you, hover down, touch down
   else if(k==='smoke'){en.a=2.4;en.d=3.2}
@@ -3318,7 +3319,7 @@ function drawEntry(){const en=S.entry,e=S.e,f=foePos(),A=artOf(e.def),s=artScale
   if(!A){if(en.k==='smoke'&&t<en.a)drawSmokeTrail(en,f);return t<en.a}
   if(GAIT[en.k]){const fl=en.side>0;   // the clips face right: mirrored when coming from the right
     if(t<en.a){const r=R.swalk,x=cx+en.side*en.dist*(1-t/en.a),i=Math.floor(t*en.fps)%en.n;shadow(gy,1,1,x);drawArt(ctx,A,r[0],i,x,gy,s,{flip:fl});return true}
-    const r=R.turn,j=Math.min(r[1]-1,Math.floor((t-en.a)*(en.k==='slither'?8:10)));shadow(gy,1,1);drawArt(ctx,A,r[0],j,cx,gy,s,{flip:fl&&j<r[1]-2});return true}
+    const r=R.turn,j=Math.min(r[1]-1,Math.floor((t-en.a)*(en.k==='slither'?8:10)));shadow(gy,1,1);drawArt(ctx,A,r[0],j,cx,gy,s,{flip:fl&&j<(en.k==='slither'?r[1]-2:3)});return true}   // mirrored only while still side-on: a mirrored front view would swap the weapon hand
   if(en.k==='fly'){const P=en.p,fl=en.side>0,sky=Math.max(H*0.27,f.y-f.h*0.1),tx=cx-en.side*W*0.12,hy=gy-f.h*0.28,low=gy+6*s;   // PixelLab clips: fly (side view), bank (one 3/4 frame), flys (toward you), land
     if(t<P[0]){const v=t/P[0],k=lerp(0.3,0.42,v);drawArt(ctx,A,R.fly[0],Math.floor(t*9)%R.fly[1],lerp(cx+en.side*(W*0.5+f.w*0.35),tx,v),sky+Math.sin(t*3)*4,s*k,{flip:fl});return true}   // far off and small, crossing the sky
     if(t<P[1]){const v=(t-P[0])/(P[1]-P[0]);drawArt(ctx,A,R.bank[0],0,tx,sky,s*lerp(0.42,0.5,v),{flip:fl});return true}   // banks round toward you
