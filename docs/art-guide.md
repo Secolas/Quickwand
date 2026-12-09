@@ -35,6 +35,8 @@ Pictures: `docs/style/pip-style-proof.png` (the first proof: today's three style
 6. A creature wider than 64 px with its wings or arms out (the Cinder Drake) gets a bigger frame: `C[id]['cell']=96` in `art/make.py`. Clips then cost 1 or 2 generations each, and the sheet, `ART[id].cell`, the review sheet and the map's ink figure all follow. Look for flat cut edges at the frame border before you accept a clip.
 7. Tell PixelLab what not to draw when the game draws it: no fire for a fire attack, no rings for a howl, no slash marks for a claw. Otherwise it paints them onto the sprite.
 8. For a side-view entrance: `python3 art/rot8.py` gives all 8 directions from the front picture for 1 generation; `east.png` becomes `side.png` for `side.py walk` and `turn`.
+9. An attack is two clips and one effect: the wind-up pose that is held (the tell the player reads to parry), the strike, and what flies as its own effect (`art/vfx_new.py`), never an icon drawn in code. Set `tips` for the move in `fix.json` so the effect leaves the paw, mouth or wings.
+10. A walk-in must show the arm the character holds its weapon in when it stands: the walk clips face right and show the right arm, so right-handed characters come from the left (`ENTRY_SIDE`), and a left-handed one from the right with a turn clip made from the mirrored side picture (`TURN_OWN`).
 
 ## Not decided yet
 

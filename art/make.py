@@ -71,8 +71,8 @@ C={
    up_a='it drops its chest almost to the ground and pulls back onto its hind legs like a spring, its jaws opening wide and its eyes blazing bright yellow, and stays in that pose',out_a='it leaps straight at the camera: its head and open jaws get much bigger and closer to the viewer with a big bright white flash, then it lands back in place',
    sleep='it lies down, puts its head on its paws and falls asleep, eyes closed',beaten='it is defeated: it collapses onto its side and lies still, eyes shut',cheer='it wins: it throws its head back and howls',
    # one clip per attack (his question, 2026-12-05: "does the wolf jump to me scratching or bite?"). zoom = how much the game also grows it toward the player at the strike
-   moves={'lunge':dict(zoom=0.55,up_a='it crouches down low on all four legs and pulls its whole body back like a spring ready to pounce, front claws digging into the ground, eyes fixed on the viewer, and stays in that pose',
-                       out_a='it pounces straight at the camera: it leaps forward with both front paws stretched out toward the viewer, claws spread wide, then lands back in place on all four legs, only the wolf, no slash marks, no streaks, no effects'),
+   moves={'lunge':dict(zoom=0.25,up_a='it lifts one front paw high up beside its head with the claws out and spread, pulling the paw back ready to slash, its weight on the other three legs, eyes fixed on the viewer, and holds the paw up in that pose',   # his note 2026-12-09: "the wolf is getting ready the paw then attack which throws a claw" (the pounce it replaces: raw/wolf/alt/lunge_*_pounce.png)
+                     out_a='it slashes with the raised front paw: the paw swipes hard across and down in front of its chest toward the viewer with the claws spread, a fast claw swipe, then it puts the paw back on the ground and stands on all four legs, only the wolf, no slash marks, no streaks, no effects'),
           'bite':dict(zoom=0.4,out_a='it thrusts its head straight at the camera with its jaws wide open, showing all its fangs very close to the viewer, then snaps its jaws shut hard, then pulls its head back'),
           'howl':dict(up_a='it lifts its head, points its muzzle straight up at the sky and takes a deep breath, its chest swelling, and stays in that pose',
                       out_a='its head is thrown back, muzzle pointing straight up, howling with its mouth open, it holds the howl, then lowers its head again and faces the viewer, only the wolf, no rings, no symbols, no moon')}),
@@ -132,7 +132,9 @@ C['drake'].update(cell=96,
   beaten='the dragon is defeated, its wings droop and fold down to the ground, its legs give way and it collapses flat on its belly, its head drops and lies on the floor, eyes shut, it lies still',
   cheer='the dragon wins: it spreads its wings wide, throws its head back and roars up at the sky in triumph with its jaws open, no fire, no smoke, no flames, then lowers its head again',   # "a puff of fire" drew a fireball and a cloud over its head at 96 px (raw/drake/alt/cheer_fireball.png)
   moves={'bite':dict(zoom=0.35,up_a='the dragon rears its head up and back with its jaws stretched wide open showing long white fangs, its wings half raised behind it, its chest lifted, eyes fixed on the viewer, and holds that pose',   # "long neck back like a spring" drew a giraffe neck at 96 px, "crouches low" hardly moved (alt/bite_*_longneck.png, alt/bite_*_still.png)
-                     out_a='the dragon lunges forward and down at the viewer and bites: its head thrusts low and forward with its jaws wide open, then its jaws snap shut hard, then it pulls its head back and settles')})
+                     out_a='the dragon lunges forward and down at the viewer and bites: its head thrusts low and forward with its jaws wide open, then its jaws snap shut hard, then it pulls its head back and settles'),
+          'wing':dict(up_a='the dragon spreads both wings wide open and lifts them high above its back, wing tips pointing up, its chest pushed out, eyes fixed on the viewer, and holds the wings up in that pose',   # his note 2026-12-09: "make dragon flap wing to match the attack"
+                      out_a='the dragon beats both wings hard forward and down in one powerful flap toward the viewer, the wings sweep all the way down to the ground in front of it, then it lifts them and folds them back at its sides, only the dragon, no wind lines, no dust, no effects')})
 SIDE_ROWS=['swalk','turn','land','flys','bank']
 def prompt(id):
     c=C[id];return c['who']+', '+(c['hold']+', '+HUMAN if c['kind']!='beast' else BEAST)
@@ -257,7 +259,7 @@ def build(id):
         if 'dodge' in xr:   # which way the dodge clip hops (-1 left, 1 right): the game slides the same way
             cx=[(f.getbbox()[0]+f.getbbox()[2])/2 for f in rows['dodge'] if f.getbbox()];far=max(cx,key=lambda v:abs(v-cx[0]))
             m['rows']['dodge'].append(-1 if far<cx[0] else 1)
-    if mv:m['moves']=mv;m['top']=min([m['top']]+[rows[k][f].getbbox()[1] for k in mv for f in (4,5)])
+    if mv:m['moves']=mv;m['top']=min([m['top']]+[rows[k][f].getbbox()[1] for k in mv if not cfg.get(k,{}).get('notop') for f in (4,5)])   # notop: a pose that may reach under the top strip for a moment (the drake's raised wings), so the rival is not stood lower for it
     return m
 if __name__=='__main__':
     cmd=sys.argv[1];args=sys.argv[2:];opt={}
