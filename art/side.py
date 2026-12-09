@@ -12,10 +12,10 @@ from PIL import Image
 def base(i):
     p=os.path.join(HERE,'pip-base.png') if i=='pip' else os.path.join(RAW,i,'base.png')
     return pad(i,Image.open(p).convert('RGBA'))
-WALK={'troll':'it walks to the right with slow heavy stomping steps, one huge foot then the other lifting high and slamming down, its big belly bouncing, dragging its club, side view',
+WALK={'troll':'it walks to the right with slow heavy stomping steps, one huge foot then the other lifting high and slamming down, its big belly bouncing, holding its thick wooden club upright in its fist in front of it the whole time, side view',
       'wolf':'it runs to the right at full speed, a fast gallop cycle, front legs reaching forward and back legs pushing off, ears flat, side view',
       'serpent':'it slithers to the right along the ground, its long body moving in smooth waves, head held low and forward, tongue flicking, side view'}
-HUM='%s walks to the right with a calm steady walk cycle, side view: the front foot steps forward, then the other foot, %s free arm swings a little, holding %s wand down at %s side'
+HUM='%s walks to the right with a calm steady walk cycle, side view: the front foot steps forward, then the other foot, %s free arm swings a little, holding %s wand out in front in %s hand the whole time'
 P={'pip':'he','bram':'he','odile':'she','voss':'he','kaja':'she','idris':'he'}
 def act(i):
     if i in WALK:return WALK[i]

@@ -3281,7 +3281,7 @@ function label(text,col,y,size=26){text=noLig(text);ctx.font='700 '+size+"px 'QW
 // Ghosts flicker in where they will stand; teachers and Year 5+ students blink in there; villains fly in as black smoke from the left, circle
 // round the middle and land; Headmistress Wren and Prof. Quill drop in from above as a small flapping bird and change back. First round only.
 const ENTRY_BY={wolf:'run',troll:'stomp',drake:'fly',ghost:'ghost',wisp:'ghost',raider:'smoke',vellk:'smoke',vellx:'smoke',wren:'animal',quill:'animal',serpent:'slither',imp:'pop',odilex:'blink'};
-const ENTRY_SIDE={bram:1,odile:1,kaja:1,idris:1,troll:1,voss:-1};   // the side that keeps the wand or club on the same side of the screen from the walk to the stance (the walk clips face right)
+const ENTRY_SIDE={bram:1,odile:1,kaja:1,idris:1,troll:-1,voss:-1};   // the side that keeps the wand or club on the same side of the screen from the walk to the stance (the walk clips face right)
 const ENTRY_ANIMAL={wren:'wrenbird_fly',quill:'owl_fly'},ENTRY_T={ghost:1.8,blink:1.2,pop:0.9};
 const GAIT={walk:{st:18,fps:8},stomp:{st:24,fps:5},run:{st:46,fps:9},slither:{st:16,fps:8}};   // art pixels moved per walk cycle, and the cycle's frame rate
 function entryOf(foe){const d=FOE_DEFS[foe];if(!d||foe==='dummy')return null;const A=artOf(d),R=A&&A.rows||{};
