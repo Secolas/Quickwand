@@ -14,7 +14,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   const scr=name=>p.waitForFunction(n=>__qw.screen===n,name,{timeout:8000});
   async function stroke(pts,steps=3){await p.mouse.move(pts[0][0],pts[0][1]);await p.mouse.down();for(const q of pts.slice(1))await p.mouse.move(q[0],q[1],{steps});await p.mouse.up()}
   const shape=async(id,box={x:106,y:420,s:200},steps=3)=>{const pts=await p.evaluate(i=>__qw.shapePts(i),id);await stroke(pts.map(q=>[box.x+q[0]*box.s,box.y+q[1]*box.s]),steps)};
-  const fight=()=>p.waitForFunction(()=>__qw.screen==='duel'&&__qw.S.phase==='fight',null,{timeout:8000});
+  const fight=()=>p.waitForFunction(()=>__qw.screen==='duel'&&__qw.S.phase==='fight',null,{timeout:16000});   // entrances add up to 4.5 s to the countdown
   // Spell class practice: a duel with the practice dummy; cast the spell 3 times, each takes 1 of its 3 health
   const practise=async(steps=3)=>{await fight();const id=await E(()=>__qw.S.practice.id),kind=await E(()=>__qw.S.practice.kind),hp=[];
     for(let i=0;i<3;i++){await E(()=>{for(const k in __qw.S.cds)__qw.S.cds[k]=0});
@@ -71,7 +71,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
     S.e.flick=0;[S.e.st,S.e.spell,S.e.t,S.e.windMax]=keep;return {rest,up,snap}});
   ok(tell.up<tell.rest-10&&tell.snap>tell.up+10&&tell.snap<tell.rest-10,'Pip raises his wand while charging and snaps it out toward you at the cast '+JSON.stringify(tell));
   // Pip is the one rival drawn by PixelLab (a test): his clip follows what he is doing
-  const pose=await E(()=>{const S=__qw.S,e=S.e,keep=[e.st,e.spell,e.t,e.windMax,e.asleep,e.frozen,e.flash,e.flick,e.hp,S.phase],r={art:__qw.art()};
+  const pose=await E(()=>{const S=__qw.S,e=S.e,keep=[e.st,e.spell,e.t,e.windMax,e.asleep,e.frozen,e.flash,e.flick,e.hp,S.phase],r={art:__qw.art()};S.salute=null;   // the held salute of the countdown
     e.st='idle';e.spell=null;e.flash=0;e.flick=0;e.anK='';r.idle=__qw.pose()[0];
     e.st='wind';e.spell='fire';e.windMax=1;e.t=1;r.wind=__qw.pose();e.anT-=0.5;r.held=__qw.pose();
     e.st='idle';e.spell=null;e.flick=0.22;r.out=__qw.pose();e.flick=0;e.anK='';
@@ -778,15 +778,15 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   // entrances (his request, 2026-12-09): each rival arrives its own way during the countdown, only in the first round; dodges and breath
   const en=await E(()=>{const Q=__qw.sim,r={};const go=(foe,y)=>{const o=Q.load();o.foe=foe;o.year=y||3;o.book=['spark','parry','frost','ember'];o.endless=true;o.still=false;Q.set(o);Q.duel();return __qw.S};
     for(const [f,y] of [['bram',3],['bram',5],['troll'],['wolf'],['drake'],['vellk'],['wren'],['quill'],['ghost'],['wisp'],['serpent'],['imp'],['sorrel']]){const S=go(f,y);r[f+(y||'')]=S.entry&&S.entry.k}
-    let S=go('troll');let shook=0,hidden=0;for(let i=0;i<400&&S.phase==='count';i++){Q.update(0.02);if(S.shake>0.05&&S.entry)shook=1}r.trollShakes=shook;r.done=S.phase==='fight'&&!S.entry;
+    let S=go('troll');let shook=0,hidden=0;for(let i=0;i<600&&S.phase==='count';i++){Q.update(0.02);if(S.shake>0.05&&S.entry)shook=1}r.trollShakes=shook;r.done=S.phase==='fight'&&!S.entry;
     S=go('drake');r.over=S.entry.d+0.8<S.count;
-    S=go('bram');let sal=0;for(let i=0;i<400&&S.phase==='count';i++){Q.update(0.02);if(S.salute&&!S.entry&&__qw.pose()[0]===6)sal=1}r.salute=sal&&S.phase==='fight'&&!S.salute;
-    S=go('troll');sal=0;for(let i=0;i<400&&S.phase==='count';i++){Q.update(0.02);if(S.salute)sal=1}r.noSaluteTroll=!sal;
+    S=go('bram');let sal=0,held=0;for(let i=0;i<600&&S.phase==='count';i++){Q.update(0.02);const p=__qw.pose();if(S.salute&&!S.entry&&p[0]===6)sal=1;if(sal&&S.count<0.3&&p[0]===6&&p[1]===3)held=1}r.salute=sal&&held&&S.phase==='fight';for(let i=0;i<40;i++)Q.update(0.02);r.salute=r.salute&&!S.salute;
+    S=go('troll');sal=0;for(let i=0;i<600&&S.phase==='count';i++){Q.update(0.02);if(S.salute)sal=1}r.noSaluteTroll=!sal;
     S=go('wolf');S.entry=null;S.phase='fight';const e=S.e;e.dg=0.55;e.dgDir=1;r.dodgeRow=__qw.pose()[0];
     S=go('drake');S.entry=null;const f=__qw.fx().dome.box;r.mouth=__qw.tip().y<f.y+f.h*0.45;
     return r});
-  ok(en.bram3==='walk'&&en.bram5==='blink'&&en.troll==='stomp'&&en.wolf==='run'&&en.drake==='fly'&&en.vellk==='smoke'&&en.wren==='animal'&&en.quill==='animal'&&en.ghost==='ghost'&&en.wisp==='ghost'&&en.serpent==='slide'&&en.imp==='pop'&&en.sorrel==='blink'
-    &&en.trollShakes&&en.done&&en.over&&en.dodgeRow===10&&en.mouth&&en.salute&&en.noSaluteTroll,'entrances: students walk in (Years 1-4) or blink in (5+), the troll stomps and shakes the floor, the wolf runs, the drake flies in, villains come as smoke, Wren and Quill as birds; the wolf dodges with its own clip and the drake\'s fire leaves its mouth; wand and staff users salute (wand in front of the face) before the fight, beasts do not '+JSON.stringify(en));
+  ok(en.bram3==='walk'&&en.bram5==='blink'&&en.troll==='stomp'&&en.wolf==='run'&&en.drake==='fly'&&en.vellk==='smoke'&&en.wren==='animal'&&en.quill==='animal'&&en.ghost==='ghost'&&en.wisp==='ghost'&&en.serpent==='slither'&&en.imp==='pop'&&en.sorrel==='blink'
+    &&en.trollShakes&&en.done&&en.over&&en.dodgeRow===9&&en.mouth&&en.salute&&en.noSaluteTroll,'entrances: students walk in (Years 1-4) or blink in (5+), the troll stomps and shakes the floor, the wolf runs, the drake flies in, villains come as smoke, Wren and Quill as birds; the wolf dodges with its own clip and the drake\'s fire leaves its mouth; walkers come in seen from the side; wand and staff users salute and hold the wand in front of the face until the fight starts, beasts do not '+JSON.stringify(en));
   ok(await L.evaluate(()=>{const Y=__qw.YEARS;return Y[2].pool.includes('lift')&&Y[3].pool.includes('undo')&&Y[3].pool.includes('blast')&&Y[4].pool.includes('smoke')&&Y[5].pool.join()==='muddle,guardian,morph'&&Y[6].pool.join()==='bulwark,glow'&&Y[1].pool.includes('bind')&&Y[4].pool.includes('reveal')}),'new spells: each year from 3 to 7 teaches its new ones');
   // His three notes, 2026-12-08: every spell and attack starts a duel unloaded (the first load); Storm paralyses; a spell stops in mid-air only when boosted
   const fl=await L.evaluate(()=>{const Q=__qw.sim,r={},run=(n,f)=>{for(let i=0;i<n&&!(f&&f());i++)Q.update(1/60)};

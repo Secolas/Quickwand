@@ -110,12 +110,8 @@ for k in ['pip','bram','odile','voss','kaja','idris','raider','vell','wren','sor
 # an owl for Prof. Quill. Only a base and a fly clip each; the clip is packed into fx.png (entry.py), not a sheet of their own.
 C['wrenbird']=dict(kind='beast',size=(32,32),who='small round brown wren songbird with a short upturned tail and a pale cream belly, flying with its wings spread wide, small black eyes',extra={'fly':'it flies in place flapping its wings quickly, its wings beat fully down and fully up again, its body stays in place'})
 C['owl']=dict(kind='beast',size=(36,32),who='small tawny brown owl with big round yellow eyes and short ear tufts, flying with its wings spread wide, pale speckled chest',extra={'fly':'it flies in place flapping its wide wings slowly, its wings beat fully down and fully up again, its body stays in place'})
-WALK=lambda p,P:p+' walks forward toward the viewer with a calm steady walk cycle: left foot steps forward, then the right foot, '+P+' free arm swings a little, '+P+' body and face stay turned to the front'
-for k,p,P in [('pip','he','his'),('bram','he','his'),('odile','she','her'),('voss','he','his'),('kaja','she','her'),('idris','he','his')]:
-    C.setdefault(k,{}).setdefault('extra',{})['walk']=WALK(p,P)
-C['troll']['extra']={'walk':'it stomps forward toward the viewer with slow heavy steps, one huge foot then the other, its big belly bouncing, dragging its club at its side'}
-C['wolf']['extra']={'run':'it runs straight toward the viewer at full speed: a fast gallop cycle, front legs reaching forward and back legs pushing, ears flat, eyes fixed on the viewer',
-  'dodge':'it dodges: it springs quickly to one side out of the way with all four legs, then hops straight back to where it stood'}
+# (2026-12-09, later) the front-facing walk, run and stomp clips were replaced by side views made by side.py (swalk, turn; drake land); old clips in raw/<id>_rev1/
+C['wolf']['extra']={'dodge':'it dodges: it springs quickly to one side out of the way with all four legs, then hops straight back to where it stood'}
 C['drake']['extra']={'fly':'it hovers in the air flapping its big wings, the wings beat fully down and then fully up again, its legs and tail hang below it, it keeps facing the viewer',
   'dodge':'it dodges: it beats its wings once and hops quickly to one side out of the way, then lands back where it stood'}
 C['imp']['extra']={'dodge':'it dodges: it hops quickly to one side out of the way with a flap of its little wings, then hops straight back'}
@@ -127,6 +123,7 @@ C['drake'].update(up_a='it rears up, spreads its wings wide and pulls its head b
   out_a='it thrusts its head forward at the camera and breathes a roaring stream of orange and yellow fire out of its open mouth straight toward the viewer, then closes its mouth',
   moves={'bite':dict(zoom=0.35,up_a='it lowers its head and pulls its long neck back like a spring, jaws half open showing its fangs, eyes fixed on the viewer, and holds that pose',
                      out_a='it lunges its head straight at the camera with its jaws wide open, its fangs very close to the viewer, then snaps its jaws shut hard and pulls its head back')})
+SIDE_ROWS=['swalk','turn','land']
 def prompt(id):
     c=C[id];return c['who']+', '+(c['hold']+', '+HUMAN if c['kind']!='beast' else BEAST)
 def pad(id,im):
@@ -228,6 +225,8 @@ def build(id):
     xr={}
     for x in C.get(id,{}).get('extra',{}):   # entrance and dodge clips: all their frames, one row each
         if os.path.exists(os.path.join(d,x+'.png')):rows[x]=g(x)[:10];xr[x]=len(order);order.append(x)
+    for x in SIDE_ROWS:   # side-view entrance clips from side.py (no prompt here)
+        if x not in xr and os.path.exists(os.path.join(d,x+'.png')):rows[x]=g(x)[:10];xr[x]=len(order);order.append(x)
     o=Image.new('RGBA',(640,64*len(order)),(0,0,0,0))
     for r,k in enumerate(order):o.paste(sheet(rows[k]),(0,64*r))
     hard(o);q=o.quantize(255,method=Image.Quantize.FASTOCTREE,dither=Image.Dither.NONE)   # 8-bit: about a third of the size
