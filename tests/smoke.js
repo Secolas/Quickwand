@@ -146,7 +146,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   await win();await scr('choice');
   ok(await E(()=>__qw.META.kp===101&&__qw.S.kpGot===2)&&(await p.textContent('#chKp'))==='You have101','a win earns knowledge: 1 for a student, +1 for the clash won '+await E(()=>__qw.META.kp));
   ok((await p.textContent('#chT'))==='You pick up'&&await p.locator('#chCards [data-kind=loot]').count()===3&&await p.locator('#chCards [data-kind=spell]').count()===0&&await p.locator('#chCards [data-kind=heart]').count()===0,'a beaten student leaves spring water, knowledge and by luck its ingredient: no spell and no boost to pick');
-  ok(await E(()=>__qw.RUN.hp===24&&__qw.RUN.maxHp===24),'and you get 6 health back');
+  ok(await E(()=>__qw.RUN.hp===20&&__qw.RUN.maxHp===24),'no health back after a win: the dorm and potions heal (his rule, 2026-12-09)');
   ok((await p.locator('#chCards [data-kind=loot] b').allTextContents()).join(', ')==='1 spring water, 1 moth wing, 2 knowledge'&&await E(()=>__qw.META.mats.moth===1&&__qw.META.mats.water===4),'Pip drops a moth wing and spring water');
   await skip();await scr('map');
   ok(await E(()=>document.querySelector('#matList [data-m=moth]').getAttribute('aria-label')==='1 moth wing'),'the bag holds your ingredients');
@@ -156,18 +156,24 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   const tg=await E(()=>{const box=document.querySelector('#mapBox .mapin'),t=[...box.querySelectorAll('.ntag')].map(e=>({n:e.dataset.name,amb:!!e.dataset.amb,mid:e.classList.contains('mid'),x:e.offsetLeft,y:e.offsetTop,w:e.width,h:e.height})),
     nodes=[...box.querySelectorAll('.node')].map(n=>({x:n.offsetLeft,y:n.offsetTop,w:n.offsetWidth,h:n.offsetHeight})),rows=__qw.RUN.rows,row=__qw.RUN.row,
     nm=k=>__qw.FOE_DEFS[k].short||__qw.FOE_DEFS[k].name.split(' ')[0],
-    want=rows.slice(row).flat().filter(n=>n.foe||n.t==='spell'||n.t==='potion').map(n=>n.foe?nm(n.foe):n.t==='spell'?'Quill':'Sorrel').concat(Object.keys(__qw.RUN.amb).filter(r=>!__qw.RUN.ambDone[r]&&+r>=row).map(r=>nm(__qw.RUN.amb[r])));
+    want=rows.slice(row).flat().filter(n=>n.foe).map(n=>nm(n.foe)).concat(Object.keys(__qw.RUN.amb).filter(r=>!__qw.RUN.ambDone[r]&&+r>=row).map(r=>nm(__qw.RUN.amb[r])));
     const inside=t.every(a=>a.amb||nodes.some(r=>a.x>=r.x&&a.x+a.w<=r.x+r.w&&a.y>=r.y&&a.y+a.h<=r.y+r.h)),apart=t.every((a,i)=>t.every((q,j)=>i>=j||!(a.x<q.x+q.w&&q.x<a.x+a.w&&a.y<q.y+q.h&&q.y<a.y+a.h)));
     return {names:t.map(a=>a.n).sort().join(','),want:want.sort().join(','),inside,apart,troll:t.filter(a=>a.n==='Troll').every(a=>a.mid),amb:t.filter(a=>a.amb).length,subs:[...box.querySelectorAll('.sub')].map(e=>e.textContent)}});
-  ok(tg.names===tg.want&&tg.inside&&tg.apart&&tg.troll&&!tg.subs.some(x=>tg.want.split(',').includes(x)),'every rival still to come, ambushers and the class teachers too, has a curved name banner (the troll across its middle), inside its room, none touching '+tg.names+' · '+tg.amb+' in the passage');
+  ok(tg.names===tg.want&&tg.inside&&tg.apart&&tg.troll&&!tg.subs.some(x=>tg.want.split(',').includes(x)),'every rival still to come, ambushers too, has a curved name banner (the troll across its middle), inside its room, none touching '+tg.names+' · '+tg.amb+' in the passage');
   ok(await E(()=>__qw.RUN.rows.flat().filter(n=>n.chest||n.t==='chest').length===0),'Year 1 has no chests, and rivals never drop one');
-  ok(await E(()=>__qw.RUN.maxHp===24&&__qw.RUN.hp===24&&__qw.RUN.row===1),'max health is unchanged (no heart reward any more) and the map moves on');
+  ok(await E(()=>__qw.RUN.maxHp===24&&__qw.RUN.hp===20&&__qw.RUN.row===1),'max health is unchanged (no heart reward any more) and the map moves on');
 
-  await p.click('.node.open[data-t=spell]');await scr('choice');
+  // going to class is a scene like the welcome: the room, the teacher, what they say (his note, 2026-12-09)
+  ok(await E(()=>![...document.querySelectorAll('#mapBox .ntag')].some(t=>/Quill|Sorrel/.test(t.dataset.name))),'the map shows the class rooms with their icons, no teacher figures');
+  await E(()=>{__qw.scenes=true});await p.click('.node.open[data-t=spell]');await p.waitForFunction(()=>document.getElementById('boot').classList.contains('talk'),null,{timeout:8000});
+  const cs=await E(()=>({who:document.querySelector('#isay .who').textContent,bg:/class\.png$/.test(__qw.bootBg()),scr:__qw.screen}));
+  for(let i=0;i<2;i++){await p.click('#isay');await p.click('#isayGo')}
+  await scr('choice');ok(cs.who==='Prof. Quill'&&cs.bg&&await E(()=>document.getElementById('boot').hidden&&document.querySelector('#isay .who').textContent==='Headmistress Wren'),'Spell class opens in the classroom with Prof. Quill talking, then the class '+JSON.stringify(cs));
+  await E(()=>{__qw.scenes=false});
   ok(await p.locator('#chCards [data-kind=spell]').count()===3&&await p.locator('#chCards [data-kind=fin]').count()===0,'spell class offers the 3 spells of Year 1, Disarm a duel spell now');
   await E(()=>{__qw.META.kp=0;__qw.spellClass()});await scr('choice');
   const sc=await E(()=>[...document.querySelectorAll('#chCards .opt')].map(b=>({k:b.dataset.kind,off:b.disabled,icons:b.querySelectorAll('.kpcost .px').length,cost:(b.querySelector('.kpcost u')||{}).textContent,n:b.querySelector('i').textContent})));
-  ok(sc.length===3&&sc.map(c=>c.icons).join()==='1,1,1'&&sc.map(c=>c.cost).join()==='1,1,3'&&sc.every(c=>c.off&&!/knowledge/.test(c.n))&&(await p.textContent('#chKp'))==='You have0'&&!(await p.textContent('#chK')).includes('knowledge')&&await p.locator('#chTop .prof .inkf').count()===1&&(await p.textContent('#chTop .prof b'))==='Prof. Quill','each new spell shows its price as one knowledge icon and a number; you see how much you have; Prof. Quill teaches; what you can not pay for is greyed '+JSON.stringify(sc));
+  ok(sc.length===3&&sc.map(c=>c.icons).join()==='1,1,1'&&sc.map(c=>c.cost).join()==='1,1,3'&&sc.every(c=>c.off&&!/knowledge/.test(c.n))&&(await p.textContent('#chKp'))==='You have0'&&!(await p.textContent('#chK')).includes('knowledge')&&await p.locator('#chTop .prof').count()===0,'each new spell shows its price as one knowledge icon and a number; you see how much you have; what you can not pay for is greyed '+JSON.stringify(sc));
   await E(()=>{__qw.META.kp=1;__qw.spellClass()});await scr('choice');
   await p.click('#chCards .opt');ok(await E(()=>__qw.META.kp===0),'learning a spell spends its knowledge');await scr('lab');
   const learn=await E(()=>__qw.LAB.spell);

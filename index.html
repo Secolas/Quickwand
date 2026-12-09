@@ -1169,7 +1169,7 @@ const MATS={water:'spring water',sunleaf:'sunleaf',moth:'moth wing',cinder:'cind
 const DROPS={pip:'moth',bram:'sunleaf',odile:'moth',vell:'cinder',wren:'sunleaf',raider:'sparkroot',imp:'cinder',wisp:'moth',troll:'ironbark',vellx:'cinder',sorrel:'sunleaf',
   serpent:'ironbark',voss:'cinder',wolf:'ironbark',kaja:'sunleaf',idris:'sparkroot',odilex:'moth',quill:'sparkroot',ghost:'moth',drake:'cinder',vellk:'sparkroot'};
 const START_MATS={water:3,sunleaf:2};
-const REST=6;   // health back after every duel won (was 4 plus a reward card)
+
 const BREW={
   stir:['Stir','Stir in circles the way the arrow points. It changes direction!','stirring'],
   pour:['Pour','Hold to pour. Let go when it reaches the line. 3 pours, each one faster.','pouring'],
@@ -1407,8 +1407,8 @@ function roomOf(n,r,done){
   const d=n.foe&&FOE_DEFS[n.foe],who=d&&(d.short||d.name.split(' ')[0]);
   if(n.t==='boss')return {name:BOSS_ROOM[YEAR_BG[RUN.year-1]]||['Great Hall'],sub:d.name,fig:d.art,who:1,tag:who};
   if(n.t==='duel')return {name:n.spar?['Practice','Yard']:DUEL_ROOMS[r]||['Great Hall'],sub:who+(done?', beaten':''),fig:d.art,who:1,tag:who};
-  if(n.t==='spell')return {name:['Spell','Class'],sub:'Class',fig:TEACH.spell,who:1,tag:'Quill'};   // the teacher stands in the room (his request, 2026-12-09)
-  if(n.t==='potion')return {name:['Potions','Cellar'],sub:'Class',fig:TEACH.potion,who:1,tag:'Sorrel'};
+  if(n.t==='spell')return {name:['Spell','Classroom'],sub:'Class',fig:'n_spell'};
+  if(n.t==='potion')return {name:['Potions','Cellar'],sub:'Class',fig:'n_potion'};
   if(n.t==='chest')return {name:['Vault'],sub:bookUnlock()?'Locked chest':'Needs Unlock',fig:'chest'};
   return {name:['Dormitory'],sub:'Rest',fig:'n_dorm'};
 }
@@ -1914,8 +1914,9 @@ function enterNode(i){
   wake();RUN.cur=i;const n=RUN.rows[RUN.row][i],amb=ambushHere();
   if(amb){introScreen(amb,true);return}
   if(n.t==='duel'||n.t==='boss')introScreen(n.foe);
-  else if(n.t==='spell'){backdrop('class');spellClass()}
-  else if(n.t==='potion'){backdrop('cellar');potionClass(2)}
+  else if(n.t==='spell'){backdrop('class');const news=unknown().some(id=>kindOf(id)!=='fin')||(!FIN_OFF&&unknown().some(id=>kindOf(id)==='fin'));
+    classScene(TEACH.spell,'class',['Welcome to Spell class. Every spell is a stroke of the wand, and I teach the strokes.',news?'I can teach you a new one today. It costs knowledge: 1 for every student you beat, 2 for a teacher, 3 for a boss.':'I have nothing new for you this year, but you can swap a spell in, or master one.'],'Show me the spells').then(spellClass)}
+  else if(n.t==='potion'){backdrop('cellar');classScene(TEACH.potion,'cellar',['Ah, a brewer. Mind the fire, it bites.','Drop two ingredients in the cauldron. Every potion is spring water and one more thing.'],'To the cauldron').then(()=>potionClass(2))}
   else if(n.t==='chest'){backdrop(YEAR_BG[RUN.year-1]||'hall');chestNode()}
   else{backdrop('hall');const heal=Math.min(RUN.maxHp-RUN.hp,Math.ceil(RUN.maxHp/2));RUN.hp+=heal;addMat('sunleaf',1);addMat('water',1);saveMeta();   // the dorm's windowsill herbs (his yes, 2026-12-08: sunleaf was too scarce for healing potions)
     msg('Dorm','A good night\'s sleep',(heal?'You wake up rested. +'+heal+' health.':'You were already at full health, but the bed was nice.')+' On the windowsill you find 1 sunleaf and 1 spring water.',nextNode)}
@@ -2011,7 +2012,7 @@ function rewardScreen(foe,amb){   // a beaten rival leaves ingredients and nothi
   const L=S.loot||{extra:[]},cards=Object.keys(got).map(m=>({svg:pic(m),ink:{pic:m},name:got[m]+' '+MATS[m],desc:use(m),kind:'loot',rar:0}));
   if(S.kpGot)cards.push({svg:pic('n_spell'),ink:{pic:'n_spell'},name:S.kpGot+' knowledge',desc:'Spend it in Spell class, or to study a recipe.',kind:'loot',rar:0});
   for(const x of L.extra)cards.push({svg:pic(x.k),ink:{pic:x.k},name:lootName(x),desc:x.t==='recipe'?(x.dup?'You have this one: the spare page gives 1 knowledge.':'Study it once in Potions class ('+KP_RECIPE[x.k]+' knowledge), then brew it.'):POTIONS[x.k].desc(x.q)+' In your bag for this year.',kind:'loot',rar:x.rar});
-  choice({kicker:amb?'Ambush beaten · '+d.name:'You beat '+d.name,kp:1,title:'You pick up',text:d.win+(boss?'':' You catch your breath: +'+REST+' health.'),cards,cols:Math.min(4,cards.length),fx:'drop',skip:{label:cards.length>1?'Take all':'Take it',big:1,on:()=>winPick(amb||nextNode,boss)}});
+  choice({kicker:amb?'Ambush beaten · '+d.name:'You beat '+d.name,kp:1,title:'You pick up',text:d.win,cards,cols:Math.min(4,cards.length),fx:'drop',skip:{label:cards.length>1?'Take all':'Take it',big:1,on:()=>winPick(amb||nextNode,boss)}});
 }
 function addPotion(p){if(RUN.potions.length<3){RUN.potions.push(p);return true}
   let w=0;RUN.potions.forEach((x,i)=>{if(x.q<RUN.potions[w].q)w=i});if(RUN.potions[w].q<p.q){RUN.potions[w]=p;return true}return false}
@@ -2026,8 +2027,7 @@ function spellClass(){
     .concat(up.map(id=>{const c=spellCard(id,()=>traceLab(id,true));c.name='Master '+SPELLS[id].name;c.desc='Ready 30% sooner'+(SPELLS[id].dmg>0?', and +1 damage.':id==='mend'?', and heals 5.':'.');c.note='Draw it 3 times from memory';c.kind='master';return c}))
     .concat(old.map(id=>{const c=spellCard(id,()=>learnSpell(id,nextNode));c.note='You know it · swap it in';return c}));
   const news=fresh.length+fin.length;
-  const say=news?'“Pick a spell and I will teach you its stroke. Knowledge comes from duels: 1 a student, 2 a teacher, 3 a boss.”':up.length?'“Draw it three times from memory, and it is mastered for good, unless you lose this year.”':'“Nothing new for you this year. Want to swap a spell in?”';
-  choice({kicker:'Spell class · Year '+RUN.year,kp:1,title:news?'Learn a spell with knowledge':up.length?'Pick one spell to master':'Nothing new this year. Swap a spell in?',top:profRow(TEACH.spell,say),cols:Math.max(2,Math.min(4,cards.length)),cards,skip:{label:'Skip class',on:nextNode}});
+  choice({kicker:'Spell class · Year '+RUN.year,kp:1,title:news?'Learn a spell with knowledge':up.length?'Pick one spell to master':'Nothing new this year. Swap a spell in?',text:up.length&&!news?'Draw it 3 times from memory: mastered for good, unless you lose this year.':'',cols:Math.max(2,Math.min(4,cards.length)),cards,skip:{label:'Skip class',on:nextNode}});
 }
 // Potions class is a cauldron (his request, 2026-12-09: "we should be able to drop the ingredients in the cauldron to brew"): drag an
 // ingredient from the shelf into the pot, or tap it; two that make a recipe light the pot in the potion's colour and a Brew button
@@ -2549,7 +2549,8 @@ function endDuel(win){
   S.phase='end';S.drink=null;$('coach').hidden=true;
   S.tut=null;$('drink').hidden=true;const foe=S.foe;
   if(win&&RUN.lab){RUN.stats.duels++;float('You win!',W/2,H*0.6,'#f0d9a0',40);sfx.good()}
-  else if(win){const L=rollLoot(foe,!S.ambush&&RUN.rows[RUN.row][RUN.cur].t==='boss',S.kpBonus);S.loot=L;S.got=L.got;S.kpGot=L.kp;RUN.stats.duels++;RUN.hp=Math.min(RUN.maxHp,Math.max(1,S.p.hp)+REST);float('You win!',W/2,H*0.6,'#f0d9a0',40);sfx.good()}
+  else if(win){const L=rollLoot(foe,!S.ambush&&RUN.rows[RUN.row][RUN.cur].t==='boss',S.kpBonus);S.loot=L;S.got=L.got;S.kpGot=L.kp;RUN.stats.duels++;RUN.hp=Math.max(1,S.p.hp);   // no health back after a win (his rule, 2026-12-09): the dorm and potions heal
+    float('You win!',W/2,H*0.6,'#f0d9a0',40);sfx.good()}
   else float('Defeated',W/2,H*0.6,'#ff8a8a',40);
   setTimeout(()=>{if(RUN.lab){labOpen2(win?'You beat '+S.e.def.name+'.':S.e.def.name+' won. Try again?');return}if(!win)endRun(false);else if(S.ambush)ambushWon(foe);else rewardScreen(foe)},1300);
 }
@@ -3509,11 +3510,22 @@ async function signBook(){
 }
 // The classroom and Headmistress Wren (her idle clip from art/wren.png), drawn each frame while the welcome runs.
 function sceneSize(){const cv=$('iscene');cv.width=innerWidth;cv.height=innerHeight}
+// A class is a room you walk into (his note, 2026-12-09: "the classroom, like the welcome with the director"): the room, the teacher's
+// idle clip fading in with sparkles and what they say, the welcome's own scene and message box; then the class. Tests skip it
+// (navigator.webdriver) unless __qw.scenes is set.
+async function classScene(foe,bg,lines,btn){
+  const el=$('boot');if(BOOT.busy||(navigator.webdriver&&!window.__qwScenes))return;BOOT.busy=true;const who=$('isay').querySelector('.who');
+  BOOT.bg=new Image();BOOT.bg.src='art/bg/'+bg+'.png';BOOT.who=FOE_DEFS[foe].art;who.textContent=FOE_DEFS[foe].name;
+  el.hidden=false;el.className='on scene';sceneSize();BOOT.scene=true;BOOT.in=performance.now()+250;requestAnimationFrame(sceneDraw);sfx.cast();
+  await iwait(calm?0:800);el.classList.add('talk');
+  for(let i=0;i<lines.length;i++)await wrenSay(lines[i],{btn:i===lines.length-1?btn:'Next'});
+  el.classList.remove('talk');await bootEnd();who.textContent='Headmistress Wren';BOOT.who='wren';BOOT.busy=false;
+}
 function sceneDraw(now){
   if(!BOOT.scene)return;const cv=$('iscene'),c=cv.getContext('2d'),W=cv.width,H=cv.height,bg=BOOT.bg;c.imageSmoothingEnabled=false;c.fillStyle='#120c07';c.fillRect(0,0,W,H);
   if(bg&&bg.complete&&bg.naturalWidth){const k=Math.max(W/384,H*.8/192),w=384*k,h=192*k;c.drawImage(bg,Math.round((W-w)/2),Math.round(Math.min(0,H*.8-h)),w,h);
     const g=c.createLinearGradient(0,H*.62,0,H);g.addColorStop(0,'rgba(18,12,7,0)');g.addColorStop(1,'rgba(18,12,7,.92)');c.fillStyle=g;c.fillRect(0,H*.55,W,H*.45)}
-  const im=ART.wren&&ART.wren.img;if(im&&im.complete&&im.naturalWidth){
+  const A=ART[BOOT.who||'wren'],im=A&&A.img;if(im&&im.complete&&im.naturalWidth){
     const s=Math.max(2,Math.round(Math.min(H*.4,W*.9)/64)),f=Math.floor(now/260)%5,a=Math.min(1,(now-BOOT.in)/600);
     c.globalAlpha=Math.max(0,a);c.drawImage(im,f*64,0,64,64,Math.round(W/2-32*s),Math.round(H*.6-63*s),64*s,64*s);c.globalAlpha=1;
     if(a>0&&a<1){c.fillStyle='#f0d9a0';for(let i=0;i<14;i++){const r=(now*7+i*997)%1000/1000;c.fillRect(Math.round(W/2+Math.sin(i*2.4)*s*20*r),Math.round(H*.6-s*(10+i*3.5)*(1-r*.2)),s,s)}}}
@@ -3675,7 +3687,7 @@ async function bootStart(o){   // o.reset: after Reset account, the loading and 
   await bootEnd();BOOT.busy=false;
 }
 bootStart();
-window.__qw={get CAU(){return CAU},COMBOS,winPick,cOn,startFin,setFin(on){FIN_OFF=!on},setLoad(on){FIRST_LOAD=!!on},introScreen,showMap,blankDuelDef:f=>blankDuel(f,1).e.def,get S(){return S},startYear,endRun,endDuel,potionClass,spellClass,rollLoot,chestLoot,setRoll(v){ROLL=v==null?null:typeof v==='function'?v:()=>v},perfect(){return PERFECT},lanternHp,foeDef(k){const d=blankDuel(k).e.def;return {hp:d.hp,par:d.par||0,cdx:d.cdx||1}},homeIcons(){return HOME.g?homeRooms(HOME.g).filter(r=>r.fits).map(r=>r.fig||'crest:'+r.crest):[]},homeHall(){const g=HOME.g;return g?{L:g.hallL,R:g.hallR,spots:HOME.nodes.filter(n=>n.room&&n.y>g.ctY1&&n.y<g.cbY0).length}:null},sim:{K:HALL_K,foes:LAB_FOES,load:labLoad,duel:labDuel,set(o){PR=o},drink:openPotion,hold(v){holding=v},meta(k,v){META[k]=v},update,hud,cast:castPlayer},get RUN(){return RUN},foeMay,foeAct,launchFoe,get LAB(){return LAB},get screen(){return screen},recognize,shapePts,SPELLS,FOE_DEFS,FOES,YEARS,BOONS,WANDS,POTIONS,MATS,DROPS,tip(){return tipPos()},art(){return !!artOf(S.e.def)},arts(){return Object.keys(FOE_DEFS).filter(k=>artOf(FOE_DEFS[k]))},fx(){return {ready:fxImg.complete&&fxImg.naturalWidth>0,names:Object.keys(FX),playing:S.fx.map(q=>q.k),missing:Object.values(FLY_FX).concat(Object.values(HIT_FX),['flash','heal','block','gust','unlock','toad','wall','wall_w','parry_hit','parry_perfect']).filter(k=>!FX[k]),rings:(S&&S.rings||[]).length,ringLast:S&&S.ringLast,ringLooks:Object.keys(RING),cols:{storm:SPELLS.storm.col,foeStorm:FOES.storm.col,dread:FOES.dread.col,glow:SPELLS.glow.col},dome:S&&S.e?{me:myDome(),foe:foeDome(),imp:impact(),box:foePos(),H}:null,fly:FLY_FX,hit:HIT_FX,stroke:FOE_STROKE,foot:FX.toad&&FX.toad.foot}},pix(){return {ready:pixImg.complete&&pixImg.naturalWidth>0,names:PIX.names.length,bg:S.bg,arena:AR.key,cam:AR.cam,all:Object.keys(SHOT_PIC).map(k=>SHOT_PIC[k]).concat(Object.keys(SPELLS).filter(k=>!SHAPE_IDS.includes(SPELLS[k].shape)).map(k=>'stroke:'+k),Object.keys(POTIONS),Object.keys(MATS),Object.keys(WANDS).map(k=>'w_'+k),Object.keys(BOONS).map(k=>'b_'+k),Object.values(NODE_PIC),['heart','chest_open']).filter(n=>PIXI[n]==null)}},place(f,a,b){return placeOf(f,!!a,b?{t:'boss'}:null)},pose(){return artPose(S.e)},myWand(){return Object.assign({hudTop},wandGeo())},findWand(id){wandScreen(id,showMap)},plan(){return {ready:inkImg.complete&&inkImg.naturalWidth>0,missing:Object.keys(FOE_DEFS).map(k=>FOE_DEFS[k].art).concat(['n_spell','n_potion','n_dorm','chest']).filter(k=>k&&!INK[k]),w:$('planCv')?$('planCv').width:0,go:document.querySelectorAll('#mapBox .fp.go').length,walked:document.querySelectorAll('#mapBox .fp:not(.go)').length}},get META(){return META},
+window.__qw={set scenes(v){window.__qwScenes=v},bootBg:()=>BOOT.bg&&BOOT.bg.src,get CAU(){return CAU},COMBOS,winPick,cOn,startFin,setFin(on){FIN_OFF=!on},setLoad(on){FIRST_LOAD=!!on},introScreen,showMap,blankDuelDef:f=>blankDuel(f,1).e.def,get S(){return S},startYear,endRun,endDuel,potionClass,spellClass,rollLoot,chestLoot,setRoll(v){ROLL=v==null?null:typeof v==='function'?v:()=>v},perfect(){return PERFECT},lanternHp,foeDef(k){const d=blankDuel(k).e.def;return {hp:d.hp,par:d.par||0,cdx:d.cdx||1}},homeIcons(){return HOME.g?homeRooms(HOME.g).filter(r=>r.fits).map(r=>r.fig||'crest:'+r.crest):[]},homeHall(){const g=HOME.g;return g?{L:g.hallL,R:g.hallR,spots:HOME.nodes.filter(n=>n.room&&n.y>g.ctY1&&n.y<g.cbY0).length}:null},sim:{K:HALL_K,foes:LAB_FOES,load:labLoad,duel:labDuel,set(o){PR=o},drink:openPotion,hold(v){holding=v},meta(k,v){META[k]=v},update,hud,cast:castPlayer},get RUN(){return RUN},foeMay,foeAct,launchFoe,get LAB(){return LAB},get screen(){return screen},recognize,shapePts,SPELLS,FOE_DEFS,FOES,YEARS,BOONS,WANDS,POTIONS,MATS,DROPS,tip(){return tipPos()},art(){return !!artOf(S.e.def)},arts(){return Object.keys(FOE_DEFS).filter(k=>artOf(FOE_DEFS[k]))},fx(){return {ready:fxImg.complete&&fxImg.naturalWidth>0,names:Object.keys(FX),playing:S.fx.map(q=>q.k),missing:Object.values(FLY_FX).concat(Object.values(HIT_FX),['flash','heal','block','gust','unlock','toad','wall','wall_w','parry_hit','parry_perfect']).filter(k=>!FX[k]),rings:(S&&S.rings||[]).length,ringLast:S&&S.ringLast,ringLooks:Object.keys(RING),cols:{storm:SPELLS.storm.col,foeStorm:FOES.storm.col,dread:FOES.dread.col,glow:SPELLS.glow.col},dome:S&&S.e?{me:myDome(),foe:foeDome(),imp:impact(),box:foePos(),H}:null,fly:FLY_FX,hit:HIT_FX,stroke:FOE_STROKE,foot:FX.toad&&FX.toad.foot}},pix(){return {ready:pixImg.complete&&pixImg.naturalWidth>0,names:PIX.names.length,bg:S.bg,arena:AR.key,cam:AR.cam,all:Object.keys(SHOT_PIC).map(k=>SHOT_PIC[k]).concat(Object.keys(SPELLS).filter(k=>!SHAPE_IDS.includes(SPELLS[k].shape)).map(k=>'stroke:'+k),Object.keys(POTIONS),Object.keys(MATS),Object.keys(WANDS).map(k=>'w_'+k),Object.keys(BOONS).map(k=>'b_'+k),Object.values(NODE_PIC),['heart','chest_open']).filter(n=>PIXI[n]==null)}},place(f,a,b){return placeOf(f,!!a,b?{t:'boss'}:null)},pose(){return artPose(S.e)},myWand(){return Object.assign({hudTop},wandGeo())},findWand(id){wandScreen(id,showMap)},plan(){return {ready:inkImg.complete&&inkImg.naturalWidth>0,missing:Object.keys(FOE_DEFS).map(k=>FOE_DEFS[k].art).concat(['n_spell','n_potion','n_dorm','chest']).filter(k=>k&&!INK[k]),w:$('planCv')?$('planCv').width:0,go:document.querySelectorAll('#mapBox .fp.go').length,walked:document.querySelectorAll('#mapBox .fp:not(.go)').length}},get META(){return META},
   setMeta(m){META=Object.assign({passed:0,known:START_KNOWN.slice(),book:START_KNOWN.slice(),master:[],hall:'-',kp:99,recipes:Object.keys(KP_RECIPE),studied:Object.keys(KP_RECIPE)},m);saveMeta();goTitle()},
   open(t,foe,chest){RUN.cur=0;RUN.ambDone[RUN.row]=1;RUN.rows[RUN.row]=[foe?{t,foe,chest:!!chest}:{t}];enterNode(0)},ambush(foe){RUN.amb[RUN.row]=foe;delete RUN.ambDone[RUN.row];showMap()}};
 }
