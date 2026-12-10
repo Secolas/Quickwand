@@ -26,14 +26,22 @@ header p{margin:2px 0 6px;font-size:12px;color:#6b5238}
 .hit.on{outline:2px solid #1a120b;outline-offset:-4px}
 .ntag{position:absolute;pointer-events:none;image-rendering:pixelated}
 footer{background:#e6d6b0;border-top:2px solid #3b2a1a;padding:8px 10px;min-height:76px;font-size:13px}
+#cand{margin-top:6px;font-size:12px}
+#candCv{image-rendering:pixelated;vertical-align:middle}
+#candN{margin-left:6px;font-weight:700}
+#stat{color:#6b5238;margin-top:2px}
+.act{font:inherit;font-size:13px;padding:7px 12px;border:2px solid #3b2a1a;background:#3b2a1a;color:#eee0be;margin:6px 6px 0 0}
+.act.gh{background:transparent;color:#3b2a1a}
+footer i{display:block;color:#6b5238;font-style:normal;margin-top:4px}
 footer b{font:24px 'Jacquard 12',Georgia,serif;font-weight:400;display:block;line-height:1}
 </style>
 </head>
 <body>
 <header>
   <h1>Glyphwick · Year 1 · maze draft</h1>
-  <p>To graduate: win 3 seals (Pip, Odile, the Cellar Troll), open the Sealed Door, beat Prof. Vell.</p>
-  <div class="seg"><button id="vAll" class="on">Whole map</button><button id="vStart">What you see at the start</button><button id="vFit">Fit to screen</button></div>
+  <p id="goal">To graduate: win 3 seals (Pip, Odile, the Cellar Troll), open the Sealed Door, beat Prof. Vell.</p>
+  <div class="seg"><button id="vAll" class="on">Whole map</button><button id="vStart">At the start</button><button id="vWalk">Walk it</button><button id="vFit">Fit</button></div>
+  <div id="cand" hidden><canvas id="candCv" width="258" height="28"></canvas><span id="candN"></span><div id="stat"></div></div>
 </header>
 <div id="box"><div id="in"><canvas id="cv"></canvas></div></div>
 <footer id="info"><b>Tap a room</b>Drag the map to move around it.</footer>
@@ -87,8 +95,15 @@ const at=(r,c)=>ROOMS.find(q=>q.r===r&&c>=q.c&&c<q.c+(q.w||1));
 const box=q=>({x:X0+q.c*CW,y:Y0+q.r*CH,w:(q.w||1)*CW,h:CH});
 
 let VIEW='all';
+// "Walk it": the candle idea as a walk-through. Every room you walk to burns one notch; when the candle is out the boss comes to find you.
+// Stand-ins for what the game would do: duels are won, Lift is bought at the first Spell class, the Store Room's chest gives the Fire flask.
+let WALK=null;const CANDLE=30;
+const W0=()=>({at:'gate',vis:{gate:1},lit:{},candle:CANDLE,max:CANDLE,seals:0,light:0,knows:0,lift:0,flask:0,over:null,busy:0,steps:0,fights:0,rn:rnd(11)});
 // at the start you see where you stand, the rooms next to it, and the rooms next to those as outlines
-function seen(){if(VIEW==='all')return null;const s={gate:2,hall:2};for(const d of DOORS)if(!d[2]){if(d[0]==='hall')s[d[1]]=s[d[1]]||1;if(d[1]==='hall')s[d[0]]=s[d[0]]||1}return s}
+function seen(){if(VIEW==='all')return null;
+  if(VIEW==='walk'){const s={};for(const id in WALK.vis)s[id]=2;for(const id in WALK.lit)s[id]=2;
+    for(const d of DOORS)for(const [a,b] of [[d[0],d[1]],[d[1],d[0]]])if(WALK.vis[a]&&!s[b]&&!(R_(b).secret&&!WALK.flask))s[b]=1;return s}
+  const s={gate:2,hall:2};for(const d of DOORS)if(!d[2]){if(d[0]==='hall')s[d[1]]=s[d[1]]||1;if(d[1]==='hall')s[d[0]]=s[d[0]]||1}return s}
 
 const cv=document.getElementById('cv'),c=cv.getContext('2d');cv.width=W;cv.height=H;cv.style.width=W+'px';cv.style.height=H+'px';
 const inkImg=new Image(),pixImg=new Image(),paperImg=new Image();let left=3;
@@ -136,54 +151,58 @@ function nameTag(txt){tagCtx.font=TAG_F;const tw=Math.ceil(tagCtx.measureText(tx
   for(let i=0;i<Wd;i++)oc.drawImage(g,i,0,1,Hh+4,i,Math.round(D*Math.pow(2*(i+.5)/Wd-1,2)),1,Hh+4);return out}
 
 function draw(){
-  if(left>0)return;const S=seen(),vis=q=>!S||S[q.id],full=q=>!S||S[q.id]===2||(S[q.id]===1&&!q.dark),inEl=document.getElementById('in');
+  if(left>0)return;const S=seen(),walk=VIEW==='walk',hid=q=>q&&q.secret&&S&&!walk,here_=q=>walk&&q.id===WALK.at,vis=q=>!S||S[q.id],full=q=>!S||S[q.id]===2||(S[q.id]===1&&!q.dark),inEl=document.getElementById('in');
   c.imageSmoothingEnabled=false;c.clearRect(0,0,W,H);
   if(paperImg.naturalWidth)for(let y=0;y<H;y+=240)for(let x=0;x<W;x+=240)c.drawImage(paperImg,x,y,240,240);else R(PL.paper[1],0,0,W,H);
   inEl.querySelectorAll('.hit,.ntag').forEach(n=>n.remove());
   // the wood: trees in the empty corner cells and round the brush
-  if(!S)for(const [r,c0,n,y0,yh] of [[0,1,7,2,22],[0,2,7,2,22],[0,3,6,2,22],[2,0,7,4,50]]){const rn=rnd(r*31+c0*7+3);for(let i=0;i<n;i++)tree(X0+c0*CW+4+i*Math.floor((CW-12)/n/2)*2+Math.floor(rn()*3)*2,Y0+r*CH+y0+Math.floor(rn()*yh/2)*2)}
+  if(!S||S.edge)for(const [r,c0,n,y0,yh] of [[0,1,7,2,22],[0,2,7,2,22],[0,3,6,2,22],[2,0,7,4,50]]){const rn=rnd(r*31+c0*7+3);for(let i=0;i<n;i++)tree(X0+c0*CW+4+i*Math.floor((CW-12)/n/2)*2+Math.floor(rn()*3)*2,Y0+r*CH+y0+Math.floor(rn()*yh/2)*2)}
   // floors
   for(const q of ROOMS){if(!vis(q))continue;const b=box(q);
     if(q.brush){const rn=rnd(q.r*17+q.c*5+1);hatch(b.x+2,b.y+2,b.w-4,b.h-4,PL.paper[3],8);for(let i=0;i<14;i++)tuft(b.x+14+Math.floor(rn()*(b.w-30)/2)*2,b.y+(q.name.length>1?46:30)+Math.floor(rn()*(q.name.length>1?16:32)/2)*2)}
     if(q.forest)hatch(b.x+2,b.y+2,b.w-4,b.h-4,PL.paper[3],8);
-    if(q.dark){R(S&&!full(q)||S?PL.paper[5]:PL.paper[3],b.x+3,b.y+3,b.w-6,b.h-6);hatch(b.x+3,b.y+3,b.w-6,b.h-6,S?PL.mid:PL.wash,6)}
+    if(q.dark){const dk=S&&!(walk&&full(q));R(dk?PL.paper[5]:PL.paper[3],b.x+3,b.y+3,b.w-6,b.h-6);hatch(b.x+3,b.y+3,b.w-6,b.h-6,dk?PL.mid:PL.wash,6)}
     if(q.secret){c.setLineDash([4,4]);c.strokeStyle=PL.mid;c.lineWidth=2;c.strokeRect(b.x+9,b.y+9,b.w-18,b.h-18);c.setLineDash([])}}
   // walls: each side of each room, cell by cell, with a gap where a door is
   const done={},later=[],gap=(a,b)=>{const d=doorOf(a.id,b.id);return d?(d[2]||'open'):null};
-  for(const q of ROOMS){if(!vis(q)||q.secret&&S)continue;const b=box(q),w=q.w||1;
+  for(const q of ROOMS){if(!vis(q)||hid(q))continue;const b=box(q),w=q.w||1;
     const side=(horiz,r,cc,nr,nc)=>{const n=at(nr,nc),key=(horiz?'h':'v')+(horiz?Math.max(r,nr):r)+'_'+(horiz?cc:Math.max(cc,nc));if(done[key])return;done[key]=1;
       const k=n?gap(q,n):null,x=X0+cc*CW,y=Y0+r*CH,wx=horiz?x:(nc>cc?x+CW:x)-3,wy=horiz?(nr>r?y+CH:y)-3:y;
       if(open(q)&&(!n||open(n)))return;                                   // the wood has no walls
-      const hid=n&&n.secret&&S,kk=hid?null:k;let mid=horiz?wx+CW/2:wy+CH/2;
+      let kk=hid(n)?null:k;
+      if(walk&&kk&&kk!=='open'&&n){const va=WALK.vis[q.id],vb=WALK.vis[n.id];   // a door you went through stands open; a crack shows once you stand beside it
+        if(kk==='crack'){if(va&&vb)kk='open';else if(!va&&!vb)kk=null}else if(kk!=='lock'&&va&&vb)kk='open'}
+      let mid=horiz?wx+CW/2:wy+CH/2;
       if(kk&&horiz)mid=X0+(Math.max(q.c,n.c)+Math.min(q.c+(q.w||1),n.c+(n.w||1)))/2*CW;
       if(kk&&kk!=='crack'){if(horiz){hwall(wx,Math.min(wx+CW,mid-17),wy);hwall(Math.max(wx,mid+17),wx+CW,wy)}else{vwall(wx,wy,mid-17);vwall(wx,mid+17,wy+CH)}}
       else if(horiz)hwall(wx,wx+CW,wy);else vwall(wx,wy,wy+CH);
       const pk=[q.id,n&&n.id].sort().join();
-      if(kk&&kk!=='open'&&(kk!=='crack'||!S)&&!done[pk]){done[pk]=1;later.push(()=>{doorArt(kk,horiz?mid:wx+3,horiz?wy+3:mid,horiz);const t={lift:'Lift',crack:'Blast',lock:'Unlock'}[kk];
+      if(kk&&kk!=='open'&&(kk!=='crack'||!S||walk)&&!done[pk]){done[pk]=1;later.push(()=>{doorArt(kk,horiz?mid:wx+3,horiz?wy+3:mid,horiz);const t={lift:'Lift',crack:'Blast',lock:'Unlock'}[kk];
         if(t&&horiz)label(t,mid-18,wy-13,PL.ink,'right');else if(t)label(t,wx-8,mid-16,PL.ink,'right')})}};
     for(let i=0;i<w;i++){const cc=q.c+i,n1=at(q.r-1,cc),n2=at(q.r+1,cc);
       // a room two cells wide has one door in the middle of a wall it shares with another two-cell room
       side(true,q.r,cc,q.r-1,cc);side(true,q.r,cc,q.r+1,cc)}
     side(false,q.r,q.c,q.r,q.c-1);side(false,q.r,q.c+w-1,q.r,q.c+w)}
   // corner blocks where walls meet
-  for(let r=0;r<=ROWS;r++)for(let cc=0;cc<=COLS;cc++){const near=[at(r-1,cc-1),at(r-1,cc),at(r,cc-1),at(r,cc)].filter(q=>q&&vis(q)&&!open(q)&&!(q.secret&&S));
-    const I=(rr,c2)=>{const q=at(rr,c2);return q&&vis(q)&&!open(q)&&!(q.secret&&S)?q.id:null},tl=I(r-1,cc-1),tr=I(r-1,cc),bl=I(r,cc-1),br=I(r,cc);
+  for(let r=0;r<=ROWS;r++)for(let cc=0;cc<=COLS;cc++){const near=[at(r-1,cc-1),at(r-1,cc),at(r,cc-1),at(r,cc)].filter(q=>q&&vis(q)&&!open(q)&&!hid(q));
+    const I=(rr,c2)=>{const q=at(rr,c2);return q&&vis(q)&&!open(q)&&!hid(q)?q.id:null},tl=I(r-1,cc-1),tr=I(r-1,cc),bl=I(r,cc-1),br=I(r,cc);
     if(near.length&&!(tl===tr&&bl===br)&&!(tl===bl&&tr===br)){const x=X0+cc*CW-4,y=Y0+r*CH-4;R(PL.ink,x,y,8,8);R(PL.pale,x+2,y+2,4,4)}}
   later.forEach(f=>f());
   // names, figures, labels
   const tc=document.createElement('canvas');tc.width=W;tc.height=H;const t=tc.getContext('2d');t.textBaseline='alphabetic';t.font='24px "Jacquard 12",Georgia,serif';
-  if(!S){t.font='36px "Jacquard 12",Georgia,serif';t.fillStyle=PL.mid;t.fillText('Whisperwood',X0+CW+56,Y0+CH-8);t.font='24px "Jacquard 12",Georgia,serif'}
-  for(const q of ROOMS){if(!vis(q)||q.secret&&S)continue;const b=box(q),f=full(q),right=b.x+b.w-(q.fig==='troll'?6:12),bot=b.y+b.h-7;
+  if(!S||S.edge){t.font='36px "Jacquard 12",Georgia,serif';t.fillStyle=PL.mid;t.fillText('Whisperwood',X0+CW+56,Y0+CH-8);t.font='24px "Jacquard 12",Georgia,serif'}
+  for(const q of ROOMS){if(!vis(q)||hid(q))continue;const b=box(q),f=full(q),right=b.x+b.w-(q.fig==='troll'?6:12),bot=b.y+b.h-7;
     if(!f){t.fillStyle=PL.ink;t.font='36px "Jacquard 12",Georgia,serif';t.fillText('?',b.x+b.w/2-8,b.y+b.h/2+12);t.font='24px "Jacquard 12",Georgia,serif';label('Dark',b.x+10,b.y+b.h-10,PL.paper[0]);continue}
     t.fillStyle=PL.ink;q.name.forEach((s,j)=>t.fillText(s,b.x+10,b.y+24+j*20));
-    if(q.fig)fig(q.fig,right,bot);
+    const spent=walk&&WALK.vis[q.id]&&q.fig&&!KEEP[q.id];if(q.fig)fig(q.fig,right,bot,spent?.3:1);
     if(q.boss&&pixImg.naturalWidth)c.drawImage(inkPic('n_boss'),b.x+b.w-88,bot-32);
-    if(q.dark&&!q.seal&&pixImg.naturalWidth&&!S)c.drawImage(inkPic('n_dark'),0,0,32,32,b.x+8,bot-22,22,22);
-    if(q.id==='gate'){R(PL.ink,b.x+b.w/2-5,b.y+38,10,10);label('You',b.x+b.w/2,b.y+62,PL.ink,'center');for(let k=0;k<3;k++){R(PL.ink,b.x+b.w/2-8+(k%2)*10,b.y+24-k*12,6,6);R(PL.ink,b.x+b.w/2-7+(k%2)*10,b.y+19-k*12,4,4)}}
-    if(q.seal){const sx=b.x+10,sy=b.y+b.h-20;R(PL.ink,sx,sy,10,10);R(PL.pale,sx+2,sy+2,6,6);R(PL.ink,sx+4,sy+4,2,2);label('Seal',sx+14,sy+9,PL.ink)}
-    else if(q.sub)label(q.sub,b.x+(q.dark&&!S?34:10),b.y+b.h-10,q.dark?PL.ink:PL.mid);
-    if(q.brush)label('? wild creatures',b.x+10,b.y+b.h-8,PL.ink);
-    if(q.tag&&INK[q.fig]){const g=nameTag(q.tag),fw=INK[q.fig][1],fh=INK[q.fig][2],cx=right-fw/2,top=bot-fh,up=top-g.height+6,mid=up<b.y-2;
+    if(q.dark&&!q.seal&&pixImg.naturalWidth&&(!S||walk)&&!here_(q))c.drawImage(inkPic('n_dark'),0,0,32,32,b.x+8,bot-22,22,22);
+    if(q.id==='gate'&&!walk){R(PL.ink,b.x+b.w/2-5,b.y+38,10,10);label('You',b.x+b.w/2,b.y+62,PL.ink,'center');for(let k=0;k<3;k++){R(PL.ink,b.x+b.w/2-8+(k%2)*10,b.y+24-k*12,6,6);R(PL.ink,b.x+b.w/2-7+(k%2)*10,b.y+19-k*12,4,4)}}
+    if(here_(q)){R(PL.ink,b.x+10,b.y+b.h-22,12,12);R(PL.paper[0],b.x+14,b.y+b.h-18,4,4);label('You',b.x+27,b.y+b.h-12,PL.ink)}
+    else if(q.seal){const sx=b.x+10,sy=b.y+b.h-20;R(PL.ink,sx,sy,10,10);R(PL.pale,sx+2,sy+2,6,6);R(PL.ink,sx+4,sy+4,2,2);label(walk&&WALK.vis[q.id]?'Seal won':'Seal',sx+14,sy+9,PL.ink)}
+    else if(q.sub)label(q.sub,b.x+(q.dark&&(!S||walk)?34:10),b.y+b.h-10,q.dark?PL.ink:PL.mid);
+    if(q.brush&&!here_(q))label('? wild creatures',b.x+10,b.y+b.h-8,PL.ink);
+    if(q.tag&&INK[q.fig]&&!spent){const g=nameTag(q.tag),fw=INK[q.fig][1],fh=INK[q.fig][2],cx=right-fw/2,top=bot-fh,up=top-g.height+6,mid=up<b.y-2;
       g.className='ntag';g.style.left=Math.max(b.x+4,Math.min(b.x+b.w-g.width-4,Math.round(cx-g.width/2)))+'px';g.style.top=(mid?top+Math.round(fh/2)-8:Math.max(b.y+2,up))+'px';inEl.appendChild(g)}}
   const id=t.getImageData(0,0,W,H),p=id.data;for(let i=3;i<p.length;i+=4)p[i]=p[i]>112?255:0;t.putImageData(id,0,0);c.drawImage(tc,0,0);
   // the banners belong to the picture too (so a saved picture has them)
@@ -195,21 +214,67 @@ function draw(){
     else if(k==='sealr'){R(PL.ink,x+6,y+2,10,10);R(PL.pale,x+8,y+4,6,6);R(PL.ink,x+10,y+6,2,2)}else{if(k==='crack')hwall(x-2,x+26,y+4);doorArt(k,x+12,y+7,true)}
     c.font='500 11px "Pixelify Sans",system-ui,sans-serif';c.fillStyle=PL.ink;c.fillText(txt,x+34,y+11)});
   // tap targets
-  for(const q of ROOMS){if(!vis(q)||q.secret&&S)continue;const b=box(q),h=document.createElement('button');h.className='hit';h.style.cssText='left:'+b.x+'px;top:'+b.y+'px;width:'+b.w+'px;height:'+b.h+'px';h.setAttribute('aria-label',q.name.join(' '));
-    h.onclick=()=>{inEl.querySelectorAll('.hit.on').forEach(n=>n.classList.remove('on'));h.classList.add('on');const ds=DOORS.filter(d=>d[2]&&(d[0]===q.id||d[1]===q.id)).map(d=>{const o=R_(d[0]===q.id?d[1]:d[0]);return (o.secret&&S?'':'Door to '+o.name.join(' ')+': ')+DOOR_SAY[d[2]]}).filter(s=>!S||!/cracked/.test(s));
+  for(const q of ROOMS){if(!vis(q)||hid(q))continue;const b=box(q),h=document.createElement('button');h.className='hit';h.style.cssText='left:'+b.x+'px;top:'+b.y+'px;width:'+b.w+'px;height:'+b.h+'px';h.setAttribute('aria-label',q.name.join(' '));
+    h.onclick=()=>{inEl.querySelectorAll('.hit.on').forEach(n=>n.classList.remove('on'));h.classList.add('on');if(walk)return pick(q);const ds=DOORS.filter(d=>d[2]&&(d[0]===q.id||d[1]===q.id)).map(d=>{const o=R_(d[0]===q.id?d[1]:d[0]);return (o.secret&&S?'':'Door to '+o.name.join(' ')+': ')+DOOR_SAY[d[2]]}).filter(s=>!S||!/cracked/.test(s));
       document.getElementById('info').innerHTML='<b>'+(S&&!full(q)?'A dark room':q.name.join(' '))+'</b>'+(S&&!full(q)?'You can not see inside. Cast Light from the doorway, or walk in blind.':q.say+(ds.length?' '+ds.join(' '):''))};inEl.appendChild(h)}
   fit();
 }
 let FIT=false;
 function fit(){const inEl=document.getElementById('in'),bw=document.getElementById('box').clientWidth,k=FIT?Math.min(1,bw/W):1;inEl.style.transform=k<1?'scale('+k+')':'';inEl.style.width=W+'px';inEl.style.height=(FIT?H*k:H)+'px'}
 const seg=(id,f)=>document.getElementById(id).onclick=f;
-seg('vAll',()=>{VIEW='all';vAll.classList.add('on');vStart.classList.remove('on');draw()});
-seg('vStart',()=>{VIEW='start';vStart.classList.add('on');vAll.classList.remove('on');draw()});
-seg('vFit',()=>{FIT=!FIT;vFit.classList.toggle('on',FIT);vFit.textContent=FIT?'Full size':'Fit to screen';fit()});
+const $=id=>document.getElementById(id);
+function setView(v){VIEW=v;for(const [id,k] of [['vAll','all'],['vStart','start'],['vWalk','walk']])$(id).classList.toggle('on',k===v);
+  if(v==='walk'&&!WALK)WALK=W0();$('goal').hidden=v==='walk';$('cand').hidden=v!=='walk';draw();
+  if(v==='walk'){hud();here();if(!WALK.over)$('info').innerHTML=HELLO}else $('info').innerHTML='<b>Tap a room</b>Drag the map to move around it.'}
+seg('vAll',()=>setView('all'));seg('vStart',()=>setView('start'));seg('vWalk',()=>setView('walk'));
+seg('vFit',()=>{FIT=!FIT;vFit.classList.toggle('on',FIT);vFit.textContent=FIT?'Full size':'Fit';fit();if(VIEW==='walk')here()});
+
+// ---------- Walk it: the candle ----------
+const KEEP={hall:1,spell:1,potion:1,dorm:1,boss:1};   // who or what stays in a room after your visit
+const HELLO='<b>Walk the year</b>Tap a room you can see, then Walk here. Every room you walk to burns one notch of the candle, going back too. When it is out, the boss comes to find you.';
+const WHY={lift:'Blocked by a fallen statue or a grate. Lift is sold in the Spell Classroom.',crack:'A cracked wall. A Fire flask breaks it: the recipe is in the Store Room.',lock:'Locked. Unlock is a Year 2 spell: come back next year.'};
+const passD=d=>!d[2]||(d[2]==='lift'?WALK.lift:d[2]==='crack'?WALK.flask:d[2]==='seal'?WALK.seals>=3:0);
+// the shortest way from where you stand, through rooms you have been in (you stop in every new room); any = also through shut doors
+function route(to,any){const prev={[WALK.at]:0},Q=[WALK.at];while(Q.length){const a=Q.shift();if(a===to)break;if(a!==WALK.at&&!WALK.vis[a])continue;
+    for(const d of DOORS){const b=d[0]===a?d[1]:d[1]===a?d[0]:null;if(!b||b in prev||(!any&&!passD(d)))continue;prev[b]=a;Q.push(b)}}
+  if(!(to in prev))return null;const p=[];for(let x=to;x!==WALK.at;x=prev[x])p.unshift(x);return p}
+function hud(){const g=$('candCv').getContext('2d'),n=WALK.candle,m=WALK.max,x0=2,y=14,hh=12,P=8,Q=(col,a,b,w,h)=>{g.fillStyle=col;g.fillRect(a,b,w,h)};g.clearRect(0,0,258,28);
+  for(let i=Math.max(0,n);i<m;i++)Q(PL.wash,x0+i*P+3,y+hh-2,2,2);                                     // what has burned away
+  if(n>0){const w=n*P;Q(PL.ink,x0,y,w,hh);Q(PL.paper[0],x0+2,y+2,w-4,hh-4);Q(PL.pale,x0+2,y+hh-5,w-4,3);for(let i=1;i<n;i++)Q(PL.mid,x0+i*P-1,y+2,2,i%5?3:6);
+    const fx=x0+w-6;Q(PL.ink,fx+4,y-3,2,3);['..X..','.XOX.','XOOOX','XOOOX','.XXX.'].forEach((r,j)=>[...r].forEach((ch,i)=>{if(ch!=='.')Q(ch==='X'?PL.ink:'#d98a2b',fx+i*2,y-13+j*2,2,2)}))}
+  $('candN').textContent=n>0?n+' of '+m+(n<=6?' · low':''):'out';
+  $('stat').textContent='Seals '+WALK.seals+' of 3'+(WALK.knows?' · Light '+WALK.light:'')+(WALK.lift?' · Lift':'')+(WALK.flask?' · Fire flask':'')}
+function here(){const b=box(R_(WALK.at)),bx=$('box'),k=FIT?Math.min(1,bx.clientWidth/W):1;try{bx.scrollTo({left:k<1?0:(b.x+b.w/2)*k-bx.clientWidth/2,top:(b.y+b.h/2)*k-bx.clientHeight/2,behavior:'smooth'})}catch(e){}}
+function arrive(q,blind){const w=WALK;
+  if(q.seal){w.seals++;return 'You beat '+({duel:'Pip',library:'Odile',deep:'the Cellar Troll'})[q.id]+'. Seal '+w.seals+' of 3.'+(blind?' You walked in blind, so he struck first.':q.dark?' Light showed him from the doorway: you were ready.':'')}
+  if(q.id==='spell'){w.light=3;w.knows=1;w.lift=1;return 'Prof. Quill teaches Light (3 uses) and sells you Lift: fallen statues and grates can be moved now.'}
+  if(q.id==='store'){w.flask=1;return 'The chest: the Fire flask recipe and cinder for it. Cracked walls can be broken now.'}
+  if(q.id==='wine')return blind?'You walked in blind: the Cinder Imp strikes first.':'Light showed the Cinder Imp: you strike first.';
+  if(q.id==='dorm'){if(w.knows)w.light=3;return 'You rest: half your health back, 1 sunleaf, 1 spring water.'+(w.knows?' Light has its 3 uses back.':'')}
+  return q.say}
+function go(p,inst){if(WALK.busy||WALK.over||!p||!p.length)return;WALK.busy=1;p=p.slice();
+  const step=()=>{const id=p.shift(),q=R_(id),first=!WALK.vis[id],blind=q.dark&&!WALK.lit[id]&&first;WALK.at=id;WALK.vis[id]=1;WALK.candle--;WALK.steps++;
+    let note=first?arrive(q,blind):'';if(q.brush&&WALK.rn()<.25){WALK.fights++;note='A wild creature jumps out of the brush. '+(first?note:'')}
+    if(id==='boss')WALK.over='win';else if(WALK.candle<=0)WALK.over='out';
+    draw();hud();here();
+    if(WALK.over){WALK.busy=0;over();return}
+    if(p.length&&!note){if(inst)step();else setTimeout(step,240)}else{WALK.busy=0;$('info').innerHTML='<b>'+q.name.join(' ')+'</b>'+(note||q.say)}};step()}
+function over(){const w=WALK,again='<br><button class="act" id="again">Start again</button>';
+  $('info').innerHTML=(w.over==='win'?'<b>You graduate</b>Prof. Vell is beaten with '+w.candle+' of '+w.max+' notches left, after '+w.steps+' rooms walked'+(w.fights?' and '+w.fights+' brush fight'+(w.fights>1?'s':''):'')+'. First guess: each notch left is worth a little knowledge.'
+    :'<b>The candle is out</b>The school goes dark and Prof. Vell comes to find you, here in the '+R_(w.at).name.join(' ')+'. The last duel starts now, with the health you have and '+w.seals+' of 3 seals. First guess: each missing seal makes him stronger.')+again;
+  $('again').onclick=()=>{WALK=W0();setView('walk')}}
+function pick(q){if(WALK.over)return over();const S=seen(),f=S[q.id]===2||!q.dark;let h='<b>'+(f?q.name.join(' '):'A dark room')+'</b>',btn='';
+  if(q.id===WALK.at){$('info').innerHTML=h+'You are here. '+q.say;return}
+  h+=f?q.say:'You can not see inside.';const p=route(q.id);
+  if(p){btn='<br><button class="act" id="goBtn">'+(f?'Walk here':'Walk in blind')+' · '+p.length+(p.length>1?' notches':' notch')+'</button>';
+    if(!f&&p.length===1){if(WALK.light>0)btn+='<button class="act gh" id="ltBtn">Cast Light · '+WALK.light+' left</button>';else h+='<i>'+(WALK.knows?'Light is used up: rest in the Dormitory.':'Light is taught in the Spell Classroom.')+'</i>'}}
+  else{const a=route(q.id,1);let why='Walk to a room next to it first.';if(a){let x=WALK.at;for(const y of a){const d=doorOf(x,y);if(!passD(d)){why=d[2]==='seal'?'The Sealed Door needs 3 seals. You have '+WALK.seals+'.':WHY[d[2]];break}x=y}}h+='<i>'+why+'</i>'}
+  $('info').innerHTML=h+btn;if($('goBtn'))$('goBtn').onclick=()=>go(p);
+  if($('ltBtn'))$('ltBtn').onclick=()=>{WALK.light--;WALK.lit[q.id]=1;draw();hud();pick(q)}}
 addEventListener('resize',fit);
 // open on the School Gate
 addEventListener('load',()=>setTimeout(()=>{const b=document.getElementById('box');b.scrollLeft=(W-b.clientWidth)/2;b.scrollTop=H},300));
-window.__maze={ROOMS,DOORS,W,H,setView:v=>{VIEW=v;draw()}};
+window.__maze={ROOMS,DOORS,W,H,setView,walk:()=>WALK,route,go:id=>go(route(id),1),light:id=>{WALK.light--;WALK.lit[id]=1;draw();hud()},pick:id=>pick(R_(id))};
 </script>
 </body>
 </html>

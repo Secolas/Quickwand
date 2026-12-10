@@ -177,12 +177,34 @@ A design draft only: nothing in the game has changed. The draft is a page of its
 - **Ways to the cellars:** the East Corridor (short, a raider you can see), the Kitchens and Potions Cellar (longer, then the dark Wine Cellar where an imp may jump you), or the forest and the Old Drain (fights by luck, needs Lift).
 - **First guesses for the rules** (all to decide with him):
   - **Walking is free** and beaten rooms stay open; the risk is in brush and dark rooms. The candle idea above is the alternative.
-  - **Brush:** every step can start a fight with a wild creature, 1 step in 4. Year 1 has art for the Cinder Imp only; rats, bats or sprites would be new PixelLab art (ask first).
+  - **Brush:** every step can start a fight with a wild creature, 1 step in 4. Candidates for them were made the same day: see "Wild creatures you can catch" below.
   - **Dark rooms:** shown as a dark box with a question mark. **Light** (his light spell; our own name) shows what is inside from the doorway: 3 uses, back at the Dormitory; taught free at the first Spell class. Walking in blind onto a creature means it strikes first.
   - **Lift and Blast are not first-year spells** (Lift Year 3, Blast Year 4). Draft answer: Lift can be bought for the map in Year 1's Spell class (in duels from Year 3); a cracked wall breaks with Blast **or a Fire flask** (its recipe would move from Year 2 to a chest in Year 1's Store Room). The Vault needs Unlock (Year 2) and stays shut in a first Year 1: a reason to replay.
   - **Secret rooms** are not drawn until opened; the crack shows only from the room beside it.
 - **Draft marks drawn in code** (no PixelLab yet): rubble in a doorway, a cracked wall, a padlock, the three seals, grass tufts, pines. Real icons would be about 6 generations.
 - **Next step if he likes it:** make the draft walkable on the same page (tap to walk, the map drawing itself as you go, brush rolls, Light), still outside the game; then swap Year 1's rows for it.
+
+### The candle, as a walk-through on the draft (2026-12-10, his ask: "show me candle idea draft?")
+
+Still a draft outside the game: the button **Walk it** on `docs/review/maze-y1.html`. Pictures: `docs/review/maze-y1-walk1.png` to `-walk5.png` (`node tests/shot-maze.js`).
+
+- **What you see:** a candle lying under the title, 30 notches long, with a flame at its burning end and "26 of 30"; under it what you carry (Seals 1 of 3 · Light 3 · Lift · Fire flask). The map starts with the School Gate and what you can see through its door, and draws itself as you walk.
+- **Walking:** tap a room you can see, read it, then **Walk here · N notches**. Every room you walk to burns one notch, going back too. You stop in every new room and when something jumps out of the brush (1 step in 4).
+- **Dark rooms:** from the room beside one you choose **Walk in blind** or **Cast Light** (3 uses, taught at the first Spell class, back at the Dormitory; Light costs no candle).
+- **When it is out:** the school goes dark and the boss comes to find you where you stand; the last duel starts with the health you have and the seals you won (first guess: each missing seal makes him stronger). Reaching him first with notches left could pay a little knowledge each.
+- **The numbers** (first guesses): 30 notches; the shortest way to graduate burns 11 (Gate, Great Hall, Duelling Hall, Spell Classroom, Library, Practice Yard, Courtyard, East Corridor, Store Room, Deep Cellar, Sealed Door, Lower Cellars), so 19 are yours to spend: the Dormitory and back is 2, the forest Clearing and its chest about 10, the Raiders' Stash 4. You can not see everything in one year.
+- **Stand-ins in the draft:** every duel is won; Lift comes with the first Spell class; the Store Room's chest gives the Fire flask for cracked walls; the Vault stays locked.
+- **Open:** candle or free walking (his choice); whether classes, resting or brewing burn notches (draft: no); whether a treasure can add notches (a spare candle stub in a chest); the size per year.
+
+### Wild creatures you can catch (2026-12-10, his ask: "generate rats, creatures... you might catch like pokemon to be pet, as in roadmap, after learning the catch spell in Creatures class; same style as the creature art")
+
+Candidates only, nothing installed: `python3 art/style.py <name> 48 3 "..."` made 25 pictures each in Pip's look (the same style pictures as the imp, wisp and troll): `art/raw/style/{rat,bat,spider,sprite,fox,owl}_<i>.png`, sheets `art/raw/style/<name>.png`. Four of each are on `docs/review/creatures.png` (A to D): Cellar Rat (0, 1, 3, 8), Dusk Bat (0, 3, 4, 12), Thicket Spider (0, 2, 6, 3), Thorn Sprite (0, 3, 6, 9), Wood Fox (0, 1, 2, 16), Barn Owl (0, 4, 12, 3). 60 generations (10 a call; the script printed 20 for some because two jobs ran side by side and each read the other's spend); 545 left. All folklore kinds with our own names; no creature or word from the books.
+
+- **Where they live** (draft): rats and bats in the dark cellar rooms, spiders and sprites in the forest brush, the fox deep in the brush (rare), the owl at the Clearing (rare). The imp stays the cellar ambusher.
+- **Wild first, pet second:** a wild creature is a short fight with one or two attacks of its own (bite, swoop, web that slows your wand, thorn dart). This joins section G: the familiar is no longer picked from a nest, it is caught.
+- **The catch spell** (working name **Tame**; our own word and stroke, to pick with him) is taught in Creatures class. Draft rule: it only works on a wild creature below a third of its health, and the weaker it is the surer the catch; drawn like any spell, it costs your turn if it fails. One familiar walks with you at a time (`RUN.pet`); a second catch asks which to keep.
+- **What a familiar does** (guesses, one small effect each, as in G): rat finds 1 extra ingredient after a duel; bat shows what is in a dark room beside you once a year for free; spider's web slows the rival's first spell; sprite stings for 1 when you parry perfectly, once a duel; fox makes Ember burn a second longer; owl makes the rival's tell last longer.
+- **To build after his picks:** per creature a base and its clips (idle, hurt covered up with the mouth shut, one or two attacks, beaten: about 10 to 15 generations each); a small pet sprite by your health bar can reuse the idle clip scaled down. Then the brush fights on the maze, then Creatures class and Tame.
 
 ### Forest paths with wild creatures (his idea, 2026-12-07, for when the map becomes a maze)
 
@@ -260,6 +282,8 @@ Order of work: 1, 2, 3, 4, 5. Each step is shown to him before the next.
 - Changed the same day (his note "great hall: only the names moving around with lots of steps, no characters, just icons, logo dormitories"): no figures on the title; You and six rivals walk as name banners only; rooms show icons only, and the bottom row starts with the three hall dormitories and their crests; the Great Hall has a door on each free side of the card and a loop inside.
 
 ## G. Creatures class (his request, 2026-12-09, not built)
+
+**Changed 2026-12-10:** he wants familiars caught in the wild with a catch spell learned in this class, not picked from a nest. See section E, "Wild creatures you can catch"; what follows is the first plan.
 
 A third class beside Spell class and Potion class: you find a familiar and keep it for the run.
 
