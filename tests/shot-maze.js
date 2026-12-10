@@ -1,5 +1,5 @@
 // usage: NODE_PATH=$(npm root -g) node tests/shot-maze.js [out dir, default docs/review]
-// pictures of the Year 1 maze draft (docs/review/maze-y1.html): the whole map, what you see at the start, a 360 px phone, the candle walk (maze-y1-walk1 to 5), and the Tame draft (docs/review/tame.html, tame1 to 4).
+// pictures of the Year 1 maze draft (docs/review/maze-y1.html): the whole map, what you see at the start, a 360 px phone, the candle walk (maze-y1-walk1 to 5), and the Tame draft (docs/review/tame.html, tame1 to 5).
 // Local files are served to the page through a route, so no server is needed.
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..'),out=process.argv[2]||path.join(ROOT,'docs/review');
@@ -26,10 +26,11 @@ const TYPES={'.html':'text/html','.png':'image/png','.woff2':'font/woff2','.js':
   await H(['hall','duel','dorm','duel','spell','trophy','spell','library','nook','library','practice','edge','thick2','thick1','bramble','clearing','bramble','thick1','thick2','drain','thick2','edge','practice','yard','green','yard','ecorr','stairs','wine','store','ecorr','yard','hall','gate','hall','yard']);
   await r.waitForTimeout(500);await r.screenshot({path:out+'/maze-y1-walk5.png'});
   console.log(JSON.stringify(await r.evaluate(()=>{const w=__maze.walk();return {at:w.at,candle:w.candle,over:w.over,seals:w.seals,fights:w.fights}})));
-  // the Tame draft on the phone: the meeting, asleep and weak with a high chance, the struggle, caught
-  const t=await b_open(open,'tame.html');await t.screenshot({path:out+'/tame1.png'});
-  await t.evaluate(()=>{__tame.setRnd(()=>0);__tame.act('spark')});await t.waitForTimeout(1200);await t.evaluate(()=>__tame.act('spark'));await t.waitForTimeout(1200);
-  await t.evaluate(()=>{__tame.act('spark');__tame.act('treat');__tame.act('sleep')});await t.waitForTimeout(700);await t.screenshot({path:out+'/tame2.png'});
-  await t.evaluate(()=>__tame.act('tame'));await t.waitForTimeout(900);await t.screenshot({path:out+'/tame3.png'});
-  await t.waitForTimeout(1800);await t.screenshot({path:out+'/tame4.png'});
+  // the Tame draft on the phone (second draft, wand away): the treat, creeping closer while it eats, caught moving, its greeting, tamed
+  const t=await b_open(open,'tame.html');await t.evaluate(()=>{__tame.setRnd(()=>0);__tame.meet('rat')});await t.waitForTimeout(300);await t.screenshot({path:out+'/tame1.png'});
+  await t.evaluate(()=>{__tame.treat('ironbark');__tame.S.close=.45;__tame.hold(true)});await t.waitForTimeout(500);await t.screenshot({path:out+'/tame2.png'});
+  await t.waitForTimeout(2200);await t.screenshot({path:out+'/tame3.png'});
+  await t.evaluate(()=>{const S=__tame.S;S.look='eat';S.lt=9;S.close=.99;__tame.hold(true)});await t.waitForTimeout(1500);await t.screenshot({path:out+'/tame4.png'});
+  await t.evaluate(()=>{const S=__tame.S;for(let i=0;i<9&&S.ph==='greet';i++){__tame.tick(1);if(S.cue)__tame.swipe(S.cue.dir)}__tame.cast()});await t.waitForTimeout(700);await t.screenshot({path:out+'/tame5.png'});
+  console.log(JSON.stringify(await t.evaluate(()=>({ph:__tame.S.ph,nerves:__tame.S.nerves}))));
   console.log(errs.join('\n')||'no errors');await b.close()})();

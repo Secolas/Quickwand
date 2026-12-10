@@ -27,7 +27,7 @@ Pictures: `docs/style/pip-style-proof.png` (the first proof: today's three style
 
 ## How to make a new character in this style
 
-1. `python3 art/style.py <name> <canvas> 3 "<what it is>"`: candidates from PixelLab's style tool with Pip, Odile and Bram as the style (10 to 16 generations a call). The tool fills its canvas, so the canvas sets the size: 48 for a small creature (25 candidates), 60 for a person or a person-sized creature (16), 76 for a huge one (9). The contact sheet is `art/raw/style/<name>.png`.
+1. `python3 art/style.py <name> <canvas> 3 "<what it is>" [style ids] [view]`: candidates from PixelLab's style tool with Pip, Odile and Bram as the style (10 to 16 generations a call). The tool fills its canvas, so the canvas sets the size: 48 for a small creature (25 candidates), 60 for a person or a person-sized creature (16), 76 for a huge one (9). The contact sheet is `art/raw/style/<name>.png`. For a beast, name beasts as the style pictures and say the view (e.g. `wolf,imp,pip "front view facing the viewer, a four-legged animal walking toward the viewer with all four feet on the ground"`): with the default three students, the first rat came out standing upright like a person.
 2. Pick one, crop it to its outline, save it as `art/raw/<id>/base.png` (keep the old files in `art/raw/<id>_old/`).
 3. `python3 art/make.py anim <id>` (7 clips, 7 generations), look at every frame, set mouth or wand points in `art/raw/<id>/fix.json`.
 4. `python3 art/make.py build <id>` and `python3 art/install.py`.

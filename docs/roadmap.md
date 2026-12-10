@@ -212,7 +212,7 @@ Candidates only, nothing installed: `python3 art/style.py <name> 48 3 "..."` mad
 - **"Can you [do] candles as well?"** (read as: candle art, and candles to find): `python3 art/items.py gen candle --seeds 3,7,11` and `gen candle_stub --seeds 3,7` (`DRAFT` in `items.py`: prompts kept, not in the build; 5 generations) -> `art/raw/items/candle_*.png`. The draft's header now shows `candle_11` burning down (its wax is 12 rows taller when full and loses them as notches burn; the flame flickers; smoke when out) with one pip a notch. **Candle stubs** add notches: Kitchens +4, Trophy Room +6 (behind Lift), so a detour can pay for itself. If he meant something else by "candles", ask.
 - **Do the new creatures match?** `docs/review/creatures-match.png` puts the six A picks under the imp, wisp, serpent, wolf, troll and drake and beside the toad and the two bird forms, all at one pixel scale. Same black outline, flat colours and big heads; they are on 48 px frames, so they stand about as tall as the imp and the wolf. The toad and the bird forms are 32 px icons with bigger eyes: a little cuter, the same family.
 
-### Tame, a first gameplay draft (2026-12-10, his ask: "we need a gameplay for Tame; how do [the beast films, the big wizard RPG, the wizard walking game] tame or catch? use spell status, sleep maybe, to make it easy to catch, like Pokémon Go")
+### Tame, a first gameplay draft, not taken: see the second draft below (2026-12-10, his ask: "we need a gameplay for Tame; how do [the beast films, the big wizard RPG, the wizard walking game] tame or catch? use spell status, sleep maybe, to make it easy to catch, like Pokémon Go")
 
 How others do it (ideas only; none of their words, items or creatures):
 - **The big open-world wizard RPG:** beasts run when they see you. You hold a catch button to pull one into a sack while it struggles, pressing in time a few times; stopping it first with a freeze, a slow or a lift, or sneaking up unseen, makes it easy. Nobody is hurt.
@@ -230,6 +230,25 @@ Ours, playable as `docs/review/tame.html` (pictures `docs/review/tame1.png` to `
 6. Caught: it is your familiar (one at a time; a second catch asks which to keep), with one small effect each.
 - **Stroke for Tame:** the four-leaf clover is already in the recognizer (it read 100% in the shake test) and casts nothing since Boost took the star; it would cost no new rule. To pick with him.
 - **Open:** whether Tame takes a spellbook place or is always with you once learned (like the first Unlock rule); whether a familiar can be lost when a year is lost; treats per creature; whether bosses' creatures (imp, wisp) can be tamed (draft: no).
+
+### Tame, second draft: its own game, wand away (2026-12-10, late; his words: "we need unique different gameplay for tame, like learn spell, make potion, so this is taming; how does [the famous wizard] catch creatures in the movie world?")
+
+He did not want the first draft (a duel with a catch ring and duel spells; it is in git at commit 3d9aaf5). Taming should be an activity of its own, the way tracing a spell and brewing at the cauldron are.
+
+How it is done in the film world (ideas only): creatures are never beaten into a catch. Trust is earned: approach slowly and never startle it, greet it and wait for it to answer (a bow, answered with a bow), offer what it loves, copy how it moves, calm a guard beast with music. A startled one runs or attacks.
+
+Ours, playable as `docs/review/tame.html` (pictures `docs/review/tame1.png` to `5`; every number is a first guess). The wand is put away, no health bars, no spells:
+1. **Treat.** Three ingredients from your bag, one is its favourite; a line of creature lore gives the clue ("Rats gnaw on bark"). The favourite keeps it busy 1.5x longer; nothing at all, 0.75x. This is where Creatures class and a creature page in the book pay off.
+2. **Creep closer.** Hold your finger on the picture to walk; the creature grows as you near it (10 steps, about 5.5 s of walking). While it eats you may move. Its ears go up ("?", about half a second), then it watches ("!"): moving while it watches startles it (one of 3 calm lost, two steps back). A sleep draught makes it drowsy for 10 s (slower to look, shorter looks), once.
+3. **Greet.** Up close it moves (left, right, up, down) and you copy each move with a swipe before a short bar runs out, 3 in a row (rare ones 4, faster). A wrong or late swipe costs calm.
+4. **Bond.** It trusts you: cast Tame, the spell from Creatures class (in the game, draw its stroke once; in the draft a button). No luck involved: the skill was getting here.
+- **Calm gone:** a common one turns on you (a wild fight, it strikes first); a rare one is simply gone.
+- **Each kind differs** (`CR`): the rat and bat are the easy ones; the spider looks often; the sprite sometimes lifts its ears for nothing (a trick); the fox and owl are rare, with shorter warnings or longer stares and four moves. Favourites: rat ironbark, bat moth, spider spring water, sprite sunleaf, fox sparkroot, owl cinder.
+- **Why it fits:** the same finger skills as the rest of the game (timing like a parry, swipes like strokes), ingredients and potions get a second use, and nothing is hurt.
+- **Open:** Tame's stroke (the unused four-leaf clover is still the suggestion); whether the phone's tilt or microphone should be the "stand still" (the phone-is-the-wand idea); whether you may try the same creature again after it flees; music as a second way to calm (a later idea).
+- **Untested:** by him, and on a real phone (holding and swiping were checked with a simulated finger at 360 px).
+
+**The rat on four feet** (his note the same evening: "rat should look like wolf, 4 feet in floor"). The first rat stood upright like a person. `art/style.py` takes two more arguments: the style pictures (here `wolf,imp,pip`) and the view. Two calls of 25: `rat4` (side view, realistic) and `rat4f` (front, prowling like the wolf). `docs/review/rat4.png` shows the wolf, the rat before, front picks A to D (`rat4f_6`, `_2`, `_20`, `_13`) and side pick E (`rat4_1`); the Tame draft uses A. 20 generations; about 520 left. His pick is open.
 
 ### Forest paths with wild creatures (his idea, 2026-12-07, for when the map becomes a maze)
 
