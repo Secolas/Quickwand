@@ -1,14 +1,15 @@
 // usage: NODE_PATH=$(npm root -g) node tests/shot-maze.js [out dir, default docs/review]
-// pictures of the Year 1 maze draft (docs/review/maze-y1.html): the whole map, what you see at the start, a 360 px phone, and the candle walk (maze-y1-walk1 to 5).
+// pictures of the Year 1 maze draft (docs/review/maze-y1.html): the whole map, what you see at the start, a 360 px phone, the candle walk (maze-y1-walk1 to 5), and the Tame draft (docs/review/tame.html, tame1 to 4).
 // Local files are served to the page through a route, so no server is needed.
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..'),out=process.argv[2]||path.join(ROOT,'docs/review');
 const TYPES={'.html':'text/html','.png':'image/png','.woff2':'font/woff2','.js':'text/javascript'};
 (async()=>{const b=await chromium.launch();const errs=[];
-  const open=async(vp,dsf)=>{const p=await b.newPage({viewport:vp,deviceScaleFactor:dsf});p.on('pageerror',e=>errs.push(String(e)));
+  const open=async(vp,dsf,page)=>{const p=await b.newPage({viewport:vp,deviceScaleFactor:dsf});p.on('pageerror',e=>errs.push(String(e)));
     await p.route('http://maze.local/**',r=>{const f=path.join(ROOT,decodeURIComponent(new URL(r.request().url()).pathname));
       if(fs.existsSync(f))r.fulfill({body:fs.readFileSync(f),contentType:TYPES[path.extname(f)]||'application/octet-stream'});else r.fulfill({status:404,body:''})});
-    await p.goto('http://maze.local/docs/review/maze-y1.html');await p.waitForTimeout(1800);return p};
+    await p.goto('http://maze.local/docs/review/'+(page||'maze-y1.html'));await p.waitForTimeout(1800);return p};
+  const b_open=(o,page)=>o({width:360,height:740},2,page);
   const p=await open({width:900,height:900},2);
   await (await p.$('#cv')).screenshot({path:out+'/maze-y1.png'});
   await p.click('#vStart');await p.waitForTimeout(400);await (await p.$('#cv')).screenshot({path:out+'/maze-y1-start.png'});
@@ -22,7 +23,13 @@ const TYPES={'.html':'text/html','.png':'image/png','.woff2':'font/woff2','.js':
   await G(['store','deep','seal']);await q.evaluate(()=>__maze.pick('boss'));await q.waitForTimeout(500);await q.screenshot({path:out+'/maze-y1-walk4.png'});
   const r=await open({width:360,height:740},2);await r.click('#vWalk');await r.click('#vFit');await r.waitForTimeout(300);
   const H=async ids=>{for(const id of ids){await r.evaluate(i=>__maze.go(i),id);await r.waitForTimeout(40)}};
-  await H(['hall','duel','dorm','duel','spell','trophy','spell','library','nook','library','practice','edge','thick2','thick1','bramble','clearing','bramble','thick1','thick2','drain','thick2','edge','practice','yard','green','yard','ecorr','stairs','wine','store']);
+  await H(['hall','duel','dorm','duel','spell','trophy','spell','library','nook','library','practice','edge','thick2','thick1','bramble','clearing','bramble','thick1','thick2','drain','thick2','edge','practice','yard','green','yard','ecorr','stairs','wine','store','ecorr','yard','hall','gate','hall','yard']);
   await r.waitForTimeout(500);await r.screenshot({path:out+'/maze-y1-walk5.png'});
   console.log(JSON.stringify(await r.evaluate(()=>{const w=__maze.walk();return {at:w.at,candle:w.candle,over:w.over,seals:w.seals,fights:w.fights}})));
+  // the Tame draft on the phone: the meeting, asleep and weak with a high chance, the struggle, caught
+  const t=await b_open(open,'tame.html');await t.screenshot({path:out+'/tame1.png'});
+  await t.evaluate(()=>{__tame.setRnd(()=>0);__tame.act('spark')});await t.waitForTimeout(1200);await t.evaluate(()=>__tame.act('spark'));await t.waitForTimeout(1200);
+  await t.evaluate(()=>{__tame.act('spark');__tame.act('treat');__tame.act('sleep')});await t.waitForTimeout(700);await t.screenshot({path:out+'/tame2.png'});
+  await t.evaluate(()=>__tame.act('tame'));await t.waitForTimeout(900);await t.screenshot({path:out+'/tame3.png'});
+  await t.waitForTimeout(1800);await t.screenshot({path:out+'/tame4.png'});
   console.log(errs.join('\n')||'no errors');await b.close()})();

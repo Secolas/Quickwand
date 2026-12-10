@@ -26,10 +26,12 @@ header p{margin:2px 0 6px;font-size:12px;color:#6b5238}
 .hit.on{outline:2px solid #1a120b;outline-offset:-4px}
 .ntag{position:absolute;pointer-events:none;image-rendering:pixelated}
 footer{background:#e6d6b0;border-top:2px solid #3b2a1a;padding:8px 10px;min-height:76px;font-size:13px}
-#cand{margin-top:6px;font-size:12px}
-#candCv{image-rendering:pixelated;vertical-align:middle}
-#candN{margin-left:6px;font-weight:700}
-#stat{color:#6b5238;margin-top:2px}
+#cand{margin-top:6px;font-size:12px;display:flex;gap:10px;align-items:flex-end}
+#cand[hidden]{display:none}
+#candCv{image-rendering:pixelated;width:64px;height:88px;flex:none}
+#pipCv{image-rendering:pixelated;display:block;margin:4px 0}
+#candN{font:24px 'Jacquard 12',Georgia,serif;font-weight:400;line-height:1;display:block}
+#stat{color:#6b5238}
 .act{font:inherit;font-size:13px;padding:7px 12px;border:2px solid #3b2a1a;background:#3b2a1a;color:#eee0be;margin:6px 6px 0 0}
 .act.gh{background:transparent;color:#3b2a1a}
 footer i{display:block;color:#6b5238;font-style:normal;margin-top:4px}
@@ -41,7 +43,7 @@ footer b{font:24px 'Jacquard 12',Georgia,serif;font-weight:400;display:block;lin
   <h1>Glyphwick · Year 1 · maze draft</h1>
   <p id="goal">To graduate: win 3 seals (Pip, Odile, the Cellar Troll), open the Sealed Door, beat Prof. Vell.</p>
   <div class="seg"><button id="vAll" class="on">Whole map</button><button id="vStart">At the start</button><button id="vWalk">Walk it</button><button id="vFit">Fit</button></div>
-  <div id="cand" hidden><canvas id="candCv" width="258" height="28"></canvas><span id="candN"></span><div id="stat"></div></div>
+  <div id="cand" hidden><canvas id="candCv" width="32" height="44"></canvas><div><b id="candN"></b><canvas id="pipCv" width="240" height="8"></canvas><div id="stat"></div></div></div>
 </header>
 <div id="box"><div id="in"><canvas id="cv"></canvas></div></div>
 <footer id="info"><b>Tap a room</b>Drag the map to move around it.</footer>
@@ -57,9 +59,9 @@ const ROOMS=[
  {id:'hall',r:5,c:2,w:2,name:['Great Hall'],fig:'wren',tag:'Wren',sub:'Report card',say:'The middle of the school. Headmistress Wren keeps your report card: 3 seals to earn. Come back here after the last duel to graduate.'},
  {id:'duel',r:5,c:1,name:['Duelling','Hall'],fig:'pip',tag:'Pip',seal:1,say:'Seal 1 of 3: beat Pip. The guided first duel.'},
  {id:'dorm',r:5,c:0,name:['Dormitory'],fig:'n_dorm',sub:'Rest',say:'Rest once: half your health back, 1 sunleaf, 1 spring water. Light gets its 3 uses back.'},
- {id:'kitchen',r:5,c:4,name:['Kitchens'],fig:'heart',sub:'A snack',say:'A snack, once: +3 health. The quiet way to the cellars.'},
+ {id:'kitchen',r:5,c:4,name:['Kitchens'],fig:'heart',sub:'Snack · +4 candle',stub:4,say:'A snack, once: +3 health. A candle stub on the table: +4 notches. The quiet way to the cellars.'},
  {id:'potion',r:5,c:5,name:['Potions','Cellar'],fig:'n_potion',sub:'Class',say:'Prof. Sorrel\'s class: brew whenever you walk in with ingredients.'},
- {id:'trophy',r:4,c:0,name:['Trophy','Room'],fig:'chest',sub:'Treasure',say:'Behind a fallen statue (needs Lift): a chest with a boost for the year.'},
+ {id:'trophy',r:4,c:0,name:['Trophy','Room'],fig:'chest',sub:'+6 candle',stub:6,say:'Behind a fallen statue (needs Lift): a chest with a boost for the year and a fat candle stub, +6 notches.'},
  {id:'spell',r:4,c:1,name:['Spell','Classroom'],fig:'n_spell',sub:'Class',say:'Prof. Quill\'s class: spells for knowledge (Mend, Gust, Disarm). Your first visit teaches Light, free. Lift for the map is sold here too.'},
  {id:'yard',r:4,c:2,w:2,name:['Courtyard'],sub:'Crossroads',say:'Open air. Four ways on: the classroom, the Practice Yard, the Greenhouse, the East Corridor.'},
  {id:'ecorr',r:4,c:4,name:['East','Corridor'],fig:'raider',tag:'Raider',say:'A Masked Raider stands in the way. The short way to the cellars; you can go round through the Kitchens.'},
@@ -238,12 +240,16 @@ const passD=d=>!d[2]||(d[2]==='lift'?WALK.lift:d[2]==='crack'?WALK.flask:d[2]===
 function route(to,any){const prev={[WALK.at]:0},Q=[WALK.at];while(Q.length){const a=Q.shift();if(a===to)break;if(a!==WALK.at&&!WALK.vis[a])continue;
     for(const d of DOORS){const b=d[0]===a?d[1]:d[1]===a?d[0]:null;if(!b||b in prev||(!any&&!passD(d)))continue;prev[b]=a;Q.push(b)}}
   if(!(to in prev))return null;const p=[];for(let x=to;x!==WALK.at;x=prev[x])p.unshift(x);return p}
-function hud(){const g=$('candCv').getContext('2d'),n=WALK.candle,m=WALK.max,x0=2,y=14,hh=12,P=8,Q=(col,a,b,w,h)=>{g.fillStyle=col;g.fillRect(a,b,w,h)};g.clearRect(0,0,258,28);
-  for(let i=Math.max(0,n);i<m;i++)Q(PL.wash,x0+i*P+3,y+hh-2,2,2);                                     // what has burned away
-  if(n>0){const w=n*P;Q(PL.ink,x0,y,w,hh);Q(PL.paper[0],x0+2,y+2,w-4,hh-4);Q(PL.pale,x0+2,y+hh-5,w-4,3);for(let i=1;i<n;i++)Q(PL.mid,x0+i*P-1,y+2,2,i%5?3:6);
-    const fx=x0+w-6;Q(PL.ink,fx+4,y-3,2,3);['..X..','.XOX.','XOOOX','XOOOX','.XXX.'].forEach((r,j)=>[...r].forEach((ch,i)=>{if(ch!=='.')Q(ch==='X'?PL.ink:'#d98a2b',fx+i*2,y-13+j*2,2,2)}))}
-  $('candN').textContent=n>0?n+' of '+m+(n<=6?' · low':''):'out';
+// the candle is PixelLab's picture (art/raw/items/candle_11.png, 32 x 32): flame rows 1-6, wax rows 7-18, holder from row 19.
+// Full, the wax is 12 rows taller (rows like row 13 are added under its rim); it loses them as the notches burn, and at 0 the flame is out.
+const candImg=new Image();candImg.onload=()=>{if(WALK)hud()};candImg.src='../../art/raw/items/candle_11.png';let flick=0;
+function hud(){const g=$('candCv').getContext('2d'),n=Math.max(0,WALK.candle),m=WALK.max,GROW=12,ex=Math.min(GROW,Math.round(GROW*n/CANDLE)),top=GROW-ex;g.imageSmoothingEnabled=false;g.clearRect(0,0,32,44);
+  if(candImg.naturalWidth){g.drawImage(candImg,0,19,32,13,0,31,32,13);g.drawImage(candImg,0,13,32,6,0,25,32,6);for(let i=0;i<ex;i++)g.drawImage(candImg,0,13,32,1,0,24-i,32,1);g.drawImage(candImg,0,7,32,6,0,19-ex,32,6);
+    if(n>0){g.drawImage(candImg,0,3,32,4,0,15-ex,32,4);g.drawImage(candImg,0,0,32,3,flick?1:0,12-ex,32,3)}else{g.fillStyle=PL.wash;g.fillRect(15,16,2,2);g.fillRect(17,13,2,2);g.fillRect(15,10,2,2)}}
+  const q=$('pipCv').getContext('2d');q.clearRect(0,0,240,8);for(let i=0;i<Math.min(m,40);i++){const x=i*6;q.fillStyle=PL.ink;q.fillRect(x,1,5,6);if(i>=n){q.fillStyle='#e6d6b0';q.fillRect(x+1,2,3,4)}else if(n<=6){q.fillStyle='#d98a2b';q.fillRect(x+1,2,3,4)}}
+  $('candN').textContent=n>0?n+' of '+m+(n<=6?' · low':''):'The candle is out';
   $('stat').textContent='Seals '+WALK.seals+' of 3'+(WALK.knows?' · Light '+WALK.light:'')+(WALK.lift?' · Lift':'')+(WALK.flask?' · Fire flask':'')}
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(()=>{if(VIEW==='walk'&&WALK&&WALK.candle>0){flick^=1;hud()}},320);
 function here(){const b=box(R_(WALK.at)),bx=$('box'),k=FIT?Math.min(1,bx.clientWidth/W):1;try{bx.scrollTo({left:k<1?0:(b.x+b.w/2)*k-bx.clientWidth/2,top:(b.y+b.h/2)*k-bx.clientHeight/2,behavior:'smooth'})}catch(e){}}
 function arrive(q,blind){const w=WALK;
   if(q.seal){w.seals++;return 'You beat '+({duel:'Pip',library:'Odile',deep:'the Cellar Troll'})[q.id]+'. Seal '+w.seals+' of 3.'+(blind?' You walked in blind, so he struck first.':q.dark?' Light showed him from the doorway: you were ready.':'')}
@@ -251,6 +257,7 @@ function arrive(q,blind){const w=WALK;
   if(q.id==='store'){w.flask=1;return 'The chest: the Fire flask recipe and cinder for it. Cracked walls can be broken now.'}
   if(q.id==='wine')return blind?'You walked in blind: the Cinder Imp strikes first.':'Light showed the Cinder Imp: you strike first.';
   if(q.id==='dorm'){if(w.knows)w.light=3;return 'You rest: half your health back, 1 sunleaf, 1 spring water.'+(w.knows?' Light has its 3 uses back.':'')}
+  if(q.stub){w.candle+=q.stub;w.max=Math.max(w.max,w.candle)}
   return q.say}
 function go(p,inst){if(WALK.busy||WALK.over||!p||!p.length)return;WALK.busy=1;p=p.slice();
   const step=()=>{const id=p.shift(),q=R_(id),first=!WALK.vis[id],blind=q.dark&&!WALK.lit[id]&&first;WALK.at=id;WALK.vis[id]=1;WALK.candle--;WALK.steps++;

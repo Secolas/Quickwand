@@ -194,7 +194,7 @@ Still a draft outside the game: the button **Walk it** on `docs/review/maze-y1.h
 - **When it is out:** the school goes dark and the boss comes to find you where you stand; the last duel starts with the health you have and the seals you won (first guess: each missing seal makes him stronger). Reaching him first with notches left could pay a little knowledge each.
 - **The numbers** (first guesses): 30 notches; the shortest way to graduate burns 11 (Gate, Great Hall, Duelling Hall, Spell Classroom, Library, Practice Yard, Courtyard, East Corridor, Store Room, Deep Cellar, Sealed Door, Lower Cellars), so 19 are yours to spend: the Dormitory and back is 2, the forest Clearing and its chest about 10, the Raiders' Stash 4. You can not see everything in one year.
 - **Stand-ins in the draft:** every duel is won; Lift comes with the first Spell class; the Store Room's chest gives the Fire flask for cracked walls; the Vault stays locked.
-- **Open:** candle or free walking (his choice); whether classes, resting or brewing burn notches (draft: no); whether a treasure can add notches (a spare candle stub in a chest); the size per year.
+- **Open (he answered "candle is ok" the same evening: the candle stays):** whether classes, resting or brewing burn notches (draft: no); whether a treasure can add notches (a spare candle stub in a chest); the size per year.
 
 ### Wild creatures you can catch (2026-12-10, his ask: "generate rats, creatures... you might catch like pokemon to be pet, as in roadmap, after learning the catch spell in Creatures class; same style as the creature art")
 
@@ -205,6 +205,31 @@ Candidates only, nothing installed: `python3 art/style.py <name> 48 3 "..."` mad
 - **The catch spell** (working name **Tame**; our own word and stroke, to pick with him) is taught in Creatures class. Draft rule: it only works on a wild creature below a third of its health, and the weaker it is the surer the catch; drawn like any spell, it costs your turn if it fails. One familiar walks with you at a time (`RUN.pet`); a second catch asks which to keep.
 - **What a familiar does** (guesses, one small effect each, as in G): rat finds 1 extra ingredient after a duel; bat shows what is in a dark room beside you once a year for free; spider's web slows the rival's first spell; sprite stings for 1 when you parry perfectly, once a duel; fox makes Ember burn a second longer; owl makes the rival's tell last longer.
 - **To build after his picks:** per creature a base and its clips (idle, hurt covered up with the mouth shut, one or two attacks, beaten: about 10 to 15 generations each); a small pet sprite by your health bar can reuse the idle clip scaled down. Then the brush fights on the maze, then Creatures class and Tame.
+
+### His answers, 2026-12-10 (evening): the candle stays, candle art, and how Tame plays
+
+- **"Candle is ok"**: the candle is the rule for the maze (walking is not free). Light with 3 uses and the Lift / Fire flask stand-ins are still his to confirm.
+- **"Can you [do] candles as well?"** (read as: candle art, and candles to find): `python3 art/items.py gen candle --seeds 3,7,11` and `gen candle_stub --seeds 3,7` (`DRAFT` in `items.py`: prompts kept, not in the build; 5 generations) -> `art/raw/items/candle_*.png`. The draft's header now shows `candle_11` burning down (its wax is 12 rows taller when full and loses them as notches burn; the flame flickers; smoke when out) with one pip a notch. **Candle stubs** add notches: Kitchens +4, Trophy Room +6 (behind Lift), so a detour can pay for itself. If he meant something else by "candles", ask.
+- **Do the new creatures match?** `docs/review/creatures-match.png` puts the six A picks under the imp, wisp, serpent, wolf, troll and drake and beside the toad and the two bird forms, all at one pixel scale. Same black outline, flat colours and big heads; they are on 48 px frames, so they stand about as tall as the imp and the wolf. The toad and the bird forms are 32 px icons with bigger eyes: a little cuter, the same family.
+
+### Tame, a first gameplay draft (2026-12-10, his ask: "we need a gameplay for Tame; how do [the beast films, the big wizard RPG, the wizard walking game] tame or catch? use spell status, sleep maybe, to make it easy to catch, like Pokémon Go")
+
+How others do it (ideas only; none of their words, items or creatures):
+- **The big open-world wizard RPG:** beasts run when they see you. You hold a catch button to pull one into a sack while it struggles, pressing in time a few times; stopping it first with a freeze, a slow or a lift, or sneaking up unseen, makes it easy. Nobody is hurt.
+- **The beast films:** each beast is lured with the thing it loves, then coaxed into a case. Never by force.
+- **The wizard walking game (the creature-walking game's sibling):** trace a spell shape on the screen; how well and how fast you trace it grades the cast; a colour shows how hard this one is; a potion raises your chance; it may resist or leave.
+- **The creature-walking game:** a ring shrinks around the creature and its colour shows how hard the catch is; a throw when the ring is small counts more; a berry calms it; it can break out and run.
+- **The creature RPGs:** low health and a status (asleep or frozen best) raise the chance.
+
+Ours, playable as `docs/review/tame.html` (pictures `docs/review/tame1.png` to `4`; all numbers first guesses):
+1. A wild creature is a short fight. Beat it and it only leaves ingredients; **knock it out and there is no catch**.
+2. **A ring round it shows your chance** by colour (red under 35%, amber, green from 65%) and the number under it. Chance = 10 + up to 40 for how weak it is + its status (asleep 35, frozen 25, held by Bind 20; the best one counts) + 15 while it eats a treat (its favourite ingredient from your bag) - 15 if it is rare; at most 95.
+3. **Cast Tame** (in the game: draw its stroke; in the draft a button). The ring shrinks again and again; casting while it is small is a perfect cast, +15.
+4. **It struggles** up to three times, then it is caught or breaks free. Breaking free wakes it and makes it attack faster; three failed tries and it is gone.
+5. While it is awake it keeps attacking you, so Sleep draught (already a potion), Frost and Bind make the catch both surer and safer: his "use status to make it easy".
+6. Caught: it is your familiar (one at a time; a second catch asks which to keep), with one small effect each.
+- **Stroke for Tame:** the four-leaf clover is already in the recognizer (it read 100% in the shake test) and casts nothing since Boost took the star; it would cost no new rule. To pick with him.
+- **Open:** whether Tame takes a spellbook place or is always with you once learned (like the first Unlock rule); whether a familiar can be lost when a year is lost; treats per creature; whether bosses' creatures (imp, wisp) can be tamed (draft: no).
 
 ### Forest paths with wild creatures (his idea, 2026-12-07, for when the map becomes a maze)
 

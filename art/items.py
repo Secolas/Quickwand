@@ -121,13 +121,18 @@ def pixen(desc,w,h,seed,nobg=True,detail='low detail'):
     b=dict(description=desc,image_size=dict(width=w,height=h),outline='single color black outline',detail=detail,no_background=nobg,seed=seed)
     if nobg:b['view']='side'
     return dec(imgs(wait(call('POST','/create-image-pixen',b)),[])[0])
+# Drafts: pictures shown to him before they are in the game. Not in the build (items.png) until he picks one and it moves into I.
+DRAFT={
+ 'candle':'one tall straight cream white wax candle standing upright in a small round brass candle holder with a handle, a small bright orange flame on top, a few wax drips, front view',
+ 'candle_stub':'one very short melted candle stub in a small round brass candle holder with a handle, a tiny orange flame, a puddle of melted wax, front view',
+}
 def one(job):
     kind,name,seed=job
     try:
         if kind=='item':
             p=os.path.join(RAW,'items','%s_%d.png'%(name,seed))
             if os.path.exists(p):return
-            s=SIZE.get(name,32);d=(I[name]+', '+LOOK) if name in I else (F[name]+', '+FLY)
+            s=SIZE.get(name,32);d=(I[name]+', '+LOOK) if name in I else (DRAFT[name]+', '+LOOK) if name in DRAFT else (F[name]+', '+FLY)
             pixen(d,s,s,seed).save(p)
         elif kind=='bg':
             p=os.path.join(RAW,'bg','%s_%d.png'%(name,seed))
@@ -164,7 +169,7 @@ def sheet():
             x=8+(i%cols)*(cell[0]*scale+8);y=8+(i//cols)*(cell[1]*scale+22);a=Image.open(f).convert('RGBA');a=a.resize((a.width*scale*cell[0]//max(a.width,1),a.height*scale*cell[1]//max(a.height,1)),Image.NEAREST) if a.width!=cell[0] else a.resize((a.width*scale,a.height*scale),Image.NEAREST)
             im.alpha_composite(a,(x,y));d.text((x,y+cell[1]*scale+4),os.path.basename(f)[:-4],fill=(255,255,255,255))
         im.save(out);print(out,im.size)
-    d=os.path.join(RAW,'items');names=sorted(os.listdir(d),key=lambda f:(list(I).index(f.rsplit('_',1)[0]) if f.rsplit('_',1)[0] in I else 100+list(F).index(f.rsplit('_',1)[0]),f))
+    d=os.path.join(RAW,'items');names=sorted([f for f in os.listdir(d) if f.rsplit('_',1)[0] not in DRAFT],key=lambda f:(list(I).index(f.rsplit('_',1)[0]) if f.rsplit('_',1)[0] in I else 100+list(F).index(f.rsplit('_',1)[0]),f))
     fs=[os.path.join(d,f) for f in names]
     for k in range(0,len(fs),48):grid(fs[k:k+48],(32,32),3,8,os.path.join(RAW,'sheet_items%d.png'%(k//48)))
     d=os.path.join(RAW,'shapes');grid([os.path.join(d,f) for f in sorted(os.listdir(d))],(64,64),2,5,os.path.join(RAW,'sheet_shapes.png'),(20,21,30,255))
