@@ -287,6 +287,12 @@ Today the Grey Duelist and the Cinder Drake are drawn one pixel size up (`big:1`
 - 2026-12-09, late: creature attacks are a wind-up pose and then pixel art that flies (the wolf lifts a paw and slashes a claw mark at you, the drake lifts its wings and beats wind at you); no claw marks after a bite; students walk in from the left so the wand is in the same arm as when they stand, the troll from the right. Still code-drawn: the wolf's Howl rings, the serpent's venom drop, gaze and tail swipe, the troll's club wave. Next if he likes it: the same for those (a clip of the body and one effect each, about 2 generations an attack).
 - Not done: a blink for the player (Pip side) and exits after a win.
 
+## J. His notes of 2026-12-10 · built the same day (see CLAUDE.md)
+
+- Done: troll dust at the feet, 7 boxes fit a 360 px phone, a real five-line star for Boost, Lift does nothing to flyers, the drake's double wing beat, healing potions drunk on the map.
+- Waiting for his pick: angry hurt clips for the wolf, drake, troll, serpent, imp and wisp (`docs/review/hurt-mad.png`); none is installed.
+- Offered, not asked for: the same wind-up + pixel effect for the wolf's Howl and the serpent's and troll's attacks; an answer for flyers (a spell that grounds them) so Lift's combos have a way in.
+
 ## C. Later
 
 - Creatures class: see section G.

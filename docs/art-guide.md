@@ -37,6 +37,9 @@ Pictures: `docs/style/pip-style-proof.png` (the first proof: today's three style
 8. For a side-view entrance: `python3 art/rot8.py` gives all 8 directions from the front picture for 1 generation; `east.png` becomes `side.png` for `side.py walk` and `turn`.
 9. An attack is two clips and one effect: the wind-up pose that is held (the tell the player reads to parry), the strike, and what flies as its own effect (`art/vfx_new.py`), never an icon drawn in code. Set `tips` for the move in `fix.json` so the effect leaves the paw, mouth or wings.
 10. A walk-in must show the arm the character holds its weapon in when it stands: the walk clips face right and show the right arm, so right-handed characters come from the left (`ENTRY_SIDE`), and a left-handed one from the right with a turn clip made from the mirrored side picture (`TURN_OWN`).
+11. A stroke icon must show every line of the stroke. When PixelLab draws only the outline (the five-point star), draw it in code: `python3 art/items.py plain <shape>` (same colours as the PixelLab strokes), then set `picks.json` and run `items.py build` and `plan.py`.
+12. A creature that is hit gets angry, not surprised (his note, 2026-12-10). `python3 art/mad.py <id>` makes the candidate `raw/<id>/hurt_mad.png`; say "only the creature, nothing above its head" in the prompt, and show old and new side by side (`docs/review/hurt-mad.png`) before installing.
+13. A strike can have more than 4 frames (the drake's double wing beat): list them in `fix.json` `<move>.out`; `build` writes the count (`n`) and the game plays them all. `hop` lists the frames where the body should lift.
 
 ## Not decided yet
 

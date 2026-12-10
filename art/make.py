@@ -234,6 +234,8 @@ def build(id):
     for m,v in C.get(id,{}).get('moves',{}).items():   # an attack with its own wind-up and strike: one more row
         mc=cfg.get(m,{});mu=g(m+'_raise') if 'up_a' in v else up;ms=g(m+'_strike')
         rows[m]=[mu[i] for i in mc.get('up',[0,1,2,4,5,6])]+[ms[i] for i in mc.get('out',[1,2,3,4])];mv[m]={'row':len(order)};order.append(m)
+        if len(rows[m])!=10:mv[m]['n']=len(rows[m])-6   # a strike longer than four frames (the drake's double wing beat): the game plays them all, one every OUT_F seconds
+        if mc.get('hop'):mv[m]['hop']=mc['hop']   # strike frames (counted from the first) where the body lifts off the floor
         if v.get('zoom'):mv[m]['zoom']=v['zoom']
         if mc.get('tips'):mv[m]['tips']=mc['tips']
         if m in cfg.get('clean',[]):rows[m]=[solo(f) for f in rows[m]]   # an attack row can be cleaned too (the wolf's lunge and howl, 2026-12-09)
@@ -242,7 +244,7 @@ def build(id):
         if os.path.exists(os.path.join(d,x+'.png')):pk=cfg.get('pick',{}).get(x);rows[x]=[g(x)[i] for i in pk] if pk else g(x)[:10];xr[x]=len(order);order.append(x)
     for x in SIDE_ROWS:   # side-view entrance clips from side.py (no prompt here)
         if x not in xr and os.path.exists(os.path.join(d,x+'.png')):pk=cfg.get('pick',{}).get(x);rows[x]=[g(x)[i] for i in pk] if pk else g(x)[:10];xr[x]=len(order);order.append(x)   # fix.json pick: which frames of a long clip
-    o=Image.new('RGBA',(10*N,N*len(order)),(0,0,0,0))
+    o=Image.new('RGBA',(max(10,max(len(rows[k]) for k in order))*N,N*len(order)),(0,0,0,0))
     for r,k in enumerate(order):o.paste(sheet(rows[k]),(0,N*r))
     hard(o);q=o.quantize(255,method=Image.Quantize.FASTOCTREE,dither=Image.Dither.NONE)   # 8-bit: about a third of the size
     q.save(os.path.join(HERE,id+'.png'),optimize=True)

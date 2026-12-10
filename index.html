@@ -111,6 +111,7 @@ p{margin:0;color:var(--cream2)}
 .card.wide{max-width:780px}
 .scr button.big,.ghost,#holdBtn{height:48px;border:2px solid transparent;font-weight:700;font-size:17px;background-clip:padding-box}
 button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 2}
+.drinkb{display:block;height:34px!important;margin-top:6px;padding:0 12px;font-size:13px!important}.drinkb:disabled{opacity:.5}
 .ghost{height:44px;font-size:15px;background:transparent;color:var(--ink);border-image:var(--box-ink) 2}
 .tips{margin:0;padding-left:18px;color:var(--ink2);font-size:14px;display:flex;flex-direction:column;gap:5px}
 .cards{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
@@ -419,7 +420,9 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
 .erow{display:flex;align-items:center;gap:5px;margin-top:6px}.erow #eSp{flex:none}
 .eslot{width:36px;height:36px}.eslot b{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 #eTxt{flex:none;white-space:nowrap}.top .bar{margin-top:4px}
-.mine{display:flex;align-items:flex-end;gap:5px}.mine .pots{gap:5px}.sep{flex:none;width:2px;align-self:stretch;margin:4px 3px;background:rgba(244,234,210,.35)}
+.mine{display:flex;align-items:flex-end;gap:5px;min-width:0}.mine .pots{gap:5px}.mine .slots,.mine .pots{flex:0 1 auto;min-width:0}.mine .slot,.mine .pot,.mine .pot0{flex:0 1 auto;min-width:0}   /* 4 spells and 3 potions are 374 px: on a 360 px phone the boxes get narrower instead of running over each other (his screenshot, 2026-12-10) */
+@media(max-width:400px){.mine .slot{font-size:9px}.mine .slot .n{right:2px;font-size:11px}.mine .pot b{font-size:9px}.sep{margin:4px 1px}}
+.sep{flex:none;width:2px;align-self:stretch;margin:4px 3px;background:rgba(244,234,210,.35)}
 .me .row{margin-top:6px;align-items:center}#pName{display:inline-flex;align-items:center;gap:5px;flex:none}
 #pSt{flex:1;align-self:center;gap:4px}#pSt .stc{height:20px;padding:0 3px}#pSt .stc .pxi{width:16px;height:16px}#pTxt{flex:none;white-space:nowrap}
 #eFx .st{margin-left:0}#eFx:empty{display:none}.epot{display:grid;place-items:center;width:36px;height:36px;font-style:normal}.epot .px{--s:24px}.epot.e0{border:2px solid transparent;border-image:var(--box-cream) 2;background:none}
@@ -954,7 +957,7 @@ const SPELLS={
   mend:{name:'Mend',shape:'down',how:'Flick down',cd:10,desc:'Heals 2 health.'},
   unlock:{name:'Unlock',util:1,shape:'phi',how:'Up a line, then round into a circle, left open at the top',cd:4,desc:'Opens locked chests on the map. It must be in your spellbook to open one, and it takes a place there; it does nothing in a duel.'},
   // six more (2026-12-08, the plan of 2026-12-07; finisher left out while it is put away), one or two a year from Year 3
-  lift:{name:'Lift',shape:'loop',how:'A line with one loop in it',cd:8,col:'#c9e7ff',desc:'Lifts your rival off the ground for 2.5 seconds: a shield drops, and they cannot parry or dodge.'},
+  lift:{name:'Lift',shape:'loop',how:'A line with one loop in it',cd:8,col:'#c9e7ff',desc:'Lifts your rival off the ground for 2.5 seconds: a shield drops, and they cannot parry or dodge. Does nothing to a rival that flies.'},
   undo:{name:'Undo',shape:'wave',how:'Wave, like ~',cd:9,col:'#bfe8c8',desc:'Clears burning, poison, hex, Soak, Lift, Smoke, Muddle and Bind from you. For 3 seconds nothing can burn, freeze, poison, hex or put you to sleep.'},
   smoke:{name:'Smoke',shape:'dub',how:'W shape',cd:8,col:'#b9b3c4',desc:'A cloud around your rival: their next attack misses you (within 6 seconds).'},
   guardian:{name:'Guardian',shape:'cee',how:'Half a circle, like C',cd:10,col:'#f0d9a0',desc:'Blocks the next spell that would hit you, even a curse or a heavy blow (within 8 seconds).'},
@@ -1107,7 +1110,7 @@ const FOE_DEFS={
     p1:{spark:3,ember:2,spark2:2,guard:1},p2:{spark:2,spark2:3,hex:1,guard:1},intro:'"Hand over the spellbook, kid, and nobody gets hexed."',win:'The raider drops a bag and runs for the gate.'},
   imp:{name:'Cinder Imp',art:'imp',short:'Imp',weak:'ice',weak2:'water',resist:'fire',role:'Ambush · creature',hp:12,speed:1.15,pow:0.75,spr:'imp',tip:[7.5,9.5],pal:{c:'#a8442e',C:'#d0714a',w:'#5a2a22',t:'#f2e6d0',e:'#ffe08a',H:'#ff8a3d'},
     p1:{fire:2,twin:2},p2:{twin:3,fire:1},intro:'It drops from the rafters, hissing and spitting sparks.',win:'The imp squeals and scurries into a vent.'},
-  wisp:{name:'Gloom Wisp',art:'wisp',short:'Wisp',weak:'storm',resist:'ice',role:'Ambush · creature',hp:14,speed:0.9,pow:1,spr:'wisp',tip:[8,10.5],pal:{g:'#8fb8d8',G:'#c4def0',m:'#12131a',e:'#12131a',H:'#b07cff'},
+  wisp:{name:'Gloom Wisp',art:'wisp',flies:1,art:'wisp',short:'Wisp',weak:'storm',resist:'ice',role:'Ambush · creature',hp:14,speed:0.9,pow:1,spr:'wisp',tip:[8,10.5],pal:{g:'#8fb8d8',G:'#c4def0',m:'#12131a',e:'#12131a',H:'#b07cff'},
     p1:{curse:2,hail:2},p2:{curse:2,hail:3},intro:'A cold light drifts out of the wall and turns to face you.',win:'The wisp fades with a long sigh.'}
 };
 Object.assign(FOE_DEFS,{
@@ -1136,9 +1139,9 @@ Object.assign(FOE_DEFS,{
     p1:{spark:3,ember:2,spark2:3,hex:2,guard:1},p2:{spark:2,spark2:3,frost:2,hex:2,storm:1,guard:2},intro:'"You and me in the final. Of course it is."',win:'"Next time I win." She is almost smiling.'},
   quill:{name:'Prof. Quill',art:'quill',wand:[0,'#a89a6a','A staff carved with runes'],short:'Prof. Quill',role:'Runes teacher',hp:40,speed:1.05,pow:1,pal:{h:'#4a4436',H:'#e0d8a0',r:'#34302a',R:'#4a453a',k:'#e0d8a0'},
     p1:{spark:3,hex:2,frost:2,ember:2,ward:1},p2:{spark:2,hex:2,frost:3,spark2:2,ward:2,mend:1},intro:'"Careful what you throw at me. It may come back."',win:'"Noted. I shall mark that down as a pass."'},
-  ghost:{name:'The Grey Duelist',art:'ghost',big:1,art:'ghost',short:'Grey Duelist',wand:[0,'#9fb0c0','A staff you can see through'],weak:'storm',resist:'ice',role:'Ghost · the old duelling hall',hp:50,speed:1.15,pow:1,pal:{h:'#6a7a8a',H:'#dfeaf2',r:'#55657a',R:'#7c8da2',k:'#dfeaf2',f:'#c8d6e2',b:'#dfeaf2',s:'#9fb0c0',w:'#c8d6e2',e:'#2a3440'},
+  ghost:{name:'The Grey Duelist',art:'ghost',flies:1,art:'ghost',big:1,art:'ghost',short:'Grey Duelist',wand:[0,'#9fb0c0','A staff you can see through'],weak:'storm',resist:'ice',role:'Ghost · the old duelling hall',hp:50,speed:1.15,pow:1,pal:{h:'#6a7a8a',H:'#dfeaf2',r:'#55657a',R:'#7c8da2',k:'#dfeaf2',f:'#c8d6e2',b:'#dfeaf2',s:'#9fb0c0',w:'#c8d6e2',e:'#2a3440'},
     p1:{spark:3,spark2:3,ember:2,hex:2,ward:2},p2:{spark:2,frost:3,spark2:2,hex:2,storm:1,ward:2},intro:'The candles in the old hall light themselves. "Two hundred years, and no one has beaten me. Bow."',win:'He bows first, at last, and fades with the candle smoke.'},
-  drake:{name:'The Cinder Drake',art:'drake',big:1,art:'drake',short:'Drake',weak:'ice',weak2:'water',resist:'fire',role:'Creature · nesting on the north tower',hp:60,speed:1.1,pow:1,spr:'drake',tip:[8,7.2],pal:{d:'#6a2a22',D:'#b04a32',B:'#e0a060',W:'#7a3a2a',e:'#ffe08a',n:'#3a1612',H:'#ff8a3d'},
+  drake:{name:'The Cinder Drake',art:'drake',flies:1,art:'drake',big:1,art:'drake',short:'Drake',weak:'ice',weak2:'water',resist:'fire',role:'Creature · nesting on the north tower',hp:60,speed:1.1,pow:1,spr:'drake',tip:[8,7.2],pal:{d:'#6a2a22',D:'#b04a32',B:'#e0a060',W:'#7a3a2a',e:'#ffe08a',n:'#3a1612',H:'#ff8a3d'},
     p1:{breath:3,wing:2,bite:1},p2:{breath:3,wing:2,bite:2},intro:'The roof tiles are hot under your shoes. It unfolds its wings and looks straight at you.',win:'The drake shakes itself, leaps off the tower, and flies north.'},
   vellk:{name:'Vell, the Raider King',art:'vellk',wand:[0,'#5a2a2a','His old staff, wrapped in red cloth'],short:'Vell',role:'Back for the school',hp:64,speed:1.2,pow:1,pal:{h:'#3a2326',H:'#d85a5a',r:'#241a1c',R:'#3a2a2d',k:'#d85a5a',b:'#8a8696'},
     p1:{spark:3,ember:3,spark2:3,hex:2,guard:1,ward:1},p2:{spark:2,spark2:3,frost:2,hex:2,storm:2,ward:2,mend:1,guard:1},intro:'"Six years ago a child cost me this school. Look at you now. Shall we finish it?"',win:'His wand snaps. The raiders at the gate see it, and run.'}
@@ -1792,15 +1795,16 @@ function paintBoxes(){
     document.querySelectorAll('.side .bx.on').forEach(o=>o.classList.remove('on'));el.classList.add('on');
     const [t,v]=el.dataset.k.split(':');
     info.textContent=t==='s'?(v?nameOf(v)+': '+SPELLS[v].desc+(SPELLS[v].util?'':' Load time '+cdOf(v)+' s.'):'An empty place in your spellbook. Spells are learned in Spell class.')
-      :t==='p'?(v?(p=>potLine(p)[0].toUpperCase()+potLine(p).slice(1)+': '+POTIONS[p.k].desc(p.q))(RUN.potions[+v]):'Room for a potion. You can carry 3. Brew them in Potions class.')
-      :v?SPELLS[v].name+', a map spell: '+SPELLS[v].desc+(RUN.book.includes(v)?' In your spellbook.':' Not in your spellbook this year.'):'Map spells work outside duels and need a place in your spellbook. The first one, Unlock, is taught in Spell class from Year 2.'});
+      :t==='p'?(v?potText(RUN.potions[+v]):'Room for a potion. You can carry 3. Brew them in Potions class.')
+      :v?SPELLS[v].name+', a map spell: '+SPELLS[v].desc+(RUN.book.includes(v)?' In your spellbook.':' Not in your spellbook this year.'):'Map spells work outside duels and need a place in your spellbook. The first one, Unlock, is taught in Spell class from Year 2.';
+    if(t==='p'&&v)drinkBtn(info,+v,n=>{paintBoxes();paintBag();$('boxInfo').textContent='You drink the healing potion: +'+n+' health.'})});
 }
 // The bag holds the ingredients, the wand and the year's treasures. Tapping it opens it: the satchel hops, the flap flips up,
 // sparkles fly and each ingredient jumps out into its own box.
 const matUse=m=>m==='water'?'Goes into every potion.':'For the '+POTIONS[Object.keys(POTIONS).find(k=>POTIONS[k].needs.includes(m))].name.toLowerCase()+'.';
 // What you carry is in the bag, what you know as magic is in the spellbook (his choice, 2026-12-06): the bag holds the
 // potions, the ingredients and the recipes (next to the ingredients they need), the wand and the treasure.
-const potText=p=>p?potLine(p)[0].toUpperCase()+potLine(p).slice(1)+': '+POTIONS[p.k].desc(p.q):'Room for a potion. You can carry 3.';
+const potText=p=>p?potLine(p)[0].toUpperCase()+potLine(p).slice(1)+': '+(p.k==='heal'&&RUN&&!RUN.lab?'Heals '+healOf(p)+' health.':POTIONS[p.k].desc(p.q)):'Room for a potion. You can carry 3.';
 const rcpText=k=>{const P=POTIONS[k];return P.name+': '+P.desc(1)+' Needs '+P.needs.map(m=>MATS[m]).join(' and ')+'. Brewed by '+({stir:'stirring',pour:'pouring',heat:'heating',shake:'shaking',crush:'crushing'}[P.brew]||P.brew)+(taught(k)?'.':'. Taught in Year '+P.year+'.')};
 function paintBag(){
   const mm=META.mats||{},ml=Object.keys(MATS).filter(m=>mm[m]>0),total=ml.reduce((s,m)=>s+mm[m],0);
@@ -1809,7 +1813,7 @@ function paintBag(){
   $('bagPots').innerHTML=[0,1,2].map(k=>{const p=RUN&&RUN.potions[k];return '<button class="mat'+(p?'':' none')+'" data-p="'+k+'">'+(p?pic(p.k):'<em class="pxbox"></em>')+'<span>'+(p?POTIONS[p.k].short:'Empty')+'</span></button>'}).join('');
   $('bagRcps').innerHTML=Object.keys(POTIONS).map(k=>{const P=POTIONS[k],ok=taught(k);return '<button class="rcp pbox'+(ok?'':' off')+'" data-r="'+k+'">'+pic(k)+'<span class="rn">'+P.name+'</span><span class="eq">=</span>'+P.needs.map(m=>pic(m)).join('<span class="eq">+</span>')+(ok?'':'<span class="yr2">'+(RUN&&P.year>RUN.year?'Year '+P.year:'Not found')+'</span>')+'</button>'}).join('');
   const pick=el=>{$('bagBody').querySelectorAll('.on').forEach(o=>o.classList.remove('on'));el.classList.add('on')};
-  $('bagPots').querySelectorAll('.mat').forEach(el=>el.onclick=()=>{pick(el);$('bagInfo').textContent=potText(RUN.potions[+el.dataset.p])});
+  $('bagPots').querySelectorAll('.mat').forEach(el=>el.onclick=()=>{pick(el);$('bagInfo').textContent=potText(RUN.potions[+el.dataset.p]);drinkBtn($('bagInfo'),+el.dataset.p,n=>{paintBoxes();paintBag();$('bagInfo').textContent='You drink the healing potion: +'+n+' health.'})});
   $('bagRcps').querySelectorAll('.rcp').forEach(el=>el.onclick=()=>{pick(el);$('bagInfo').textContent=rcpText(el.dataset.r)});
   $('matList').querySelectorAll('.mat').forEach(el=>el.onclick=()=>{pick(el);
     const m=el.dataset.m;$('bagInfo').textContent=MATS[m][0].toUpperCase()+MATS[m].slice(1)+': '+matUse(m)+' You have '+matN(m)+'.'});
@@ -1962,7 +1966,7 @@ const elSpell=el=>SPELLS[Object.keys(SPELLS).find(id=>SPELLS[id].el===el)].name;
 function introScreen(foe,ambush){
   const d=blankDuel(foe,1).e.def,hl=SCHOOL_HALLS[FOE_HALL[foe]];$('inRole').innerHTML='';$('inRole').append(d.role+(hl?' · '+hl.name:''));if(hl)$('inRole').insertAdjacentHTML('afterbegin',crest(FOE_HALL[foe],1)+' ');$('inGo').textContent=ambush||d.spr?'Fight':'Duel';$('inName').textContent=d.name;$('inWand').textContent=d.wand?d.wand[2]+'.':'';$('inWand').hidden=!d.wand;$('inLine').textContent=d.intro;
   const keys=[...new Set([...Object.keys(d.p1),...Object.keys(d.p2)])];if(d.par)keys.push('fparry');if(d.dodge)keys.push('fdodge');if(d.pots)for(const k of new Set(d.pots))keys.push({heal:'fpot',bark:'fbark',quick:'fquick'}[k]);
-  $('inTypes').innerHTML=typeRow(d);$('inTypes').hidden=!d.weak&&!d.resist;
+  $('inTypes').innerHTML=typeRow(d)+(d.flies?'<span class="small flies">Flies · Lift does nothing</span>':'');$('inTypes').hidden=!d.weak&&!d.resist&&!d.flies;
   $('inTypes').title=[d.weak?'Weak to '+EL[d.weak]+': '+elSpell(d.weak)+' does double damage and works longer.':'',d.weak2?'Weak to '+EL[d.weak2]+' too: '+elSpell(d.weak2)+' does double damage.':'',d.resist?'Resists '+EL[d.resist]+': '+elSpell(d.resist)+' does half damage and hardly works.':''].join(' ');
   // one row of icons, spells then potions; tap one to read it (his request, 2026-12-08)
   $('inMoves').innerHTML=keys.map((k,i)=>'<li><button type="button" class="pbox" data-i="'+i+'" aria-label="'+FOES[k].tip.slice(0,FOES[k].tip.indexOf(':'))+'">'+(ESP_SHAPE[k]||ESP_PX[k]?'<em class="pxbox">'+espIcon(k,27)+'</em>':SHOT_PIC[k]?pic(SHOT_PIC[k]):PXI[k]?'<em class="pxbox">'+pxIco(k,27)+'</em>':'<em class="pxbox"></em>')+'</button></li>').join('');
@@ -2404,7 +2408,7 @@ function drawSprite(c,def,x,y,px,o){
 // g = the row of the ground under the feet, top = the highest row the body reaches while charging, box = the body in the first frame, tips = where the wand tip (or the mouth) is:
 // at rest, raised while charging, and pointed at you. moves = attacks with their own row (wind-up and strike), and zoom = how far
 // the rival also jumps at you on that strike. Written by art/install.py from art/meta.json.
-const ART={pip:{g:63,top:2,box:[20,17,43,63],tips:{rest:[29,57],up:[22.5,4],out:[44,40]},rows:{swalk:[6,9],turn:[7,7],salute:[8,7]}},bram:{g:63,top:2,box:[16,16,44,63],tips:{rest:[32,45],up:[20.0,6],out:[32,39]},rows:{salute:[6,7],swalk:[7,9],turn:[8,7]}},odile:{g:63,top:4,box:[18,17,44,63],tips:{rest:[32,46],up:[21.5,7],out:[32,40]},rows:{salute:[6,7],swalk:[7,9],turn:[8,7]}},voss:{g:63,top:2,box:[19,13,45,63],tips:{rest:[32,44],up:[20.5,4],out:[32,38]},rows:{salute:[6,7],swalk:[7,9],turn:[8,7]}},kaja:{g:63,top:0,box:[16,17,48,63],tips:{rest:[32,46],up:[23.0,6],out:[31.2,31.3]},rows:{salute:[6,7],swalk:[7,9],turn:[8,7]}},idris:{g:64,top:4,box:[16,16,44,64],tips:{rest:[32,46],up:[20.5,9],out:[32,40]},rows:{salute:[6,7],swalk:[7,9],turn:[8,7]}},raider:{g:63,top:1,box:[16,12,47,63],tips:{rest:[32,43],up:[20.0,4],out:[32,37]},rows:{salute:[6,7]}},vell:{g:64,top:0,box:[16,9,48,64],tips:{rest:[32,42],up:[20.5,4],out:[21.2,13.9]},rows:{salute:[6,7]}},wren:{g:64,top:1,box:[16,8,49,64],tips:{rest:[32,42],up:[32.5,8],out:[32.0,17.1]},rows:{salute:[6,7]}},sorrel:{g:63,top:2,box:[14,8,50,63],tips:{rest:[32,41],up:[24.2,6],out:[32,35]},rows:{salute:[6,7]}},quill:{g:62,top:2,box:[15,13,48,62],tips:{rest:[32,43],up:[24.5,6],out:[32,37]},rows:{salute:[6,7]}},ghost:{g:62,top:6,box:[16,6,48,59],tips:{rest:[32,38],up:[24.5,8],out:[31.5,35.2]},rows:{salute:[6,7]}},vellk:{g:64,top:3,box:[15,8,48,64],tips:{rest:[32,42],up:[19.5,9],out:[19.5,9]},rows:{salute:[6,7]}},imp:{g:64,top:7,box:[12,28,52,64],tips:{rest:[32,52],up:[31.1,9],out:[32.5,46.0]},rows:{dodge:[6,7,-1]}},wisp:{g:64,top:7,box:[19,18,45,58],tips:{rest:[32,44],up:[32,30],out:[31,28]},rows:{dodge:[6,7,-1]}},troll:{g:64,top:3,box:[2,3,62,64],tips:{rest:[52,12],up:[25.9,6],out:[36,52]},rows:{swalk:[6,9],turn:[7,7]}},serpent:{g:64,top:5,box:[7,17,57,64],tips:{rest:[32,27],up:[32,22],out:[30,23]},moves:{tail:{row:6,tips:{up:[42,10],out:[43,9]}}},rows:{dodge:[7,7,1],swalk:[8,9],turn:[9,9]}},wolf:{g:64,top:4,box:[12,17,51,64],tips:{rest:[37,47],up:[37,46],out:[37,48]},moves:{lunge:{row:6,zoom:0.25,tips:{up:[47,12],out:[47,40]}},bite:{row:7,zoom:0.4},howl:{row:8}},rows:{dodge:[9,7,1],swalk:[10,9],turn:[11,7]}},drake:{g:96,top:34,box:[15,42,80,96],tips:{rest:[47,73],up:[47,64],out:[47,64]},moves:{bite:{row:6,zoom:0.35,tips:{up:[47,50],out:[47,62]}},wing:{row:7,tips:{up:[47,40],out:[47,60]}}},rows:{fly:[8,8],dodge:[9,7,1],land:[10,9],flys:[11,8],bank:[12,1]},cell:96,air:11},dummy:{g:63,top:17,box:[17,17,47,63],tips:{rest:[32,46],up:[32.0,19],out:[32,40]}}};
+const ART={pip:{g:63,top:2,box:[20,17,43,63],tips:{rest:[29,57],up:[22.5,4],out:[44,40]},rows:{swalk:[6,9],turn:[7,7],salute:[8,7]}},bram:{g:63,top:2,box:[16,16,44,63],tips:{rest:[32,45],up:[20.0,6],out:[32,39]},rows:{salute:[6,7],swalk:[7,9],turn:[8,7]}},odile:{g:63,top:4,box:[18,17,44,63],tips:{rest:[32,46],up:[21.5,7],out:[32,40]},rows:{salute:[6,7],swalk:[7,9],turn:[8,7]}},voss:{g:63,top:2,box:[19,13,45,63],tips:{rest:[32,44],up:[20.5,4],out:[32,38]},rows:{salute:[6,7],swalk:[7,9],turn:[8,7]}},kaja:{g:63,top:0,box:[16,17,48,63],tips:{rest:[32,46],up:[23.0,6],out:[31.2,31.3]},rows:{salute:[6,7],swalk:[7,9],turn:[8,7]}},idris:{g:64,top:4,box:[16,16,44,64],tips:{rest:[32,46],up:[20.5,9],out:[32,40]},rows:{salute:[6,7],swalk:[7,9],turn:[8,7]}},raider:{g:63,top:1,box:[16,12,47,63],tips:{rest:[32,43],up:[20.0,4],out:[32,37]},rows:{salute:[6,7]}},vell:{g:64,top:0,box:[16,9,48,64],tips:{rest:[32,42],up:[20.5,4],out:[21.2,13.9]},rows:{salute:[6,7]}},wren:{g:64,top:1,box:[16,8,49,64],tips:{rest:[32,42],up:[32.5,8],out:[32.0,17.1]},rows:{salute:[6,7]}},sorrel:{g:63,top:2,box:[14,8,50,63],tips:{rest:[32,41],up:[24.2,6],out:[32,35]},rows:{salute:[6,7]}},quill:{g:62,top:2,box:[15,13,48,62],tips:{rest:[32,43],up:[24.5,6],out:[32,37]},rows:{salute:[6,7]}},ghost:{g:62,top:6,box:[16,6,48,59],tips:{rest:[32,38],up:[24.5,8],out:[31.5,35.2]},rows:{salute:[6,7]}},vellk:{g:64,top:3,box:[15,8,48,64],tips:{rest:[32,42],up:[19.5,9],out:[19.5,9]},rows:{salute:[6,7]}},imp:{g:64,top:7,box:[12,28,52,64],tips:{rest:[32,52],up:[31.1,9],out:[32.5,46.0]},rows:{dodge:[6,7,-1]}},wisp:{g:64,top:7,box:[19,18,45,58],tips:{rest:[32,44],up:[32,30],out:[31,28]},rows:{dodge:[6,7,-1]}},troll:{g:64,top:3,box:[2,3,62,64],tips:{rest:[52,12],up:[25.9,6],out:[36,52]},rows:{swalk:[6,9],turn:[7,7]}},serpent:{g:64,top:5,box:[7,17,57,64],tips:{rest:[32,27],up:[32,22],out:[30,23]},moves:{tail:{row:6,tips:{up:[42,10],out:[43,9]}}},rows:{dodge:[7,7,1],swalk:[8,9],turn:[9,9]}},wolf:{g:64,top:4,box:[12,17,51,64],tips:{rest:[37,47],up:[37,46],out:[37,48]},moves:{lunge:{row:6,zoom:0.25,tips:{up:[47,12],out:[47,40]}},bite:{row:7,zoom:0.4},howl:{row:8}},rows:{dodge:[9,7,1],swalk:[10,9],turn:[11,7]}},drake:{g:96,top:34,box:[15,42,80,96],tips:{rest:[47,73],up:[47,64],out:[47,64]},moves:{bite:{row:6,zoom:0.35,tips:{up:[47,50],out:[47,62]}},wing:{row:7,tips:{up:[47,40],out:[47,60]},n:10,hop:[3,4,7,8]}},rows:{fly:[8,8],dodge:[9,7,1],land:[10,9],flys:[11,8],bank:[12,1]},cell:96,air:11},dummy:{g:63,top:17,box:[17,17,47,63],tips:{rest:[32,46],up:[32.0,19],out:[32,40]}}};
 for(const k in ART){ART[k].img=new Image();ART[k].img.src='art/'+k+'.png'}
 const ROW={idle:0,cast:1,hurt:2,sleep:3,beaten:4,cheer:5};
 const artOf=d=>{const A=d.art&&ART[d.art];return A&&A.img.complete&&A.img.naturalWidth?A:null};
@@ -2452,11 +2456,15 @@ function artPose(e){
   // and the line starts at its tip, tips.up (his note, 2026-12-08: "the spell must come from wand or staff, align it correctly"). See beamTip().
   if(S.shots.some(s=>s.own==='foe'&&!s.petT&&LINE_K[s.k]&&s.t<s.travel)){e.anK='beam';return [mv(e.anMove)?mv(e.anMove).row:ROW.cast,4+Math.floor(now/0.2)%2]}
   if(A&&e.def.spr&&S.pend.length&&e.st==='idle'){e.anK='out';e.anT=now-0.1;return [mv(e.anMove)?mv(e.anMove).row:ROW.cast,7]}   // a creature keeps its jaws open until the last shot of a volley has left (the drake's five fire orbs, the wolf's howl; 2026-12-09)
-  if(e.flick>0||e.anK==='out'){const t=set('out');if(t<0.5)return [mv(e.anMove)?mv(e.anMove).row:ROW.cast,t<0.08?6:t<0.28?7:t<0.4?8:9];e.anK=''}
+  if(e.flick>0||e.anK==='out'){const t=set('out'),m=mv(e.anMove);if(m&&m.n){if(t<m.n*OUT_F)return [m.row,6+Math.floor(t/OUT_F)]}   // a strike with its own number of frames (the drake's double wing beat)
+    else if(t<0.5)return [m?m.row:ROW.cast,t<0.08?6:t<0.28?7:t<0.4?8:9];e.anK=''}
   const t=set('idle')%1.36;return [ROW.idle,t<0.3?0:t<0.6?1:t<0.76?2:t<1.06?3:4];
 }
+const OUT_F=0.075;   // seconds a frame of a long strike row
 // How far a creature is into its jump at you (0 to 1 and back), for an attack with zoom
 function artJump(e,A){const m=A.moves&&A.moves[e.anMove];if(e.anK!=='out'||!m||!m.zoom)return 0;const t=performance.now()/1000-e.anT;return t>=0.45?0:Math.sin(Math.PI*Math.pow(t/0.45,0.6))*m.zoom}
+// The body lifts off the floor on each down beat of the wings (art pixels): moves.wing.hop = the strike frames where the wings are down
+function artHop(e,A){const m=A.moves&&A.moves[e.anMove];if(e.anK!=='out'||!m||!m.hop)return 0;const t=performance.now()/1000-e.anT,i=Math.floor(t/OUT_F);return m.hop.includes(i)?2:m.hop.includes(i-1)?1:0}
 // x = the middle, y = the ground under the feet
 function drawArt(c,A,row,fr,x,y,s,o){
   const N=A.cell||64,h=N/2;let src=A.img,sx=fr*N,sy=row*N;   // cell: the frame size of this sheet (64; the drake's is 96 so its wings fit, 2026-12-09)
@@ -2693,6 +2701,7 @@ function castPlayer(id){
   S.cds[id]=cdOf(id);if(id!=='parry')S.p.last=id;S.cast=0.18;S.castCol=sp.col||'#f0d9a0';
   if(id==='parry'){S.p.shieldAt=S.clock;sfx.parry()}
   else if(id==='mirror'){S.p.wardUntil=S.clock+3;sfx.perfect();float('Mirror up',imp.x,imp.y-70,'#f0d9a0',20);fx('mirror',imp.x,imp.y-40,Math.min(W*0.6,240),false,0.8)}   // the triangle (PixelLab, his request 2026-12-08)
+  else if(id==='lift'&&S.e.def.flies){const f=foePos();say('No effect: it flies','#c9e7ff');fx('lift',f.x+f.w/2,f.y+f.h*0.6,f.w*1.4,false,0.5);sfx.fizzle()}   // his note, 2026-12-10: Lift does nothing to what already flies (the drake, the wisp, the Grey Duelist)
   else if(id==='lift'){const e=S.e,f=foePos();e.lift=2.5;if(e.st==='guard'){e.st='idle';e.t=0.6;e.guard=0;e.ward=false;float('Shield dropped!',f.x+f.w/2,f.y-10,'#c9e7ff',22)}
     if(e.st==='parry'){e.st='idle';e.t=0.5}float('Lifted',f.x+f.w/2,f.y-40,'#c9e7ff',24);sparkle(f.x+f.w/2,f.y+f.h,'#c9e7ff',12);fx('lift',f.x+f.w/2,f.y+f.h*0.6,f.w*1.4,false,0.8);sfx.cast()}
   else if(id==='undo'){const p=S.p,t=S.clock,had=p.burn>0||p.poison>0||p.hex>0||p.soak>0||t<(p.lifted||0)||t<(p.bound||0)||t<(p.smoked||0)||t<(p.muddled||0);p.burn=0;p.poison=0;p.hex=0;p.soak=0;p.lifted=p.smoked=p.muddled=p.bound=0;p.undoUntil=S.clock+3;if(S.practice&&had)pracDone();
@@ -2724,6 +2733,7 @@ function castPlayer(id){
   return true;
 }
 function launchFoe(k,dx){let bo=0;const F=FOES[k],e=S.e,d=e.def,p2=e.hp<d.hp/2,tp=tipPos(1),mine=(k==='spark'||k==='spark2')&&petOf('me'),petT=mine&&!S.shots.some(q=>q.petT===mine)&&!(S.clock<(e.bound||0)&&cOn('snakepit'))&&Math.random()<(d.student?VIPER.swat:VIPER.swatT)?mine:null,wide=S.clock<=(e.smokeV||-9);if(wide)dx=(dx||0)+(Math.random()<0.5?-0.4:0.4);if(!F.look){fx('flash',tp.x,tp.y,90*(F.big||1));burst(tp.x,tp.y,F.col,8,160)}   // a thrown rock or a swung club gets no magic flash
+  if(k==='wing'){const f=foePos();for(const d2 of [-1,1])for(const w of [0,0.3])setTimeout(()=>{if(S&&S.e===e)fx('dust',f.x+f.w/2+d2*f.w*0.55,f.y+f.h-f.w*0.52,f.w*1.2,d2<0,0.9)},w*1000);S.shake=Math.max(S.shake||0,0.12);tone(90,0.3,'sine',0.12,50)}   // the wing beat throws up dust on both sides, twice (two beats)
   
   S.shots.push({own:'foe',k,ox:tp.x,oy:tp.y,t:0,travel:F.travel/(d.speed*(p2?1.1:1)*(e.quick>0?1.2:1))*(foeLv(S.foe,'tide')>=3?0.85:1),dmg:k==='nibble'?1:F.dmg?Math.max(1,Math.round(F.dmg*d.pow))+(S.clock<(e.glowUntil||0)&&e.glow>0&&e.glow--?(bo=1):0):0,burn:F.burn||0,freeze:F.freeze||0,hex:F.hex||0,soak:F.soak||0,col:F.col,core:F.core,dx,big:F.big||1,curse:F.curse||0,heavy:!!F.heavy,glyph:F.glyph,word:F.word,zz:F.zz,thru:F.thru,look:F.look,poison:F.poison||0,disarm:F.disarm||0,morph:F.morph||0,dread:F.dread||0,hollow:F.hollow||0,hang:!petT&&bo?FEINT:0,wide,petT})}
 // Feints (his request, 2026-12-07): from Year 2 some rival spells stop in mid-air for half a second, then come on, so a
@@ -3091,10 +3101,19 @@ function openPotion(i){
 const hb=$('holdBtn');
 hb.addEventListener('pointerdown',e=>{holding=true;try{hb.setPointerCapture(e.pointerId)}catch(_){}});
 ['pointerup','pointercancel','pointerleave'].forEach(n=>hb.addEventListener(n,()=>holding=false));
+// Drinking outside a duel (his request, 2026-12-10: "drink a potion on the map, not only in battle"): a healing potion can be drunk on the map
+// or from the bag; the others only do something in a duel. drinkBtn() adds the button (or the note) under a potion's text.
+function healOf(p){return POTIONS.heal.amt[p.q]+(has('brew')?3:0)+(wandIs('rowan')?2:0)+(hallLv('lantern')>=2?HALL_HEAL:0)}
+function mapDrink(i){const p=RUN.potions[i];if(!p||p.k!=='heal'||RUN.hp>=RUN.maxHp)return 0;const n=Math.min(healOf(p),RUN.maxHp-RUN.hp);RUN.potions.splice(i,1);RUN.hp+=n;save();sfx.drink();
+  $('mapHp').textContent=RUN.hp+' / '+RUN.maxHp;$('mapHpBar').style.width=(RUN.hp/RUN.maxHp*100)+'%';return n}
+function drinkBtn(info,i,after){const p=RUN&&RUN.potions[i];if(!p||RUN.lab)return;const b=document.createElement(p.k==='heal'?'button':'span');b.className=p.k==='heal'?'ghost drinkb':'small drinkn';
+  if(p.k!=='heal')b.textContent=' Only works in a duel.';else{const full=RUN.hp>=RUN.maxHp;b.textContent=full?'Health is full':'Drink now · +'+Math.min(healOf(p),RUN.maxHp-RUN.hp)+' health';b.disabled=full;b.dataset.i=i;
+    b.onclick=ev=>{ev.stopPropagation();const n=mapDrink(i);if(n)after(n)}}
+  info.appendChild(b)}
 function usePotion(){
   if(RUN.potions[S.drink.i]&&RUN.potions[S.drink.i].k==='heal'&&S.clock<(S.p.bound||0)){S.drink=null;$('drink').hidden=true;say('Bound: no healing potion','#e8a070');sfx.fizzle();return}
   const p=RUN.potions.splice(S.drink.i,1)[0];S.drink=null;$('drink').hidden=true;renderHud();sfx.drink();
-  if(p.k==='heal'){const n=Math.min(POTIONS.heal.amt[p.q]+(has('brew')?3:0)+(wandIs('rowan')?2:0)+(hallLv('lantern')>=2?HALL_HEAL:0),S.p.max-S.p.hp);S.p.hp+=n;if(S.p.poison>0){S.p.poison=0;float('Poison cured',W/2,H*0.64,'#8fe07a',18)}S.p.burn=0;float('+'+n,W/2,H*0.7,'#f0d9a0',28);burst(W/2,H*0.78,'#f0d9a0',20,180)}
+  if(p.k==='heal'){const n=Math.min(healOf(p),S.p.max-S.p.hp);S.p.hp+=n;if(S.p.poison>0){S.p.poison=0;float('Poison cured',W/2,H*0.64,'#8fe07a',18)}S.p.burn=0;float('+'+n,W/2,H*0.7,'#f0d9a0',28);burst(W/2,H*0.78,'#f0d9a0',20,180)}
   else if(p.k==='sleep'){const e=S.e,f=foePos();e.st='frozen';e.frozen=POTIONS.sleep.amt[p.q];e.asleep=true;e.spell=null;float('Asleep',f.x+f.w/2,f.y-10,'#b07cff',22);burst(f.x+f.w/2,f.y+f.h*0.4,'#5f6bd6',22,180)}
   else if(p.k==='fire')hitFoe({k:'flask',el:'fire',dmg:POTIONS.fire.amt[p.q],col:'#ff8a3d'});
   else if(p.k==='quick'){S.p.quick=POTIONS.quick.amt[p.q];float('Quick!',W/2,H*0.7,'#fff1a8',28);burst(W/2,H*0.78,'#fff1a8',20,180)}
@@ -3298,7 +3317,7 @@ function entryOf(foe){const d=FOE_DEFS[foe];if(!d||foe==='dummy')return null;con
 function entryTick(){const en=S.entry,f=foePos(),cx=f.x+f.w/2,gy=f.y+f.h,t=en.t,once=(k,at,fn)=>{if(t>=at&&!en[k]){en[k]=1;fn()}};
   if(GAIT[en.k]&&t<en.a){const i=Math.floor(t*en.fps),half=Math.max(1,Math.round(en.n/2));if(i!==en.st){en.st=i;if(i%half===0){   // a footfall
       const x=cx+en.side*en.dist*(1-t/en.a);
-      if(en.k==='stomp'){S.shake=Math.max(S.shake,0.12+0.12*Math.min(1,t/en.a));fx('dust',x,gy-f.h*0.05,f.w*0.9);tone(62,0.22,'sine',0.18,36);buzz(30)}
+      if(en.k==='stomp'){S.shake=Math.max(S.shake,0.12+0.12*Math.min(1,t/en.a));fx('dust',x,gy-f.w*0.7,f.w*1.6);tone(62,0.22,'sine',0.18,36);buzz(30)}   // the cloud is the bottom quarter of the puff's frame (rows 44 to 62 of 64), so the frame's middle is lifted 0.47 of its size to put the cloud on the ground line round the feet (his screenshot, 2026-12-10: it sat under the shadow)
       else if(en.k==='run')tone(170,0.05,'triangle',0.03);else if(en.k==='walk')tone(120,0.05,'triangle',0.025)}}}
   if(en.k==='slither')once('a',0,()=>tone(2400,0.9,'sawtooth',0.01,1800)),once('b',en.a+0.3,()=>tone(1900,0.35,'sawtooth',0.03,900));
   else if(en.k==='blink')once('a',0.15,()=>{fx('blink',cx,gy-f.h*0.5,f.h*1.5);tone(1400,0.07,'square',0.06,260)});
@@ -3353,7 +3372,7 @@ function drawFoe(){
   ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(f.x+f.w/2,f.y+f.h,f.w*0.45,px*1.2,0,0,TAU);ctx.fill();
   const lf=e.lift>0?Math.min(1,e.lift*3,(2.5-e.lift)*4)*f.h*0.14*(1+0.08*Math.sin(S.clock*5)):0;ctx.save();ctx.translate(0,-lf);
   if(e.morph>0){const z=Math.max(84,Math.min(f.w*0.75,f.h*0.6)),hop=Math.abs(Math.sin(S.clock*7))*z*0.08;fxOK('toad')?drawGround('toad',Math.floor(S.clock*FX.toad.fps)%FX.toad.n,f.x+f.w/2,f.y+f.h,z*1.33,0.45):drawPic(ctx,'toad',f.x+f.w/2,f.y+f.h-z/2-hop,z,0)}   // the hopping toad (art/toad_anim.py)
-  else if(A){const q=artPose(e),j=artJump(e,A);drawArt(ctx,A,q[0],q[1],f.x+f.w/2,f.y+f.h,artScale(f)*(1+j),{dy:j*f.h*0.55,flash:e.flash>0,frozen:e.st==='frozen'&&!e.asleep,shock:shocked(e)&&Math.floor(S.clock*14)%3===0,tint:statusTint(e),shk:e.flash>0?(Math.random()-0.5)*px:shocked(e)?(Math.floor(S.clock*20)%2?1:-1)*px*0.5:0})}
+  else if(A){const q=artPose(e),j=artJump(e,A);drawArt(ctx,A,q[0],q[1],f.x+f.w/2,f.y+f.h,artScale(f)*(1+j),{dy:j*f.h*0.55-artHop(e,A)*artScale(f),flash:e.flash>0,frozen:e.st==='frozen'&&!e.asleep,shock:shocked(e)&&Math.floor(S.clock*14)%3===0,tint:statusTint(e),shk:e.flash>0?(Math.random()-0.5)*px:shocked(e)?(Math.floor(S.clock*20)%2?1:-1)*px*0.5:0})}
   else drawSprite(ctx,e.def,f.x,f.y,px,{flash:e.flash>0||(shocked(e)&&Math.floor(S.clock*14)%3===0),frozen:e.st==='frozen'&&!e.asleep,bob,wk:ps.wk,fl:ps.fl,shk:e.flash>0?(Math.random()-0.5)*px:0});
   ctx.restore();if(shocked(e))shockArcs(f);statusFx(e,f);
   if(S.clock<(e.guardUntil||0)){const lf=e.guardUntil-S.clock;ring(foeDome(),'guard',{a:0.9,fade:lf>1.2?1:0.6})}

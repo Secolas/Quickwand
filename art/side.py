@@ -45,6 +45,10 @@ def job(cmd,i,seed):
         elif cmd=='turn':anim(i,'turn',side(i),base(i),turn_act(i),8 if i=='serpent' else 6,seed)
         elif cmd=='land':anim(i,'land',frames(os.path.join(RAW,i,'fly.png'))[-1],base(i),'it glides down and lands on the ground on its back legs, beats its wings once more, then folds its wings and stands facing the viewer',8,seed)
     except Exception as e:print('FAILED',cmd,i,str(e)[:300],flush=True)
+def job_mad(i):   # see mad.py
+    import mad
+    try:anim(i,'hurt_mad',base(i),base(i),'facing the viewer: '+mad.MAD[i]+mad.END,6,11)
+    except Exception as e:print('FAILED mad',i,str(e)[:300],flush=True)
 if __name__=='__main__':
     a=sys.argv[1:];seed=11
     if '--seed' in a:k=a.index('--seed');seed=int(a[k+1]);del a[k:k+2]

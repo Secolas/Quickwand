@@ -143,6 +143,15 @@ def one(job):
 def stroke(name,n=64):
     im=Image.new('RGBA',(n,n),(0,0,0,0));d=ImageDraw.Draw(im);pts=[(6+p[0]*(n-12),6+p[1]*(n-12)) for p in SH[name]]
     d.line(pts,fill=(255,255,255,255),width=5,joint='curve');x,y=pts[0];d.ellipse([x-6,y-6,x+6,y+6],fill=(255,255,255,255));return im
+def plain(name,n=64):
+    """A stroke icon drawn here instead of by PixelLab, in the same colours (violet edge, pale band, white core, a dot at the start). For the star:
+    PixelLab turned the five crossing lines into the outline of a star, which is not what you draw (his note, 2026-12-10: "drawn as stars properly with lines")."""
+    pts=[(4+p[0]*(n-8),4+p[1]*(n-8)) for p in SH[name]];im=Image.new('RGBA',(n,n),(0,0,0,0));d=ImageDraw.Draw(im)
+    for w,c in ((6,(182,130,246,255)),(4,(235,182,251,255)),(2,(255,255,255,255))):
+        d.line(pts,fill=c,width=w,joint='curve')
+        for x,y in pts:d.ellipse([x-w/2,y-w/2,x+w/2,y+w/2],fill=c)   # round the points of the star
+        x,y=pts[0];r=w/2+3;d.ellipse([x-r,y-r,x+r,y+r],fill=c)
+    return im
 def run(jobs):
     print('balance',bal(),'jobs',len(jobs),flush=True)
     with ThreadPoolExecutor(PAR) as ex:list(ex.map(one,jobs))
@@ -191,5 +200,7 @@ if __name__=='__main__':
     if cmd=='gen':run([('item',n,s) for n in (ids or list(I)+list(F)) for s in seeds])
     elif cmd=='bg':run([('bg',n,s) for n in (ids or list(BG)) for s in seeds])
     elif cmd=='shapes':run([('shape',n,s) for n in (ids or list(SH)) for s in seeds[:1]])
+    elif cmd=='plain':   # python3 items.py plain star -> raw/shapes/star_5.png (free); then set picks.json shapes.star to 5
+        for n in ids:plain(n).save(os.path.join(RAW,'shapes','%s_5.png'%n));print('plain',n)
     elif cmd=='sheet':sheet()
     elif cmd=='build':build()

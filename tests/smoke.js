@@ -1178,6 +1178,21 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
      await P.waitForFunction(n=>!__qw.S.practice||__qw.S.practice.n>n||!__qw.S.shots.some(q=>q.own==='foe'),i,{timeout:5000,polling:'raf'});await P.waitForTimeout(100)}
    const p1=await E2(()=>({n:__qw.S.practice&&__qw.S.practice.n,phase:__qw.S.phase,hp:__qw.S.p.hp,max:__qw.S.p.max,dummy:__qw.S.e.hp}));
    ok(k==='block'&&p1.phase==='end'&&p1.hp===p1.max&&p1.dummy===3,'Parry practice: the dummy throws slow Sparks and 3 blocks learn it '+JSON.stringify([k,p1]))}
+  // 2026-12-10: a 360 px phone, Lift against flyers, a healing potion drunk on the map, the double wing beat
+  {const N=await (await b.newContext({viewport:{width:360,height:740},reducedMotion:'reduce'})).newPage();watch(N);await N.goto(URL);await N.waitForTimeout(600);
+   const lab=(foe,book)=>N.evaluate(([foe,book])=>{const Q=__qw.sim,o=Q.load();o.foe=foe;o.year=7;o.book=book;o.pots=['heal','quick','bark'];o.endless=true;o.still=true;Q.set(o);Q.duel();const S=__qw.S;S.count=0;S.entry=null;S.phase='fight';Q.hud()},[foe,book]);
+   await lab('troll',['spark','parry','storm','glow']);await N.waitForTimeout(300);
+   const bx=await N.evaluate(()=>[...document.querySelectorAll('.mine .slot,.mine .pot,.mine .pot0')].map(e=>{const r=e.getBoundingClientRect();return [Math.round(r.left),Math.round(r.right)]}));
+   ok(bx.length===7&&bx.every((q,i)=>q[1]<=360&&q[0]>=0&&(!i||q[0]>=bx[i-1][1])),'360 px phone: 4 spell boxes and 3 potion boxes fit side by side '+JSON.stringify(bx));
+   const lf={};for(const foe of ['drake','wisp','ghost','troll'])lf[foe]=await N.evaluate(foe=>{const Q=__qw.sim,o=Q.load();o.foe=foe;o.year=7;o.book=['spark','parry','lift','glow'];o.endless=true;o.still=true;Q.set(o);Q.duel();const S=__qw.S;S.count=0;S.entry=null;S.phase='fight';S.cds.lift=0;Q.cast('lift');for(let i=0;i<30;i++)Q.update(1/60);return [S.e.lift>0,S.said.slice(-1)[0]]},foe);
+   ok(!lf.drake[0]&&!lf.wisp[0]&&!lf.ghost[0]&&lf.drake[1]==='No effect: it flies'&&lf.troll[0],'Lift does nothing to a rival that flies (drake, wisp, ghost) and still lifts the troll '+JSON.stringify(lf));
+   const wg=await N.evaluate(()=>{const Q=__qw.sim,o=Q.load();o.foe='drake';Q.set(o);Q.duel();const S=__qw.S,e=S.e;S.count=0;S.entry=null;S.phase='fight';e.anK='out';e.anMove='wing';e.anT=performance.now()/1000;const a=__qw.pose();return a});
+   ok(Array.isArray(wg)&&wg[1]>=6,'drake: the wing beat plays its own strike frames '+JSON.stringify(wg));
+   await N.evaluate(()=>{__qw.setMeta({passed:2,known:['spark','parry','frost','ember'],book:['spark','parry','frost'],tutDone:1});__qw.startYear(3);const R=__qw.RUN;R.potions=[{k:'heal',q:1},{k:'quick',q:1}];R.hp=10;R.unfolded=1;__qw.showMap()});await N.waitForTimeout(500);
+   await N.click('#potList .bx[data-k="p:0"]');const d0=await N.evaluate(()=>{const b=document.querySelector('#boxInfo .drinkb');return b&&b.textContent});
+   await N.click('#boxInfo .drinkb');const d1=await N.evaluate(()=>({hp:__qw.RUN.hp,pots:__qw.RUN.potions.map(p=>p.k).join(),txt:document.getElementById('mapHp').textContent}));
+   await N.click('#potList .bx[data-k="p:0"]');const d2=await N.evaluate(()=>({btn:!!document.querySelector('#boxInfo .drinkb'),txt:document.getElementById('boxInfo').textContent}));
+   ok(/Drink now · \+6 health/.test(d0)&&d1.hp===16&&d1.pots==='quick'&&/16/.test(d1.txt)&&!d2.btn&&/Only works in a duel/.test(d2.txt),'map: a healing potion can be drunk from its box; a tonic only works in a duel '+JSON.stringify([d0,d1,d2]))}
   await b.close();
   console.log(fails?fails+' failed':'all passed');process.exit(fails?1:0);
 })().catch(e=>{console.error(e);process.exit(1)});
