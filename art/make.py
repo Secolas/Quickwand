@@ -120,7 +120,9 @@ C['owl']=dict(kind='beast',size=(36,32),who='small tawny brown owl with big roun
 # The howl strike starts from howl_raise frame 5 (head up), not its last frame, which lost the white mane: made by hand with side.anim, see CLAUDE.md.
 C['wolf']['extra']={'dodge':'it dodges: it springs quickly to one side out of the way with all four legs, then hops straight back to where it stood'}
 C['drake']['extra']={'fly':'(made by side.py history, 2026-12-09: a side view flying loop from raw/drake/flyside.png; do not regenerate from the front picture)',
-  'dodge':'it dodges: it beats its wings once and hops quickly to one side out of the way, then lands back where it stood'}
+  'block':'(his pick, 2026-12-10: mad.py cover2 take B, raw/drake/hurt_cover2_s23.png copied to block.png: it shuts both wings in front of itself like doors, holds, opens them again)'}
+# The drake blocks instead of dodging (his choice, 2026-12-10); its old dodge clip stays in raw/drake/dodge.png (prompt: 'it dodges: it beats its wings once and hops quickly to one side out of the way, then lands back where it stood').
+# Hurt clips, second pick the same day: wolf = mad.py cover2 take B (hurt_cover2_s23.png), drake = take A (hurt_cover2_s3.png); the first covered-up takes stay in raw/<id>/hurt_cover.png. The serpent keeps hurt_cover.png.
 C['imp']['extra']={'dodge':'it dodges: it hops quickly to one side out of the way with a flap of its little wings, then hops straight back'}
 # Hurt clips (his rule, 2026-12-10: "body being hit like covered up, don't open mouth"): the default hurt prompt above braces with the mouth shut. The six creatures' installed hurt.png
 # are the covered-up takes from mad.py cover (prompts COVER there); their first, surprised clips are raw/<id>/hurt_surprised.png.

@@ -553,7 +553,9 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   await scr('msg');ok(noGuide,'mastering is practised on the dummy from memory');
   ok(await E(m=>__qw.META.master.join()===m,ms)&&(await p.textContent('#msgT')).includes('mastered'),'hitting the dummy 3 times from memory masters it for good');
   await p.click('#msgBtn');await scr('map');
-  await E(()=>{__qw.RUN.row=7;__qw.open('boss','drake')});await scr('intro');await p.click('#inGo');await fight();
+  await E(()=>{__qw.RUN.row=7;__qw.open('boss','drake')});await scr('intro');
+  ok(await E(()=>!!document.querySelector('#inMoves button[aria-label="Block"]')&&!document.querySelector('#inMoves button[aria-label="Dodge"]')&&!document.querySelector('#inMoves button[aria-label="Parry"]')),'the drake\'s card lists Block, not Dodge or Parry');
+  await p.click('#inGo');await fight();
   ok(await p.locator('#slots .slot',{hasText:'+'}).count()===1,'a mastered spell shows a + in the duel');
   await E(()=>{const S=__qw.S;S.p.hp=S.p.max=999;S.e.st='wind';S.e.spell='breath';S.e.windMax=1;S.e.t=0.05});
   await p.waitForFunction(()=>__qw.S.shots.filter(s=>s.own==='foe').length>=3,null,{timeout:8000,polling:'raf'});
@@ -1188,6 +1190,14 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
    ok(!lf.drake[0]&&!lf.wisp[0]&&!lf.ghost[0]&&lf.drake[1]==='No effect: it flies'&&lf.troll[0],'Lift does nothing to a rival that flies (drake, wisp, ghost) and still lifts the troll '+JSON.stringify(lf));
    const wg=await N.evaluate(()=>{const Q=__qw.sim,o=Q.load();o.foe='drake';Q.set(o);Q.duel();const S=__qw.S,e=S.e;S.count=0;S.entry=null;S.phase='fight';e.anK='out';e.anMove='wing';e.anT=performance.now()/1000;const a=__qw.pose();return a});
    ok(Array.isArray(wg)&&wg[1]>=6,'drake: the wing beat plays its own strike frames '+JSON.stringify(wg));
+   // the drake blocks with its wings instead of dodging: like a rival's parry, with its own box and wait (his choice, 2026-12-10)
+   const bl=await N.evaluate(()=>{const Q=__qw.sim,o=Q.load(),r={};o.foe='drake';o.year=7;o.book=['spark','parry','storm','glow'];o.endless=true;o.still=false;Q.set(o);Q.duel();const S=__qw.S,e=S.e,d=e.def;S.count=0;S.entry=null;S.phase='fight';
+     const run=(n,f)=>{for(let i=0;i<n&&!(f&&f());i++)Q.update(1/60)},idle=()=>{e.st='idle';e.t=30;e.flash=0;e.anK='';S.shots.length=0;S.cds.spark=0};
+     r.def=[d.par,d.block,d.dodge||0,__qw.FOE_DEFS.drake.dodge||0];d.par=0;Q.hud();d.par=0.3;Q.hud();r.box=!!document.querySelector('#eSp .eslot[data-k=block]')&&!document.querySelector('#eSp .eslot[data-k=dodge]')&&!document.querySelector('#eSp .eslot[data-k=parry]');
+     idle();const h=e.hp;e.st='parry';e.parDraw=0.3;e.parT=-0.05;e.par=e.parMax=3;r.open=__qw.pose();e.parT=0.31;r.shut=__qw.pose();Q.cast('spark');run(200,()=>e.st!=='parry');r.blocked=e.hp===h&&S.said.includes('Blocked')&&e.blocked===1;
+     idle();e.st='parry';e.parDraw=0.3;e.parT=-5;e.par=e.parMax=9;Q.cast('spark');run(200,()=>e.st!=='parry');r.slow=e.hp<h&&S.said.includes('Too slow');
+     idle();d.par=1;e.parNext=0;Q.cast('spark');run(4);r.auto=e.st==='parry'&&e.parDraw===0.3;r.wait=Math.round((e.parNext-S.clock)*10)/10;d.par=0.3;return r});
+   ok(bl.def[0]===0.3&&bl.def[1]===1&&!bl.def[2]&&!bl.def[3]&&bl.box&&bl.open[1]===0&&bl.shut[1]===3&&bl.open[0]===bl.shut[0]&&bl.blocked&&bl.slow&&bl.auto&&bl.wait>2&&bl.wait<=2.4,'drake: it blocks with its wings instead of dodging: a Block box, wings shut in time stop a Spark ("Blocked"), wings not shut yet do not ("Too slow"), and a 2.4 s wait '+JSON.stringify(bl));
    // the imp's Twin sparks leave one from each hand; its Fireball and Twin sparks have their own rows (his pick of the drafts, 2026-12-10)
    await lab('imp',['spark','parry','storm','glow']);await N.waitForTimeout(300);
    const tw=await N.evaluate(()=>{const S=__qw.S,e=S.e;S.shots.length=0;__qw.launchFoe('twin',-0.14,0);__qw.launchFoe('twin',0.14,1);__qw.launchFoe('fire',0,0);const o=S.shots.map(q=>Math.round(q.ox));

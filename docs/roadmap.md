@@ -175,7 +175,7 @@ Inspired by creature-catching games (random meetings in tall grass) and by fanta
 - **The fight:** 2 or 3 creatures at once. Each shows its face in a row at the top; tap a face (or swipe left or right) to aim at that creature. Your spells hit the one you aim at.
 - **Sensing an attack:** before a creature strikes, its face and an arrow flash (the "sense" warning), so you know whom to parry and when, even if you are aiming at another one.
 - **Rewards:** ingredients and coins, less than a duel; strong ones drop more. You can always go the long way round, with no fights.
-- **To decide:** how often a step starts a fight (first guess 1 in 4), whether you can flee (costs health), and whether forest creatures can be dodgers (they already dodge instead of parrying).
+- **To decide:** how often a step starts a fight (first guess 1 in 4), whether you can flee (costs health), and whether forest creatures can be dodgers (they already dodge instead of parrying; the drake blocks with its wings).
 - **To build:** forest tiles on the maze; an encounter roll per step; a group duel (several rivals, an aim, one health bar each, the "sense" warning); 4 to 6 small creatures and 1 or 2 strong ones (PixelLab, following `docs/art-guide.md`).
 
 ### Wand motion guide (his idea, 2026-12-07)
@@ -293,7 +293,7 @@ Today the Grey Duelist and the Cinder Drake are drawn one pixel size up (`big:1`
 - Done: the covered-up hit clips (mouth shut) are installed for the wolf, drake, troll, serpent, imp and wisp (first clips kept as `hurt_surprised.png`). Not asked for yet: the same for the wizards' hurt clips (mouth open in pain), about 1 generation each.
 - Done: walk-ins stand on the floor (serpent, wolf).
 - Done: the serpent's Venom, Stone gaze and Tail lash as wind-up + animation (no icons).
-- Waiting for his pick: second takes of the hit clip for the wolf, serpent and drake (`docs/review/hurt-cover2.gif`; `mad.py cover2`), not installed.
+- Done: his picks of the second takes (wolf take B, drake take A as hit clips; the serpent keeps its clip), and the drake blocks with its wings (take B) instead of dodging: a parry with a 2.4 s wait, 30% chance, wings shut in 0.3 s. To tune after he plays: the chance and the closing time (`FOE_BLOCK`, `BLOCK_DRAW`).
 - Done from the drafts: the wolf's Howl as three sound-wave arcs, the imp's Fireball and Twin sparks as wind-up + animation (one spark from each hand). The wisp keeps its attacks (his choice). The troll's Boulder and Club smash are still icons.
 - Offered, not asked for: the same wind-up + pixel effect for the wolf's Howl and the troll's Boulder and Club smash; an answer for flyers (a spell that grounds them) so Lift's combos have a way in.
 

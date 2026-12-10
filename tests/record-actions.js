@@ -1,4 +1,4 @@
-// usage: NODE_PATH=$(npm root -g) node tests/record-actions.js wolf:lunge,bite,howl,dodge drake:breath,wing,bite,dodge <out dir>
+// usage: NODE_PATH=$(npm root -g) node tests/record-actions.js wolf:lunge,bite,howl,dodge,hurt drake:breath,wing,bite,block,hurt <out dir>
 // records a creature's attacks (and its dodge) from the real game in the test lab: one folder of frames per action, about 12 a second.
 // The game runs in real time here (the poses are timed by the real clock), so the frame times are written to times.json.
 const {chromium}=require('playwright');const path=require('path');const fs=require('fs');
@@ -13,6 +13,8 @@ for(const a of args){const [foe,list]=a.split(':');
     await p.waitForFunction(()=>__qw.S.phase==='fight',null,{timeout:15000});await p.waitForTimeout(500);
     const dur=await p.evaluate(act=>{const S=__qw.S,e=S.e,F=__qw.FOES[act];S.p.hp=S.p.max=99;
       if(act==='dodge'){e.st='idle';e.t=9;e.dg=0.55;e.dgDir=1;return 0.9}
+      if(act==='block'){e.st='parry';e.parDraw=0.3;e.parT=-0.05;e.par=e.parMax=1.4;S.cds.spark=0;__qw.sim.cast('spark');return 2}   // the drake shuts its wings on a Spark
+      if(act==='hurt'){e.st='idle';e.t=9;S.cds.spark=0;__qw.sim.cast('spark');return 1.8}
       e.st='wind';e.spell=act;e.windMax=e.t=F.wind/e.def.speed;return e.windMax+F.travel/e.def.speed+(F.volley.length-1)*(F.gap||0.2)+0.7},act);
     const t0=Date.now(),times=[];let n=0;
     while((Date.now()-t0)/1000<dur){times.push(Date.now()-t0);await p.screenshot({path:`${dir}/${String(n++).padStart(3,'0')}.png`,clip:{x:0,y:62,width:412,height:560}});

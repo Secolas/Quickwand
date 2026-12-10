@@ -43,6 +43,7 @@ Pictures: `docs/style/pip-style-proof.png` (the first proof: today's three style
 14. Side clips stand on the floor: `build` sets the walk row and each turn frame down onto the standing picture's bottom row. After adding one, look at a recording of the entrance anyway (`tests/record-entrances.js`).
 15. Even with "no effects" in the prompt PixelLab sometimes draws a burst at the mouth in one strike frame: leave that frame out with `fix.json` `<move>.out` rather than paying for another take. If a wind-up hardly moves, ask for one big readable change (jaws wide open, the body rising tall), not several small ones.
 16. An attack thrown from two hands gets `tips.hands` in `fix.json` (one point per hand): each shot of the volley leaves from its own hand and each hand glows while it charges. If PixelLab's strike empties both hands at once, put the frames together in code (`art/imp_twin.py`: half of one frame, half of another) rather than paying for retries.
+17. A creature that blocks gets a `block` row (the drake: wings shut in front like doors): frame 0 standing, 1 and 2 closing, 3 shut (held while the spell flies in), the rest opening again. A covered-up hit take that hides the whole body makes a good block clip.
 
 ## Not decided yet
 

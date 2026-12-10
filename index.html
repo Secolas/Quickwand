@@ -1031,6 +1031,7 @@ const PXI={
   ward:['....#....','...###...','...#.#...','..##.##..','..#...#..','.##...##.','.#.....#.','#########','#########'],
   lock:['...###...','..#...#..','..#...#..','.#######.','.#######.','.###.###.','.###.###.','.#######.','.#######.'],
   fdodge:['.........','.........','....#....','.....#...','#########','.....#...','....#....','.........','.........'],
+  fblock:['....#....','...###...','..##.##..','.##.#.##.','##..#..##','#...#...#','#...#...#','##..#..##','.###.###.'],
   fread:['.........','..#####..','.#.....#.','#..###..#','#..#.#..#','#..###..#','.#.....#.','..#####..','.........'],
   howl:['......#..','...#...#.','.#..#...#','##..#...#','###.#...#','##..#...#','.#..#...#','...#...#.','......#..']};
 const pxIco=(k,sz)=>'<svg class="pxi" width="'+sz+'" height="'+sz+'" viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true">'+PXI[k].map((r,y)=>[...r].map((c,x)=>c==='#'?'<rect x="'+x+'" y="'+y+'" width="1" height="1"/>':'').join('')).join('')+'</svg>';
@@ -1093,6 +1094,7 @@ const FOES={
   fbark:{tip:'Ironbark tonic: when hurt, drinks it and your hits do half for 8 seconds.'},
   fquick:{tip:'Quick tonic: drinks it and casts faster for 7 seconds.'},
   fdodge:{tip:'Dodge: sometimes steps aside from your spell as it flies in.'},
+  fblock:{tip:'Block: sometimes shuts its wings in front of itself as your spell flies in, and the spell breaks on them. Storm, Hex and a spell thrown while it charges get through, and a fast spell can beat the wings.'},
   fread:{tip:'Reads your parry: parry 3 times in a row without attacking and the next attack is a curse or a volley too wide for one parry.'}
 };
 const FOE_DEFS={
@@ -1965,7 +1967,7 @@ function paintTitle(){
 const elSpell=el=>SPELLS[Object.keys(SPELLS).find(id=>SPELLS[id].el===el)].name;
 function introScreen(foe,ambush){
   const d=blankDuel(foe,1).e.def,hl=SCHOOL_HALLS[FOE_HALL[foe]];$('inRole').innerHTML='';$('inRole').append(d.role+(hl?' · '+hl.name:''));if(hl)$('inRole').insertAdjacentHTML('afterbegin',crest(FOE_HALL[foe],1)+' ');$('inGo').textContent=ambush||d.spr?'Fight':'Duel';$('inName').textContent=d.name;$('inWand').textContent=d.wand?d.wand[2]+'.':'';$('inWand').hidden=!d.wand;$('inLine').textContent=d.intro;
-  const keys=[...new Set([...Object.keys(d.p1),...Object.keys(d.p2)])];if(d.par)keys.push('fparry');if(d.dodge)keys.push('fdodge');if(d.pots)for(const k of new Set(d.pots))keys.push({heal:'fpot',bark:'fbark',quick:'fquick'}[k]);
+  const keys=[...new Set([...Object.keys(d.p1),...Object.keys(d.p2)])];if(d.par)keys.push(d.block?'fblock':'fparry');if(d.dodge)keys.push('fdodge');if(d.pots)for(const k of new Set(d.pots))keys.push({heal:'fpot',bark:'fbark',quick:'fquick'}[k]);
   $('inTypes').innerHTML=typeRow(d)+(d.flies?'<span class="small flies">Flies · Lift does nothing</span>':'');$('inTypes').hidden=!d.weak&&!d.resist&&!d.flies;
   $('inTypes').title=[d.weak?'Weak to '+EL[d.weak]+': '+elSpell(d.weak)+' does double damage and works longer.':'',d.weak2?'Weak to '+EL[d.weak2]+' too: '+elSpell(d.weak2)+' does double damage.':'',d.resist?'Resists '+EL[d.resist]+': '+elSpell(d.resist)+' does half damage and hardly works.':''].join(' ');
   // one row of icons, spells then potions; tap one to read it (his request, 2026-12-08)
@@ -2408,7 +2410,7 @@ function drawSprite(c,def,x,y,px,o){
 // g = the row of the ground under the feet, top = the highest row the body reaches while charging, box = the body in the first frame, tips = where the wand tip (or the mouth) is:
 // at rest, raised while charging, and pointed at you. moves = attacks with their own row (wind-up and strike), and zoom = how far
 // the rival also jumps at you on that strike. Written by art/install.py from art/meta.json.
-const ART={pip:{g:63,top:2,box:[20,17,43,63],tips:{rest:[29,57],up:[22.5,4],out:[44,40]},rows:{swalk:[6,9],turn:[7,7],salute:[8,7]}},bram:{g:63,top:2,box:[16,16,44,63],tips:{rest:[32,45],up:[20.0,6],out:[32,39]},rows:{salute:[6,7],swalk:[7,9],turn:[8,7]}},odile:{g:63,top:4,box:[18,17,44,63],tips:{rest:[32,46],up:[21.5,7],out:[32,40]},rows:{salute:[6,7],swalk:[7,9],turn:[8,7]}},voss:{g:63,top:2,box:[19,13,45,63],tips:{rest:[32,44],up:[20.5,4],out:[32,38]},rows:{salute:[6,7],swalk:[7,9],turn:[8,7]}},kaja:{g:63,top:0,box:[16,17,48,63],tips:{rest:[32,46],up:[23.0,6],out:[31.2,31.3]},rows:{salute:[6,7],swalk:[7,9],turn:[8,7]}},idris:{g:64,top:4,box:[16,16,44,64],tips:{rest:[32,46],up:[20.5,9],out:[32,40]},rows:{salute:[6,7],swalk:[7,9],turn:[8,7]}},raider:{g:63,top:1,box:[16,12,47,63],tips:{rest:[32,43],up:[20.0,4],out:[32,37]},rows:{salute:[6,7]}},vell:{g:64,top:0,box:[16,9,48,64],tips:{rest:[32,42],up:[20.5,4],out:[21.2,13.9]},rows:{salute:[6,7]}},wren:{g:64,top:1,box:[16,8,49,64],tips:{rest:[32,42],up:[32.5,8],out:[32.0,17.1]},rows:{salute:[6,7]}},sorrel:{g:63,top:2,box:[14,8,50,63],tips:{rest:[32,41],up:[24.2,6],out:[32,35]},rows:{salute:[6,7]}},quill:{g:62,top:2,box:[15,13,48,62],tips:{rest:[32,43],up:[24.5,6],out:[32,37]},rows:{salute:[6,7]}},ghost:{g:62,top:6,box:[16,6,48,59],tips:{rest:[32,38],up:[24.5,8],out:[31.5,35.2]},rows:{salute:[6,7]}},vellk:{g:64,top:3,box:[15,8,48,64],tips:{rest:[32,42],up:[19.5,9],out:[19.5,9]},rows:{salute:[6,7]}},imp:{g:64,top:7,box:[12,28,52,64],tips:{rest:[32,52],up:[31.1,9],out:[32.5,46.0]},moves:{fire:{row:6,tips:{up:[32,17],out:[32,18]}},twin:{row:7,tips:{up:[32,50],out:[32,50],hands:[[16,51],[47,50.5]]},n:5}},rows:{dodge:[8,7,-1]}},wisp:{g:64,top:7,box:[19,18,45,58],tips:{rest:[32,44],up:[32,30],out:[31,28]},rows:{dodge:[6,7,-1]}},troll:{g:64,top:3,box:[2,3,62,64],tips:{rest:[52,12],up:[25.9,6],out:[36,52]},rows:{swalk:[6,9],turn:[7,7]}},serpent:{g:64,top:5,box:[7,17,57,64],tips:{rest:[32,27],up:[32,22],out:[30,23]},moves:{venom:{row:6,tips:{up:[29,25],out:[29,26]}},gaze:{row:7,tips:{up:[31,12],out:[31,12]}},tail:{row:8,tips:{up:[42,10],out:[43,9]}}},rows:{dodge:[9,7,1],swalk:[10,9],turn:[11,9]}},wolf:{g:64,top:4,box:[12,17,51,64],tips:{rest:[37,47],up:[37,46],out:[37,48]},moves:{lunge:{row:6,zoom:0.25,tips:{up:[47,12],out:[47,40]}},bite:{row:7,zoom:0.4},howl:{row:8}},rows:{dodge:[9,7,1],swalk:[10,9],turn:[11,7]}},drake:{g:96,top:34,box:[15,42,80,96],tips:{rest:[47,73],up:[47,64],out:[47,64]},moves:{bite:{row:6,zoom:0.35,tips:{up:[47,50],out:[47,62]}},wing:{row:7,tips:{up:[47,40],out:[47,60]},n:10,hop:[3,4,7,8]}},rows:{fly:[8,8],dodge:[9,7,1],land:[10,9],flys:[11,8],bank:[12,1]},cell:96,air:11},dummy:{g:63,top:17,box:[17,17,47,63],tips:{rest:[32,46],up:[32.0,19],out:[32,40]}}};
+const ART={pip:{g:63,top:2,box:[20,17,43,63],tips:{rest:[29,57],up:[22.5,4],out:[44,40]},rows:{swalk:[6,9],turn:[7,7],salute:[8,7]}},bram:{g:63,top:2,box:[16,16,44,63],tips:{rest:[32,45],up:[20.0,6],out:[32,39]},rows:{salute:[6,7],swalk:[7,9],turn:[8,7]}},odile:{g:63,top:4,box:[18,17,44,63],tips:{rest:[32,46],up:[21.5,7],out:[32,40]},rows:{salute:[6,7],swalk:[7,9],turn:[8,7]}},voss:{g:63,top:2,box:[19,13,45,63],tips:{rest:[32,44],up:[20.5,4],out:[32,38]},rows:{salute:[6,7],swalk:[7,9],turn:[8,7]}},kaja:{g:63,top:0,box:[16,17,48,63],tips:{rest:[32,46],up:[23.0,6],out:[31.2,31.3]},rows:{salute:[6,7],swalk:[7,9],turn:[8,7]}},idris:{g:64,top:4,box:[16,16,44,64],tips:{rest:[32,46],up:[20.5,9],out:[32,40]},rows:{salute:[6,7],swalk:[7,9],turn:[8,7]}},raider:{g:63,top:1,box:[16,12,47,63],tips:{rest:[32,43],up:[20.0,4],out:[32,37]},rows:{salute:[6,7]}},vell:{g:64,top:0,box:[16,9,48,64],tips:{rest:[32,42],up:[20.5,4],out:[21.2,13.9]},rows:{salute:[6,7]}},wren:{g:64,top:1,box:[16,8,49,64],tips:{rest:[32,42],up:[32.5,8],out:[32.0,17.1]},rows:{salute:[6,7]}},sorrel:{g:63,top:2,box:[14,8,50,63],tips:{rest:[32,41],up:[24.2,6],out:[32,35]},rows:{salute:[6,7]}},quill:{g:62,top:2,box:[15,13,48,62],tips:{rest:[32,43],up:[24.5,6],out:[32,37]},rows:{salute:[6,7]}},ghost:{g:62,top:6,box:[16,6,48,59],tips:{rest:[32,38],up:[24.5,8],out:[31.5,35.2]},rows:{salute:[6,7]}},vellk:{g:64,top:3,box:[15,8,48,64],tips:{rest:[32,42],up:[19.5,9],out:[19.5,9]},rows:{salute:[6,7]}},imp:{g:64,top:7,box:[12,28,52,64],tips:{rest:[32,52],up:[31.1,9],out:[32.5,46.0]},moves:{fire:{row:6,tips:{up:[32,17],out:[32,18]}},twin:{row:7,tips:{up:[32,50],out:[32,50],hands:[[16,51],[47,50.5]]},n:5}},rows:{dodge:[8,7,-1]}},wisp:{g:64,top:7,box:[19,18,45,58],tips:{rest:[32,44],up:[32,30],out:[31,28]},rows:{dodge:[6,7,-1]}},troll:{g:64,top:3,box:[2,3,62,64],tips:{rest:[52,12],up:[25.9,6],out:[36,52]},rows:{swalk:[6,9],turn:[7,7]}},serpent:{g:64,top:5,box:[7,17,57,64],tips:{rest:[32,27],up:[32,22],out:[30,23]},moves:{venom:{row:6,tips:{up:[29,25],out:[29,26]}},gaze:{row:7,tips:{up:[31,12],out:[31,12]}},tail:{row:8,tips:{up:[42,10],out:[43,9]}}},rows:{dodge:[9,7,1],swalk:[10,9],turn:[11,9]}},wolf:{g:64,top:4,box:[12,17,51,64],tips:{rest:[37,47],up:[37,46],out:[37,48]},moves:{lunge:{row:6,zoom:0.25,tips:{up:[47,12],out:[47,40]}},bite:{row:7,zoom:0.4},howl:{row:8}},rows:{dodge:[9,7,1],swalk:[10,9],turn:[11,7]}},drake:{g:96,top:34,box:[15,42,80,96],tips:{rest:[47,73],up:[47,64],out:[47,64]},moves:{bite:{row:6,zoom:0.35,tips:{up:[47,50],out:[47,62]}},wing:{row:7,tips:{up:[47,40],out:[47,60]},n:10,hop:[3,4,7,8]}},rows:{fly:[8,8],block:[9,7],land:[10,9],flys:[11,8],bank:[12,1]},cell:96,air:11},dummy:{g:63,top:17,box:[17,17,47,63],tips:{rest:[32,46],up:[32.0,19],out:[32,40]}}};
 for(const k in ART){ART[k].img=new Image();ART[k].img.src='art/'+k+'.png'}
 const ROW={idle:0,cast:1,hurt:2,sleep:3,beaten:4,cheer:5};
 const artOf=d=>{const A=d.art&&ART[d.art];return A&&A.img.complete&&A.img.naturalWidth?A:null};
@@ -2449,6 +2451,9 @@ function artPose(e){
   const A=e.def.art&&ART[e.def.art],mv=k=>A&&A.moves&&A.moves[k];
   if(S.salute&&A&&A.rows&&A.rows.salute){const r=A.rows.salute,sa=S.salute;e.anK='salute';return [r[0],sa.u==null?Math.min(SAL_HOLD,Math.floor(sa.t*8)):Math.min(r[1]-1,SAL_HOLD+1+Math.floor(sa.u*12))]}
   if(e.dg>0&&A&&A.rows&&A.rows.dodge){const r=A.rows.dodge;e.anK='dodge';return [r[0],Math.min(r[1]-1,Math.floor((1-e.dg/DODGE_T)*r[1]))]}   // its own hop aside (his note, 2026-12-09: "pixel for avoid")
+  // A block (the drake): the wings close while it "draws" (frames 0-2 over parDraw), stay shut (3) until your spell lands, then open again (4 to the end)
+  if(A&&A.rows&&A.rows.block){const r=A.rows.block;if(e.st==='parry'){e.anK='block';return [r[0],e.parT<0?0:e.parT>=e.parDraw?3:1+Math.min(1,Math.floor(e.parT/e.parDraw*2))]}
+    if(e.anK==='block'){e.anK='unblock';e.anT=now}if(e.anK==='unblock'&&!(e.flash>0)&&e.st==='idle'){const n=4+Math.floor((now-e.anT)/0.09);if(n<r[1])return [r[0],n];e.anK=''}}
   if(e.st==='wind'&&e.spell){const t=set('wind');e.anMove=e.spell;return [mv(e.spell)?mv(e.spell).row:ROW.cast,t<0.32?Math.floor(t/0.08):4+Math.floor((t-0.32)/0.2)%2]}
   if(e.flash>0.15&&e.anK==='hurt')e.anK='';
   if(e.flash>0||e.st==='stagger'||e.anK==='hurt'){const n=Math.floor(set('hurt')/0.08);if(e.st==='stagger')return [ROW.hurt,shocked(e)&&n>=3?[3,2,3,1][Math.floor(now/0.07)%4]:Math.min(3,n)];if(n<7)return [ROW.hurt,n];e.anK=''}
@@ -2550,14 +2555,14 @@ function capMoves(d){if(!RUN)return d;d.p1=Object.assign({},d.p1);d.p2=Object.as
   const cap=YEARS[(RUN?RUN.year:1)-1].slots,util=k=>k==='guard'||k==='ward'||k==='mend',by=t=>Object.keys(t).sort((a,b)=>t[b]-t[a]);
   // a new spell (Lift and the rest) only from the year that teaches it, and at most one ahead of a third attack
   const nw=k=>!!(FOES[k]&&(FOES[k].act||FOES[k].disarm||k==='blast'||k==='soak'||k==='morph')),dark=k=>!!(FOES[k]&&(FOES[k].dread||FOES[k].hollow)),late=k=>nw(k)&&YEARS.findIndex(Y=>Y.pool.includes(k))+1>RUN.year;for(const t of [d.p1,d.p2])for(const k in t)if(late(k))delete t[k];
-  const atk=[...by(d.p1),...by(d.p2)].filter((k,i,a)=>a.indexOf(k)===i),hit=atk.filter(k=>!util(k)&&!nw(k)&&!dark(k)),def=[].concat(d.par?['parry']:[],d.dodge?['dodge']:[]),nws=atk.filter(nw).sort((x,y)=>YEARS.findIndex(Y=>Y.pool.includes(y))-YEARS.findIndex(Y=>Y.pool.includes(x)));   // this year's new spell first
+  const atk=[...by(d.p1),...by(d.p2)].filter((k,i,a)=>a.indexOf(k)===i),hit=atk.filter(k=>!util(k)&&!nw(k)&&!dark(k)),def=[].concat(d.par?[d.block?'block':'parry']:[],d.dodge?['dodge']:[]),nws=atk.filter(nw).sort((x,y)=>YEARS.findIndex(Y=>Y.pool.includes(y))-YEARS.findIndex(Y=>Y.pool.includes(x)));   // this year's new spell first
  
   // each rival keeps its signature spell (d.sig): in Year 1 right after its first attack, later after the year's new spell, so Year 1 rivals differ (his note, 2026-12-09: "why no different spells?")
   const sg=d.sig&&atk.includes(d.sig)?[d.sig]:[],top=hit.filter(k=>!sg.includes(k));
   const y1=RUN.year<=1,order=[...atk.filter(dark),...top.slice(0,1),...(y1?sg:[]),...top.slice(1,2),...def,...nws.slice(0,1),...(y1?[]:sg),...top.slice(2),...nws.slice(1),...atk.filter(util)].filter((k,i,a)=>a.indexOf(k)===i);
   const keep=new Set(order.slice(0,cap)),cut=t=>{const o={};for(const k in t)if(keep.has(k))o[k]=t[k];return o};
   d.p1=cut(d.p1);d.p2=cut(d.p2);if(!Object.keys(d.p1).length)d.p1=Object.assign({},d.p2);if(!Object.keys(d.p2).length)d.p2=Object.assign({},d.p1);
-  if(!keep.has('parry'))d.par=0;if(!keep.has('dodge'))d.dodge=0;return d}
+  if(!keep.has('parry')&&!keep.has('block'))d.par=0;if(!keep.has('dodge'))d.dodge=0;return d}
 // First load (his note, 2026-12-08: "all spells when start battle should have first load instead of ready to use... applicable for all units including creatures;
 // simple spell or attack should load fast because their load is short"): every spell and attack starts a duel with its own full wait, yours and the rival's,
 // their parry and dodge too. Nothing loads during the countdown. Tests turn it off with ?noload in the address (or __qw.setLoad(false)).
@@ -2805,6 +2810,12 @@ function enemyAI(dt){
 // Hex is a curse, and a rival charging, frozen, asleep or shielded cannot parry. Pip, Bram, raiders and creatures never do.
 const FOE_PARRY={odile:.3,voss:.35,sorrel:.3,vell:.35,vellx:.4,wren:.4,kaja:.35,idris:.35,odilex:.4,quill:.4,ghost:.45,vellk:.45};
 for(const k in FOE_PARRY)if(FOE_DEFS[k])FOE_DEFS[k].par=FOE_PARRY[k];
+// The drake blocks instead of dodging (his choice, 2026-12-10: "blocking instead of dodge, defence is like parry, blocking has a load too").
+// A block is a rival's parry with wings: the same chance roll, the same spells get through, the same 2.4 s wait, and it only
+// works if the wings are shut (BLOCK_DRAW.par seconds) before your spell lands. `def.block` = it shuts its wings (the `block`
+// row of its sheet) instead of drawing a circle, and its box and card say Block.
+const FOE_BLOCK={drake:.3},BLOCK_DRAW={par:0.3,react:[0.02,0.15]};
+for(const k in FOE_BLOCK)if(FOE_DEFS[k]){FOE_DEFS[k].par=FOE_BLOCK[k];FOE_DEFS[k].block=1}
 // Which rivals use the new spells (2026-12-08). A rival only uses one once the year you meet them teaches it (capMoves()).
 const FOE_NEW={bram:{lift:1},voss:{lift:2,smoke:1},sorrel:{undo:2,lift:1},odile:{lift:1,guardian:2},kaja:{undo:2},idris:{lift:2},odilex:{lift:2,undo:1},
   quill:{smoke:2,muddle:1},ghost:{smoke:2},wren:{bulwark:2,guardian:1},vellk:{muddle:2,bulwark:1},raider:{smoke:1}};
@@ -2839,7 +2850,7 @@ function meterTick(dt){const p=S.p;if(p.meter>0&&S.clock-(p.meterAt||0)>METER.ho
 // Creatures do not parry: they dodge (his idea, 2026-12-07: "beasts and creatures can avoid instead of parry"). Like a
 // parry it is decided once per spell at half way, at most once every 2.4 s, only when idle. Storm (lightning), the counter
 // and the bounce cannot be dodged. The troll is too slow to.
-const FOE_DODGE={imp:.3,wisp:.25,serpent:.2,wolf:.3,drake:.15};
+const FOE_DODGE={imp:.3,wisp:.25,serpent:.2,wolf:.3};
 for(const k in FOE_DODGE)if(FOE_DEFS[k])FOE_DEFS[k].dodge=FOE_DODGE[k];
 const DODGE_T=0.55;
 // Rivals draw their spells like you (his rule, 2026-12-07: "their spells drawn as a human, using intelligence; professors
@@ -2856,7 +2867,7 @@ function foeDodge(){
     if(Math.random()<d.dodge){s.miss=1;e.dg=DODGE_T;{const r=artOf(d)&&artOf(d).rows&&artOf(d).rows.dodge;e.dgDir=r?r[2]||1:Math.random()<0.5?-1:1}e.dgNext=S.clock+2.4;const f=foePos();burst(f.x+f.w/2,f.y+f.h,'#c9b48a',10,160);float('Dodged!',f.x+f.w/2,f.y-10,'#f4ead2',26)}}
 }
 function foeParry(){
-  const e=S.e,d=e.def;if(!d.par||RUN.lab&&RUN.still||e.lift>0||e.morph>0)return;const D=DRAW[foeRank(d)];
+  const e=S.e,d=e.def;if(!d.par||RUN.lab&&RUN.still||e.lift>0||e.morph>0)return;const D=d.block?BLOCK_DRAW:DRAW[foeRank(d)];
   for(const s of S.shots){if(s.own!=='me'||s.pd)continue;s.pd=1;
     if(e.st!=='idle'||!PARRYABLE(s)||S.clock<(e.parNext||0))continue;
     if(Math.random()<d.par*Math.pow(0.55,s.rally||0)){const re=D.react[0]+Math.random()*(D.react[1]-D.react[0]);
@@ -2961,6 +2972,8 @@ function hitFoe(s){
   if(S.clock<(e.wallUntil||0)&&s.k==='blast'){e.wallUntil=0;dmg=Math.ceil(dmg/2);float('Bulwark broken!',cx,f.y-10,'#ff9a4a',22);burst(cx,cy,'#fff4dc',14,200)}
   else if(S.clock<(e.wallUntil||0)){const fell=wallTake(e,s,dmg);float(fell?'Bulwark falls!':'Bulwark holds: '+e.wallHp+' left',cx,f.y-10,fell?'#ff9a4a':'#fff4dc',20);burst(cx,f.y+f.h*0.8,'#cfcdb8',fell?18:8,fell?200:140);sfx.parry();return}
   if(e.st==='parry'&&PARRYABLE(s)&&e.parT<e.parDraw){e.st='idle';e.t=0.5;float('Too slow',cx,f.y-10,'#c2ab84',20)}
+  else if(e.st==='parry'&&PARRYABLE(s)&&e.def.block){e.st='idle';e.t=0.5;e.blocked=(e.blocked||0)+1;   // wings shut in time: the spell breaks on them
+    finGain('e',FIN.par);float('Blocked',cx,f.y-10,'#c2ab84',20);burst(cx,cy,'#f4ead2',10,150);fx('parry_hit',cx,f.y+f.h*0.55,f.h*0.8,false,0.85);sfx.parry();return}
   else if(e.st==='parry'&&PARRYABLE(s)){e.st='idle';e.t=0.5;const tp=tipPos(1);
     // rivals' parries only block (his rule, 2026-12-07); sending spells back is Mirror's job
     finGain('e',FIN.par);float('Parried',cx,f.y-10,'#c2ab84',20);burst(tp.x,tp.y,'#f4ead2',8,140);pulse(foeDome(),'parry');e.ringHit=S.clock;fx('parry_hit',cx,f.y+f.h*0.3,f.h*0.8,false,0.85);sfx.parry();
@@ -3399,7 +3412,7 @@ function drawFoe(){
     const pk=e.drinkK||'heal',pc=POT_COL[pk];if(!drawPic(ctx,pk,bx,by,Math.max(40,f.w*0.34),-0.5*pr)){ctx.fillStyle=pc;ctx.fillRect(bx-8,by-12,16,24)}
     ctx.strokeStyle=pc;ctx.lineWidth=4;ctx.beginPath();ctx.arc(bx,by,Math.max(26,f.w*0.22),-Math.PI/2,-Math.PI/2+TAU*pr);ctx.stroke();label(POTIONS[pk].name.toUpperCase()+' · HIT TO SPILL',pc,Math.max(top,hudBot+24),18)}
   if(e.bark>0||e.quick>0){const c=e.bark>0?POT_COL.bark:POT_COL.quick;ctx.strokeStyle=c;ctx.globalAlpha=0.7;ctx.lineWidth=3;ctx.setLineDash(e.quick>0&&!(e.bark>0)?[10,6]:[]);ctx.beginPath();ctx.ellipse(f.x+f.w/2,f.y+f.h,f.w*0.55,px*1.6,0,0,TAU);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1}
-  if(e.st==='parry'){const pr=Math.max(0,Math.min(1,e.parT/e.parDraw));ring(foeDome(),'parry',{part:pr,cw:1,thin:pr<1,a:pr<1?0.8:1,flash:S.clock-(e.ringHit||-9)<0.09})}   // their parry: the circle goes round them as they draw it, and covers them once it is closed
+  if(e.st==='parry'&&!e.def.block){const pr=Math.max(0,Math.min(1,e.parT/e.parDraw));ring(foeDome(),'parry',{part:pr,cw:1,thin:pr<1,a:pr<1?0.8:1,flash:S.clock-(e.ringHit||-9)<0.09})}   // their parry: the circle goes round them as they draw it, and covers them once it is closed
   if(e.st==='frozen'){if(e.asleep)label('Z z z','#b07cff',top,22);else if(!A){ctx.fillStyle='rgba(127,216,255,.18)';ctx.fillRect(f.x-px,f.y-px,f.w+2*px,f.h+2*px)}}
   if(e.slow>0){ctx.strokeStyle='rgba(176,124,255,.6)';ctx.lineWidth=2;ctx.setLineDash([4,8]);ctx.beginPath();ctx.ellipse(f.x+f.w/2,f.y+f.h,f.w*0.6,px*2,0,0,TAU);ctx.stroke();ctx.setLineDash([])}
 }
@@ -3565,25 +3578,25 @@ function hud(){
 // spells you also know show their stroke (Spark, Parry, Mirror), the rest their picture; the one being charged fills with its
 // colour, then it recharges (dark from the top, like yours). Parry and Dodge recharge too. Spells it only uses when hurt
 // appear at half health.
-const ESP_NAME={morph:'Morph',soak:'Soak',nibble:'Nibble',blast:'Blast',dread:'Dread',hollow:'Hollow',disarm:'Disarm',bind:'Bind',reveal:'Reveal',glow:'Boost',viper:'Viper',lift:'Lift',undo:'Undo',smoke:'Smoke',muddle:'Muddle',guardian:'Guardian',bulwark:'Bulwark',spark:'Spark',spark2:'Spark ×2',ember:'Ember',frost:'Frost',hex:'Hex',storm:'Storm',mend:'Mend',fire:'Fireball',twin:'Twin',hail:'Hail',curse:'Sleep',meteor:'Meteor',rock:'Boulder',club:'Club',venom:'Venom',gaze:'Gaze',tail:'Tail',lunge:'Lunge',howl:'Howl',bite:'Bite',breath:'Breath',wing:'Wings',guard:'Shield',ward:'Mirror',parry:'Parry',dodge:'Dodge'};
+const ESP_NAME={morph:'Morph',soak:'Soak',nibble:'Nibble',blast:'Blast',dread:'Dread',hollow:'Hollow',disarm:'Disarm',bind:'Bind',reveal:'Reveal',glow:'Boost',viper:'Viper',lift:'Lift',undo:'Undo',smoke:'Smoke',muddle:'Muddle',guardian:'Guardian',bulwark:'Bulwark',spark:'Spark',spark2:'Spark ×2',ember:'Ember',frost:'Frost',hex:'Hex',storm:'Storm',mend:'Mend',fire:'Fireball',twin:'Twin',hail:'Hail',curse:'Sleep',meteor:'Meteor',rock:'Boulder',club:'Club',venom:'Venom',gaze:'Gaze',tail:'Tail',lunge:'Lunge',howl:'Howl',bite:'Bite',breath:'Breath',wing:'Wings',guard:'Shield',ward:'Mirror',parry:'Parry',dodge:'Dodge',block:'Block'};
 const ESP_SHAPE={morph:'box',dread:'dreadS',hollow:'hollowS',blast:'ell',disarm:'rell',bind:'cross',reveal:'stun',glow:'star',viper:'ess',lift:'loop',undo:'wave',smoke:'dub',muddle:'em',guardian:'cee',bulwark:'eight',spark:'up',spark2:'up',ember:'caret',frost:'v',hex:'spiral',storm:'zig',mend:'down',parry:'circle',ward:'tri'};
 // every other attack is an ink pixel icon in the same style as the strokes (his request, 2026-12-07: "follow the same style
 // of spell lines drawing"); the coloured pictures stay for the spells in flight
-const ESP_PX={fire:'fire',twin:'a_twin',hail:'a_hail',curse:'a_curse',meteor:'a_meteor',rock:'a_rock',club:'a_club',venom:'a_venom',gaze:'a_gaze',tail:'a_tail',lunge:'a_lunge',howl:'howl',bite:'a_bite',nibble:'a_bite',breath:'fire',wing:'a_wing',guard:'guard',dodge:'a_dodge'};
+const ESP_PX={fire:'fire',twin:'a_twin',hail:'a_hail',curse:'a_curse',meteor:'a_meteor',rock:'a_rock',club:'a_club',venom:'a_venom',gaze:'a_gaze',tail:'a_tail',lunge:'a_lunge',howl:'howl',bite:'a_bite',nibble:'a_bite',breath:'fire',wing:'a_wing',guard:'guard',dodge:'a_dodge',block:'fblock'};
 function espIcon(k,sz){return k==='spark2'?'<em class="x2">'+shapePic('up')+'<sup>×2</sup></em>':ESP_SHAPE[k]?shapePic(ESP_SHAPE[k]):ESP_PX[k]?pxIco(ESP_PX[k],sz||27):'<em class="sw" style="background:'+(FOES[k]&&FOES[k].col||'#f4ead2')+'"></em>'}
 const ST={soak:['st_soak','#4aa8ff','Soaked: fire spells and fire attacks load slowly'],para:['st_para','#ffd23a','Paralysed'],poison:['st_poison','#8fe07a','Poisoned'],burn:['st_burn','#ff8a3d','Burning'],frozen:['st_frozen','#7fd8ff','Frozen'],sleep:['st_sleep','#b07cff','Asleep'],hex:['st_hex','#b07cff','Hexed'],quick:['st_quick','#fff1a8','Quick'],bark:['st_bark','#c9a26a','Ironbark'],
   safe:['st_safe','#bfe8c8','Undo: nothing sticks'],guard:['st_guard','#f0c860','Guardian'],lift:['st_lift','#c9e7ff','Lifted'],slow:['st_slow','#7fd8ff','Slowed'],smoke:['st_smoke','#cfcfcf','In smoke'],muddle:['st_muddle','#e7a8ff','Muddled'],bound:['st_bound','#ffb4a8','Bound'],boost:['st_boost','#ffd75e','Boost'],wall:['st_wall','#fff4dc','Bulwark']};
 // one chip a status: a 9 x 9 pixel icon in the status colour and, where it helps, a number (seconds, hits or points left)
 function stChips(L){return L.map(([k,n])=>'<i class="stc" data-s="'+k+'" style="color:'+ST[k][1]+'" role="img" aria-label="'+ST[k][2]+(n?' '+n:'')+'">'+pxIco(ST[k][0],18)+(n?'<b>'+n+'</b>':'')+'</i>').join('')}
 const stN=v=>Math.max(1,Math.ceil(v));
-function espKeys(e){if(e.morph>0)return ['nibble'];const d=e.def,t=e.hp<d.hp/2?d.p2:d.p1,ks=Object.keys(t).filter(k=>FOES[k]&&(FOES[k].volley||FOES[k].mend||FOES[k].act||k==='guard'||k==='ward'));if(d.par)ks.push('parry');if(d.dodge)ks.push('dodge');return ks}
-function espCd(e,k){const t=k==='parry'?(e.parNext||0)-S.clock:k==='dodge'?(e.dgNext||0)-S.clock:e.cds[k]||0,m=k==='parry'||k==='dodge'?2.4:(FOE_CD[k]||2)*(e.def.cdx||1)/Math.max(0.5,e.def.speed);return [Math.max(0,t),Math.min(1,Math.max(0,t)/m)]}
+function espKeys(e){if(e.morph>0)return ['nibble'];const d=e.def,t=e.hp<d.hp/2?d.p2:d.p1,ks=Object.keys(t).filter(k=>FOES[k]&&(FOES[k].volley||FOES[k].mend||FOES[k].act||k==='guard'||k==='ward'));if(d.par)ks.push(d.block?'block':'parry');if(d.dodge)ks.push('dodge');return ks}
+function espCd(e,k){const t=k==='parry'||k==='block'?(e.parNext||0)-S.clock:k==='dodge'?(e.dgNext||0)-S.clock:e.cds[k]||0,m=k==='parry'||k==='block'||k==='dodge'?2.4:(FOE_CD[k]||2)*(e.def.cdx||1)/Math.max(0.5,e.def.speed);return [Math.max(0,t),Math.min(1,Math.max(0,t)/m)]}
 // the rival's health bar sits over its head (his request, 2026-12-09), below the top strip
 function espPaint(){if(screen!=='duel'||!S||!S.e)return;const e=S.e,box=$('eSp'),ks=espKeys(e),key=ks.join();
   if(box._S!==S){box._S=S;box.dataset.k='';delete box.dataset.seen}
   if(box.dataset.k!==key){const had=(box.dataset.k||'').split(',');box.dataset.k=key;
-    box.innerHTML=ks.map(k=>'<i class="eslot pbox'+(box.dataset.seen&&!had.includes(k)?' new':'')+'" data-k="'+k+'" title="'+((FOES[k]&&FOES[k].tip)||(k==='parry'?FOES.fparry.tip:k==='dodge'?FOES.fdodge.tip:''))+'" style="--sc:'+(FOES[k]&&FOES[k].col||'#f0d9a0')+'">'+espIcon(k)+'<b>'+ESP_NAME[k]+'</b><u class="ch"></u><i class="cd"></i></i>').join('');box.dataset.seen=1}
-  const on=e.st==='wind'&&e.spell?e.spell:e.st==='guard'?(e.ward?'ward':'guard'):e.st==='parry'?'parry':e.dg>0?'dodge':'';
+    box.innerHTML=ks.map(k=>'<i class="eslot pbox'+(box.dataset.seen&&!had.includes(k)?' new':'')+'" data-k="'+k+'" title="'+((FOES[k]&&FOES[k].tip)||(k==='parry'?FOES.fparry.tip:k==='block'?FOES.fblock.tip:k==='dodge'?FOES.fdodge.tip:''))+'" style="--sc:'+(FOES[k]&&FOES[k].col||'#f0d9a0')+'">'+espIcon(k)+'<b>'+ESP_NAME[k]+'</b><u class="ch"></u><i class="cd"></i></i>').join('');box.dataset.seen=1}
+  const on=e.st==='wind'&&e.spell?e.spell:e.st==='guard'?(e.ward?'ward':'guard'):e.st==='parry'?(e.def.block?'block':'parry'):e.dg>0?'dodge':'';
   box.querySelectorAll('.eslot').forEach(i=>{const k=i.dataset.k,a=k===on,[,f]=espCd(e,k);i.classList.toggle('on',a);i.classList.toggle('wait',!a&&f>0);
     i.querySelector('.ch').style.height=a&&e.st==='wind'?Math.round((1-Math.max(0,e.t)/e.windMax)*100)+'%':a?'100%':'0';
     i.querySelector('.cd').style.height=a?'0':Math.round(f*100)+'%'})}
