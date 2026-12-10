@@ -293,6 +293,7 @@ Today the Grey Duelist and the Cinder Drake are drawn one pixel size up (`big:1`
 - Waiting for his pick: hit clips where the body covers up with the mouth shut, for the wolf, drake, troll, serpent, imp and wisp (`docs/review/hurt-cover.png`; the first angry set, `hurt-mad.png`, roared and was turned down); none is installed. If he likes them, the wizards' hurt clips (mouth open in pain) need the same.
 - Done: walk-ins stand on the floor (serpent, wolf).
 - Done: the serpent's Venom, Stone gaze and Tail lash as wind-up + animation (no icons).
+- Waiting for his yes: drafts of the wolf's Howl (three sound-wave arcs) and the imp's Fireball and Twin sparks and the wisp's Hail and Sleep curse as wind-up + animation (`docs/review/attack-drafts.gif`, `art/draft_atk.py`; not installed). The troll's Boulder and Club smash are still icons.
 - Offered, not asked for: the same wind-up + pixel effect for the wolf's Howl and the troll's Boulder and Club smash; an answer for flyers (a spell that grounds them) so Lift's combos have a way in.
 
 ## C. Later
