@@ -22,7 +22,22 @@ COVER={'wolf':'the wolf is hit by a blow and braces against it: it turns its hea
      'serpent':'the serpent is hit by a blow and covers itself: it pulls its head down and back behind its coils, coils tightening, hood flattened, eyes narrowed, mouth shut',
      'imp':'the imp is hit by a blow and covers up: it crosses both arms in front of its face to block, hunches down, wings folded in, eyes squeezed shut, mouth clamped shut',
      'wisp':'the wisp is hit by a blow and shrinks: it squashes down smaller and dimmer and curls in on itself, eyes squeezed into thin angry lines, its mouth a small closed line'}
+# Second takes for the three whose covered-up clip was weakest (his ask, 2026-12-10: "show me difference if you add new frames, generate the frames needed"):
+# the wolf's had one frame with the mouth a little open, the drake's wings stayed spread, the serpent's hardly moved and showed its tongue.
+# python3 mad.py cover2 [ids] -> raw/<id>/hurt_cover2_s3.png and _s23.png (two seeds each). Candidates only.
+COVER2={'wolf':'the wolf is hit by a blow and braces against it: it drops its head low and tucks its chin down to its chest, turning its face away to one side, shoulders hunched high, eyes squeezed shut, ears flat back. Its muzzle is closed and its lips are sealed the whole time',
+     'drake':'the dragon is hit by a blow and shields itself with its wings: it swings both wings forward and folds them shut in front of its body like two closed doors, hiding its chest and its face behind the wing membranes, crouching low and small behind them with only its horns showing over the top; it holds that for a moment, then opens the wings and folds them back at its sides',
+     'serpent':'the serpent is hit by a blow and recoils: it ducks its head down low into its coils and turns its face away to one side, its hood folded flat, its neck pulled down short, eyes shut tight, its mouth closed'}
+def job2(k):
+    i,seed=k
+    try:side.anim(i,'hurt_cover2_s%d'%seed,side.base(i),side.base(i),'facing the viewer: '+COVER2[i]+END2,6,seed)
+    except Exception as e:print('FAILED cover2',i,seed,str(e)[:300],flush=True)
 if __name__=='__main__':
+    a=sys.argv[1:]
+    if a[:1]==['cover2']:
+        print('bal',bal(),flush=True)
+        with side.ThreadPoolExecutor(3) as ex:list(ex.map(job2,[(i,sd) for i in (a[1:] or list(COVER2)) for sd in (3,23)]))
+        print('bal',bal(),flush=True);sys.exit()
     a=sys.argv[1:];cover=a[:1]==['cover'];ids=a[cover:] or list(MAD);print('bal',bal(),flush=True)
     with side.ThreadPoolExecutor(3) as ex:list(ex.map(lambda i:side.job_mad(i,cover),ids))
     print('bal',bal(),flush=True)

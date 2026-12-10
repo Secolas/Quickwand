@@ -293,6 +293,7 @@ Today the Grey Duelist and the Cinder Drake are drawn one pixel size up (`big:1`
 - Done: the covered-up hit clips (mouth shut) are installed for the wolf, drake, troll, serpent, imp and wisp (first clips kept as `hurt_surprised.png`). Not asked for yet: the same for the wizards' hurt clips (mouth open in pain), about 1 generation each.
 - Done: walk-ins stand on the floor (serpent, wolf).
 - Done: the serpent's Venom, Stone gaze and Tail lash as wind-up + animation (no icons).
+- Waiting for his pick: second takes of the hit clip for the wolf, serpent and drake (`docs/review/hurt-cover2.gif`; `mad.py cover2`), not installed.
 - Done from the drafts: the wolf's Howl as three sound-wave arcs, the imp's Fireball and Twin sparks as wind-up + animation (one spark from each hand). The wisp keeps its attacks (his choice). The troll's Boulder and Club smash are still icons.
 - Offered, not asked for: the same wind-up + pixel effect for the wolf's Howl and the troll's Boulder and Club smash; an answer for flyers (a spell that grounds them) so Lift's combos have a way in.
 
