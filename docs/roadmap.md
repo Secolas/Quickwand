@@ -290,7 +290,8 @@ Today the Grey Duelist and the Cinder Drake are drawn one pixel size up (`big:1`
 ## J. His notes of 2026-12-10 · built the same day (see CLAUDE.md)
 
 - Done: troll dust at the feet, 7 boxes fit a 360 px phone, a real five-line star for Boost, Lift does nothing to flyers, the drake's double wing beat, healing potions drunk on the map.
-- Waiting for his pick: angry hurt clips for the wolf, drake, troll, serpent, imp and wisp (`docs/review/hurt-mad.png`); none is installed.
+- Waiting for his pick: hit clips where the body covers up with the mouth shut, for the wolf, drake, troll, serpent, imp and wisp (`docs/review/hurt-cover.png`; the first angry set, `hurt-mad.png`, roared and was turned down); none is installed. If he likes them, the wizards' hurt clips (mouth open in pain) need the same.
+- Done: walk-ins stand on the floor (serpent, wolf).
 - Offered, not asked for: the same wind-up + pixel effect for the wolf's Howl and the serpent's and troll's attacks; an answer for flyers (a spell that grounds them) so Lift's combos have a way in.
 
 ## C. Later

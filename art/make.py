@@ -244,6 +244,15 @@ def build(id):
         if os.path.exists(os.path.join(d,x+'.png')):pk=cfg.get('pick',{}).get(x);rows[x]=[g(x)[i] for i in pk] if pk else g(x)[:10];xr[x]=len(order);order.append(x)
     for x in SIDE_ROWS:   # side-view entrance clips from side.py (no prompt here)
         if x not in xr and os.path.exists(os.path.join(d,x+'.png')):pk=cfg.get('pick',{}).get(x);rows[x]=[g(x)[i] for i in pk] if pk else g(x)[:10];xr[x]=len(order);order.append(x)   # fix.json pick: which frames of a long clip
+    # Walk-ins stand on the same floor line as the stance (his screenshot, 2026-12-10: the serpent slithered in 15 pixels above the floor, because its
+    # side picture sits higher in its frame). The walk row is moved down as one piece (lifted feet stay lifted); each turn frame is set down by itself.
+    def down(f,n):
+        if n<=0:return f
+        o2=Image.new('RGBA',f.size,(0,0,0,0));o2.paste(f,(0,n));return o2
+    gb=rows['idle'][0].getbbox()[3]
+    if 'swalk' in rows:
+        n=gb-max(f.getbbox()[3] for f in rows['swalk'] if f.getbbox());rows['swalk']=[down(f,n) for f in rows['swalk']]
+    if 'turn' in rows:rows['turn']=[down(f,gb-f.getbbox()[3]) if f.getbbox() else f for f in rows['turn']]
     o=Image.new('RGBA',(max(10,max(len(rows[k]) for k in order))*N,N*len(order)),(0,0,0,0))
     for r,k in enumerate(order):o.paste(sheet(rows[k]),(0,N*r))
     hard(o);q=o.quantize(255,method=Image.Quantize.FASTOCTREE,dither=Image.Dither.NONE)   # 8-bit: about a third of the size
