@@ -7,6 +7,7 @@ HERE=os.path.dirname(os.path.abspath(__file__));RAW=os.path.join(HERE,'raw','fx'
 names=sorted(f[:-5] for f in os.listdir(RAW) if f.endswith('.json') and not f.endswith('.resp.json'))
 rows=[];meta={}
 PICK={'claw_fly':[2,3,4,5,4,3]}   # frames to keep, in order: the claw slash grows from a dot and shrinks away again, so a flying loop uses only the whole slashes
+TURN={'tail_fly':-90}   # degrees: the whip-crack crescent was drawn bulging to the right; turned so it bulges down, toward the player
 for k in names:
     j=json.load(open(os.path.join(RAW,k+'.json')));im=Image.open(os.path.join(RAW,k+'.png')).convert('RGBA')
     fr=j['frames'] if isinstance(j['frames'],list) else list(j['frames'].values())
@@ -15,6 +16,7 @@ for k in names:
         q=f['frame'];c=Image.new('RGBA',(64,64),(0,0,0,0));c.alpha_composite(im.crop((q['x'],q['y'],q['x']+q['w'],q['y']+q['h'])),((64-q['w'])//2,(64-q['h'])//2));cells.append(c)
     r=json.load(open(os.path.join(RAW,k+'.resp.json')))
     if k in PICK:cells=[cells[i] for i in PICK[k]]
+    if k in TURN:cells=[c.rotate(TURN[k]) for c in cells]
     while len(cells)>1 and not r.get('loop') and cells[-1].getbbox() is None:cells.pop()   # an empty last frame is not needed
     meta[k]={'row':len(rows),'n':len(cells),'fps':r.get('fps',12),'loop':1 if r.get('loop') else 0};rows.append(cells)
     if r.get('ground'):meta[k]['foot']=[c.getbbox()[3] for c in cells]   # a creature that stands on the floor (the toad): the row under its feet in each frame, so the game can put them on the ground

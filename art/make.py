@@ -92,7 +92,12 @@ C['ghost'].update(cheer='he wins: he nods slowly and lifts his staff a little, a
 C['wisp'].update(cheer='it wins: it bobs up and down happily and glows a little brighter, its mouth stays closed the whole time, nothing appears above its head')
 C['serpent'].update(hurt='it is hit hard: it recoils, its head jerks back and it hisses with its jaws open showing two long thin white snake fangs and its forked tongue, then it coils again',
   idle='it sways its head slowly from side to side and flicks its forked tongue, both eyes stay open the whole time, no blinking',
-  moves={'tail':dict(up_a='it lifts the end of its tail high up beside its head, the tail tip curled back ready to whip, and holds that pose',
+  # venom and gaze got their own wind-up and strike on 2026-12-10 (his note: "serpent spit icon stone, need animation atk instead icon"); the game draws what flies
+  moves={'venom':dict(up_a='it pulls its head far back and up like a cobra about to strike, its neck arched back, and opens its jaws very wide showing two long thin white fangs, and holds that pose with its mouth wide open, eyes fixed on the viewer',
+                      out_a='it thrusts its head forward and down toward the viewer with a hard jerk, jaws still wide open, then snaps its mouth shut and lifts its head back upright. Only the serpent itself: nothing comes out of its mouth, no spit, no splash, no spray, no sparks, no star, no flash, no effects'),   # first takes (raw/serpent/alt/*_1.png): the wind-up hardly moved and the strike had a star and a splash drawn at the mouth
+         'gaze':dict(up_a='it rises up much taller, stretching its neck straight up until its head is near the top of the picture, spreads its hood out wide, and both its eyes turn into big bright glowing yellow circles; it holds that pose, tall and very still, eyes shining, mouth shut',
+                     out_a='tall and still with its hood spread wide, both its eyes flash blinding bright yellow white, wide open, staring straight at the viewer, then the glow fades and it sinks back down into its coil. Only the serpent, mouth shut, no beams, no rays, no rings, no effects'),
+         'tail':dict(up_a='it lifts the end of its tail high up beside its head, the tail tip curled back ready to whip, and holds that pose',
                      out_a='it whips the end of its tail forward at the camera in a fast arc with a big bright white flash at the tip, then pulls the tail back into its coil')})
 C['wolf'].update(sleep='it lies down flat on its belly, rests its head on its front paws and falls asleep, eyes closed, its tail stays curled flat on the ground beside it',
   cheer='it wins: it lifts its head and howls, its tail stays low and still behind it')

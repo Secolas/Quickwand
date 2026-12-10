@@ -41,6 +41,7 @@ Pictures: `docs/style/pip-style-proof.png` (the first proof: today's three style
 12. Whoever is hit covers up with the mouth shut: no surprised face, no open mouth (his notes, 2026-12-10; a first angry set that roared was turned down). `python3 art/mad.py cover <id>` makes the candidate `raw/<id>/hurt_cover.png`; say "only the creature, nothing above its head" in the prompt, and show old and new side by side (`docs/review/hurt-cover.png`) before installing.
 13. A strike can have more than 4 frames (the drake's double wing beat): list them in `fix.json` `<move>.out`; `build` writes the count (`n`) and the game plays them all. `hop` lists the frames where the body should lift.
 14. Side clips stand on the floor: `build` sets the walk row and each turn frame down onto the standing picture's bottom row. After adding one, look at a recording of the entrance anyway (`tests/record-entrances.js`).
+15. Even with "no effects" in the prompt PixelLab sometimes draws a burst at the mouth in one strike frame: leave that frame out with `fix.json` `<move>.out` rather than paying for another take. If a wind-up hardly moves, ask for one big readable change (jaws wide open, the body rising tall), not several small ones.
 
 ## Not decided yet
 
