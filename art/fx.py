@@ -7,7 +7,7 @@ HERE=os.path.dirname(os.path.abspath(__file__));RAW=os.path.join(HERE,'raw','fx'
 names=sorted(f[:-5] for f in os.listdir(RAW) if f.endswith('.json') and not f.endswith('.resp.json'))
 rows=[];meta={}
 PICK={'claw_fly':[2,3,4,5,4,3]}   # frames to keep, in order: the claw slash grows from a dot and shrinks away again, so a flying loop uses only the whole slashes
-TURN={'tail_fly':-90}   # degrees: the whip-crack crescent was drawn bulging to the right; turned so it bulges down, toward the player
+TURN={'tail_fly':-90,'howl_fly':-90}   # degrees: the whip-crack crescent was drawn bulging to the right; turned so it bulges down, toward the player
 for k in names:
     j=json.load(open(os.path.join(RAW,k+'.json')));im=Image.open(os.path.join(RAW,k+'.png')).convert('RGBA')
     fr=j['frames'] if isinstance(j['frames'],list) else list(j['frames'].values())

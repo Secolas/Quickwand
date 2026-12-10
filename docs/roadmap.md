@@ -290,10 +290,10 @@ Today the Grey Duelist and the Cinder Drake are drawn one pixel size up (`big:1`
 ## J. His notes of 2026-12-10 · built the same day (see CLAUDE.md)
 
 - Done: troll dust at the feet, 7 boxes fit a 360 px phone, a real five-line star for Boost, Lift does nothing to flyers, the drake's double wing beat, healing potions drunk on the map.
-- Waiting for his pick: hit clips where the body covers up with the mouth shut, for the wolf, drake, troll, serpent, imp and wisp (`docs/review/hurt-cover.png`; the first angry set, `hurt-mad.png`, roared and was turned down); none is installed. If he likes them, the wizards' hurt clips (mouth open in pain) need the same.
+- Done: the covered-up hit clips (mouth shut) are installed for the wolf, drake, troll, serpent, imp and wisp (first clips kept as `hurt_surprised.png`). Not asked for yet: the same for the wizards' hurt clips (mouth open in pain), about 1 generation each.
 - Done: walk-ins stand on the floor (serpent, wolf).
 - Done: the serpent's Venom, Stone gaze and Tail lash as wind-up + animation (no icons).
-- Waiting for his yes: drafts of the wolf's Howl (three sound-wave arcs) and the imp's Fireball and Twin sparks and the wisp's Hail and Sleep curse as wind-up + animation (`docs/review/attack-drafts.gif`, `art/draft_atk.py`; not installed). The troll's Boulder and Club smash are still icons.
+- Done from the drafts: the wolf's Howl as three sound-wave arcs, the imp's Fireball and Twin sparks as wind-up + animation (one spark from each hand). The wisp keeps its attacks (his choice). The troll's Boulder and Club smash are still icons.
 - Offered, not asked for: the same wind-up + pixel effect for the wolf's Howl and the troll's Boulder and Club smash; an answer for flyers (a spell that grounds them) so Lift's combos have a way in.
 
 ## C. Later

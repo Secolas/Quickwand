@@ -95,7 +95,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   const fxs=await E(()=>__qw.fx());
   {const f=fxs,own=['blast','morph','disarm'].map(k=>f.fly[k]);ok(own.join()==='blast_fly,morph_fly,disarm_fly'&&!own.includes(f.fly.ember)&&!f.fly.hollow&&f.hit.disarm==='disarm_hit'&&f.hit.dread==='dread_hit'&&f.hit.hollow==='hollow_hit'&&f.hit.spark!=='block'&&f.stroke.dread==='dreadS'&&f.stroke.hollow==='hollowS',
     'his review of 2026-12-08: Blast, Morph and Disarm fly as their own effects (not Ember\'s fireball), the curses and Disarm hit with their own, Parry blocks with its own, Hollow flies as drawn lines, and the curses show a stroke nobody else can draw '+JSON.stringify({fly:own,hit:[f.hit.disarm,f.hit.dread,f.hit.hollow],st:[f.stroke.dread,f.stroke.hollow]}))}
-  ok(fxs.ready&&fxs.names.length===60&&['blink','darktrail','darksmoke','dust','fangs','wrenbird_fly','owl_fly','claw_fly','wind_fly','tail_fly','stone_hit'].every(k=>fxs.names.includes(k))&&fxs.missing.length===0,'the animated effects are loaded: every flying attack and every hit has one '+JSON.stringify(fxs.missing));
+  ok(fxs.ready&&fxs.names.length===61&&['blink','darktrail','darksmoke','dust','fangs','wrenbird_fly','owl_fly','claw_fly','wind_fly','tail_fly','stone_hit','howl_fly'].every(k=>fxs.names.includes(k))&&fxs.missing.length===0,'the animated effects are loaded: every flying attack and every hit has one '+JSON.stringify(fxs.missing));
   ok(px.bg==='class'&&px.arena.startsWith('class|')&&px.places==='class,cellar,cellar,cellar,class','students duel in the classroom; the troll, an ambush and the boss in the Year 1 cellar '+px.places);
   await p.waitForTimeout(100);const mw=await E(()=>__qw.myWand());
   ok(mw.hudTop>300&&mw.ty<mw.hudTop-60&&mw.tx>206&&mw.tx<412&&mw.by>mw.hudTop,'your own wand shows above the spell buttons, on the right');
@@ -1188,6 +1188,11 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
    ok(!lf.drake[0]&&!lf.wisp[0]&&!lf.ghost[0]&&lf.drake[1]==='No effect: it flies'&&lf.troll[0],'Lift does nothing to a rival that flies (drake, wisp, ghost) and still lifts the troll '+JSON.stringify(lf));
    const wg=await N.evaluate(()=>{const Q=__qw.sim,o=Q.load();o.foe='drake';Q.set(o);Q.duel();const S=__qw.S,e=S.e;S.count=0;S.entry=null;S.phase='fight';e.anK='out';e.anMove='wing';e.anT=performance.now()/1000;const a=__qw.pose();return a});
    ok(Array.isArray(wg)&&wg[1]>=6,'drake: the wing beat plays its own strike frames '+JSON.stringify(wg));
+   // the imp's Twin sparks leave one from each hand; its Fireball and Twin sparks have their own rows (his pick of the drafts, 2026-12-10)
+   await lab('imp',['spark','parry','storm','glow']);await N.waitForTimeout(300);
+   const tw=await N.evaluate(()=>{const S=__qw.S,e=S.e;S.shots.length=0;__qw.launchFoe('twin',-0.14,0);__qw.launchFoe('twin',0.14,1);__qw.launchFoe('fire',0,0);const o=S.shots.map(q=>Math.round(q.ox));
+     e.anK='out';e.anMove='twin';e.anT=performance.now()/1000;const a=__qw.pose();e.anMove='fire';const f=__qw.pose();S.shots.length=0;return {o,a,f}});
+   ok(tw.o.length===3&&tw.o[1]-tw.o[0]>30&&tw.o[2]>tw.o[0]&&tw.o[2]<tw.o[1]&&tw.a[0]!==tw.f[0]&&tw.a[0]>5&&tw.f[0]>5,'imp: Twin sparks leave from the left hand, then the right; Fireball and Twin sparks have their own rows '+JSON.stringify(tw));
    await N.evaluate(()=>{__qw.setMeta({passed:2,known:['spark','parry','frost','ember'],book:['spark','parry','frost'],tutDone:1});__qw.startYear(3);const R=__qw.RUN;R.potions=[{k:'heal',q:1},{k:'quick',q:1}];R.hp=10;R.unfolded=1;__qw.showMap()});await N.waitForTimeout(500);
    await N.click('#potList .bx[data-k="p:0"]');const d0=await N.evaluate(()=>{const b=document.querySelector('#boxInfo .drinkb');return b&&b.textContent});
    await N.click('#boxInfo .drinkb');const d1=await N.evaluate(()=>({hp:__qw.RUN.hp,pots:__qw.RUN.potions.map(p=>p.k).join(),txt:document.getElementById('mapHp').textContent}));

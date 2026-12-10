@@ -122,6 +122,14 @@ C['wolf']['extra']={'dodge':'it dodges: it springs quickly to one side out of th
 C['drake']['extra']={'fly':'(made by side.py history, 2026-12-09: a side view flying loop from raw/drake/flyside.png; do not regenerate from the front picture)',
   'dodge':'it dodges: it beats its wings once and hops quickly to one side out of the way, then lands back where it stood'}
 C['imp']['extra']={'dodge':'it dodges: it hops quickly to one side out of the way with a flap of its little wings, then hops straight back'}
+# Hurt clips (his rule, 2026-12-10: "body being hit like covered up, don't open mouth"): the default hurt prompt above braces with the mouth shut. The six creatures' installed hurt.png
+# are the covered-up takes from mad.py cover (prompts COVER there); their first, surprised clips are raw/<id>/hurt_surprised.png.
+# The imp's attacks as a wind-up and a strike (his yes to the drafts, 2026-12-10; clips made by draft_atk.py). Fireball: a growing ball of fire over its head, then thrown.
+# Twin sparks: a spark in each hand; the strike clip is put together by imp_twin.py so each hand lets go of its own spark (fix.json twin.tips.hands = where the two hands are).
+C['imp']['moves']={'fire':dict(up_a='the imp lifts both arms high above its head, palms up, and a ball of fire grows bigger and bigger between its hands; it leans back grinning and holds that pose with the big fireball over its head',
+    out_a='the imp hurls the fireball: it throws both arms hard forward and down toward the viewer, leaning forward, its hands now empty, then stands back up with its arms at its sides. No fire in its hands at the end'),
+  'twin':dict(up_a='the imp spreads both arms wide out to its sides, claws open, and a small bright pink spark crackles in each hand; it crouches a little, grinning, and holds that pose',
+    out_a='the imp flicks both hands forward toward the viewer one after the other, like throwing two darts, its hands now empty, then stands back up with its arms at its sides')}
 C['wisp']['extra']={'dodge':'it dodges: it zips quickly to one side leaving a thin trail of mist, then floats straight back to where it was'}
 C['serpent']['extra']={'dodge':'it dodges: it sways its raised head and neck quickly far to one side out of the way, then swings back upright'}
 # the drake breathes from its mouth (his note, 2026-12-09: "it throws fire circles, match the fire coming out of his mouth like wands"):
@@ -159,7 +167,7 @@ def actions(id):
     A={
      'raise':(up,6,None),'strike':(out,4,'raise'),
      'idle':(F+'idle loop: '+(c.get('idle') or p+' breathes calmly, blinks once'+(', '+P+' cloak sways a little' if hum else ', and shifts a little')),4,'loop'),
-     'hurt':(F+(c.get('hurt') or p+' is hit hard, flinches backwards, head jerks back, eyes squeezed shut, mouth open in pain, then steadies again'),6,'loop'),
+     'hurt':(F+(c.get('hurt') or p+' is hit hard and braces against the blow: flinches back, turns a shoulder to it and brings an arm up to cover up, eyes narrowed, mouth shut, then steadies again'),6,'loop'),
      'sleep':(F+(c.get('sleep') or p+' falls asleep on '+P+' feet, '+P+' eyes close, '+P+' head droops forward, '+P+' arms hang limp and '+p+' sways gently'),6,None),
      'beaten':(F+(c.get('beaten') or p+' is defeated, '+p+' drops to '+P+' knees, '+('still holding '+P+' wand in the same hand' if k=='wand' else 'leaning on '+P+' staff')+', lowers '+P+' head and looks sad'),8,None),
      'cheer':(F+(c.get('cheer') or (p+' wins, grins with joy and lifts '+P+' wand in triumph above '+P+' head' if k=='wand' else p+' wins: '+p+' laughs, throws '+P+' free arm up in the air and shakes '+P+' staff up and down in triumph, a bright spark on the top of the staff')),6,'loop'),

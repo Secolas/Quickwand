@@ -1,6 +1,7 @@
 # Angry hurt clips for the creatures (his note, 2026-12-10: "for creatures they should be mad being hit than surprised, let's compare old and new
 # and I can decide which to replace"). Candidates only: python3 mad.py [ids] -> raw/<id>/hurt_mad.png (1 generation each). Nothing is installed.
 # To install one: move raw/<id>/hurt.png to raw/<id>/hurt_surprised.png, copy hurt_mad.png over hurt.png, then make.py build <id>, install.py, plan.py.
+# 2026-12-10: he picked the covered-up set (python3 mad.py cover) for all six; they are installed as raw/<id>/hurt.png (the first clips: hurt_surprised.png). The wisp's has the halo over its head cut out of frames 1 to 3 by hand (rows above 19, 20, 21).
 import sys,os
 HERE=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,HERE)
 from make import bal

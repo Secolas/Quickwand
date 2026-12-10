@@ -1,4 +1,5 @@
-# Draft attack clips, not installed (his ask, 2026-12-10: "show me draft" for the wolf's Howl rings and the imp's and wisp's shots, to be done like
+# 2026-12-10: he took the imp's two (installed: raw/imp/fire_*, twin_*; see make.py and imp_twin.py) and kept the wisp's attacks as they were.
+# Draft attack clips (his ask, 2026-12-10: "show me draft" for the wolf's Howl rings and the imp's and wisp's shots, to be done like
 # the serpent: a wind-up pose that is held, a strike, and pixel art for what flies). python3 draft_atk.py -> raw/<id>/draft/<move>_raise.png and
 # _strike.png (1 generation each). To install one: copy the two clips to raw/<id>/, add the move to C[id]['moves'] in make.py with these prompts,
 # then make.py build <id>, install.py, plan.py. The two howl effects are made with vfx_new.py howl_fly howl_head and moved to raw/fx_draft/.
