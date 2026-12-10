@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quickwand · Year 1 maze draft</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* A design draft, not part of the game: the Year 1 maze drawn with the run map's own paper, walls, lettering and ink figures.
+   Drag to move around it, tap a room to read what it is. Notes: docs/roadmap.md, section E, "Year 1 maze, first draft". Pictures: node tests/shot-maze.js */
+@font-face{font-family:'Jacquard 12';src:url(../../art/fonts/jacquard12.woff2) format('woff2');font-display:swap}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:#1a120b;color:#3b2a1a;font:500 14px/1.35 'Pixelify Sans',system-ui,sans-serif;display:flex;flex-direction:column}
+header{background:#e6d6b0;padding:8px 10px 6px;border-bottom:2px solid #3b2a1a}
+h1{font:24px 'Jacquard 12',Georgia,serif;margin:0}
+header p{margin:2px 0 6px;font-size:12px;color:#6b5238}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{font:inherit;font-size:12px;padding:6px 10px;border:2px solid #3b2a1a;background:transparent;color:#3b2a1a}
+.seg button.on{background:#3b2a1a;color:#eee0be}
+#box{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;background:#c0a97c}
+#in{position:relative;transform-origin:0 0}
+#cv{display:block;image-rendering:pixelated}
+.hit{position:absolute;background:transparent;border:0;padding:0}
+.hit.on{outline:2px solid #1a120b;outline-offset:-4px}
+.ntag{position:absolute;pointer-events:none;image-rendering:pixelated}
+footer{background:#e6d6b0;border-top:2px solid #3b2a1a;padding:8px 10px;min-height:76px;font-size:13px}
+footer b{font:24px 'Jacquard 12',Georgia,serif;font-weight:400;display:block;line-height:1}
+</style>
+</head>
+<body>
+<header>
+  <h1>Glyphwick · Year 1 · maze draft</h1>
+  <p>To graduate: win 3 seals (Pip, Odile, the Cellar Troll), open the Sealed Door, beat Prof. Vell.</p>
+  <div class="seg"><button id="vAll" class="on">Whole map</button><button id="vStart">What you see at the start</button><button id="vFit">Fit to screen</button></div>
+</header>
+<div id="box"><div id="in"><canvas id="cv"></canvas></div></div>
+<footer id="info"><b>Tap a room</b>Drag the map to move around it.</footer>
+<script>
+const PL={ink:'#3b2a1a',mid:'#6b5238',wash:'#a08660',pale:'#d4c198',paper:['#eee0be','#e6d6b0','#ddcba2','#d1bd92','#c0a97c','#aa9066'],WL:6};
+const INK={"pip":[0,23,46],"bram":[25,28,47],"odile":[55,26,46],"raider":[175,31,51],"vell":[208,32,55],"wren":[242,33,56],"sorrel":[277,36,55],"quill":[315,33,49],"imp":[419,40,36],"wisp":[461,26,40],"troll":[489,60,61],"n_spell":[742,32,30],"n_potion":[776,32,32],"n_dorm":[810,32,32],"chest":[844,42,38],"n_duel":[888,24,24],"heart":[914,32,29],"mirror":[948,26,30],"mend":[976,24,24],"w_oak":[1002,32,32],"book":[1036,32,33]};
+const PIXN=["heal","sleep","fire","quick","bark","water","sunleaf","moth","cinder","sparkroot","ironbark","w_ash","w_willow","w_oak","w_birch","w_yew","w_rowan","w_storm","toad","n_dark","chest","chest_open","b_quick","b_spark","b_storm","b_frost","b_ember","b_shield","b_mend","b_brew","b_steady","b_heart","spark","parry","frost","storm","ember","gust","hex","mirror","mend","unlock","n_duel","n_spell","n_potion","n_dorm","n_boss"];
+const CW=138,CH=86,X0=16,Y0=16,COLS=6,ROWS=7,LEG=92,W=X0*2+CW*COLS,H=Y0*2+CH*ROWS+LEG;
+
+// ---------- the Year 1 maze: rooms on a grid (r 0 = north), doors between them ----------
+const ROOMS=[
+ {id:'gate',r:6,c:2,w:2,name:['School Gate'],sub:'Start',say:'You start here, with Spark and Parry.'},
+ {id:'hall',r:5,c:2,w:2,name:['Great Hall'],fig:'wren',tag:'Wren',sub:'Report card',say:'The middle of the school. Headmistress Wren keeps your report card: 3 seals to earn. Come back here after the last duel to graduate.'},
+ {id:'duel',r:5,c:1,name:['Duelling','Hall'],fig:'pip',tag:'Pip',seal:1,say:'Seal 1 of 3: beat Pip. The guided first duel.'},
+ {id:'dorm',r:5,c:0,name:['Dormitory'],fig:'n_dorm',sub:'Rest',say:'Rest once: half your health back, 1 sunleaf, 1 spring water. Light gets its 3 uses back.'},
+ {id:'kitchen',r:5,c:4,name:['Kitchens'],fig:'heart',sub:'A snack',say:'A snack, once: +3 health. The quiet way to the cellars.'},
+ {id:'potion',r:5,c:5,name:['Potions','Cellar'],fig:'n_potion',sub:'Class',say:'Prof. Sorrel\'s class: brew whenever you walk in with ingredients.'},
+ {id:'trophy',r:4,c:0,name:['Trophy','Room'],fig:'chest',sub:'Treasure',say:'Behind a fallen statue (needs Lift): a chest with a boost for the year.'},
+ {id:'spell',r:4,c:1,name:['Spell','Classroom'],fig:'n_spell',sub:'Class',say:'Prof. Quill\'s class: spells for knowledge (Mend, Gust, Disarm). Your first visit teaches Light, free. Lift for the map is sold here too.'},
+ {id:'yard',r:4,c:2,w:2,name:['Courtyard'],sub:'Crossroads',say:'Open air. Four ways on: the classroom, the Practice Yard, the Greenhouse, the East Corridor.'},
+ {id:'ecorr',r:4,c:4,name:['East','Corridor'],fig:'raider',tag:'Raider',say:'A Masked Raider stands in the way. The short way to the cellars; you can go round through the Kitchens.'},
+ {id:'stairs',r:4,c:5,name:['Cellar','Stairs'],sub:'Going down',say:'Down to the cellars. From here on the rooms are dark.'},
+ {id:'nook',r:3,c:0,name:['Reading','Nook'],fig:'book',dark:1,sub:'Dark',say:'Dark room. Inside: an old book, +2 knowledge.'},
+ {id:'library',r:3,c:1,name:['Library'],fig:'odile',tag:'Odile',seal:1,say:'Seal 2 of 3: beat Odile. A cracked wall at the back hides a study.'},
+ {id:'practice',r:3,c:2,name:['Practice','Yard'],fig:'bram',tag:'Bram',sub:'Spar',say:'Bram offers a spar. Not needed to graduate: say no and walk through, or win for knowledge and a reward pick.'},
+ {id:'green',r:3,c:3,name:['Greenhouse'],fig:'mend',sub:'Ingredients',say:'Pick ingredients, once: 2 sunleaf and 1 other. The Vault door at the back is locked.'},
+ {id:'store',r:3,c:4,name:['Store','Room'],fig:'chest',dark:1,sub:'Dark',say:'Dark room. Inside: a chest with the Fire flask recipe and cinder for it.'},
+ {id:'wine',r:3,c:5,name:['Wine','Cellar'],fig:'imp',tag:'Imp',dark:1,sub:'Dark',say:'Dark room. A Cinder Imp hides here: walk in blind and it strikes first. Light shows it from the doorway. A cracked wall leads on.'},
+ {id:'study',r:2,c:1,name:['Hidden','Study'],fig:'w_oak',secret:1,say:'Secret room behind the Library\'s cracked wall (needs Blast or a Fire flask): a wand.'},
+ {id:'edge',r:2,c:2,name:['Forest','Edge'],brush:1,say:'Brush. Every step in brush can start a fight with a wild creature you did not see coming (first guess: 1 step in 4).'},
+ {id:'vault',r:2,c:3,name:['Vault'],fig:'chest',say:'Locked door (needs Unlock, a Year 2 spell). Closed in your first year: a reason to come back.'},
+ {id:'deep',r:2,c:4,name:['Deep','Cellar'],fig:'troll',tag:'Troll',dark:1,seal:1,say:'Seal 3 of 3: beat the Cellar Troll. Dark room: Light shows him and his weakness before you go in.'},
+ {id:'stash',r:2,c:5,name:['Raiders\'','Stash'],fig:'chest',secret:1,say:'Secret room behind the Wine Cellar\'s cracked wall: everything that went missing. Ingredients, a potion, 3 knowledge.'},
+ {id:'bramble',r:1,c:0,name:['Bramble','Path'],brush:1,say:'Brush, deeper in: stronger creatures.'},
+ {id:'thick1',r:1,c:1,name:['Thicket'],brush:1,say:'Brush.'},
+ {id:'thick2',r:1,c:2,name:['Thicket'],brush:1,say:'Brush. An iron grate on the east side (needs Lift) opens the Old Drain.'},
+ {id:'drain',r:1,c:3,name:['Old','Drain'],sub:'Shortcut',say:'A shortcut from the forest to the Sealed Door, past the raider and the dark cellars.'},
+ {id:'seal',r:1,c:4,name:['Sealed','Door'],sub:'3 seals',say:'Opens only with all 3 seals: Pip, Odile, the Troll.'},
+ {id:'clearing',r:0,c:0,name:['Clearing'],fig:'chest',forest:1,sub:'Guarded',say:'A strong wild creature guards a chest here. The best treasure of the year, and you can only walk to it through brush.'},
+ {id:'boss',r:0,c:4,w:2,name:['Lower Cellars'],fig:'vell',tag:'Vell',boss:1,sub:'Best of 3',say:'The last duel: Prof. Vell, who led the raiders all along. Best of 3 rounds. Win, and you graduate from Year 1.'},
+];
+// a door: [room, room, kind]; kind: lift (a fallen statue or grate), crack (a secret wall), lock, seal
+const DOORS=[['gate','hall'],['hall','duel'],['hall','kitchen'],['hall','yard'],['duel','dorm'],['duel','spell'],['spell','yard'],['spell','trophy','lift'],['spell','library'],
+ ['library','nook'],['library','study','crack'],['library','practice'],['yard','practice'],['yard','green'],['yard','ecorr'],['practice','edge'],['green','vault','lock'],
+ ['edge','thick2'],['thick2','thick1'],['thick1','bramble'],['bramble','clearing'],['thick2','drain','lift'],['drain','seal'],['ecorr','store'],['ecorr','stairs'],
+ ['kitchen','potion'],['potion','stairs'],['stairs','wine'],['wine','store'],['wine','stash','crack'],['store','deep'],['deep','seal'],['seal','boss','seal']];
+const DOOR_SAY={lift:'Blocked: needs Lift.',crack:'A cracked wall: needs Blast or a Fire flask.',lock:'Locked: needs Unlock.',seal:'Needs 3 seals.'};
+const R_=id=>ROOMS.find(r=>r.id===id),doorOf=(a,b)=>DOORS.find(d=>d[0]===a&&d[1]===b||d[0]===b&&d[1]===a);
+const open=r=>r.brush||r.forest;
+const at=(r,c)=>ROOMS.find(q=>q.r===r&&c>=q.c&&c<q.c+(q.w||1));
+const box=q=>({x:X0+q.c*CW,y:Y0+q.r*CH,w:(q.w||1)*CW,h:CH});
+
+let VIEW='all';
+// at the start you see where you stand, the rooms next to it, and the rooms next to those as outlines
+function seen(){if(VIEW==='all')return null;const s={gate:2,hall:2};for(const d of DOORS)if(!d[2]){if(d[0]==='hall')s[d[1]]=s[d[1]]||1;if(d[1]==='hall')s[d[0]]=s[d[0]]||1}return s}
+
+const cv=document.getElementById('cv'),c=cv.getContext('2d');cv.width=W;cv.height=H;cv.style.width=W+'px';cv.style.height=H+'px';
+const inkImg=new Image(),pixImg=new Image(),paperImg=new Image();let left=3;
+for(const [im,src] of [[inkImg,'../../art/ink.png'],[pixImg,'../../art/items.png'],[paperImg,'../../art/paper.png']]){im.onload=im.onerror=()=>{if(!--left)draw()};im.src=src}
+try{document.fonts.load('24px "Jacquard 12"').then(draw,()=>{});document.fonts.load('500 11px "Pixelify Sans"').then(draw,()=>{})}catch(e){}
+
+const R=(col,x,y,w,h)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
+const hwall=(x0,x1,y,t)=>{t=t||PL.WL;if(x1-x0<4)return;R(PL.pale,x0,y,x1-x0,t);R(PL.ink,x0,y,x1-x0,2);R(PL.ink,x0,y+t-2,x1-x0,2);
+  for(let x=x0-x0%6;x<x1;x+=6)for(let k=0;k<(t-4)/2;k++){const xx=x+k*2;if(xx>=x0&&xx<x1-1)R(PL.mid,xx,y+2+k*2,2,2)}R(PL.ink,x0,y,2,t);R(PL.ink,x1-2,y,2,t)};
+const vwall=(x,y0,y1,t)=>{t=t||PL.WL;if(y1-y0<4)return;R(PL.pale,x,y0,t,y1-y0);R(PL.ink,x,y0,2,y1-y0);R(PL.ink,x+t-2,y0,2,y1-y0);
+  for(let y=y0-y0%6;y<y1;y+=6)for(let k=0;k<(t-4)/2;k++){const yy=y+k*2;if(yy>=y0&&yy<y1-1)R(PL.mid,x+2+k*2,yy,2,2)}R(PL.ink,x,y0,t,2);R(PL.ink,x,y1-2,t,2)};
+const fig=(k,right,bottom,a)=>{const f=INK[k];if(!f||!inkImg.naturalWidth)return;c.globalAlpha=a||1;c.drawImage(inkImg,f[0],0,f[1],f[2],right-f[1],bottom-f[2],f[1],f[2]);c.globalAlpha=1};
+const rnd=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+// a coloured picture from art/items.png as an ink drawing (four tones); as it is where the page cannot read pixels back
+const inkCache={};
+function inkPic(n){if(inkCache[n])return inkCache[n];const i=PIXN.indexOf(n),g=document.createElement('canvas');g.width=g.height=32;const x=g.getContext('2d');x.imageSmoothingEnabled=false;
+  x.drawImage(pixImg,(i%8)*48+8,Math.floor(i/8)*48+8,32,32,0,0,32,32);
+  try{const d=x.getImageData(0,0,32,32),p=d.data,T=[[0x3b,0x2a,0x1a],[0x6b,0x52,0x38],[0xa0,0x86,0x60],[0xd4,0xc1,0x98]];
+    for(let k=0;k<p.length;k+=4){if(p[k+3]<110){p[k+3]=0;continue}const l=p[k]*.3+p[k+1]*.59+p[k+2]*.11,t=T[l<60?0:l<120?1:l<185?2:3];p[k]=t[0];p[k+1]=t[1];p[k+2]=t[2];p[k+3]=255}x.putImageData(d,0,0)}catch(e){}
+  return inkCache[n]=g}
+// brush: tufts of tall grass; a tree
+const tuft=(x,y)=>{R(PL.ink,x,y,2,8);R(PL.ink,x-4,y+2,2,6);R(PL.ink,x+4,y+2,2,6);R(PL.mid,x-2,y+4,2,4);R(PL.mid,x+2,y+4,2,4)};
+const tree=(x,y)=>{for(let k=0;k<5;k++){R(PL.ink,x+8-k*2,y+k*4,4+k*4,4);if(k)R(k%2?PL.wash:PL.mid,x+10-k*2,y+k*4,k*4,2)}R(PL.ink,x+7,y+20,6,6);R(PL.mid,x+9,y+20,2,4)};
+const hatch=(x,y,w,h,col,step)=>{c.fillStyle=col;for(let yy=0;yy<h;yy+=2)for(let xx=(yy/2*2)%step;xx<w;xx+=step)c.fillRect(x+xx,y+yy,2,2)};
+// what stands in a doorway
+function doorArt(kind,x,y,horiz){   // x,y = the middle of the gap
+  if(kind==='lift'){const b=(dx,dy,w,h)=>{if(!horiz)[dx,dy,w,h]=[dy,dx,h,w];R(PL.ink,x+dx,y+dy,w,h);R(PL.paper[0],x+dx+2,y+dy+2,w-4,h-4);R(PL.mid,x+dx+w-4,y+dy+h-4,2,2)};   // rubble filling the doorway
+    b(-16,-7,12,14);b(-6,-5,10,12);b(2,-8,14,16);R(PL.ink,x+(horiz?-2:9),y+(horiz?9:-2),2,2);R(PL.ink,x+(horiz?8:-10),y+(horiz?-10:8),2,2)}
+  if(kind==='lock'||kind==='seal'){if(horiz){R(PL.ink,x-16,y-4,32,8);R(PL.wash,x-14,y-2,28,4)}else{R(PL.ink,x-4,y-16,8,32);R(PL.wash,x-2,y-14,4,28)}
+    if(kind==='lock'){R(PL.ink,x-7,y-3,14,12);R(PL.paper[0],x-5,y-1,10,8);R(PL.ink,x-5,y-11,2,8);R(PL.ink,x+3,y-11,2,8);R(PL.ink,x-5,y-11,10,2);R(PL.ink,x-1,y+1,2,4)}
+    else for(let k=-1;k<=1;k++){const sx=horiz?x+k*11:x,sy=horiz?y:y+k*11;R(PL.ink,sx-5,sy-5,10,10);R(PL.paper[0],sx-3,sy-3,6,6);R(PL.ink,sx-1,sy-1,2,2)}}
+  if(kind==='crack'){const P=[[-10,-6],[-8,-4],[-6,-2],[-6,0],[-4,2],[-2,0],[0,-2],[0,2],[2,4],[4,2],[6,0],[6,-2],[8,4],[10,6],[-2,-6],[-2,-8],[2,8]];   // a split across the wall
+    R(PL.paper[1],x-(horiz?5:3),y-(horiz?3:5),horiz?10:6,horiz?6:10);for(const [a,bb] of P)R(PL.ink,x+(horiz?a:bb),y+(horiz?bb:a),2,2)}
+}
+function label(t,x,y,col,al){c.font='500 10px "Pixelify Sans",system-ui,sans-serif';c.textAlign=al||'left';c.fillStyle=col||PL.mid;c.fillText(t,x,y);c.textAlign='left'}
+
+// name banners, as on the run map
+const TAG_F='500 11px "Pixelify Sans",system-ui,sans-serif',tagCtx=document.createElement('canvas').getContext('2d');
+function nameTag(txt){tagCtx.font=TAG_F;const tw=Math.ceil(tagCtx.measureText(txt).width),pad=4,bw=tw+pad*2+2,Hh=14,T=6,Wd=bw+T*2-2,D=Math.min(6,2+Math.round(bw/16))+6;
+  const g=document.createElement('canvas');g.width=Wd;g.height=Hh+4;const x=g.getContext('2d'),Q=(col,a,b,w,h)=>{x.fillStyle=col;x.fillRect(a,b,w,h)};
+  for(const side of [0,1]){const x0=side?Wd-T-1:0;Q(PL.ink,x0,4,T+1,Hh);Q('#c4b086',x0+1,5,T-1,Hh-2);for(let i=0;i<4;i++){const xx=side?Wd-4+i:0;x.clearRect(xx,4+Hh/2-1-i,4-i,1);x.clearRect(xx,4+Hh/2-1+i,4-i,1)}}
+  Q(PL.ink,T-2,Hh,3,4);Q(PL.ink,Wd-T-1,Hh,3,4);const bx=T-1;Q(PL.ink,bx,0,bw,Hh);Q(PL.paper[0],bx+1,1,bw-2,Hh-2);Q(PL.pale,bx+1,Hh-3,bw-2,1);
+  x.font=TAG_F;x.fillStyle=PL.ink;x.fillText(txt,bx+pad+1,10);
+  const out=document.createElement('canvas');out.width=Wd;out.height=Hh+4+D;const oc=out.getContext('2d');
+  for(let i=0;i<Wd;i++)oc.drawImage(g,i,0,1,Hh+4,i,Math.round(D*Math.pow(2*(i+.5)/Wd-1,2)),1,Hh+4);return out}
+
+function draw(){
+  if(left>0)return;const S=seen(),vis=q=>!S||S[q.id],full=q=>!S||S[q.id]===2||(S[q.id]===1&&!q.dark),inEl=document.getElementById('in');
+  c.imageSmoothingEnabled=false;c.clearRect(0,0,W,H);
+  if(paperImg.naturalWidth)for(let y=0;y<H;y+=240)for(let x=0;x<W;x+=240)c.drawImage(paperImg,x,y,240,240);else R(PL.paper[1],0,0,W,H);
+  inEl.querySelectorAll('.hit,.ntag').forEach(n=>n.remove());
+  // the wood: trees in the empty corner cells and round the brush
+  if(!S)for(const [r,c0,n,y0,yh] of [[0,1,7,2,22],[0,2,7,2,22],[0,3,6,2,22],[2,0,7,4,50]]){const rn=rnd(r*31+c0*7+3);for(let i=0;i<n;i++)tree(X0+c0*CW+4+i*Math.floor((CW-12)/n/2)*2+Math.floor(rn()*3)*2,Y0+r*CH+y0+Math.floor(rn()*yh/2)*2)}
+  // floors
+  for(const q of ROOMS){if(!vis(q))continue;const b=box(q);
+    if(q.brush){const rn=rnd(q.r*17+q.c*5+1);hatch(b.x+2,b.y+2,b.w-4,b.h-4,PL.paper[3],8);for(let i=0;i<14;i++)tuft(b.x+14+Math.floor(rn()*(b.w-30)/2)*2,b.y+(q.name.length>1?46:30)+Math.floor(rn()*(q.name.length>1?16:32)/2)*2)}
+    if(q.forest)hatch(b.x+2,b.y+2,b.w-4,b.h-4,PL.paper[3],8);
+    if(q.dark){R(S&&!full(q)||S?PL.paper[5]:PL.paper[3],b.x+3,b.y+3,b.w-6,b.h-6);hatch(b.x+3,b.y+3,b.w-6,b.h-6,S?PL.mid:PL.wash,6)}
+    if(q.secret){c.setLineDash([4,4]);c.strokeStyle=PL.mid;c.lineWidth=2;c.strokeRect(b.x+9,b.y+9,b.w-18,b.h-18);c.setLineDash([])}}
+  // walls: each side of each room, cell by cell, with a gap where a door is
+  const done={},later=[],gap=(a,b)=>{const d=doorOf(a.id,b.id);return d?(d[2]||'open'):null};
+  for(const q of ROOMS){if(!vis(q)||q.secret&&S)continue;const b=box(q),w=q.w||1;
+    const side=(horiz,r,cc,nr,nc)=>{const n=at(nr,nc),key=(horiz?'h':'v')+(horiz?Math.max(r,nr):r)+'_'+(horiz?cc:Math.max(cc,nc));if(done[key])return;done[key]=1;
+      const k=n?gap(q,n):null,x=X0+cc*CW,y=Y0+r*CH,wx=horiz?x:(nc>cc?x+CW:x)-3,wy=horiz?(nr>r?y+CH:y)-3:y;
+      if(open(q)&&(!n||open(n)))return;                                   // the wood has no walls
+      const hid=n&&n.secret&&S,kk=hid?null:k;let mid=horiz?wx+CW/2:wy+CH/2;
+      if(kk&&horiz)mid=X0+(Math.max(q.c,n.c)+Math.min(q.c+(q.w||1),n.c+(n.w||1)))/2*CW;
+      if(kk&&kk!=='crack'){if(horiz){hwall(wx,Math.min(wx+CW,mid-17),wy);hwall(Math.max(wx,mid+17),wx+CW,wy)}else{vwall(wx,wy,mid-17);vwall(wx,mid+17,wy+CH)}}
+      else if(horiz)hwall(wx,wx+CW,wy);else vwall(wx,wy,wy+CH);
+      const pk=[q.id,n&&n.id].sort().join();
+      if(kk&&kk!=='open'&&(kk!=='crack'||!S)&&!done[pk]){done[pk]=1;later.push(()=>{doorArt(kk,horiz?mid:wx+3,horiz?wy+3:mid,horiz);const t={lift:'Lift',crack:'Blast',lock:'Unlock'}[kk];
+        if(t&&horiz)label(t,mid-18,wy-13,PL.ink,'right');else if(t)label(t,wx-8,mid-16,PL.ink,'right')})}};
+    for(let i=0;i<w;i++){const cc=q.c+i,n1=at(q.r-1,cc),n2=at(q.r+1,cc);
+      // a room two cells wide has one door in the middle of a wall it shares with another two-cell room
+      side(true,q.r,cc,q.r-1,cc);side(true,q.r,cc,q.r+1,cc)}
+    side(false,q.r,q.c,q.r,q.c-1);side(false,q.r,q.c+w-1,q.r,q.c+w)}
+  // corner blocks where walls meet
+  for(let r=0;r<=ROWS;r++)for(let cc=0;cc<=COLS;cc++){const near=[at(r-1,cc-1),at(r-1,cc),at(r,cc-1),at(r,cc)].filter(q=>q&&vis(q)&&!open(q)&&!(q.secret&&S));
+    const I=(rr,c2)=>{const q=at(rr,c2);return q&&vis(q)&&!open(q)&&!(q.secret&&S)?q.id:null},tl=I(r-1,cc-1),tr=I(r-1,cc),bl=I(r,cc-1),br=I(r,cc);
+    if(near.length&&!(tl===tr&&bl===br)&&!(tl===bl&&tr===br)){const x=X0+cc*CW-4,y=Y0+r*CH-4;R(PL.ink,x,y,8,8);R(PL.pale,x+2,y+2,4,4)}}
+  later.forEach(f=>f());
+  // names, figures, labels
+  const tc=document.createElement('canvas');tc.width=W;tc.height=H;const t=tc.getContext('2d');t.textBaseline='alphabetic';t.font='24px "Jacquard 12",Georgia,serif';
+  if(!S){t.font='36px "Jacquard 12",Georgia,serif';t.fillStyle=PL.mid;t.fillText('Whisperwood',X0+CW+56,Y0+CH-8);t.font='24px "Jacquard 12",Georgia,serif'}
+  for(const q of ROOMS){if(!vis(q)||q.secret&&S)continue;const b=box(q),f=full(q),right=b.x+b.w-(q.fig==='troll'?6:12),bot=b.y+b.h-7;
+    if(!f){t.fillStyle=PL.ink;t.font='36px "Jacquard 12",Georgia,serif';t.fillText('?',b.x+b.w/2-8,b.y+b.h/2+12);t.font='24px "Jacquard 12",Georgia,serif';label('Dark',b.x+10,b.y+b.h-10,PL.paper[0]);continue}
+    t.fillStyle=PL.ink;q.name.forEach((s,j)=>t.fillText(s,b.x+10,b.y+24+j*20));
+    if(q.fig)fig(q.fig,right,bot);
+    if(q.boss&&pixImg.naturalWidth)c.drawImage(inkPic('n_boss'),b.x+b.w-88,bot-32);
+    if(q.dark&&!q.seal&&pixImg.naturalWidth&&!S)c.drawImage(inkPic('n_dark'),0,0,32,32,b.x+8,bot-22,22,22);
+    if(q.id==='gate'){R(PL.ink,b.x+b.w/2-5,b.y+38,10,10);label('You',b.x+b.w/2,b.y+62,PL.ink,'center');for(let k=0;k<3;k++){R(PL.ink,b.x+b.w/2-8+(k%2)*10,b.y+24-k*12,6,6);R(PL.ink,b.x+b.w/2-7+(k%2)*10,b.y+19-k*12,4,4)}}
+    if(q.seal){const sx=b.x+10,sy=b.y+b.h-20;R(PL.ink,sx,sy,10,10);R(PL.pale,sx+2,sy+2,6,6);R(PL.ink,sx+4,sy+4,2,2);label('Seal',sx+14,sy+9,PL.ink)}
+    else if(q.sub)label(q.sub,b.x+(q.dark&&!S?34:10),b.y+b.h-10,q.dark?PL.ink:PL.mid);
+    if(q.brush)label('? wild creatures',b.x+10,b.y+b.h-8,PL.ink);
+    if(q.tag&&INK[q.fig]){const g=nameTag(q.tag),fw=INK[q.fig][1],fh=INK[q.fig][2],cx=right-fw/2,top=bot-fh,up=top-g.height+6,mid=up<b.y-2;
+      g.className='ntag';g.style.left=Math.max(b.x+4,Math.min(b.x+b.w-g.width-4,Math.round(cx-g.width/2)))+'px';g.style.top=(mid?top+Math.round(fh/2)-8:Math.max(b.y+2,up))+'px';inEl.appendChild(g)}}
+  const id=t.getImageData(0,0,W,H),p=id.data;for(let i=3;i<p.length;i+=4)p[i]=p[i]>112?255:0;t.putImageData(id,0,0);c.drawImage(tc,0,0);
+  // the banners belong to the picture too (so a saved picture has them)
+  inEl.querySelectorAll('.ntag').forEach(g=>c.drawImage(g,parseInt(g.style.left),parseInt(g.style.top)));inEl.querySelectorAll('.ntag').forEach(n=>n.remove());
+  // legend
+  const ly=Y0*2+CH*ROWS-6;R(PL.ink,X0,ly,W-X0*2,2);const L=[['lift','Fallen statue or grate: Lift moves it'],['crack','Cracked wall: Blast or a Fire flask breaks it'],['lock','Locked door: Unlock (Year 2)'],['seal','Sealed Door: 3 seals'],['dark','Dark room: Light shows what is inside'],['brush','Brush: wild creatures by luck'],['secret','Dashed frame: a secret room'],['sealr','Seal: a duel you must win to graduate']];
+  L.forEach(([k,txt],i)=>{const x=X0+8+(i%2)*((W-X0*2)/2),y=ly+12+Math.floor(i/2)*20;
+    if(k==='dark'){R(PL.paper[3],x,y,24,14);hatch(x,y,24,14,PL.wash,6)}else if(k==='brush'){tuft(x+6,y+4);tuft(x+18,y+4)}else if(k==='secret'){c.setLineDash([4,4]);c.strokeStyle=PL.mid;c.lineWidth=2;c.strokeRect(x+1,y+1,22,12);c.setLineDash([])}
+    else if(k==='sealr'){R(PL.ink,x+6,y+2,10,10);R(PL.pale,x+8,y+4,6,6);R(PL.ink,x+10,y+6,2,2)}else{if(k==='crack')hwall(x-2,x+26,y+4);doorArt(k,x+12,y+7,true)}
+    c.font='500 11px "Pixelify Sans",system-ui,sans-serif';c.fillStyle=PL.ink;c.fillText(txt,x+34,y+11)});
+  // tap targets
+  for(const q of ROOMS){if(!vis(q)||q.secret&&S)continue;const b=box(q),h=document.createElement('button');h.className='hit';h.style.cssText='left:'+b.x+'px;top:'+b.y+'px;width:'+b.w+'px;height:'+b.h+'px';h.setAttribute('aria-label',q.name.join(' '));
+    h.onclick=()=>{inEl.querySelectorAll('.hit.on').forEach(n=>n.classList.remove('on'));h.classList.add('on');const ds=DOORS.filter(d=>d[2]&&(d[0]===q.id||d[1]===q.id)).map(d=>{const o=R_(d[0]===q.id?d[1]:d[0]);return (o.secret&&S?'':'Door to '+o.name.join(' ')+': ')+DOOR_SAY[d[2]]}).filter(s=>!S||!/cracked/.test(s));
+      document.getElementById('info').innerHTML='<b>'+(S&&!full(q)?'A dark room':q.name.join(' '))+'</b>'+(S&&!full(q)?'You can not see inside. Cast Light from the doorway, or walk in blind.':q.say+(ds.length?' '+ds.join(' '):''))};inEl.appendChild(h)}
+  fit();
+}
+let FIT=false;
+function fit(){const inEl=document.getElementById('in'),bw=document.getElementById('box').clientWidth,k=FIT?Math.min(1,bw/W):1;inEl.style.transform=k<1?'scale('+k+')':'';inEl.style.width=W+'px';inEl.style.height=(FIT?H*k:H)+'px'}
+const seg=(id,f)=>document.getElementById(id).onclick=f;
+seg('vAll',()=>{VIEW='all';vAll.classList.add('on');vStart.classList.remove('on');draw()});
+seg('vStart',()=>{VIEW='start';vStart.classList.add('on');vAll.classList.remove('on');draw()});
+seg('vFit',()=>{FIT=!FIT;vFit.classList.toggle('on',FIT);vFit.textContent=FIT?'Full size':'Fit to screen';fit()});
+addEventListener('resize',fit);
+// open on the School Gate
+addEventListener('load',()=>setTimeout(()=>{const b=document.getElementById('box');b.scrollLeft=(W-b.clientWidth)/2;b.scrollTop=H},300));
+window.__maze={ROOMS,DOORS,W,H,setView:v=>{VIEW=v;draw()}};
+</script>
+</body>
+</html>

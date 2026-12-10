@@ -167,6 +167,23 @@ His words: "change roguelike to maze, many ways to arrive or find the final boss
 - The famous school map and its footsteps stay borrowed only as an idea: no names, script or wording from it.
 - Open: whether bosses can also wander; whether a year can be left early; how the step counter on the header becomes the candle.
 
+### Year 1 maze, first draft (2026-12-10, his ask: "start to design mazes for Year 1... wider and larger map... forest where you face beasts by luck walking in brush, dark rooms you can see into with the light spell, obstacles for Lift, cracked secret walls for Blast, the goal is graduation after beating the bosses and rivals you are required to beat; use all the icons we did for the roguelike")
+
+A design draft only: nothing in the game has changed. The draft is a page of its own, `docs/review/maze-y1.html` (live at `/docs/review/maze-y1.html`): the map drawn with the run map's paper, walls, lettering, ink figures and name banners; drag to move, tap a room to read it, and a second view shows what you see at the start. Pictures: `docs/review/maze-y1.png`, `maze-y1-start.png`, `maze-y1-phone.png` (`node tests/shot-maze.js`). The rooms and doors are two lists at the top of the page (`ROOMS`, `DOORS`), meant to move into the game as they are.
+
+- **Size:** 29 rooms on a grid 6 wide and 7 tall, 138 x 86 px a cell: 2.3 phone screens wide, about 1.3 tall (today: 8 rows on one screen).
+- **Goal:** the report card. Three **seals**, each a duel you must win: Pip (Duelling Hall), Odile (Library), the Cellar Troll (Deep Cellar, dark). With all three the **Sealed Door** opens to the Lower Cellars and Prof. Vell (best of 3). Beat him and you graduate from Year 1. Bram's spar, the raider, the imp and the forest are not needed.
+- **Zones:** south = School Gate (start) and Great Hall (Wren, the report card). West wing = Duelling Hall, Dormitory, Spell Classroom, Library, Reading Nook (dark), Trophy Room (behind a fallen statue), Hidden Study (behind a cracked wall: a wand). Middle = Courtyard (crossroads), Practice Yard (Bram), Greenhouse (ingredients), Vault (locked). East and cellars = Kitchens (a snack), Potions Cellar, East Corridor (a raider in the way), Cellar Stairs, Store Room (dark: a chest), Wine Cellar (dark: an imp hides), Raiders' Stash (behind a cracked wall), Deep Cellar, Sealed Door, Lower Cellars. North-west = the Whisperwood: Forest Edge, two Thickets, Bramble Path (all brush), the Clearing (a guarded chest), and the Old Drain (behind a grate), a shortcut from the forest to the Sealed Door.
+- **Ways to the cellars:** the East Corridor (short, a raider you can see), the Kitchens and Potions Cellar (longer, then the dark Wine Cellar where an imp may jump you), or the forest and the Old Drain (fights by luck, needs Lift).
+- **First guesses for the rules** (all to decide with him):
+  - **Walking is free** and beaten rooms stay open; the risk is in brush and dark rooms. The candle idea above is the alternative.
+  - **Brush:** every step can start a fight with a wild creature, 1 step in 4. Year 1 has art for the Cinder Imp only; rats, bats or sprites would be new PixelLab art (ask first).
+  - **Dark rooms:** shown as a dark box with a question mark. **Light** (his light spell; our own name) shows what is inside from the doorway: 3 uses, back at the Dormitory; taught free at the first Spell class. Walking in blind onto a creature means it strikes first.
+  - **Lift and Blast are not first-year spells** (Lift Year 3, Blast Year 4). Draft answer: Lift can be bought for the map in Year 1's Spell class (in duels from Year 3); a cracked wall breaks with Blast **or a Fire flask** (its recipe would move from Year 2 to a chest in Year 1's Store Room). The Vault needs Unlock (Year 2) and stays shut in a first Year 1: a reason to replay.
+  - **Secret rooms** are not drawn until opened; the crack shows only from the room beside it.
+- **Draft marks drawn in code** (no PixelLab yet): rubble in a doorway, a cracked wall, a padlock, the three seals, grass tufts, pines. Real icons would be about 6 generations.
+- **Next step if he likes it:** make the draft walkable on the same page (tap to walk, the map drawing itself as you go, brush rolls, Light), still outside the game; then swap Year 1's rows for it.
+
 ### Forest paths with wild creatures (his idea, 2026-12-07, for when the map becomes a maze)
 
 Inspired by creature-catching games (random meetings in tall grass) and by fantasy action RPGs (a group of small enemies you switch between, a warning before each attack). Only the ideas are borrowed: our own creatures, art and names.
