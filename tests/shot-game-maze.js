@@ -1,6 +1,7 @@
 // usage: NODE_PATH=$(npm root -g) node tests/shot-game-maze.js <out dir>
 // Pictures of the game's Year 1 maze map (the test switch, ?maze) at the four sizes every screen is checked at:
-// the card that opens the year, the start, the school half walked, a dark room with Light drawn, and a hearth.
+// the card that opens the year, the start, the school half walked, a dark room with Light drawn, a hearth,
+// the question on the sheet, the map key, the report card in the bag, and a find shown as picture cards.
 // Local files are served to the page through a route, so no server is needed.
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..'),out=process.argv[2];if(!out){console.log('give an out dir');process.exit(1)}
@@ -15,7 +16,7 @@ const SIZES=[['phone',360,740],['tablet',768,1024],['tabletwide',1024,768],['des
     await p.goto('http://maze.local/index.html?noload&maze');await p.waitForTimeout(900);
     await p.evaluate(()=>{__qw.setMeta({hall:'tide',kp:4,tutDone:1});__qw.setRoll(0.6)});
     const shot=async n=>{await p.waitForTimeout(350);await p.screenshot({path:path.join(out,name+'-'+n+'.png')})};
-    const go=async id=>{await p.evaluate(i=>{__qw.maze.pick(i);document.getElementById('mzWalk').click()},id);await p.waitForFunction(()=>!__qw.maze.busy());await p.waitForTimeout(80)};
+    const go=async id=>{await p.evaluate(i=>{__qw.maze.tap(i);const w=document.getElementById('mzWalk');if(w)w.click()},id);await p.waitForFunction(()=>!__qw.maze.busy());await p.waitForTimeout(80)};
     await p.click('#newBtn');await p.click('#msgBtn');await shot('1card');await p.click('#msgBtn');await shot('2start');
     await go('hall');await p.click('#msgBtn');
     // the fights are skipped here: the rooms are marked beaten, as the smoke test plays them for real
@@ -28,6 +29,10 @@ const SIZES=[['phone',360,740],['tablet',768,1024],['tabletwide',1024,768],['des
       const X=q=>bx.x+m+q[0]*s,Y=q=>bx.y+m+q[1]*s;await p.mouse.move(X(L[0]),Y(L[0]));await p.mouse.down();for(let i=1;i<24;i++)await p.mouse.move(X(L[i]),Y(L[i]));await shot('4light');
       for(let i=24;i<L.length;i++)await p.mouse.move(X(L[i]),Y(L[i]));await p.mouse.up();await p.waitForFunction(()=>!__qw.maze.lab());await shot('5lit')}
     await p.evaluate(()=>__qw.maze.pick('stairs'));await shot('6hearth');
+    await p.evaluate(()=>{__qw.maze.tap('yard');const q=document.querySelector('.mzask');if(q)q.scrollIntoView({block:'center',inline:'center'})});await shot('7ask');
+    await p.click('#mzKeyBtn');await p.click('.mzkey button:nth-child(7)');await shot('8key');await p.click('#mzKeyX');
+    await p.click('#bagBtn');await p.waitForTimeout(700);await shot('9bag');await p.click('#bagClose');
+    await go('potion');await go('kitchen');await shot('10find');await p.click('#chSkip');
     console.log(name,JSON.stringify(await p.evaluate(()=>{const M=__qw.maze.state();return {at:M.at,candle:M.candle,lit:M.lit,light:M.light,wide:document.documentElement.scrollWidth>innerWidth}})));
     await ctx.close()}
   console.log(errs.length?errs.join('\n'):'no errors');await b.close()})();

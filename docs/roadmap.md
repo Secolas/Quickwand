@@ -406,6 +406,22 @@ What this says:
 - **Training**, from Year 3: the familiar you bring to a duel gets one level, a stronger gift or a shorter wait for its call (see "Familiars in a duel").
 - Tame itself is taught here in Year 3.
 
+### His review of the maze, built 2026-12-11 (night; his words: "candle ok, approve it", "add transition adding emblem to square, it's quiet in the intro", "simple explanation like a game: unlock spells show strokes, unlock potions", "I don't like button walk the notch, same touch we had before, just click room and ask burn candle?", "seal report card in the spellbook or bag?", "icon legend that you can click", "ink spreading the next room like our original map than flashing the rooms... we lost the steps walking", "I lost my label in You for walking", "when you find items or materials always show icons, also show them in year 1, year 2 what's new", "can we show seals numbers in top map")
+
+All ten are built behind the same test switch; details in `CLAUDE.md` ("His review of the maze that night").
+- The candle picture is approved and is `art/candle.png`.
+- Tap a room to walk: next door walks at once, a farther or a dark room asks on the sheet first. **To confirm with him:** whether a room next door should ask too.
+- You walk step by step with footprints and the You label; doors walked keep grey prints; new rooms ink in from where you stand.
+- Everything found is shown as picture cards; the year card, the draft page's seven year cards and a map key are pictures you can tap.
+- Seals show in the top bar ("2 / 3") and as a report card in the bag.
+- The welcome has sounds, and each emblem lands in its square with a pop.
+
+Still open from this review
+- He has not played any of it. The sounds can only be judged on his phone.
+- A door label over a new room can show a moment before the room's ink arrives.
+- The old 8-step map for Years 2 to 7 has no report card or key (they are maze only).
+- The Year 4 to 7 cards on the draft page use stand-in icons for places that have no art yet (a camp, shortcuts, secret doors).
+
 ### Forest paths with wild creatures (his idea, 2026-12-07, for when the map becomes a maze)
 
 Inspired by creature-catching games (random meetings in tall grass) and by fantasy action RPGs (a group of small enemies you switch between, a warning before each attack). Only the ideas are borrowed: our own creatures, art and names.

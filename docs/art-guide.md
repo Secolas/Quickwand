@@ -45,6 +45,10 @@ Pictures: `docs/style/pip-style-proof.png` (the first proof: today's three style
 16. An attack thrown from two hands gets `tips.hands` in `fix.json` (one point per hand): each shot of the volley leaves from its own hand and each hand glows while it charges. If PixelLab's strike empties both hands at once, put the frames together in code (`art/imp_twin.py`: half of one frame, half of another) rather than paying for retries.
 17. A creature that blocks gets a `block` row (the drake: wings shut in front like doors): frame 0 standing, 1 and 2 closing, 3 shut (held while the spell flies in), the rest opening again. A covered-up hit take that hides the whole body makes a good block clip.
 
+## Pictures he approved outside the character pipeline
+
+- The candle (the maze's header, candle stubs, the year card): `art/candle.png`, a copy of the PixelLab candidate `art/raw/items/candle_11.png` (approved 2026-12-11). The other candle candidates stay in `art/raw/items/`.
+
 ## Not decided yet
 
 - Backdrops and spell effects were not made from Pip. Whether the style tool can do a 384 x 192 room is untested.

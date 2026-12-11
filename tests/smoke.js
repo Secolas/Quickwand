@@ -1211,7 +1211,8 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   // ---------- the Year 1 maze map behind its test switch (2026-12-11) ----------
   {const Z=await (await b.newContext({viewport:{width:360,height:740},reducedMotion:'reduce'})).newPage();watch(Z);await Z.goto(URL);
    const zs=n=>Z.waitForFunction(k=>__qw.screen===k,n,{timeout:9000}),ZE=(f,a)=>Z.evaluate(f,a),st=()=>ZE(()=>JSON.parse(JSON.stringify(__qw.maze.state())));
-   const go=async id=>{await ZE(i=>{__qw.maze.pick(i);document.getElementById('mzWalk').click()},id);await Z.waitForFunction(()=>!__qw.maze.busy())};
+   const go=async id=>{await ZE(i=>{__qw.maze.tap(i);const w=document.getElementById('mzWalk');if(w)w.click()},id);await Z.waitForFunction(()=>!__qw.maze.busy())};
+   const take=async()=>{await zs('choice');const n=await ZE(()=>[...document.querySelectorAll('#chCards .opt')].map(o=>(o.querySelector('.px,.cndp,.sh')?'pic ':'')+o.querySelector('b').textContent).join(' | '));await Z.click('#chSkip');await zs('map');return n};
    const beat=async()=>{await zs('intro');await Z.click('#inGo');await Z.waitForFunction(()=>__qw.screen==='duel'&&__qw.S.phase==='fight',null,{timeout:16000});await ZE(()=>__qw.endDuel(true));await zs('choice');await Z.click('#chSkip');
      await Z.waitForTimeout(900);if(await ZE(()=>__qw.screen==='choice'))await Z.click('#chSkip')};
    const lamp=async()=>{await zs('lab');await Z.waitForTimeout(150);const bx=await (await Z.$('#mini')).boundingBox(),m=bx.width*0.16,sz=bx.width-2*m,L=await ZE(()=>__qw.shapePts('lamp'));
@@ -1228,10 +1229,26 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
    await go('hall');await zs('msg');await Z.click('#msgBtn');await zs('map');
    await go('duel');await beat();await zs('map');const a1=await st();
    ok(a1.seals===1&&a1.done.duel&&a1.candle===34&&a1.at==='duel','maze: a room costs a notch, and beating Pip in the Duelling Hall wins a seal '+JSON.stringify({seals:a1.seals,candle:a1.candle}));
+   // his review, 2026-12-11 (night): one tap walks next door, a room farther away asks on the sheet, the seals are in the top bar, the report card is in the bag, the key explains the pictures
+   const t0=await st();await ZE(()=>__qw.maze.tap('hall'));await Z.waitForFunction(()=>!__qw.maze.busy());const t1=await ZE(()=>({m:__qw.maze.state(),ask:!!document.querySelector('.mzask'),walkBtn:!!document.querySelector('#mzRoom #mzWalk')}));
+   ok(t1.m.at==='hall'&&t1.m.candle===t0.candle-1&&!t1.walkBtn,'maze: one tap on the room next door walks there, with no Walk button '+JSON.stringify({at:t1.m.at,candle:t1.m.candle}));
+   await ZE(()=>__qw.maze.tap('dorm'));const t2=await ZE(()=>({at:__qw.maze.state().at,ask:(document.querySelector('.mzask')||{}).textContent,note:document.querySelector('#mzRoom').textContent}));
+   await ZE(()=>__qw.maze.tap('dorm'));await Z.waitForFunction(()=>!__qw.maze.busy());const t3=await st();
+   ok(t2.at==='hall'&&/Burn 2 notches\?/.test(t2.ask)&&/Tap the room again/.test(t2.note)&&t3.at==='dorm'&&t3.candle===t1.m.candle-2,'maze: a room farther away asks "Burn 2 notches?" on the sheet, and a second tap walks '+JSON.stringify({ask:t2.ask,at:t3.at,candle:t3.candle}));
+   const u0=await ZE(()=>({seal:document.getElementById('mapSeal').textContent,won:document.querySelectorAll('#mapSeal i.won').length,hid:document.getElementById('mapSeal').hidden,you:!!document.querySelector('.mzin .you'),lab:(document.querySelector('.mzin .youl')||{}).textContent,
+     go:document.querySelectorAll('.mzin .fp.go').length,been:document.querySelectorAll('.mzin .fp:not(.go)').length,walk:Object.keys(__qw.maze.state().walk).length}));
+   ok(u0.seal==='1 / 3'&&u0.won===1&&!u0.hid,'maze: the top bar shows the seals '+JSON.stringify(u0.seal));
+   ok(u0.you&&u0.lab==='You'&&u0.go===2&&u0.been>=4&&u0.walk===3,'maze: "You" keeps its label, black steps show the doorway you can take and grey ones the doorways you have walked '+JSON.stringify(u0));
+   await Z.click('#bagBtn');const rc=await ZE(()=>({hid:document.getElementById('repBox').hidden,n:document.querySelectorAll('#repList .rep').length,won:[...document.querySelectorAll('#repList .rep.won')].map(e=>e.dataset.id).join(),pics:document.querySelectorAll('#repList .inks').length}));
+   await Z.click('#repList .rep:nth-child(2)');const rt=await Z.textContent('#bagInfo');await Z.click('#bagClose');
+   ok(!rc.hid&&rc.n===3&&rc.won==='duel'&&rc.pics===3&&/Seal to win: beat Odile/.test(rt),'maze: the bag holds the report card with the three seals '+JSON.stringify(rc)+' '+rt);
+   await Z.click('#mzKeyBtn');const k0=await ZE(()=>document.querySelectorAll('.mzkey button').length);await Z.click('.mzkey button:nth-child(6)');const k1=await Z.textContent('#mzKeyT');await Z.click('#mzKeyX');const k2=await Z.textContent('#mzRoom h3');
+   ok(k0===17&&/^A hearth\./.test(k1)&&k2==='Tide Dormitory','maze: the map key lists every picture and says what the tapped one means '+k0+' '+k1);
+   await ZE(()=>__qw.maze.tap('duel'));await Z.waitForFunction(()=>!__qw.maze.busy());
    // the dormitory: rest once
-   await go('dorm');await ZE(()=>{__qw.RUN.hp=10});await Z.click('#mzRest');await zs('msg');await Z.click('#msgBtn');await zs('map');
+   await go('dorm');await ZE(()=>{__qw.RUN.hp=10});await Z.click('#mzRest');const rest=await take();
    const a2=await ZE(()=>({hp:__qw.RUN.hp,done:__qw.maze.state().done.dorm,btn:!!document.getElementById('mzRest'),name:document.querySelector('#mzRoom h3').textContent}));
-   ok(a2.hp===22&&a2.done&&!a2.btn&&a2.name==='Tide Dormitory','maze: your own hall\'s dormitory rests you once '+JSON.stringify(a2));
+   ok(a2.hp===22&&a2.done&&!a2.btn&&a2.name==='Tide Dormitory'&&rest==='pic +12 health | pic 1 sunleaf | pic 1 spring water','maze: your own hall\'s dormitory rests you once, and what it gives is shown as picture cards '+JSON.stringify(a2)+' '+rest);
    // Spell class sells Light, a map spell that takes no spellbook place; it is drawn like a lamp post
    await go('spell');await Z.click('#mzClass');await zs('choice');const c0=await ZE(()=>[...document.querySelectorAll('#chCards .opt b')].map(b=>b.textContent).join());
    await Z.click('#chCards .opt:first-child');for(let i=0;i<3;i++)await lamp();await zs('msg');const lt=await Z.textContent('#msgT');await Z.click('#msgBtn');await zs('map');
