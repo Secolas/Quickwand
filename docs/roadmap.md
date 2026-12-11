@@ -206,6 +206,10 @@ Candidates only, nothing installed: `python3 art/style.py <name> 48 3 "..."` mad
 - **What a familiar does** (guesses, one small effect each, as in G): rat finds 1 extra ingredient after a duel; bat shows what is in a dark room beside you once a year for free; spider's web slows the rival's first spell; sprite stings for 1 when you parry perfectly, once a duel; fox makes Ember burn a second longer; owl makes the rival's tell last longer.
 - **To build after his picks:** per creature a base and its clips (idle, hurt covered up with the mouth shut, one or two attacks, beaten: about 10 to 15 generations each); a small pet sprite by your health bar can reuse the idle clip scaled down. Then the brush fights on the maze, then Creatures class and Tame.
 
+### The rat, to try (2026-12-11)
+
+The Cellar Rat can be fought in the Test lab (8 health, one 2-damage bite that jumps at you) and tamed on the Tame draft page with its own moving clips. Not yet: the rat in the maze's tall grass, a walk-in clip, a clearer eating clip with cheese (1 image), Tame in the game itself.
+
 ### His answers, 2026-12-10 (evening): the candle stays, candle art, and how Tame plays
 
 - **"Candle is ok"**: the candle is the rule for the maze (walking is not free). Light with 3 uses and the Lift / Fire flask stand-ins are still his to confirm.

@@ -81,7 +81,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
     [e.st,e.spell,e.t,e.windMax,e.asleep,e.frozen,e.flash,e.flick,e.hp,S.phase]=keep;e.anK='';return r});
   ok(pose.art&&pose.idle===0&&pose.wind.join()==='1,0'&&pose.held[0]===1&&pose.held[1]>=4&&pose.held[1]<=5&&pose.out.join()==='1,6'&&pose.hurt===2&&pose.sleep===3&&pose.ice.join()==='0,0'&&pose.beaten===4&&pose.cheer===5,
     'Pip is animated: waits, raises and holds the wand, snaps it out, flinches, sleeps, kneels when beaten, cheers when he wins '+JSON.stringify(pose));
-  ok(await E(()=>__qw.arts().length===Object.keys(__qw.FOE_DEFS).length&&Object.keys(__qw.FOE_DEFS).length===22),'every rival has its PixelLab sheet loaded: '+await E(()=>__qw.arts().length));
+  ok(await E(()=>__qw.arts().length===Object.keys(__qw.FOE_DEFS).length&&Object.keys(__qw.FOE_DEFS).length===23),'every rival has its PixelLab sheet loaded: '+await E(()=>__qw.arts().length));
   // the wolf has its own animation for each attack, and jumps at you for the lunge and the bite
   const wolf=await E(()=>{const S=__qw.S,keep=S.e,st=S.phase;S.e={def:__qw.FOE_DEFS.wolf,hp:9,st:'wind',spell:'lunge',t:1,windMax:1,flash:0,flick:0};const r={};
     for(const k of ['lunge','bite','howl']){S.e.st='wind';S.e.spell=k;S.e.anK='';r[k]=__qw.pose()[0];S.e.st='idle';S.e.spell=null;S.e.flick=0.22;r[k+'Out']=__qw.pose().join();S.e.flick=0;S.e.anK=''}
@@ -685,7 +685,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   const L=await (await b.newContext({viewport:{width:412,height:800},reducedMotion:'reduce'})).newPage();watch(L);await L.goto(URL);await L.waitForTimeout(600);
   const before=await L.evaluate(()=>JSON.stringify([__qw.META.mats,__qw.META.wand,__qw.META.known,localStorage.getItem('quickwand.run')]));
   await L.click('#labBtn');await L.waitForTimeout(300);
-  ok(await L.evaluate(()=>__qw.screen==='practice'&&document.querySelectorAll('#prFoes .mat').length===20&&document.querySelectorAll('#prSpells .mat').length===23),'lab: the test lab lists 20 rivals and all 23 duel spells');
+  ok(await L.evaluate(()=>__qw.screen==='practice'&&document.querySelectorAll('#prFoes .mat').length===21&&document.querySelectorAll('#prSpells .mat').length===23),'lab: the test lab lists 21 rivals (the rat too) and all 23 duel spells');
   await L.click('#prFoes [data-f="imp"]');await L.click('#prSpells [data-s="storm"]');await L.click('#prSpells [data-s="ember"]');
   await L.click('#prSlots [data-i="2"]');await L.click('#prPots [data-p="quick"]');await L.click('#prPots [data-p="bark"]');await L.click('#prWands [data-w="yew"]');await L.click('#prRules [data-r="endless"]');
   ok((await L.textContent('#prGo'))==='Duel Imp','lab: the button names the rival');
