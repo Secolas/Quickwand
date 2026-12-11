@@ -127,6 +127,9 @@ DRAFT={
  'seal':'one round wax seal, a thick disc of dark red sealing wax with uneven melted edges, a wand and star pressed into its middle, front view',
  'sealm':'one round school medal seal, a flat bronze disc with a raised rim and a pressed wand and star in its middle, a short ribbon under it, front view',
  'firedoor':'one small stone fireplace seen from the front, with tall bright magic flames inside it shaped like an arched doorway, sparks rising, a stone mantel on top',
+ 'tcoin':'one round gold charm coin with a green four-leaf clover pressed into its middle and a thin bright rim, front view',
+ 'torb':'one small round glass orb with a glowing green four-leaf clover floating inside it and a thin gold band round its middle, front view',
+ 'tlocket':'one small round closed bronze locket with a green four-leaf clover on its lid and a tiny clasp, front view',
  'candle_stub':'one very short melted candle stub in a small round brass candle holder with a handle, a tiny orange flame, a puddle of melted wax, front view',
 }
 def one(job):

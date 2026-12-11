@@ -263,6 +263,8 @@ His idea: "instead of obstacles, each creature has a pattern, e.g. the rat: you 
 - **No grab.** It walks the trail behind the food (`LAG`) and never catches it, so you can go as slowly as you like. When the food reaches the circle it walks in.
 - **Speed** fills the Alert bar (a fuller bar lowers the catch chance at the end); only a full bar makes it leave. Freezing while it stares, and letting go, are as before.
 - No obstacles at all (his note: "remove obstacles"): the floor holds only the trail and the trap circle.
+- The trail is dots only (no blurry band); they turn red while you are off it.
+- The token that catches it: six PixelLab candidates (gold coin, glass orb, bronze locket; `docs/review/pick-token.png`), waiting for his pick.
 
 Untested by him. Open: the trail widths with his thumb; whether the trail should be hidden until Lift (now shown from the moment the food lands).
 
