@@ -7,10 +7,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
 <style>
-/* A design draft, not part of the game: taming as a game of its own (draft 6, 2026-12-11). After a won fight luck decides whether
-   it stays; put its food down and it comes for it; cast Lift while it sniffs the food; draw the floating food slowly round the
-   barrels or bushes into the trap circle while it follows (let go, touch something, let it catch up, or move while it stares, and
-   it leaves); copy its greeting; draw Tame (the four-leaf clover); then luck: a token wobbles three times. The strokes are read by
+/* A design draft, not part of the game: taming as a game of its own (draft 7, 2026-12-11). After a won fight luck decides whether
+   it stays; put its food down and it comes for it; cast Lift while it sniffs the food; draw the floating food slowly along the
+   creature's own trail (the rat's is an S) into the trap circle while it follows (let go, stray off the trail, or move while it
+   stares, and it leaves); copy its greeting; draw Tame (the four-leaf clover); then luck: a token wobbles three times. The strokes are read by
    the game's own recognizer.
    Notes: docs/roadmap.md, section E, "Tame, third draft". Earlier drafts are in git: 3d9aaf5 (a duel with a catch ring), c8bb5c5 (three calm).
    The creatures are candidates from art/raw/style/. Pictures: node tests/shot-maze.js */
@@ -65,7 +65,7 @@ button:active:not(:disabled){transform:scale(.97)}
 </style>
 </head>
 <body>
-<div id="pick"><b>Tame draft 6</b><div id="who"></div></div>
+<div id="pick"><b>Tame draft 7</b><div id="who"></div></div>
 <div id="stage"><canvas id="cv"></canvas>
   <header class="top" id="top">
     <div class="erow1"><span class="name" id="eName"></span><span class="small" id="eTxt"></span></div>
@@ -82,8 +82,8 @@ button:active:not(:disabled){transform:scale(.97)}
 <div id="ghost"></div>
 <script>
 // ---------- the draft's rules (all first guesses) ----------
-// Draft 6 (his notes, 2026-12-11): the duel screen of draft 5, plus things in the way (barrels and crates in the cellar, bushes,
-// stumps and rocks in the forest; the floating food drops if it touches one), Lift cast while it sniffs the food (too soon and it
+// Draft 6 and 7 (his notes, 2026-12-11): the duel screen of draft 5, plus a trail per creature to draw the food along (draft 7;
+// draft 6 had things in the way that dropped the food, and a slow grab), Lift cast while it sniffs the food (too soon and it
 // jumps back, too late and it eats), no stroke guides (Lift and Tame are boxes in your row, like spells), a trap circle on the floor
 // in place of the line, a step tracker under the Alert bar, a slower grab, and a luck catch at the end (a seal, a token that wobbles
 // three times; it can break free).
@@ -99,22 +99,45 @@ const CR={
  owl:{n:'Barn Owl',rare:1,scene:'forest',stay:25,base:.5,fav:'cinder',clue:'Owls like a warm perch.',spd:.14,calm:[1.2,2],warn:.5,watch:[1.3,2.1],moves:['left','right','down'],len:4,ans:1.1,pet:'A rival\'s spell shows a moment earlier.'}};
 // ingredients: name, the cell (column, row) of its picture in art/items.png, and the short word under its box
 const MATS={water:['spring water',5,0,'water'],sunleaf:['sunleaf',6,0,'leaf'],moth:['moth',7,0,'moth'],cinder:['cinder',0,1,'cinder'],sparkroot:['sparkroot',1,1,'root'],ironbark:['ironbark',2,1,'bark']};
-// BAIT = where the food lands; GAP = it starts to grab the food when this close, and takes it after GRAB_T seconds that close
-// (his note: "don't make it fast for the creature to grab the food"; it also slows down near the food); LEASH = it stops following
-// when the food is this far; SNIFF = seconds it sniffs the food before eating it: cast Lift in that time, not before (BACK = how long
+// BAIT = where the food lands; SNIFF = seconds it sniffs the food before eating it: cast Lift in that time, not before (BACK = how long
 // it jumps back when you cast too soon, STARTLE = how much that fills the Alert bar); HOVER = seconds to take hold of the floating
 // food; SLIP = a release shorter than this is forgiven; STILL = how far the food may move while it stares
-const BAIT={x:0,z:.34},GAP=.1,GRAB_T=1.2,LEASH=.4,SNIFF=3.5,BACK=.9,STARTLE=.5,HOVER=3,SLIP=.2,STILL=.03,GRACE=.15,CUE=.45,PAUSE=.7,MIN_STROKE=90;
+const BAIT={x:0,z:.34},SNIFF=3.5,BACK=.9,STARTLE=.5,HOVER=3,SLIP=.2,STILL=.03,GRACE=.15,CUE=.45,PAUSE=.7,MIN_STROKE=90;
 // the trap circle (a rune on the floor near you, in place of "bring it past this line"): it has to step inside
 const TRAPC={x:0,z:.86,rx:.42,rz:.08};
 const inTrap=(x,z)=>((x-TRAPC.x)/TRAPC.rx)**2+((z-TRAPC.z)/TRAPC.rz)**2<=1;
 // it is not fooled by food that flies (MAXV, SAFE, SUS_*: see draft 5)
-const MAXV=.7,SAFE=1.4,SUS_UP=1.5,SUS_FAR=.35,SUS_DOWN=.2;
-// things in the way, per room: x across (-1 to 1), z depth (0 far, 1 near you), w half width in x. The floating food drops if its
-// shadow touches one (warned in red a moment before). Drawn in code as stand-ins: PixelLab art can replace them after his yes.
-const OBS={cellar:[{k:'barrel',x:0,z:.6,w:.22},{k:'crate',x:-.68,z:.5,w:.22},{k:'barrel',x:.88,z:.74,w:.2}],
-  forest:[{k:'bush',x:-.04,z:.62,w:.3},{k:'stump',x:.78,z:.5,w:.2},{k:'rock',x:-.78,z:.76,w:.2}]};
-const ONAME={barrel:'barrel',crate:'crate',bush:'bush',stump:'stump',rock:'rock'};
+const MAXV=.7,SAFE=1.4,SUS_UP=1.5,SUS_DOWN=.2;
+// each creature's trail (his idea, 2026-12-11: "each creature has a pattern, e.g. the rat: follow an S path without failing, holding
+// Lift"; it replaces things in the way, and the creature no longer grabs the food). From where the food lands to the trap circle,
+// a curve t -> [x, z]. Keep the floating food on it; off it for OFF_T seconds and it drops. TOL = half the trail's width as a share
+// of the screen width (times tw, per creature); LAG = how far behind the food it walks (it never catches up, so you can go slowly).
+const OFF_T=.5,TOL=.065,LAG=.12,Z=t=>.34+.58*t;
+const LIN=P=>t=>{const n=P.length-1,i=Math.min(n-1,Math.floor(t*n)),u=t*n-i;return [P[i][0]+(P[i+1][0]-P[i][0])*u,P[i][1]+(P[i+1][1]-P[i][1])*u]};
+const S2=u=>[.55*Math.sin(2*Math.PI*u),Z(u)];
+const PATHS={rat:{n:'an S',tw:1.15,f:S2},
+  bat:{n:'a zigzag',tw:1,f:LIN([[0,.34],[.55,.48],[-.55,.63],[.5,.78],[0,.92]])},
+  spider:{n:'a line and a hook',tw:1.1,f:LIN([[0,.34],[0,.62],[.5,.74],[.08,.92]])},
+  sprite:{n:'a wave',tw:1,f:t=>[.4*Math.sin(3*Math.PI*t),Z(t)]},
+  owl:{n:'a C',tw:1,f:t=>[-.62*Math.sin(Math.PI*t),Z(t)]},
+  fox:{n:'an S with a loop',tw:.8,f:t=>{if(t<.4)return S2(t/.4*.5);if(t>.6)return S2(.5+(t-.6)/.4*.5);const a=2*Math.PI*(t-.4)/.2;return [-.32*Math.sin(a),Z(.5)-.13*(1-Math.cos(a))]}}};
+// the trail as points with their distance along it (s, in floor depths)
+function sampleP(k,pre){const f=PATHS[k].f,n=k==='fox'?130:90,P=pre?[pre]:[];for(let i=0;i<=n;i++){const q=f(i/n);P.push({x:q[0],z:q[1]})}
+  let s=0;P[0].s=0;for(let i=1;i<P.length;i++){s+=Math.hypot((P[i].x-P[i-1].x)*.6,P[i].z-P[i-1].z);P[i].s=s}return P}
+function atArc(P,s){let i=1;while(i<P.length-1&&P[i].s<s)i++;const a=P[i-1],b=P[i],u=b.s>a.s?Math.max(0,Math.min(1,(s-a.s)/(b.s-a.s))):1;return {x:a.x+(b.x-a.x)*u,z:a.z+(b.z-a.z)*u}}
+const tolPx=()=>Math.max(16,G.W*TOL*(PATHS[S.k].tw||1));
+// where the food is against its trail, on the screen, looking only near how far it got (so the S's arms are not mixed up)
+function onPath(){const P=S.path,sx=zx(S.fx,S.fz),sy=zy(S.fz);let best={d:1e9,s:S.pf,i:S.pi};
+  for(let i=Math.max(1,S.pi-10);i<Math.min(P.length-1,S.pi+8);i++){const a=P[i],b=P[i+1],ax=zx(a.x,a.z),ay=zy(a.z),vx=zx(b.x,b.z)-ax,vy=zy(b.z)-ay,L2=vx*vx+vy*vy||1,
+    u=Math.max(0,Math.min(1,((sx-ax)*vx+(sy-ay)*vy)/L2)),d=Math.hypot(sx-(ax+vx*u),sy-(ay+vy*u));if(d<best.d)best={d,s:a.s+(b.s-a.s)*u,i}}return best}
+// barrels and crates (cellar), bushes, stumps and rocks (forest) only dress the trail now: one inside and one outside each bend, where
+// there is room. Drawn in code as stand-ins; nothing happens if the food passes over one.
+const DW={barrel:.13,crate:.14,bush:.17,stump:.13,rock:.13};
+function decoFor(k){const f=PATHS[k].f,kinds=CR[k].scene==='forest'?['bush','stump','rock']:['barrel','crate'],pts=[];for(let i=0;i<=120;i++)pts.push(f(i/120));
+  const far=(x,z)=>Math.min(...pts.map(p=>Math.hypot((p[0]-x)*.6,p[1]-z))),D=[];
+  for(let i=1;i<120;i++){const a=pts[i-1],b=pts[i],q=pts[i+1],m=Math.abs(b[0]);if(m>.2&&m>Math.abs(a[0])-1e-9&&m>=Math.abs(q[0]))
+    for(const x of [b[0]*.15,b[0]+Math.sign(b[0])*.4])if(Math.abs(x)<.95&&far(x,b[1])>.17&&!D.some(o=>Math.hypot((o.x-x)*.6,o.z-b[1])<.1))D.push({x,z:b[1]})}
+  return D.map((o,i)=>{const kk=kinds[i%kinds.length];return {...o,k:kk,w:DW[kk]}})}
 // the luck catch (his note: "success tamed, like Pokemon luck"): after the clover a seal closes round it and it turns into a token
 // that wobbles 3 times; each wobble it stays in with chance p^(1/3), so all three = p. p = its base + up to .15 for a calm creature.
 const W0=1.9,WP=1.1;
@@ -160,7 +183,7 @@ const SFX={lift:()=>snd(420,.25,'triangle',.06,380),jump:()=>{snd(760,.06);snd(5
 // ---------- the game ----------
 function meet(k){const d=CR[k];
   S={k,d,ph:'luck',t:0,look:'calm',lt:2,hold:false,grabbed:false,grab:null,tx:BAIT.x,tz:BAIT.z,v:0,sus:0,slip:0,up:false,food:null,fx:BAIT.x,fz:BAIT.z,cx:0,cz:.02,
-    moving:0,sniff:0,back:0,hover:0,gt:0,trail:[],warn:null,wpos:null,seen:0,seq:[],qi:0,cue:null,wait:0,note:'',flash:0,stroke:null,lz0:0,
+    moving:0,sniff:0,back:0,hover:0,path:null,tp:sampleP(k),deco:decoFor(k),pf:0,pi:1,pc:0,off:0,pd:0,wpos:null,seen:0,seq:[],qi:0,cue:null,wait:0,note:'',flash:0,stroke:null,
     ct:0,cres:[],ci:0,wi:0,crackAt:-1,cp:0,burst:-9,took:false};
   document.querySelectorAll('#who button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
   say('You beat a wild '+d.n,'Luck decides if it stays: '+d.stay+' in 100.');ui()}
@@ -205,17 +228,15 @@ function lift(pts){if(S.ph!=='come')return;S.stroke=null;if(strokeLen(pts)<MIN_S
   if(!sniffing()){S.sus+=STARTLE;SFX.jump();S.flash=.25;
     if(S.sus>=1)return lose('It ran off','You cast too soon again. Wait until it sniffs the food.');
     S.back=BACK;S.sniff=0;S.note='Too soon! It jumped back. Wait until it sniffs.';return}
-  SFX.lift();S.ph='lure';S.up=true;S.hover=HOVER;S.grabbed=false;S.gt=0;S.look='calm';S.lt=rr(S.d.calm);S.lz0=S.cz;S.trail=[{x:S.fx,z:S.fz}];S.note='Hold it! Put your finger down.';
-  say('The food floats','Hold and drag it slowly into the circle. Around things, not through them. Freeze when it looks up.');ui()}
+  SFX.lift();S.ph='lure';S.up=true;S.hover=HOVER;S.grabbed=false;S.look='calm';S.lt=rr(S.d.calm);S.path=sampleP(S.k,{x:S.cx,z:S.cz});S.pi=1;S.pf=S.path[1].s;S.pc=0;S.off=0;S.note='Hold it! Put your finger down.';
+  say('The food floats','Draw it slowly along its trail ('+PATHS[S.k].n+') into the circle. Freeze when it looks up.');ui()}
 function grab(on,x,y){if(S.ph!=='lure')return;
   if(on){S.hold=true;S.grabbed=true;S.slip=0;S.grab={x,y,fx:S.fx,fz:S.fz};S.tx=S.fx;S.tz=S.fz;if(S.note.startsWith('Hold it'))S.note=''}
   else{S.hold=false;S.slip=SLIP}}
 function moveFood(x,y){if(S.ph!=='lure'||!S.hold||!S.grab)return;const g=S.grab,fz=Math.max(.05,Math.min(1,g.fz+(y-g.y)/(G.bot-G.hz-30)));
   S.tz=fz;S.tx=Math.max(-1,Math.min(1,g.fx+(x-g.x)/(G.W*.38*(.55+.45*fz))))}
 // the nearest thing in the way, measured on the screen around the food's shadow: d < 1 = touching
-function obNear(fx,fz){let best={d:9,o:null};const sx=zx(fx,fz),sy=zy(fz);
-  for(const o of obs()){const ox=zx(o.x,o.z),oy=zy(o.z),hw=zx(o.x+o.w,o.z)-ox,a=hw+7,b=Math.max(9,hw*.5),d=((sx-ox)/a)**2+((sy-oy)/b)**2;if(d<best.d)best={d,o}}return best}
-const obs=()=>OBS[S.d.scene]||[];
+const obs=()=>S.deco||[];
 function nextCue(){S.cue={dir:S.seq[S.qi],t:0};S.note='Copy it: '+S.seq[S.qi]+'.'}
 function swipe(dir){if(S.ph!=='greet'||!S.cue||S.wait>0)return;
   if(dir!==S.cue.dir)return lose('Wrong way','It moved '+S.cue.dir+', you went '+dir+'. It backs off and is gone.');
@@ -249,27 +270,23 @@ function tick(dt){S.t+=dt;if(S.flash>0)S.flash-=dt;if(S.good>0)S.good-=dt;const 
     if(!S.grabbed)return;
     // the food trails the finger, at most MAXV; how fast it really moves is what the creature judges
     {const dx=S.tx-S.fx,dz=S.tz-S.fz,dd=Math.hypot(dx*.6,dz),st=Math.min(dd,MAXV*dt),k=dd>1e-5?st/dd:0;S.fx+=dx*k;S.fz+=dz*k;S.v=S.v*.8+(st/dt)*.2}
-    // things in the way: touch one and the food drops
-    {const n=obNear(S.fx,S.fz);S.warn=n.d<2.3?n.o:null;if(n.d<1){SFX.thud();return lose('It hit the '+ONAME[n.o.k],'The food knocked into the '+ONAME[n.o.k]+' and dropped. Steer around things.')}}
-    // its path: it follows where the food went, so it walks round the same things
-    {const lc=S.trail[S.trail.length-1];if(!lc||Math.hypot((S.fx-lc.x)*.6,S.fz-lc.z)>.04)S.trail.push({x:S.fx,z:S.fz});if(S.trail.length>400)S.trail.shift()}
-    const fast=S.v/(d.spd*SAFE),far=gap()>LEASH;
-    if(fast>1)S.sus+=(fast-1)*SUS_UP*dt*(S.look==='warn'?2:1);else if(far)S.sus+=SUS_FAR*dt;else S.sus=Math.max(0,S.sus-SUS_DOWN*dt);
-    if(S.sus>=1)return lose('It saw through the trick',far&&fast<=1?'The food floated too far ahead. Stay close in front of it.':'Food does not fly that fast. Move it slowly.');
+    // its trail: keep the food on it; off it for OFF_T and the food drops (the edge goes red at once)
+    {const o=onPath(),tol=tolPx();S.pd=o.d/tol;if(o.d<=tol){S.off=0;if(o.s>S.pf){S.pf=o.s;S.pi=o.i}}
+      else{S.off+=dt;if(S.off>OFF_T){SFX.thud();return lose('Off the trail','The food left its trail and dropped. Keep it on the dots.')}}}
+    // too fast only fills the Alert bar (a fuller bar lowers the catch chance at the end); full, it sees the trick and goes
+    const fast=S.v/(d.spd*SAFE);
+    if(fast>1)S.sus+=(fast-1)*SUS_UP*dt*(S.look==='warn'?2:1);else S.sus=Math.max(0,S.sus-SUS_DOWN*dt);
+    if(S.sus>=1)return lose('It saw through the trick','Food does not fly that fast. Move it slowly.');
     S.lt-=dt*(1+S.sus);
     if(S.lt<=0){if(S.look==='calm'){S.look='warn';S.lt=d.warn}
       else if(S.look==='warn'){if(d.feint&&rnd()<d.feint){S.look='calm';S.lt=rr(d.calm)*.7;S.note='A trick: it never looked.'}else{S.look='watch';S.lt=rr(d.watch);S.seen=0;S.wpos={x:S.fx,z:S.fz}}}
       else{S.look='calm';S.lt=rr(d.calm)*(1-.5*S.sus);S.note=''}}
     if(S.look==='watch'){S.seen+=dt;if(S.seen<=GRACE)S.wpos={x:S.fx,z:S.fz};else if(Math.hypot((S.fx-S.wpos.x)*.6,S.fz-S.wpos.z)>STILL)return lose('It saw the food move','When it looks up, freeze: keep holding, do not move.')}
-    else{const g=gap();
-      if(S.look==='calm'){if(g>LEASH)S.note='Too far: it stops. Bring the food back.';
-        else{if(S.note.startsWith('Too far'))S.note='';
-          if(g>.06){let tg=S.trail[0];while(tg&&S.trail.length>1&&Math.hypot((tg.x-S.cx)*.6,tg.z-S.cz)<.035){S.trail.shift();tg=S.trail[0]}
-            const sp=d.spd*(.4+.6*clamp((g-GAP)/.15,0,1));if(tg)stepTo(tg.x,tg.z,sp);else stepTo(S.fx,S.fz,sp)}}}
-      // too close for too long and it takes the food (a red ring fills round the food)
-      if(g<GAP){S.gt+=dt;if(S.gt>=GRAB_T)return lose('It grabbed the food','It got its teeth on the food and ran. Keep some space.',1)}else S.gt=Math.max(0,S.gt-dt*1.5)}
-    if(S.look==='calm'&&inTrap(S.fx,S.fz)&&!inTrap(S.cx,S.cz)&&!S.note)S.note='The food is in. Now lead it in.';
-    if(inTrap(S.cx,S.cz)){S.ph='greet';S.note='';S.up=false;S.hold=false;S.v=0;S.warn=null;S.fx=S.cx;S.fz=Math.min(1,S.cz+.06);S.seq=Array.from({length:d.len},()=>pickOf(d.moves));S.qi=0;S.wait=1;SFX.good();
+    // it walks the trail behind the food, never closer than LAG (at the end it comes into the circle); it stops while it looks up
+    else if(S.look==='calm'){const end=S.path[S.path.length-1].s,done=S.pf>=end-.03,tgt=Math.max(0,S.pf-(done?.03:LAG));
+      if(S.pc<tgt){S.pc=Math.min(tgt,S.pc+d.spd*dt);const q=atArc(S.path,S.pc);S.cx=q.x;S.cz=q.z;S.moving=1}
+      if(done&&!S.note)S.note='At the circle. Hold still: it comes in.'}
+    if(inTrap(S.cx,S.cz)){S.ph='greet';S.note='';S.up=false;S.hold=false;S.v=0;S.fx=S.cx;S.fz=Math.min(1,S.cz+.06);S.seq=Array.from({length:d.len},()=>pickOf(d.moves));S.qi=0;S.wait=1;SFX.good();
       say('In the circle','Copy its moves: swipe, or tap the arrows.');ui()}}
   if(S.ph==='greet'){if(S.wait>0){S.wait-=dt;if(S.wait<=0)nextCue()}else if(S.cue){S.cue.t+=dt;if(S.cue.t>d.ans)return lose('Too slow','You did not answer. It loses interest.')}}
   if(S.ph==='catch'){S.ct+=dt;const t=S.ct;
@@ -288,10 +305,15 @@ const SPR={
   bush:{c:{G:'#6c9a40',g:'#3f6a28',d:'#263f17',o:'#16240d'},r:['....oooo....','..ooGGGgoo..','.oGGGgGGggo.','oGGgggGGgGgo','oggGGgggggGo','oGggggGggggo','oggggggggdgo','ogggddggdggo','.oddddddddo.','..oooooooo..']},
   stump:{c:{o:'#22150b',T:'#d0a874',t:'#a07a4a',b:'#6a4426',l:'#8a5a30'},r:['.oooooooo.','oTTtTTtTTo','oTtTTTTtTo','.obbbbbbo.','.oblbbbbo.','.obbbblbo.','.oblbbbbo.','oobbbbbboo','obbooobbbo','oo.....ooo']},
   rock:{c:{o:'#1c1a18',R:'#aaa296',r:'#7e776c',s:'#5c564e'},r:['...oooo...','..oRRrro..','.oRRrrrro.','oRrrrrrrro','orrrrrrsro','orrssrrsso','.oooooooo.']}};
-function sprite(sp,cx,by,wpx,hot){const cols=sp.r[0].length,u=Math.max(2,Math.round(wpx/cols)),x0=Math.round(cx-cols*u/2),y0=Math.round(by-sp.r.length*u);
-  sp.r.forEach((row,j)=>{for(let i=0;i<cols;i++){const col=sp.c[row[i]];if(col){c.fillStyle=hot&&row[i]==='o'?COL.red:col;c.fillRect(x0+i*u,y0+j*u,u,u)}}});return u}
-function drawOb(o){const ox=zx(o.x,o.z),oy=zy(o.z),hw=zx(o.x+o.w,o.z)-ox,hot=S.warn===o,sh=hot?Math.round(Math.sin(S.t*40)*2):0;
-  sprite(SPR[o.k],ox+sh,oy+4,hw*2,hot)}
+function sprite(sp,cx,by,wpx){const cols=sp.r[0].length,u=Math.max(2,Math.round(wpx/cols)),x0=Math.round(cx-cols*u/2),y0=Math.round(by-sp.r.length*u);
+  sp.r.forEach((row,j)=>{for(let i=0;i<cols;i++){const col=sp.c[row[i]];if(col){c.fillStyle=col;c.fillRect(x0+i*u,y0+j*u,u,u)}}});return u}
+function drawOb(o){const ox=zx(o.x,o.z),oy=zy(o.z),hw=zx(o.x+o.w,o.z)-ox;sprite(SPR[o.k],ox,oy+4,hw*2)}
+// the trail: a soft band as wide as you may stray (red while you are off it), dots along the middle; the part you have covered is gold
+function drawTrail(){const P=S.path||S.tp,i0=S.path?1:0,tol=tolPx(),off=S.ph==='lure'&&(S.off>0||S.pd>.8);
+  c.save();c.lineCap=c.lineJoin='round';c.lineWidth=tol*2;c.strokeStyle=off?'rgba(216,90,90,.28)':'rgba(240,217,160,.09)';c.beginPath();
+  for(let i=i0;i<P.length;i++){const x=zx(P[i].x,P[i].z),y=zy(P[i].z);i===i0?c.moveTo(x,y):c.lineTo(x,y)}c.stroke();c.restore();
+  let acc=99,lx=0,ly=0;for(let i=i0;i<P.length;i++){const x=zx(P[i].x,P[i].z),y=zy(P[i].z);if(i>i0)acc+=Math.hypot(x-lx,y-ly);lx=x;ly=y;if(acc<12&&i<P.length-1)continue;acc=0;
+    const got=S.path&&P[i].s<=S.pf;c.fillStyle=got?'#f0d9a0':'rgba(240,217,160,'+(.45+.2*Math.sin(S.t*3-i*.3))+')';c.fillRect(Math.round(x/2)*2-2,Math.round(y/2)*2-2,got?5:4,got?5:4)}}
 // the trap circle: a ring of rune cells on the floor that glows; it flashes when the creature is inside
 function drawTrap(){const u=4,n=64,on=inTrap(S.cx,S.cz),pulse=.55+.35*Math.sin(S.t*3);
   for(let i=0;i<n;i++){const a=i/n*Math.PI*2+S.t*.25,x=TRAPC.x+Math.cos(a)*TRAPC.rx,z=TRAPC.z+Math.sin(a)*TRAPC.rz,px=zx(x,z),py=zy(z);
@@ -313,6 +335,7 @@ function draw(){const W=cv.width=cv.clientWidth,H=cv.height=cv.clientHeight,im=I
   const Kmax=Math.max(2,Math.min(4,Math.floor(Math.min(W/70,H/75)))),ph0=S.ph==='lost'?S.from:S.ph;
   const z=S.cz,K=Math.max(2,Math.round(2+z*(Kmax-2))),w=48*K,px=Math.round(zx(S.cx,z)),fy=Math.round(zy(z));
   if(['feed','come','lure','greet'].includes(ph0))drawTrap();
+  if(['feed','come','lure'].includes(ph0))drawTrail();
   // where the food goes
   if(S.ph==='feed'){const bx=zx(BAIT.x,BAIT.z),by=zy(BAIT.z),bw=Math.min(W*.5,200);c.strokeStyle=drag&&drag.moved?COL.gold:COL.pale;c.lineWidth=2;c.setLineDash([6,6]);c.strokeRect(bx-bw/2,by-40,bw,56);c.setLineDash([]);
     c.font=font(12);c.textAlign='center';c.textBaseline='middle';c.fillStyle=drag&&drag.moved?COL.gold:COL.pale;c.fillText('Drop its food here',bx,by-12)}
@@ -334,13 +357,11 @@ function draw(){const W=cv.width=cv.clientWidth,H=cv.height=cv.clientHeight,im=I
   // shadows first, all on the floor
   for(const o of obs()){const ox=zx(o.x,o.z),oy=zy(o.z),hw=zx(o.x+o.w,o.z)-ox;c.fillStyle='rgba(0,0,0,.4)';c.fillRect(ox-hw*1.05,oy-2,hw*2.1,7)}
   if(!hide){c.fillStyle='rgba(0,0,0,.45)';c.fillRect(px-w*.3*sc,fy-2*K,w*.6*sc,3*K)}
-  if(showFood&&S.up){c.fillStyle=S.warn?'rgba(192,80,58,.7)':'rgba(0,0,0,.5)';c.fillRect(fpx-fs*.32,ffy-3,fs*.64,5)}
+  if(showFood&&S.up){c.fillStyle=S.off>0?'rgba(192,80,58,.7)':'rgba(0,0,0,.5)';c.fillRect(fpx-fs*.32,ffy-3,fs*.64,5)}
   const glow=(x,y,r,col)=>{const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col||'rgba(240,217,160,.55)');g.addColorStop(1,'rgba(240,217,160,0)');c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2)};
   const liftH=()=>Math.round(18+S.fz*14+Math.sin(S.t*3)*3);
   const drawFood=()=>{if(!showFood)return;const lift=S.up?liftH():0;glow(fpx,ffy-lift-fs*.45,fs*.85);
-    if(S.up){food(S.food,fpx,ffy-lift,fs);c.fillStyle=COL.gold;for(let i=0;i<4;i++){const t=(S.t*.8+i/4)%1;c.fillRect(Math.round(fpx+Math.cos(i*1.7+S.t)*fs*.5),Math.round(ffy-lift-t*fs*.8),2,2)}
-      // how near it is to grabbing the food: a red ring of cells that fills
-      if(S.gt>0){const cx2=fpx,cy2=ffy-lift-fs*.45,R=fs*.62,n=24,on=Math.ceil(n*S.gt/GRAB_T);for(let i=0;i<n;i++){const an=-Math.PI/2+i/n*Math.PI*2;c.fillStyle=i<on?COL.red:'rgba(0,0,0,.35)';c.fillRect(Math.round(cx2+Math.cos(an)*R)-2,Math.round(cy2+Math.sin(an)*R)-2,4,4)}}}
+    if(S.up){food(S.food,fpx,ffy-lift,fs);c.fillStyle=COL.gold;for(let i=0;i<4;i++){const t=(S.t*.8+i/4)%1;c.fillRect(Math.round(fpx+Math.cos(i*1.7+S.t)*fs*.5),Math.round(ffy-lift-t*fs*.8),2,2)}}
     else food(S.food,fpx,ffy+2,fs)};
   const drawCreature=()=>{if(hide)return;const cw0=clip?Math.round(w*1.25):w,cw=Math.round(cw0*sc);
     if(clip){const at=S.t-anim.t0;let A,f,s2=1;
@@ -370,8 +391,8 @@ function draw(){const W=cv.width=cv.clientWidth,H=cv.height=cv.clientHeight,im=I
         c.fillStyle='#1a120b';c.fillText('Tamed!',W/2+2,ty-w*.75+2);c.fillStyle=COL.gold;c.fillText('Tamed!',W/2,ty-w*.75)}}}
   // what it is doing: a mark over its head
   c.textAlign='center';c.textBaseline='alphabetic';
-  if(S.ph==='come'||S.ph==='lure'){const far=S.ph==='lure'&&S.note.startsWith('Too far');
-    const L2=S.ph==='come'?(S.back>0?['!',COL.amber,'startled']:S.moving?['',COL.cream,'coming for the food']:['· · ·',COL.gold,'sniffing: cast Lift!']):!S.grabbed?['',COL.cream,'waiting']:{calm:['',COL.cream,far?'waiting':S.gt>0?'reaching for the food':'following'],warn:['?',COL.amber,'alert: stop'],watch:['!',COL.red,'watching: freeze']}[S.look];
+  if(S.ph==='come'||S.ph==='lure'){const far=S.ph==='lure'&&S.pc>=S.pf-LAG-.01;
+    const L2=S.ph==='come'?(S.back>0?['!',COL.amber,'startled']:S.moving?['',COL.cream,'coming for the food']:['· · ·',COL.gold,'sniffing: cast Lift!']):!S.grabbed?['',COL.cream,'waiting']:{calm:['',COL.cream,far?'waiting for the food':'following'],warn:['?',COL.amber,'alert: stop'],watch:['!',COL.red,'watching: freeze']}[S.look];
     const tp=fy-Math.round(w*(clip?1.25:1))+6;c.fillStyle=L2[1];c.font=font(L2[0]==='· · ·'?16:26,1);if(L2[0])c.fillText(L2[0],px,tp);G.doing=L2[2];
     if(S.ph==='lure'&&S.look==='watch'){c.fillStyle='rgba(192,80,58,.12)';c.fillRect(0,0,W,H)}}
   if(S.ph==='greet'){if(S.cue){const v=DIR[S.cue.dir],left=1-S.cue.t/S.d.ans;c.font=font(44,1);c.fillStyle=COL.gold;c.fillText(v[2],px+v[0]*(w*.5+34),fy-w*.45+v[1]*(w*.5+10)+16);
@@ -382,7 +403,7 @@ function draw(){const W=cv.width=cv.clientWidth,H=cv.height=cv.clientHeight,im=I
   const wandOut=['come','lure','bond','catch','caught'].includes(S.ph)||S.ph==='lost'&&['come','lure','bond','catch'].includes(S.from);
   if(wandOut){const bx0=Math.round(W/2+Math.min(96,W*.22)),q=S.stroke&&S.stroke.length?S.stroke[S.stroke.length-1]:S.ph==='lure'&&S.up?{x:fpx,y:ffy-30}:null;
     let tx=bx0+Math.sin(S.t*2)*2,ty=G.bot-86+Math.cos(S.t*1.6)*2;if(q){tx+=Math.max(-20,Math.min(20,(q.x-tx)*.1));ty+=Math.max(-20,Math.min(20,(q.y-ty)*.1))}
-    if(S.ph==='lure'&&S.up&&S.hold){const fx2=fpx,fy2=ffy-liftH()-fs*.45,n=Math.max(4,Math.round(Math.hypot(fx2-tx,fy2-ty)/6)),hot=S.sus>.6||!!S.warn;
+    if(S.ph==='lure'&&S.up&&S.hold){const fx2=fpx,fy2=ffy-liftH()-fs*.45,n=Math.max(4,Math.round(Math.hypot(fx2-tx,fy2-ty)/6)),hot=S.sus>.6||S.off>0;
       for(let i=0;i<=n;i++){const t=i/n,wob=Math.sin(t*Math.PI)*Math.sin(S.t*9+t*7)*6,x=tx+(fx2-tx)*t+wob,y=ty+(fy2-ty)*t;c.fillStyle=hot?'rgba(240,160,120,.9)':'rgba(240,217,160,.85)';c.fillRect(Math.round(x/2)*2-1,Math.round(y/2)*2-1,3,3);if(i%3===0){c.fillStyle='rgba(255,244,220,.35)';c.fillRect(Math.round(x)-3,Math.round(y)-3,7,7)}}}
     paintWand(c,{tx,ty,bx:bx0+46,by:G.bot+40},ASH);
     if(S.stroke||S.ph==='lure'&&S.hold||sniffing()){c.globalAlpha=sniffing()&&!S.stroke?.4+.4*Math.abs(Math.sin(S.t*6)):.6;const g=c.createRadialGradient(tx,ty,0,tx,ty,12);g.addColorStop(0,'#fff4dc');g.addColorStop(1,'rgba(240,217,160,0)');c.fillStyle=g;c.fillRect(tx-12,ty-12,24,24);c.globalAlpha=1}}
@@ -395,7 +416,7 @@ function draw(){const W=cv.width=cv.clientWidth,H=cv.height=cv.clientHeight,im=I
 const STEPS=['Food','Lift','Lure','Copy','Tame'],SPH={feed:0,come:1,lure:2,greet:3,bond:4,catch:4,caught:5};
 function stepFill(i,cur){if(i<cur)return 1;if(i>cur)return 0;
   if(i===1)return sniffing()?Math.min(1,S.sniff/SNIFF):0;
-  if(i===2){const e=TRAPC.z-TRAPC.rz;return clamp((S.cz-S.lz0)/Math.max(.05,e-S.lz0),0,1)}
+  if(i===2){if(!S.path)return 0;const s0=S.path[1].s,e=S.path[S.path.length-1].s;return clamp((S.pf-s0)/(e-s0),0,1)}
   if(i===3)return S.seq.length?S.qi/S.seq.length:0;if(i===4)return S.ph==='catch'?S.shakes/3:0;return 0}
 let hudLast='';function hudTick(){const ph=S.ph==='lost'?S.from:S.ph,cur=SPH[ph]===undefined?-1:SPH[ph],a=S.ph==='lost'&&S.from!=='luck'&&S.from!=='feed'?1:Math.min(1,S.sus);
   const look=S.ph==='lure'&&(S.look==='warn'||S.look==='watch'),doing=S.ph==='come'||S.ph==='lure'?G.doing||'':S.ph==='greet'?'greeting you':S.ph==='bond'?'trusts you':S.ph==='catch'?'in the seal':S.ph==='caught'?'tamed':S.ph==='lost'?'gone':S.ph==='feed'?'watching you':'beaten';
@@ -427,7 +448,7 @@ st.addEventListener('pointerup',up);st.addEventListener('pointercancel',()=>{if(
 addEventListener('keydown',e=>{if(e.repeat)return;const k={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down'}[e.key];if(k){e.preventDefault();swipe(k)}});
 for(const k in CR){const b=document.createElement('button');b.textContent=CR[k].n.split(' ').pop();b.dataset.k=k;b.onclick=()=>meet(k);$('who').appendChild(b)}
 meet('rat');requestAnimationFrame(loop);
-window.__tame={loopAt,cloverAt,BAG,get S(){return S},get rec(){return !!REC},G,CLOVER,LOOP,OBS,TRAPC,inTrap,obNear,catchP,sniffing,zx,zy,meet,roll,feed,lift,grab,moveFood,swipe,stroke,leafy,tick,setRnd:f=>{rnd=f}};
+window.__tame={loopAt,cloverAt,BAG,get S(){return S},get rec(){return !!REC},G,CLOVER,LOOP,PATHS,TRAPC,inTrap,onPath,atArc,tolPx,catchP,sniffing,zx,zy,meet,roll,feed,lift,grab,moveFood,swipe,stroke,leafy,tick,setRnd:f=>{rnd=f}};
 </script>
 </body>
 </html>

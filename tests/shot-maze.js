@@ -40,18 +40,18 @@ const TYPES={'.html':'text/html','.png':'image/png','.woff2':'font/woff2','.js':
   // what is new each year: the seven cards
   const y=await open({width:460,height:900},2);await y.click('#vYears');await y.waitForTimeout(300);const yh=await y.evaluate(()=>{const e=document.getElementById('years');e.style.flex='none';e.style.overflow='visible';document.body.style.height='auto';return document.documentElement.scrollHeight});
   await y.setViewportSize({width:460,height:Math.min(yh,6000)});await y.waitForTimeout(200);await (await y.$('#years')).screenshot({path:out+'/maze-years.png'});
-  // the Tame draft on the phone (draft 6): luck after the fight, food dragged to the floor, Lift while it sniffs, the lure round the
-  // barrels into the trap circle, its greeting, the Tame stroke, the token wobbling, tamed
+  // the Tame draft on the phone (draft 6): luck after the fight, food dragged to the floor, Lift while it sniffs, the lure along its
+  // S trail into the trap circle, its greeting, the Tame stroke, the token wobbling, tamed
   const t=await b_open(open,'tame.html');await t.waitForFunction(()=>__tame.rec);await t.evaluate(()=>{__tame.setRnd(()=>0);__tame.meet('rat')});await t.waitForTimeout(300);await t.screenshot({path:out+'/tame1.png'});
   await t.click('#acts button');await t.waitForTimeout(200);const ib=await (await t.$('#slots button[data-m="ironbark"]')).boundingBox();
   await t.mouse.move(ib.x+ib.width/2,ib.y+20);await t.mouse.down();await t.mouse.move(200,330,{steps:6});await t.waitForTimeout(150);await t.screenshot({path:out+'/tame2.png'});await t.mouse.up();
   const sb=await (await t.$('#stage')).boundingBox(),LG=await t.evaluate(()=>({g:__tame.loopAt(),L:__tame.LOOP})),LP=i=>[sb.x+LG.g.x+LG.L[i][0]*LG.g.R,sb.y+LG.g.y+LG.L[i][1]*LG.g.R];
   await t.waitForFunction(()=>__tame.sniffing(),null,{timeout:8000});await t.waitForTimeout(400);await t.mouse.move(...LP(0));await t.mouse.down();for(let i=1;i<=48;i++)await t.mouse.move(...LP(i));await t.screenshot({path:out+'/tame3.png'});await t.mouse.up();
-  // the lure, driven in the page: round the barrel on the right, slowly, freezing when it looks up
-  {const p=t.evaluate(wp=>new Promise(res=>{const T=__tame,S=T.S,G=T.G;T.grab(true,100,100);let i=0,tx=S.fx,tz=S.fz;
-    const iv=setInterval(()=>{if(S.ph!=='lure'){clearInterval(iv);res();return}const g=Math.hypot((S.fx-S.cx)*.6,S.fz-S.cz);if(S.look!=='calm'||g>.24)return;
-      const w=wp[Math.min(i,wp.length-1)],dx=w[0]-tx,dz=w[1]-tz,d=Math.hypot(dx*.6,dz);if(d<.01){i++;return}tx+=dx/d*Math.min(d,.006);tz+=dz/d*Math.min(d,.006);
-      const gb=S.grab;T.moveFood(gb.x+(tx-gb.fx)*G.W*.38*(.55+.45*tz),gb.y+(tz-gb.fz)*(G.bot-G.hz-30))},30)}),[[.45,.46],[.45,.78],[0,.97]]);
+  // the lure, driven in the page: along the rat's S trail, slowly, freezing when it looks up
+  {const p=t.evaluate(()=>new Promise(res=>{const T=__tame,S=T.S,G=T.G,P=S.path;T.grab(true,100,100);let i=2,tx=S.fx,tz=S.fz;
+    const iv=setInterval(()=>{if(S.ph!=='lure'){clearInterval(iv);res();return}if(S.look!=='calm')return;let st=.006;
+      while(st>0&&i<P.length){const w=P[i],dx=w.x-tx,dz=w.z-tz,d=Math.hypot(dx*.6,dz);if(d<=st){tx=w.x;tz=w.z;st-=d;i++}else{tx+=dx/d*st;tz+=dz/d*st;st=0}}
+      const gb=S.grab;T.moveFood(gb.x+(tx-gb.fx)*G.W*.38*(.55+.45*tz),gb.y+(tz-gb.fz)*(G.bot-G.hz-30))},30)}));
     await t.waitForTimeout(5000);await t.screenshot({path:out+'/tame4.png'});await p}
   await t.evaluate(()=>{const S=__tame.S;for(let i=0;i<60&&S.ph==='greet';i++){if(S.cue)__tame.swipe(S.cue.dir);else __tame.tick(.2)}});await t.waitForTimeout(300);
   const C=await t.evaluate(()=>__tame.CLOVER),CG=await t.evaluate(()=>__tame.cloverAt()),P=i=>[sb.x+CG.x+C[i][0]*CG.R,sb.y+CG.y+C[i][1]*CG.R];

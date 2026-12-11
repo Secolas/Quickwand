@@ -254,6 +254,18 @@ Ours, playable as `docs/review/tame.html` (pictures `docs/review/tame1.png` to `
 
 **The rat on four feet** (his note the same evening: "rat should look like wolf, 4 feet in floor"). The first rat stood upright like a person. `art/style.py` takes two more arguments: the style pictures (here `wolf,imp,pip`) and the view. Two calls of 25: `rat4` (side view, realistic) and `rat4f` (front, prowling like the wolf). `docs/review/rat4.png` shows the wolf, the rat before, front picks A to D (`rat4f_6`, `_2`, `_20`, `_13`) and side pick E (`rat4_1`); the Tame draft uses A. 20 generations; about 520 left. His pick is open.
 
+### Tame, draft 7: a trail per creature, no grab (2026-12-11)
+
+His idea: "instead of obstacles, each creature has a pattern, e.g. the rat: you follow an S path without failing the stroke path, holding Lift", then "should we remove that the creature can grab the item and focus on doing the path carefully?" (yes).
+
+- **Trails** (`PATHS`): rat an S, bat a zigzag, spider a line and a hook, sprite a wave, owl a C, fox an S with a loop (the rare one, and its trail is narrower). Dots on the floor from where the food lands to the trap circle; a soft band shows how far you may stray (`TOL`, 6.5% of the screen width, per creature `tw`). What you have covered turns gold, and the Lure step fills with it.
+- **Off the trail** the band turns red; off for 0.5 s (`OFF_T`) and the food drops and it runs (you keep the food).
+- **No grab.** It walks the trail behind the food (`LAG`) and never catches it, so you can go as slowly as you like. When the food reaches the circle it walks in.
+- **Speed** fills the Alert bar (a fuller bar lowers the catch chance at the end); only a full bar makes it leave. Freezing while it stares, and letting go, are as before.
+- The barrels, crates, bushes, stumps and rocks only dress the trail now (inside and outside the bends, where there is room); nothing happens if you pass over one.
+
+Untested by him. Open: the trail widths with his thumb; whether the trail should be hidden until Lift (now shown from the moment the food lands).
+
 ### Tame, draft 6: things in the way, Lift on the sniff, a trap circle, a lucky catch (2026-12-11)
 
 His notes: "add obstacles like barrels... if it's forest then bushes... if you touch those obstacles it drops", "trigger the spell when the rat is sniffing, don't show the stroke, we have this UI as spell equipped", "success tamed, like Pokemon luck? some success animation?", "add spell Lift and the material in this tame duel UI", "can we design something other than 'bring it past this line', it's a game", "show a progress bar for each step", "don't make it fast for the creature to grab the food".
