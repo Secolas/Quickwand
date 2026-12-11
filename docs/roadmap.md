@@ -368,6 +368,44 @@ What this says:
 - Duel backgrounds for new places: Whisperwood (1), tunnels (1), arena (1), tower (1), about 1 a year.
 - Familiars in a duel (their walk-out clips): about 60, later.
 
+### Year 1 maze in the game as a test, and the Year 2 sheet (2026-12-11, evening; his words: "only show my hall dormitory so we can fit more in the map", "add room where you transport to another via fireplace, show animation fire following map style, it cost much knowledge point but save notch candle", "1 ok lamp", "notches reset every year", "lift should unlock new rooms in his year", "we have creature class to learn what creatures like eat to give correct ingredients, and improve chances to catch creatures, boost creatures for duel?", "lets build year 1 maze test switch", "map 2 as draft")
+
+**His answers, and what they changed**
+- The lamp post is Light's stroke.
+- Light takes no spellbook place (my reading of his answer to the question about places: "the school has a spell room, a potion room"; Unlock still needs a place). Easy to change.
+- The candle is new every year (36 notches in Year 1).
+- Lift is a Year 3 spell again: in Years 1 and 2 the Trophy Room and the Old Drain stay shut.
+- One dormitory on the map, your own hall's.
+- Hearths: his fireplace travel. A hearth takes you to any other hearth you have stood at this year, for knowledge and no candle.
+- The bag, the spellbook and the potion boxes are on the maze as on the old map (the draft page left them out on purpose: it only shows the sheet).
+
+**In the game, behind a switch** (title, Settings, "Maze map for Year 1 (test)"; or `?maze` in the address; off by default, Year 1 only; how it is built: CLAUDE.md)
+- 29 rooms, the sheet of the draft without the two other dormitories. The same map screen as before, so health, knowledge, bag, spellbook and potions are where they were.
+- Candle 36 notches, one a room walked; the bell rings at 10 left; out = Prof. Vell comes to find you, stronger for every seal you lack (x1.15, x1.3, x1.45).
+- 3 seals: Pip (Duelling Hall), Odile (Library), the Cellar Troll (Deep Cellar, dark). Then the Sealed Door and Vell in the Lower Cellars, best of 3.
+- Light: 1 knowledge in Spell class, 3 uses, drawn (the lamp post) from the doorway of a dark room; a rest in the dormitory gives the 3 back. Walking into a dark room blind costs 2 health, and whoever is inside strikes first.
+- Hearths in the Great Hall, the Dormitory, the Library and the Cellar Stairs: 2 knowledge, no notches. The room fills with ink flames with an amber tip, drawn in code.
+- Brush: a fight 1 step in 4. Kitchens +3 health and +4 notches. Store Room chest by luck: a spell book (25%), a Fire flask (35%), else cinder and +3 notches. A carried Fire flask breaks one cracked wall.
+- Shut all year: the Vault (Unlock, Year 2), the Trophy Room and the Old Drain (Lift, Year 3).
+- Numbers that are my picks, for him to change: 36 and 10; hearths 2 knowledge and those four rooms; 2 health for walking in blind; the chest odds.
+- Not built: Years 2 to 7 on the maze; art for the map marks (all drawn in code); the candle picture is the PixelLab candidate `candle_11`, which he has not approved for the game yet.
+
+**Year 2 sheet** (`docs/review/maze-y1.html?y=2`, also `maze-y2.html`; a plan to look at, no walk-through; pictures `docs/review/maze-y2.png`, `maze-y2-phone.png`)
+- The same school where it was, 38 rooms on 8 columns. Candle 42 (my pick).
+- New: the **Old Well** in the Courtyard (a rope, one notch), and under it the tunnels: Well Bottom, Wet Tunnel (dark, a candle stub), Old Cistern (locked chest), Flooded Tunnel (wading costs 2 notches, no fight), Side Tunnel (dark, a Gloom Wisp), Bone Tunnel (dark, a book), the Serpent's Gate (3 seals), the Serpent's Pool (the Well Serpent, best of 3). Two ways to the gate: wet and short, or dry, longer, with a fight and two things to find.
+- New: the **Creatures Classroom** behind the Kitchens (below).
+- Seals: Bram (Duelling Hall), Odile (Library), Prof. Sorrel (her own Potions Cellar; it is her class again afterwards).
+- Unlock (taught this year) opens the Vault, the locked chests (Reading Nook, Old Cistern, Lower Cellars) and a grate from the Wine Cellar into the tunnels. A Fire flask (brewed this year) breaks the cracked walls; the Raiders' Stash has a second one into the Flooded Tunnel.
+- A fifth hearth, in the Greenhouse.
+- Last year's rooms change: the East Corridor is clear, a raider camps in the Deep Cellar, the Sealed Door stands open and the Lower Cellars are Vell's empty workroom.
+- To decide: whether a wall broken or a door opened in one year stays open in the next (my guess: no, each year the school is put right, so every year is a full map again).
+
+**Creatures class, a proposal from his three ideas** (nothing built; prices open)
+- **Feeding notes**, one lesson a creature kind: in Tame's feed step the right food is marked. Without the lesson you read the clue, as in the Tame draft.
+- **Calm voice**: wild creatures stay to be tamed more often after a won fight (for example +15 to each kind's chance).
+- **Training**, from Year 3: the familiar you bring to a duel gets one level, a stronger gift or a shorter wait for its call (see "Familiars in a duel").
+- Tame itself is taught here in Year 3.
+
 ### Forest paths with wild creatures (his idea, 2026-12-07, for when the map becomes a maze)
 
 Inspired by creature-catching games (random meetings in tall grass) and by fantasy action RPGs (a group of small enemies you switch between, a warning before each attack). Only the ideas are borrowed: our own creatures, art and names.

@@ -13,6 +13,9 @@ const TYPES={'.html':'text/html','.png':'image/png','.woff2':'font/woff2','.js':
   const p=await open({width:900,height:900},2);
   await (await p.$('#cv')).screenshot({path:out+'/maze-y1.png'});
   await p.click('#vStart');await p.waitForTimeout(400);await (await p.$('#cv')).screenshot({path:out+'/maze-y1-start.png'});
+  // the Year 2 sheet: the whole map, and on a 360 px phone
+  const p2=await open({width:1200,height:900},2,'maze-y1.html?y=2');await (await p2.$('#cv')).screenshot({path:out+'/maze-y2.png'});
+  const q2=await open({width:360,height:740},2,'maze-y1.html?y=2');await q2.screenshot({path:out+'/maze-y2-phone.png'});
   const q=await open({width:360,height:740},2);await q.mouse.click(180,470);await q.waitForTimeout(300);await q.screenshot({path:out+'/maze-y1-phone.png'});
   // the candle walk on the phone: the card that opens the year, a dark room and Light drawn on it, half way, the Sealed Door, and the candle out
   await q.click('#vWalk');await q.waitForTimeout(500);await q.screenshot({path:out+'/maze-y1-walk1.png'});await q.click('#yrGo');await q.waitForTimeout(300);

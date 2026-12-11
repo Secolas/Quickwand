@@ -378,6 +378,20 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
 @keyframes crease{0%,55%{opacity:1}100%{opacity:0}}
 .fp.h.still{animation:none;opacity:1}
 @media(prefers-reduced-motion:reduce){.card.unfold,.card.fold,.env{animation:none!important}}
+.mzin{position:relative;margin:0 auto}#mzCv{display:block;image-rendering:pixelated}
+.mzhit{position:absolute;z-index:2;padding:0;background:none;border:2px solid transparent}.mzhit:active{transform:none}.mzhit.on{border-color:var(--blk);box-shadow:inset 0 0 0 2px var(--cream)}
+.mzfire{position:absolute;z-index:4;pointer-events:none;image-rendering:pixelated}
+#map.mz .mapgrid{max-width:1300px}#map.mz #mapKeys{display:none}#map.mz .mapbox{cursor:grab}
+#mzInfo{display:flex;flex-direction:column;gap:6px}
+.mzhud{display:flex;align-items:center;gap:10px}#mzCand{width:32px;height:44px;flex:none;image-rendering:pixelated}.mzhc{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+#mzPips{width:100%;max-width:240px;height:8px;image-rendering:pixelated}#map .mzhc .small{color:var(--ink2)}
+#mzRoom{padding:8px 10px;min-height:92px}#mzRoom h3{margin:0;font:24px/26px 'Jacquard 12',Georgia,serif;color:var(--ink)}
+#mzRoom p{margin:2px 0 0;font-size:var(--info);line-height:var(--info-lh);color:var(--ink2)}#mzRoom p.small{font-size:12px;line-height:16px;color:var(--ink3)}#mzRoom p:empty{display:none}
+.mzbtns{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.mzbtns:empty{display:none}
+.mzb{min-height:40px;padding:4px 12px;font-size:15px;display:inline-flex;align-items:center;gap:6px;background:var(--ink);color:var(--cream);border:2px solid transparent;border-image:var(--box-blk) 2}
+.mzb.gh{background:transparent;color:var(--ink);border-image:var(--box-ink) 2}.mzb:disabled{opacity:.45}.mzb .kpcost{margin:0;color:inherit}
+.mzyc{display:grid;gap:6px;text-align:left}.mzyc>span{display:block}.mzyc b{margin-right:6px}.mzyc .kpcost{display:inline-flex;vertical-align:middle;margin:0 2px}
+@media(max-width:899px){#map.mz .boxrow .grp h3{display:none}#map.mz #boxInfo{min-height:20px}#map.mz #bookMore{display:none}}
 .ntag{position:absolute;z-index:3;pointer-events:none;image-rendering:pixelated}
 .inkf{position:absolute;pointer-events:none;background:url(art/ink-idle.png) no-repeat;image-rendering:pixelated;animation:inkidle 1.36s step-end infinite}
 @keyframes inkidle{0%{background-position-x:0}22%{background-position-x:calc(var(--w)*-1)}44%{background-position-x:calc(var(--w)*-2)}56%{background-position-x:calc(var(--w)*-3)}78%{background-position-x:calc(var(--w)*-4)}}
@@ -552,6 +566,8 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
   <section class="scr dim" id="settings" hidden>
     <div class="card">
       <h1>Settings</h1>
+      <button class="ghost" id="mazeBtn"></button>
+      <p class="small">A test: Year 1 as one sheet of rooms you walk through, with a candle that burns down, in place of the eight steps. It applies when a Year 1 is started. Years 2 to 7 are unchanged.</p>
       <button class="ghost" id="schoolBtn">Reset account</button>
       <p class="small">Back to the very start: the logo, the welcome with Headmistress Wren, a new hall, your name, and Year 1 again. Everything you have is lost. To restart only the year you are in, use the map's menu.</p>
       <button class="big" id="setBack">Back</button>
@@ -599,6 +615,7 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
         <div class="mapbox" id="mapBox"></div>
       </div>
       <aside class="side">
+        <div id="mzInfo" hidden><div class="mzhud"><canvas id="mzCand" width="32" height="44" aria-hidden="true"></canvas><div class="mzhc"><canvas id="mzPips" width="240" height="8" aria-hidden="true"></canvas><span class="small"><span id="mzCandN"></span> · <span id="mzStat"></span></span></div></div><div id="mzRoom" class="pbox" aria-live="polite"></div></div>
         <div class="boxrow">
           <div class="grp"><h3>Spells</h3><div class="boxes" id="bookList"></div></div>
           <div class="grp"><h3>Potions</h3><div class="boxes" id="potList"></div></div>
@@ -659,6 +676,7 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
       <p id="labP"></p>
       <canvas id="mini"></canvas>
       <div id="labS"></div>
+      <button class="ghost" id="labX" hidden>Back to the map</button>
     </div>
   </section>
 
@@ -832,10 +850,28 @@ function recognize(raw){
   if(peaks.length===0&&at>1.8&&at<4.0){const m=R[N>>1];if(low(m))return {k:'v'};if(high(m))return {k:'caret'}}
   return {k:null,why:'unknown'};
 }
+// Light's stroke, the lamp post (2026-12-11): a straight line up that curls over at the top. Only the map's slate asks for it
+// (recMap); a duel never does, so no duel stroke changes. It is read only where the rules above find nothing, or a C.
+function lampRule(raw){const N=32,R=resample(raw,N);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const p of raw){x0=Math.min(x0,p.x);y0=Math.min(y0,p.y);x1=Math.max(x1,p.x);y1=Math.max(y1,p.y)}
+  const size=Math.max(x1-x0,y1-y0);if(size<40)return false;
+  for(const P of [R,R.slice().reverse()]){
+    let n=0;for(let i=8;i<N;i++){const p=P[0],q=P[i],l=dist(p,q)||1;let ok=true;for(let j=1;j<i;j++)if(Math.abs((q.x-p.x)*(P[j].y-p.y)-(q.y-p.y)*(P[j].x-p.x))/l>0.07*size){ok=false;break}if(ok)n=i;else break}
+    if(n<11)continue;if(n>24)n=24;
+    const p=P[0],q=P[n],l=dist(p,q),ux=(q.x-p.x)/l,uy=(q.y-p.y)/l;
+    if(uy>-0.75)continue;
+    let turn=0,pos=0,neg=0,prev=Math.atan2(uy,ux);for(let i=Math.max(2,n-4);i+2<N;i+=2){const h=Math.atan2(P[i+2].y-P[i].y,P[i+2].x-P[i].x),t=angDiff(h,prev);turn+=t;if(t>0)pos+=t;else neg-=t;prev=h}
+    if(Math.abs(turn)<1.7||Math.abs(turn)>4.4||Math.min(pos,neg)>0.7)continue;
+    const e=P[N-1],top=P.reduce((m,z)=>Math.max(m,(z.x-p.x)*ux+(z.y-p.y)*uy),0),along=(e.x-p.x)*ux+(e.y-p.y)*uy,off=Math.abs((e.x-p.x)*uy-(e.y-p.y)*ux);
+    if(off<0.1*top||off>0.95*top)continue;
+    if(along>top-0.02*size||along<top*0.3)continue;
+    return true}
+  return false}
+function recMap(raw){const r=recognize(raw);if((r.k==='cee'||(!r.k&&r.why==='unknown'))&&lampRule(raw))return {k:'lamp'};return r}
 // REC-END
 
 // ---------- shapes, spells, opponents ----------
 function shapePts(id){
+  if(id==='lamp'){const o=[];for(let i=0;i<=16;i++)o.push([0.4,1-0.8*i/16]);for(let i=1;i<=14;i++){const a=Math.PI+Math.PI*i/14;o.push([0.6+0.2*Math.cos(a),0.2+0.2*Math.sin(a)])}return o}   // Light: up, then over like a lamp post
   if(id==='circle'){const o=[];for(let i=0;i<=28;i++){const a=-Math.PI/2+i/28*TAU;o.push([0.5+Math.cos(a)*0.4,0.5+Math.sin(a)*0.4])}return o}
   if(id==='eight'){const o=[];for(let i=0;i<=48;i++){const t=Math.PI/2+i/48*TAU;o.push([0.5+Math.cos(t)*0.42,0.5+Math.sin(t)*Math.cos(t)*0.6])}return o}
   if(id==='loop'){const o=[];for(let i=0;i<=48;i++){const t=-Math.PI+i/48*TAU,a=30*t-70*Math.sin(t),b=-(30-70*Math.cos(t));o.push([0.5+a/94.2*0.42,0.5-(b+30)/140*0.84])}return o}
@@ -956,6 +992,7 @@ const SPELLS={
   mirror:{name:'Mirror',shape:'tri',how:'Triangle',cd:10,desc:'For 3 seconds, sends back the next spell, even a curse.'},
   mend:{name:'Mend',shape:'down',how:'Flick down',cd:10,desc:'Heals 2 health.'},
   unlock:{name:'Unlock',util:1,shape:'phi',how:'Up a line, then round into a circle, left open at the top',cd:4,desc:'Opens locked chests on the map. It must be in your spellbook to open one, and it takes a place there; it does nothing in a duel.'},
+  light:{name:'Light',util:1,free:1,shape:'lamp',how:'A line up that curls over at the top, like a lamp post',cd:4,desc:'A map spell for the maze map: drawn at the door of a dark room, it shows what is inside before you walk in. 3 casts, back after a rest in your dormitory. It needs no place in your spellbook.'},   // the maze test, 2026-12-11; `free` = no spellbook place
   // six more (2026-12-08, the plan of 2026-12-07; finisher left out while it is put away), one or two a year from Year 3
   lift:{name:'Lift',shape:'loop',how:'A line with one loop in it',cd:8,col:'#c9e7ff',desc:'Lifts your rival off the ground for 2.5 seconds: a shield drops, and they cannot parry or dodge. Does nothing to a rival that flies.'},
   undo:{name:'Undo',shape:'wave',how:'Wave, like ~',cd:9,col:'#bfe8c8',desc:'Clears burning, poison, hex, Soak, Lift, Smoke, Muddle and Bind from you. For 3 seconds nothing can burn, freeze, poison, hex or put you to sleep.'},
@@ -980,7 +1017,7 @@ const SPELLS={
 // bought in class with knowledge, earned by winning duels and kept for good, even after a lost year.
 // Recipes (2026-12-08, his plan) are found, not bought: teachers, bosses and chests drop them. A found recipe is studied once
 // in Potions class for KP_RECIPE knowledge, then brewed with ingredients only. Healing is known and studied from the start.
-const KP_SPELL={soak:4,blast:7,morph:8,mend:1,gust:1,disarm:3,unlock:2,frost:3,ember:3,storm:5,lift:5,viper:5,hex:6,undo:6,mirror:7,smoke:7,muddle:8,guardian:8,bulwark:12,bind:3,reveal:7,glow:9},KP_RECIPE={sleep:1,fire:2,quick:3,bark:3};
+const KP_SPELL={light:1,soak:4,blast:7,morph:8,mend:1,gust:1,disarm:3,unlock:2,frost:3,ember:3,storm:5,lift:5,viper:5,hex:6,undo:6,mirror:7,smoke:7,muddle:8,guardian:8,bulwark:12,bind:3,reveal:7,glow:9},KP_RECIPE={sleep:1,fire:2,quick:3,bark:3};
 const kpOf=id=>KP_SPELL[id]||0,kpHave=()=>META.kp||0;
 const kindOf=id=>SPELLS[id].util?'map':SPELLS[id].fin?'fin':'duel';
 const recipeKnown=k=>!KP_RECIPE[k]||(META.recipes||[]).includes(k),studied=k=>!KP_RECIPE[k]||(META.studied||[]).includes(k);
@@ -1172,7 +1209,7 @@ const YEARS=[
     win:'The gate holds. You graduate from Glyphwick, top of your year.'}
 ];
 const BUILT=YEARS.length,START_KNOWN=['spark','parry'];
-const bookOnly=a=>(a||[]).filter(id=>SPELLS[id]&&kindOf(id)!=='fin');   // duel spells and Unlock sit in the spellbook (Unlock needs a place since 2026-12-08, his note: "unlock should need be in spell book to be able use"); the finisher has its own
+const bookOnly=a=>(a||[]).filter(id=>SPELLS[id]&&kindOf(id)!=='fin'&&!SPELLS[id].free);   // duel spells and Unlock sit in the spellbook (Unlock needs a place since 2026-12-08, his note: "unlock should need be in spell book to be able use"); the finisher has its own
 // Potions. Each one is taught from Year `year`, needs two ingredients (`needs`) and is brewed its own way (`brew`).
 const POTIONS={
   heal:{name:'Healing potion',icon:'potion',short:'Heal',brew:'stir',verb:'drink',col:'#b0506a',year:1,needs:['sunleaf','water'],amt:[4,6,9],desc:q=>'Heals '+POTIONS.heal.amt[q]+' health.'},
@@ -1328,7 +1365,7 @@ function newRun(y,book){
 function startYear(y){
   wake();if(!META.hall){pickHall(()=>startYear(y));return}const Y=YEARS[y-1],known=bookOnly(META.known);
   const hb=SCHOOL_HALLS[META.hall],grew=hb&&y>=2&&y<=3?' Your '+hb.name+' boost grew: '+hb.lv[y-1].charAt(0).toLowerCase()+hb.lv[y-1].slice(1)+'.':'';
-  const go=book=>{newRun(y,book);backdrop('hall');msg('Glyphwick · Year '+y,Y.title,Y.story+grew,showMap,'Open the map')};
+  const go=book=>{newRun(y,book);backdrop('hall');if(mazeFor(y)){mzNew();msg('Glyphwick · Year '+y,Y.title,Y.story+grew,()=>mzCard(showMap),'Next');return}msg('Glyphwick · Year '+y,Y.title,Y.story+grew,showMap,'Open the map')};
   if(known.length<=Y.slots){go(known);return}
   let sel=(META.book||[]).filter(id=>known.includes(id)).slice(0,Y.slots);for(const id of known)if(sel.length<Y.slots&&!sel.includes(id))sel.push(id);
   let last=null;const tell=id=>nameOf(id)+': '+SPELLS[id].desc+(SPELLS[id].util?'':' Load time '+cdOf(id)+' s.');
@@ -1359,7 +1396,7 @@ function show(id){
   if(!move||id==='duel'||RUN&&(id==='intro'||prev==='intro'))return;const nc=SCREENS.includes(id)?$(id).querySelector(':scope > .card'):null;
   if(nc)letterOpen(nc);else if(snap)letterClose(snap.el,snap.r);
 }
-function spellCard(id,on){const s=SPELLS[id];return {svg:duo(id),name:nameOf(id),desc:s.desc,note:s.fin?'Finisher · its own place':s.util?'Opens chests · takes a spellbook place, not used in duels':'Load time '+cdOf(id)+' s'+(s.el?' · '+EL[s.el]:''),on,kind:'spell'}}
+function spellCard(id,on){const s=SPELLS[id];return {svg:duo(id),name:nameOf(id),desc:s.desc,note:s.fin?'Finisher · its own place':s.free?'Map spell · needs no spellbook place':s.util?'Opens chests · takes a spellbook place, not used in duels':'Load time '+cdOf(id)+' s'+(s.el?' · '+EL[s.el]:''),on,kind:'spell'}}
 const kpTag=n=>'<span class="kpcost" aria-label="'+n+' knowledge"><u>'+n+'</u>'+pic('n_spell')+'</span>';
 function choice(o){
   $('chK').textContent=o.kicker||'';$('chKp').hidden=!o.kp;$('chKp').innerHTML=o.kp?'<span>You have</span>'+kpTag(kpHave()):'';$('chT').textContent=o.title;$('chP').textContent=o.text||'';$('chP').hidden=!o.text;
@@ -1520,7 +1557,7 @@ inkImg.onload=replan;
 try{for(const w of [500,700])document.fonts.load(w+' 12px "QW Digits"','0123456789')}catch(e){}
 try{document.fonts.load(TAG_F).then(replan,()=>{})}catch(e){}
 try{document.fonts.load('24px "Jacquard 12"').then(replan,()=>{})}catch(e){}
-window.addEventListener('resize',()=>{if(screen==='title'&&HOME.g&&(HOME.g.W!==($('title').clientWidth>>1<<1)||HOME.g.H!==($('title').clientHeight>>1<<1)))startHome();const cvs=$('planCv');if(screen==='map'&&RUN&&cvs&&cvs.width!==planGeo().W)showMap();else if(screen==='map'&&RUN){paperPage();fitMap()}});
+window.addEventListener('resize',()=>{if(screen==='title'&&HOME.g&&(HOME.g.W!==($('title').clientWidth>>1<<1)||HOME.g.H!==($('title').clientHeight>>1<<1)))startHome();const cvs=$('planCv');if(screen==='map'&&RUN&&cvs&&cvs.width!==planGeo().W)showMap();else if(screen==='map'&&RUN){paperPage();fitMap();if(RUN.maze){mzFit();mzCentre()}}});
 $('mapBox').addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&innerWidth>=900&&screen==='map'&&RUN)mapHover(e)});
 $('mapBox').addEventListener('pointerleave',()=>{const mi=$('mapBox').querySelector('.mapin');if(mi)mi.querySelectorAll('.node.hov').forEach(n=>n.classList.remove('hov'));roomSay(null)});
 function foot(x,y,way,k){
@@ -1747,7 +1784,8 @@ function mapKey(e){const k=e.key;
   if(pick){if(k==='Enter'||open.length===1)pick.click();else{open.forEach(n=>n.classList.toggle('hov',n===pick));roomSay(roomText(pick).replace('Click to go in.','Press Enter to go in.'))}return true}
   return false}
 function showMap(){
-  if(unfoldEnd)unfoldEnd();show('map');
+  if(RUN.maze){showMaze();return}
+  if(unfoldEnd)unfoldEnd();show('map');$('map').classList.remove('mz');$('mzInfo').hidden=true;
   const g=planGeo(),rows=RUN.rows,{W,H,M,yt}=g,RH=PL.RH,box=$('mapBox'),amb=ambushHere();
   let h='<canvas id="planCv" aria-hidden="true"></canvas>';
   rows.forEach((row,r)=>row.forEach((n,i)=>{
@@ -1790,7 +1828,7 @@ function paintBoxes(){
   const us=META.known.filter(id=>kindOf(id)==='map'),fs=META.known.filter(id=>kindOf(id)==='fin');
   $('finList').parentElement.hidden=FIN_OFF;$('finList').innerHTML=fs.length?fs.map(id=>bx('',duo(id),SPELLS[id].name,'f:'+id)).join(''):bx('none',ico(LOCK_ICO),'Finisher, not learned yet','f:');
   $('bookList').innerHTML=a;$('potList').innerHTML=b;
-  $('utilList').innerHTML=us.length?us.map(id=>bx(RUN.book.includes(id)?'':'off',duo(id),SPELLS[id].name+(RUN.book.includes(id)?', in your spellbook':', not in your spellbook'),'u:'+id)).join(''):bx('none',ico(LOCK_ICO),'Map spell, not learned yet','u:');
+  $('utilList').innerHTML=us.length?us.map(id=>bx(SPELLS[id].free||RUN.book.includes(id)?'':'off',duo(id),SPELLS[id].name+(SPELLS[id].free?', a map spell':RUN.book.includes(id)?', in your spellbook':', not in your spellbook'),'u:'+id)).join(''):bx('none',ico(LOCK_ICO),'Map spell, not learned yet','u:');
   $('bookMore').innerHTML=RUN.book.map(id=>'<div class="bkd pbox">'+duo(id)+'<div>'+nameOf(id)+'<span class="d">'+SPELLS[id].desc+'</span></div></div>').join('');
   const info=$('boxInfo');info._keep=null;info.textContent='Tap a box to see what it is.';
   document.querySelectorAll('.side .bx').forEach(el=>el.onclick=()=>{
@@ -1798,7 +1836,7 @@ function paintBoxes(){
     const [t,v]=el.dataset.k.split(':');
     info.textContent=t==='s'?(v?nameOf(v)+': '+SPELLS[v].desc+(SPELLS[v].util?'':' Load time '+cdOf(v)+' s.'):'An empty place in your spellbook. Spells are learned in Spell class.')
       :t==='p'?(v?potText(RUN.potions[+v]):'Room for a potion. You can carry 3. Brew them in Potions class.')
-      :v?SPELLS[v].name+', a map spell: '+SPELLS[v].desc+(RUN.book.includes(v)?' In your spellbook.':' Not in your spellbook this year.'):'Map spells work outside duels and need a place in your spellbook. The first one, Unlock, is taught in Spell class from Year 2.';
+      :v?SPELLS[v].name+', a map spell: '+SPELLS[v].desc+(SPELLS[v].free?'':RUN.book.includes(v)?' In your spellbook.':' Not in your spellbook this year.'):'Map spells work outside duels and need a place in your spellbook. The first one, Unlock, is taught in Spell class from Year 2.';
     if(t==='p'&&v)drinkBtn(info,+v,n=>{paintBoxes();paintBag();$('boxInfo').textContent='You drink the healing potion: +'+n+' health.'})});
 }
 // The bag holds the ingredients, the wand and the year's treasures. Tapping it opens it: the satchel hops, the flap flips up,
@@ -1852,7 +1890,7 @@ $('bagBtn').onclick=openBag;$('bagClose').onclick=closeBag;$('bag').onclick=e=>{
 // Opens like a book (the cover swings open, the boxes pop in) and closes the same way backwards, like the bag.
 function paintBook(){
   let i=0;const T=(inner,label,key,cls,n)=>'<button class="mat '+(cls||'')+'" data-k="'+key+'" style="--i:'+(i++)+'">'+inner+(n!=null?'<b>'+n+'</b>':'')+'<span>'+label+'</span></button>';
-  const lock='<em class="pxbox">'+pxIco('lock',24)+'</em>',all=Object.keys(SPELLS),duel=all.filter(id=>kindOf(id)==='duel'),util=all.filter(id=>kindOf(id)==='map'),fins=all.filter(id=>kindOf(id)==='fin'),mm=META.mats||{};
+  const lock='<em class="pxbox">'+pxIco('lock',24)+'</em>',all=Object.keys(SPELLS),duel=all.filter(id=>kindOf(id)==='duel'),util=all.filter(id=>kindOf(id)==='map'&&(!SPELLS[id].free||META.known.includes(id)||RUN.maze)),fins=all.filter(id=>kindOf(id)==='fin'),mm=META.mats||{};
   let h='<h3>In your spellbook · '+RUN.book.length+' of '+RUN.slots+'</h3><div class="matgrid">';
   for(let k=0;k<RUN.slots;k++){const id=RUN.book[k];h+=id?T(duo(id),nameOf(id),'s:'+id,'on'):T('<em class="pxbox"></em>','Empty','s:','none')}
   h+='</div><h3>Spells you know · '+duel.filter(id=>META.known.includes(id)).length+' of '+duel.length+'</h3><div class="matgrid">';
@@ -1928,6 +1966,283 @@ function youWalk(i){
     mi.insertAdjacentHTML('beforeend',foot(x,yy,way).replace('class="fp"','class="fp now"'));
     const ux=way==='u'?w.M-6:x,uy=way==='u'?yy:w.T+28;you.style.left=ux+'px';you.style.top=uy+'px';yl.style.left=(ux+6)+'px';yl.style.top=(uy+16)+'px'},100);
 }
+// ---------- the maze map: Year 1, behind a test switch (his go-ahead, 2026-12-11: "let's build year 1 maze test switch") ----------
+// The year is one sheet of rooms you walk through, in place of the eight steps. Every room walked to burns one notch of the candle; three
+// duels are seals; the Sealed Door opens with all three; when the candle is out the last duel comes to you. Duels, classes, the dormitory,
+// the bag, the spellbook and the potions are the game's own: a room hands the game one step to play (RUN.rows = [[that step]]) and
+// nextNode() comes back here (mzNext). The design and the numbers: docs/roadmap.md, section E.
+const MZ={CW:138,CH:86,X0:16,Y0:16,COLS:6,ROWS:7,CANDLE:36,BELL:10,HEARTH:2,LIGHT:3,BRUSH:0.25};
+const MZ_ROOMS=[
+ {id:'gate',r:6,c:2,w:2,name:['School Gate'],sub:'Start',say:'Where you came in.'},
+ {id:'hall',r:5,c:2,w:2,name:['Great Hall'],fig:'wren',tag:'Wren',keep:1,hearth:1,say:'The middle of the school. Headmistress Wren keeps your report card: three seals to win.'},
+ {id:'duel',r:5,c:1,name:['Duelling','Hall'],foe:'pip',seal:1,say:'A seal: beat Pip.'},
+ {id:'dorm',r:5,c:0,name:['Dormitory'],fig:'n_dorm',keep:1,dorm:1,hearth:1,sub:'Rest',say:'Your hall\'s dormitory. Rest here once this year: half your health back, 1 sunleaf, 1 spring water, and Light gets its casts back.'},
+ {id:'kitchen',r:5,c:4,name:['Kitchens'],fig:'heart',sub:'Snack',say:'A snack and a candle stub on the table.'},
+ {id:'potion',r:5,c:5,name:['Potions','Cellar'],fig:'n_potion',keep:1,sub:'Class',say:'Prof. Sorrel\'s class: brew with the ingredients you carry.'},
+ {id:'trophy',r:4,c:0,name:['Trophy','Room'],fig:'chest',say:'Behind a fallen statue.'},
+ {id:'spell',r:4,c:1,name:['Spell','Classroom'],fig:'n_spell',keep:1,sub:'Class',say:'Prof. Quill\'s class: spells for knowledge. Light, the map spell for dark rooms, is taught here too.'},
+ {id:'yard',r:4,c:2,w:2,name:['Courtyard'],sub:'Crossroads',say:'Open air. Ways on: the classroom, the Practice Yard, the Greenhouse, the East Corridor.'},
+ {id:'ecorr',r:4,c:4,name:['East','Corridor'],foe:'raider',say:'A Masked Raider stands in the way: the short way to the cellars.'},
+ {id:'stairs',r:4,c:5,name:['Cellar','Stairs'],hearth:1,sub:'Going down',say:'Down to the cellars. From here on the rooms are dark.'},
+ {id:'nook',r:3,c:0,name:['Reading','Nook'],fig:'book',dark:1,say:'An old book lies open on the desk.'},
+ {id:'library',r:3,c:1,name:['Library'],foe:'odile',up:1.15,seal:1,hearth:1,say:'A seal: beat Odile.'},
+ {id:'practice',r:3,c:2,name:['Practice','Yard'],foe:'bram',spar:1,sub:'Spar',say:'Bram offers a spar. It is not needed to pass the year.'},
+ {id:'green',r:3,c:3,name:['Greenhouse'],fig:'mend',sub:'Ingredients',say:'Rows of pots. Something here is ripe.'},
+ {id:'store',r:3,c:4,name:['Store','Room'],fig:'chest',dark:1,say:'A chest among the barrels.'},
+ {id:'wine',r:3,c:5,name:['Wine','Cellar'],foe:'imp',dark:1,say:'A Cinder Imp hides among the racks.'},
+ {id:'study',r:2,c:1,name:['Hidden','Study'],fig:'w_oak',secret:1,say:'A study nobody has used for years. A wand lies on the desk.'},
+ {id:'edge',r:2,c:2,name:['Forest','Edge'],brush:1,say:'Tall grass. Something may jump out at every step.'},
+ {id:'vault',r:2,c:3,name:['Vault'],fig:'chest',say:'The school vault.'},
+ {id:'deep',r:2,c:4,name:['Deep','Cellar'],foe:'troll',dark:1,seal:1,say:'A seal: beat the Cellar Troll.'},
+ {id:'stash',r:2,c:5,name:['Raiders\'','Stash'],fig:'chest',secret:1,say:'Everything that went missing from the cellars.'},
+ {id:'bramble',r:1,c:0,name:['Bramble','Path'],brush:1,deep:1,say:'Tall grass, deeper in the wood.'},
+ {id:'thick1',r:1,c:1,name:['Thicket'],brush:1,say:'Tall grass.'},
+ {id:'thick2',r:1,c:2,name:['Thicket'],brush:1,say:'Tall grass. An iron grate on the east side.'},
+ {id:'drain',r:1,c:3,name:['Old','Drain'],sub:'Shortcut',say:'A way under the school.'},
+ {id:'seal',r:1,c:4,name:['Sealed','Door'],sub:'3 seals',say:'It opens only with all three seals.'},
+ {id:'clearing',r:0,c:0,name:['Clearing'],fig:'chest',forest:1,foe:'imp',up:1.4,guard:1,sub:'Guarded',say:'A chest in the middle of the wood, and something that guards it.'},
+ {id:'boss',r:0,c:4,w:2,name:['Lower Cellars'],foe:'vellx',boss:1,sub:'Best of 3',say:'The last duel of the year. Best of 3 rounds.'},
+];
+// a door: [room, room, what blocks it]: lift (a fallen statue or a grate), crack (a wall to break), lock, seal
+const MZ_DOORS=[['gate','hall'],['hall','duel'],['hall','kitchen'],['hall','yard'],['duel','dorm'],['duel','spell'],['spell','yard'],['spell','trophy','lift'],['spell','library'],
+ ['library','nook'],['library','study','crack'],['library','practice'],['yard','practice'],['yard','green'],['yard','ecorr'],['practice','edge'],['green','vault','lock'],
+ ['edge','thick2'],['thick2','thick1'],['thick1','bramble'],['bramble','clearing'],['thick2','drain','lift'],['drain','seal'],['ecorr','store'],['ecorr','stairs'],
+ ['kitchen','potion'],['potion','stairs'],['stairs','wine'],['wine','store'],['wine','stash','crack'],['store','deep'],['deep','seal'],['seal','boss','seal']];
+const MZ_SHUT={lift:'Blocked. It needs Lift, a Year 3 spell.',crack:'A cracked wall. A Fire flask breaks it; so does Blast, a Year 4 spell.',lock:'Locked. It needs Unlock, a Year 2 spell.',seal:'Sealed. It opens with all 3 seals.'};
+const mazeSwitch=()=>{try{return /[?&]maze\b/.test(location.search)||localStorage.getItem('quickwand.maze')==='1'}catch(e){return false}},mazeFor=y=>y===1&&mazeSwitch();
+const mzR=id=>MZ_ROOMS.find(r=>r.id===id),mzDoor=(a,b)=>MZ_DOORS.find(d=>d[0]===a&&d[1]===b||d[0]===b&&d[1]===a),mzKey=d=>d[0]+'|'+d[1];
+const mzAt=(r,c)=>MZ_ROOMS.find(q=>q.r===r&&c>=q.c&&c<q.c+(q.w||1)),mzBox=q=>({x:MZ.X0+q.c*MZ.CW,y:MZ.Y0+q.r*MZ.CH,w:(q.w||1)*MZ.CW,h:MZ.CH});
+const mzName=q=>q.dorm&&SCHOOL_HALLS[META.hall]?[SCHOOL_HALLS[META.hall].name.split(' ')[0],'Dormitory']:q.name,mzWho=q=>q.foe?FOE_DEFS[q.foe]:null;
+const mzPass=d=>!d[2]||RUN.maze.open[mzKey(d)]||(d[2]==='seal'&&RUN.maze.seals>=3);
+const mzKnows=()=>META.known.includes('light'),mzFlask=()=>RUN.potions.findIndex(p=>p.k==='fire');
+function mzNew(){RUN.maze={at:'gate',vis:{gate:1},done:{},lit:{},open:{},candle:MZ.CANDLE,max:MZ.CANDLE,seals:0,light:MZ.LIGHT,sel:null,pend:null};RUN.rows=[[{t:'maze'}]];RUN.row=0;RUN.cur=0;RUN.amb={};save()}
+// what the sheet shows: 2 = a room you have stood in or lit, 1 = a room seen through a door of one of those
+function mzSeen(){const M=RUN.maze,s={};for(const id in M.vis)s[id]=2;for(const id in M.lit)s[id]=2;
+  for(const d of MZ_DOORS)for(const [a,b] of [[d[0],d[1]],[d[1],d[0]]])if(M.vis[a]&&!s[b])s[b]=1;return s}
+// the way from where you stand: through rooms you know, the last one may be new
+function mzRoute(to){const M=RUN.maze,prev={[M.at]:null},Q=[M.at];
+  while(Q.length){const a=Q.shift();if(a===to)break;for(const d of MZ_DOORS){const b=d[0]===a?d[1]:d[1]===a?d[0]:null;if(!b||b in prev||!mzPass(d)||(b!==to&&!M.vis[b]))continue;prev[b]=a;Q.push(b)}}
+  if(!(to in prev))return null;const p=[];for(let x=to;x!==M.at;x=prev[x])p.unshift(x);return p}
+const mzFar=to=>{const prev={[RUN.maze.at]:0},Q=[RUN.maze.at];while(Q.length){const a=Q.shift();if(a===to)return prev[a];for(const d of MZ_DOORS){const b=d[0]===a?d[1]:d[1]===a?d[0]:null;if(!b||b in prev||(d[2]&&d[2]!=='seal'&&!RUN.maze.open[mzKey(d)]))continue;prev[b]=prev[a]+1;Q.push(b)}}return null};
+
+// ----- drawing: the run map's paper, walls, lettering and ink figures -----
+const hallImg=new Image();hallImg.src='art/halls.png';const candImg=new Image();candImg.src='art/raw/items/candle_11.png';
+const mzInkC={};
+function mzInk(key,img,sx,sy,sw,sh,dw,dh){if(mzInkC[key])return mzInkC[key];if(!img.complete||!img.naturalWidth)return null;const g=document.createElement('canvas');g.width=dw;g.height=dh;const x=g.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(img,sx,sy,sw,sh,0,0,dw,dh);
+  try{const d=x.getImageData(0,0,dw,dh),p=d.data,T=[[0x3b,0x2a,0x1a],[0x6b,0x52,0x38],[0xa0,0x86,0x60],[0xd4,0xc1,0x98]];
+    for(let k=0;k<p.length;k+=4){if(p[k+3]<110){p[k+3]=0;continue}const l=p[k]*.3+p[k+1]*.59+p[k+2]*.11,t=T[l<60?0:l<120?1:l<185?2:3];p[k]=t[0];p[k+1]=t[1];p[k+2]=t[2];p[k+3]=255}x.putImageData(d,0,0)}catch(e){}
+  return mzInkC[key]=g}
+const mzPic=n=>{const i=PIXI[n];return mzInk('p_'+n,pixImg,(i%PIX.cols)*48+8,Math.floor(i/PIX.cols)*48+8,32,32,32,32)},mzCrest=k=>mzInk('c_'+k,hallImg,({lantern:0,tide:1,thorn:2}[k]||0)*48,0,48,48,24,24);
+function mzDraw(){
+  const M=RUN.maze,{CW,CH,X0,Y0,COLS,ROWS}=MZ,W=X0*2+CW*COLS,H=Y0*2+CH*ROWS,mi=$('mapBox').querySelector('.mzin'),cv=$('mzCv');if(!mi||!cv)return;
+  const c=cv.getContext('2d'),{R,hwall,vwall,fig,letters}=planKit(c),S=mzSeen();c.imageSmoothingEnabled=false;c.clearRect(0,0,W,H);
+  mi.querySelectorAll('.mzhit,.ntag,.inkf,.you,.youl').forEach(n=>n.remove());
+  const vis=q=>q&&S[q.id],wood=q=>q.brush||q.forest,broke=q=>MZ_DOORS.some(d=>(d[0]===q.id||d[1]===q.id)&&d[2]==='crack'&&M.open[mzKey(d)]),shut=q=>q.secret&&!M.vis[q.id]&&!broke(q),
+    full=q=>S[q.id]===2||(S[q.id]===1&&!q.dark&&!shut(q)),here=q=>q.id===M.at;
+  const rnd0=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  const tuft=(x,y)=>{R(PL.ink,x,y,2,8);R(PL.ink,x-4,y+2,2,6);R(PL.ink,x+4,y+2,2,6);R(PL.mid,x-2,y+4,2,4);R(PL.mid,x+2,y+4,2,4)};
+  const tree=(x,y)=>{for(let k=0;k<5;k++){R(PL.ink,x+8-k*2,y+k*4,4+k*4,4);if(k)R(k%2?PL.wash:PL.mid,x+10-k*2,y+k*4,k*4,2)}R(PL.ink,x+7,y+20,6,6);R(PL.mid,x+9,y+20,2,4)};
+  const hatch=(x,y,w,h,col,step)=>{c.fillStyle=col;for(let yy=0;yy<h;yy+=2)for(let xx=(yy/2*2)%step;xx<w;xx+=step)c.fillRect(x+xx,y+yy,2,2)};
+  const label=(t,x,y,col,al)=>{c.font='500 10px "QW Digits","Pixelify Sans",system-ui,sans-serif';c.textAlign=al||'left';c.fillStyle=col||PL.mid;c.fillText(t,x,y);c.textAlign='left'};
+  const doorArt=(kind,x,y,horiz)=>{   // x,y = the middle of the gap
+    if(kind==='lift'){const b=(dx,dy,w,h)=>{if(!horiz)[dx,dy,w,h]=[dy,dx,h,w];R(PL.ink,x+dx,y+dy,w,h);R(PL.paper[0],x+dx+2,y+dy+2,w-4,h-4);R(PL.mid,x+dx+w-4,y+dy+h-4,2,2)};b(-16,-7,12,14);b(-6,-5,10,12);b(2,-8,14,16)}
+    if(kind==='lock'||kind==='seal'){if(horiz){R(PL.ink,x-16,y-4,32,8);R(PL.wash,x-14,y-2,28,4)}else{R(PL.ink,x-4,y-16,8,32);R(PL.wash,x-2,y-14,4,28)}
+      if(kind==='lock'){R(PL.ink,x-7,y-3,14,12);R(PL.paper[0],x-5,y-1,10,8);R(PL.ink,x-5,y-11,2,8);R(PL.ink,x+3,y-11,2,8);R(PL.ink,x-5,y-11,10,2);R(PL.ink,x-1,y+1,2,4)}
+      else for(let k=-1;k<=1;k++){const sx=horiz?x+k*11:x,sy=horiz?y:y+k*11,won=k+1<M.seals;R(PL.ink,sx-5,sy-5,10,10);if(!won){R(PL.paper[0],sx-3,sy-3,6,6);R(PL.ink,sx-1,sy-1,2,2)}}}
+    if(kind==='crack'){const P=[[-10,-6],[-8,-4],[-6,-2],[-6,0],[-4,2],[-2,0],[0,-2],[0,2],[2,4],[4,2],[6,0],[6,-2],[8,4],[10,6],[-2,-6],[-2,-8],[2,8]];
+      R(PL.paper[1],x-(horiz?5:3),y-(horiz?3:5),horiz?10:6,horiz?6:10);for(const [a,bb] of P)R(PL.ink,x+(horiz?a:bb),y+(horiz?bb:a),2,2)}};
+  const hearth=(x,y)=>{R(PL.ink,x-2,y,20,4);R(PL.ink,x,y+4,16,14);R(PL.paper[0],x+2,y+6,12,12);R(PL.ink,x+4,y+12,2,6);R(PL.ink,x+7,y+8,2,10);R(PL.ink,x+10,y+11,2,7);R(PL.mid,x+5,y+15,2,3);R(PL.mid,x+9,y+13,2,5)};
+  // the wood round the brush
+  if(S.edge)for(const [r,c0,n,y0,yh] of [[0,1,7,2,22],[0,2,7,2,22],[0,3,6,2,22],[2,0,7,4,50]]){const rn=rnd0(r*31+c0*7+3);for(let i=0;i<n;i++)tree(X0+c0*CW+4+i*Math.floor((CW-12)/n/2)*2+Math.floor(rn()*3)*2,Y0+r*CH+y0+Math.floor(rn()*yh/2)*2)}
+  // floors
+  for(const q of MZ_ROOMS){if(!vis(q))continue;const b=mzBox(q);
+    if(q.brush){const rn=rnd0(q.r*17+q.c*5+1);hatch(b.x+2,b.y+2,b.w-4,b.h-4,PL.paper[3],8);for(let i=0;i<14;i++)tuft(b.x+14+Math.floor(rn()*(b.w-30)/2)*2,b.y+(q.name.length>1?46:30)+Math.floor(rn()*(q.name.length>1?16:32)/2)*2)}
+    if(q.forest)hatch(b.x+2,b.y+2,b.w-4,b.h-4,PL.paper[3],8);
+    if(q.dark){const dk=!full(q);R(dk?PL.paper[5]:PL.paper[3],b.x+3,b.y+3,b.w-6,b.h-6);hatch(b.x+3,b.y+3,b.w-6,b.h-6,dk?PL.mid:PL.wash,6)}
+    if(q.secret&&!M.vis[q.id]){c.setLineDash([4,4]);c.strokeStyle=PL.mid;c.lineWidth=2;c.strokeRect(b.x+9,b.y+9,b.w-18,b.h-18);c.setLineDash([])}}
+  // walls: each side of each room, cell by cell, with a gap where a door is
+  const done={},later=[];
+  for(const q of MZ_ROOMS){if(!vis(q))continue;const w=q.w||1;
+    const side=(horiz,r,cc,nr,nc)=>{const n=mzAt(nr,nc),key=(horiz?'h':'v')+(horiz?Math.max(r,nr):r)+'_'+(horiz?cc:Math.max(cc,nc));if(done[key])return;done[key]=1;
+      const d=n?mzDoor(q.id,n.id):null,x=X0+cc*CW,y=Y0+r*CH,wx=horiz?x:(nc>cc?x+CW:x)-3,wy=horiz?(nr>r?y+CH:y)-3:y;
+      if(wood(q)&&(!n||wood(n)))return;                                   // the wood has no walls
+      let kk=d?(d[2]||'open'):null;if(d&&M.open[mzKey(d)])kk='open';
+      if(kk==='seal'&&M.seals>=3&&M.vis[q.id]&&M.vis[n.id])kk='open';
+      let mid=horiz?wx+CW/2:wy+CH/2;if(kk&&horiz)mid=X0+(Math.max(q.c,n.c)+Math.min(q.c+(q.w||1),n.c+(n.w||1)))/2*CW;
+      if(kk&&kk!=='crack'){if(horiz){hwall(wx,Math.min(wx+CW,mid-17),wy);hwall(Math.max(wx,mid+17),wx+CW,wy)}else{vwall(wx,wy,mid-17);vwall(wx,mid+17,wy+CH)}}
+      else if(horiz)hwall(wx,wx+CW,wy);else vwall(wx,wy,wy+CH);
+      const pk=[q.id,n&&n.id].sort().join();
+      if(kk&&kk!=='open'&&!done[pk]){done[pk]=1;later.push(()=>{doorArt(kk,horiz?mid:wx+3,horiz?wy+3:mid,horiz);const t={lift:'Lift',crack:'Cracked',lock:'Unlock'}[kk];
+        if(t&&horiz)label(t,mid-18,wy-13,PL.ink,'right');else if(t)label(t,wx-8,mid-16,PL.ink,'right')})}};
+    for(let i=0;i<w;i++){const cc=q.c+i;side(true,q.r,cc,q.r-1,cc);side(true,q.r,cc,q.r+1,cc)}
+    side(false,q.r,q.c,q.r,q.c-1);side(false,q.r,q.c+w-1,q.r,q.c+w)}
+  for(let r=0;r<=ROWS;r++)for(let cc=0;cc<=COLS;cc++){const I=(rr,c2)=>{const q=mzAt(rr,c2);return q&&vis(q)&&!wood(q)?q.id:null},tl=I(r-1,cc-1),tr=I(r-1,cc),bl=I(r,cc-1),br=I(r,cc);
+    if((tl||tr||bl||br)&&!(tl===tr&&bl===br)&&!(tl===bl&&tr===br)){const x=X0+cc*CW-4,y=Y0+r*CH-4;R(PL.ink,x,y,8,8);R(PL.pale,x+2,y+2,4,4)}}
+  later.forEach(f=>f());
+  // names, figures, labels
+  const live=[],tags=[];
+  letters(W,H,t=>{t.font='24px "Jacquard 12",Georgia,serif';
+    if(S.edge){t.font='36px "Jacquard 12",Georgia,serif';t.fillStyle=PL.mid;t.fillText('Whisperwood',X0+CW+56,Y0+CH-8);t.font='24px "Jacquard 12",Georgia,serif'}
+    for(const q of MZ_ROOMS){if(!vis(q))continue;const b=mzBox(q);t.fillStyle=PL.ink;
+      if(!full(q)){t.font='36px "Jacquard 12",Georgia,serif';t.fillText('?',b.x+b.w/2-8,b.y+b.h/2+12);t.font='24px "Jacquard 12",Georgia,serif';continue}
+      mzName(q).forEach((s,j)=>t.fillText(s,b.x+10,b.y+24+j*20))}});
+  for(const q of MZ_ROOMS){if(!vis(q))continue;const b=mzBox(q),d=mzWho(q),art=d&&d.art||q.fig,right=b.x+b.w-(art==='troll'?6:12),bot=b.y+b.h-7,spent=M.done[q.id]&&!q.keep;
+    mi.insertAdjacentHTML('beforeend','<button class="mzhit'+(M.sel===q.id?' on':'')+'" data-id="'+q.id+'" style="left:'+b.x+'px;top:'+b.y+'px;width:'+b.w+'px;height:'+b.h+'px" aria-label="'+(full(q)?mzName(q).join(' '):q.dark?'A dark room':'A cracked wall')+'"></button>');
+    if(!full(q)){if(q.dark)label('Dark',b.x+10,b.y+b.h-10,PL.paper[0]);continue}
+    if(art){if(INKI[art]&&!spent){live.push([art,right,bot]);if(d||q.tag)tags.push([d?(d.short||d.name.split(' ')[0]):q.tag,art,right,bot,b])}else fig(art,right,bot,spent?.3:1)}
+    if(q.boss){const g=mzPic('n_boss');if(g)c.drawImage(g,b.x+b.w-88,bot-32)}
+    if(q.hearth){if(art&&INKI[art]&&!spent)hearth(b.x+12,b.y+10+mzName(q).length*20);else hearth(b.x+b.w-26,b.y+8)}
+    if(q.dorm&&META.hall){const g=mzCrest(META.hall);if(g&&!here(q))c.drawImage(g,b.x+8,bot-22)}
+    if(here(q))continue;
+    if(q.seal){const sx=b.x+10,sy=b.y+b.h-20;R(PL.ink,sx,sy,10,10);if(!M.done[q.id]){R(PL.pale,sx+2,sy+2,6,6);R(PL.ink,sx+4,sy+4,2,2)}label(M.done[q.id]?'Seal won':'Seal',sx+14,sy+9,PL.ink)}
+    else if(q.brush)label('? wild creatures',b.x+10,b.y+b.h-8,PL.ink);
+    else if(q.id==='seal')label(M.seals+' of 3 seals',b.x+10,b.y+b.h-10,PL.ink);
+    else if(q.sub&&!(spent&&q.foe))label(q.dorm&&M.done.dorm?'Rested':q.sub,b.x+(q.dorm&&META.hall?36:10),b.y+b.h-10,PL.mid)}
+  mi.insertAdjacentHTML('beforeend',live.map(idleFig).join(''));
+  for(const [txt,art,right,bot,b] of tags){const g=nameTag(txt),fw=INKI[art][1],fh=INKI[art][2],cx=right-fw/2,top=bot-fh,up=top-g.height+6,mid=up<b.y-2;
+    g.className='ntag';g.style.left=Math.max(b.x+4,Math.min(b.x+b.w-g.width-4,Math.round(cx-g.width/2)))+'px';g.style.top=(mid?top+Math.round(fh/2)-8:Math.max(b.y+2,up))+'px';mi.appendChild(g)}
+  const hb=mzBox(mzR(M.at));mi.insertAdjacentHTML('beforeend','<div class="you" style="left:'+(hb.x+10)+'px;top:'+(hb.y+hb.h-24)+'px"></div><div class="sub youl" style="left:'+(hb.x+30)+'px;top:'+(hb.y+hb.h-23)+'px">You</div>');
+  mi.querySelectorAll('.mzhit').forEach(el=>el.onclick=()=>{if(mi._drag)return;mzPick(el.dataset.id)});
+}
+let mzFlick=0;
+function mzHud(){const M=RUN.maze,cv=$('mzCand'),g=cv.getContext('2d'),n=Math.max(0,M.candle),m=M.max,GROW=12,ex=Math.min(GROW,Math.round(GROW*n/MZ.CANDLE)),low=n<=MZ.BELL;g.imageSmoothingEnabled=false;g.clearRect(0,0,32,44);
+  if(candImg.complete&&candImg.naturalWidth){g.drawImage(candImg,0,19,32,13,0,31,32,13);g.drawImage(candImg,0,13,32,6,0,25,32,6);for(let i=0;i<ex;i++)g.drawImage(candImg,0,13,32,1,0,24-i,32,1);g.drawImage(candImg,0,7,32,6,0,19-ex,32,6);
+    if(n>0){g.drawImage(candImg,0,3,32,4,0,15-ex,32,4);g.drawImage(candImg,0,0,32,3,mzFlick?1:0,12-ex,32,3)}}
+  const q=$('mzPips').getContext('2d'),pw=Math.min(6,Math.floor(240/Math.max(m,1)));q.clearRect(0,0,240,8);for(let i=0;i<m;i++){const x=i*pw;q.fillStyle=PL.ink;q.fillRect(x,1,pw-1,6);if(i>=n){q.fillStyle='#e6d6b0';q.fillRect(x+1,2,pw-3,4)}else if(low){q.fillStyle='#d98a2b';q.fillRect(x+1,2,pw-3,4)}}
+  $('mzCandN').textContent=n>0?n+' of '+m+(low?' · low':''):'The candle is out';
+  $('mzStat').textContent='Seals '+M.seals+' of 3'+(mzKnows()?' · Light '+M.light:'');
+  $('mapStep').textContent='';$('mapHp').textContent=RUN.hp+' / '+RUN.maxHp;$('mapKp').innerHTML=kpTag(kpHave());$('mapHpBar').style.width=(RUN.hp/RUN.maxHp*100)+'%'}
+setInterval(()=>{if(screen==='map'&&RUN&&RUN.maze&&RUN.maze.candle>0&&!calm){mzFlick^=1;mzHud()}},320);
+// the sheet is shown whole where it nearly fits (a tablet upright, a desktop), up to 1.6 times its size; on a phone it scrolls, centred on you
+function mzFit(){const box=$('mapBox'),mi=box.querySelector('.mzin');if(!mi)return;const W=MZ.X0*2+MZ.CW*MZ.COLS,H=MZ.Y0*2+MZ.CH*MZ.ROWS;let s=Math.min(1.6,(box.clientWidth-4)/W,(box.clientHeight-4)/H);if(s<0.85||innerWidth<700)s=1;box._mz=s;mi.style.zoom=s===1?'':s.toFixed(3)}
+function mzCentre(smooth){const box=$('mapBox'),b=mzBox(mzR(RUN.maze.at)),s=box._mz||1,l=(b.x+b.w/2)*s-box.clientWidth/2,t=(b.y+b.h/2)*s-box.clientHeight/2;try{box.scrollTo({left:l,top:t,behavior:smooth&&!calm?'smooth':'auto'})}catch(e){box.scrollLeft=l;box.scrollTop=t}}
+function showMaze(keep){
+  if(unfoldEnd)unfoldEnd();show('map');$('map').classList.add('mz');$('mzInfo').hidden=false;
+  const M=RUN.maze,box=$('mapBox'),W=MZ.X0*2+MZ.CW*MZ.COLS,H=MZ.Y0*2+MZ.CH*MZ.ROWS;
+  box.innerHTML='<div class="mzin" style="width:'+W+'px;height:'+H+'px"><canvas id="mzCv" width="'+W+'" height="'+H+'" aria-hidden="true"></canvas></div>';
+  $('mapTitle').textContent='Glyphwick · Year '+RUN.year;paintBoxes();paintBag();paperPage();mzFit();
+  if(M.pend&&M.pend.k!=='room'){const p=M.pend;M.sel=null;mzDraw();mzHud();mzSay(mzName(mzR(M.at)).join(' '),'You were in the middle of a duel.',[['Face it',()=>mzAgain(p)]]);mzCentre();return}
+  mzDraw();mzHud();mzPick(M.sel&&mzSeen()[M.sel]?M.sel:M.at,1);mzCentre()}
+for(const im of [inkImg,pixImg,hallImg,candImg])im.addEventListener('load',()=>{if(screen==='map'&&RUN&&RUN.maze&&!mzT){mzDraw();mzHud()}});
+try{document.fonts.load('24px "Jacquard 12"').then(()=>{if(screen==='map'&&RUN&&RUN.maze&&!mzT)mzDraw()},()=>{})}catch(e){}
+// the mouse drags the sheet (a finger scrolls it already)
+(()=>{const box=$('mapBox');let d=null;
+  box.addEventListener('pointerdown',e=>{const mi=box.querySelector('.mzin');if(!mi||e.pointerType!=='mouse')return;d={x:e.clientX,y:e.clientY,l:box.scrollLeft,t:box.scrollTop,mi};mi._drag=0});
+  addEventListener('pointermove',e=>{if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(Math.abs(dx)+Math.abs(dy)>6)d.mi._drag=1;if(d.mi._drag){box.scrollLeft=d.l-dx;box.scrollTop=d.t-dy}});
+  addEventListener('pointerup',()=>{if(!d)return;const mi=d.mi;d=null;setTimeout(()=>{mi._drag=0},0)})})();
+
+// ----- the room card: what a room is, and what you can do -----
+function mzSay(title,text,btns,note){const el=$('mzRoom');el.innerHTML='<h3></h3><p></p>'+(note?'<p class="small"></p>':'')+'<div class="mzbtns"></div>';el.children[0].textContent=title;el.children[1].textContent=text;if(note)el.children[2].innerHTML=note;
+  const row=el.lastChild;for(const [label,on,o] of btns||[]){const b=document.createElement('button');b.className='mzb'+(o&&o.gh?' gh':'');b.innerHTML=label;if(o&&o.id)b.id=o.id;if(o&&o.off)b.disabled=true;b.onclick=()=>{if(mzT)return;on()};row.appendChild(b)}}
+function mzPick(id,quiet){const M=RUN.maze,q=mzR(id),S=mzSeen();if(!q||!S[id]||mzT)return;M.sel=id;
+  document.querySelectorAll('#mapBox .mzhit').forEach(el=>el.classList.toggle('on',el.dataset.id===id));
+  const nm=mzName(q).join(' '),btns=[],kp=kpHave();
+  if(id===M.at){   // where you stand
+    let text=q.say,note='';const d=mzWho(q);
+    if(q.id==='spell')btns.push(['Go to Spell class',()=>mzClass('spell'),{id:'mzClass'}]);
+    if(q.id==='potion')btns.push(['Go to Potions class',()=>mzClass('potion'),{id:'mzClass'}]);
+    if(q.dorm){if(M.done.dorm)text='You have rested here this year.';else btns.push(['Rest',mzRest,{id:'mzRest'}])}
+    if(q.spar&&!M.done[id])btns.push(['Spar with '+d.name.split(' ')[0],()=>{M.pend={k:'foe',id};mzFight(q.foe,1,null,0,1)},{id:'mzSpar'}]);
+    if(q.spar&&M.done[id])text='You beat Bram here.';
+    if(q.seal&&M.done[id])text='Seal won: '+d.name+' is beaten.';
+    if(q.id==='seal')text=M.seals>=3?'All three seals are yours. The door stands open.':'It opens only with all three seals. You have '+M.seals+'.';
+    if(q.id==='hall')text='Headmistress Wren keeps your report card: '+M.seals+' of 3 seals.';
+    if(q.hearth){const to=MZ_ROOMS.filter(h=>h.hearth&&h.id!==id&&M.vis[h.id]);
+      for(const h of to)btns.push(['Fire to the '+mzName(h).join(' ')+' · '+kpTag(MZ.HEARTH),()=>mzHearth(h.id),{gh:1,off:kp<MZ.HEARTH,id:'mzFire_'+h.id}]);
+      note='A hearth: fire to another hearth you have stood at costs '+MZ.HEARTH+' knowledge, and no candle.'+(to.length?'':' You have found no other hearth yet.')}
+    mzSay(nm,text,btns,note);return}
+  const p=mzRoute(id),near=p&&p.length===1,unk=q.dark&&!M.lit[id]&&!M.vis[id];
+  if(!p){   // no way yet: say what is in the way
+    const d=MZ_DOORS.find(d=>(d[0]===id||d[1]===id)&&d[2]&&!mzPass(d)&&M.vis[d[0]===id?d[1]:d[0]]),side=d&&(d[0]===id?d[1]:d[0]);
+    if(d&&d[2]==='crack'){const fl=mzFlask(),nearW=side===M.at;
+      mzSay('A cracked wall',fl>=0?(nearW?'The wall is cracked from floor to ceiling. Your Fire flask would bring it down.':'Your Fire flask would bring it down. Stand in the '+mzName(mzR(side)).join(' ')+' to throw it.'):MZ_SHUT.crack,fl>=0&&nearW?[['Throw the Fire flask',()=>mzBreak(d),{id:'mzFlask'}]]:[]);return}
+    mzSay(S[id]===2||!q.dark&&!q.secret?nm:'A closed door',d?MZ_SHUT[d[2]]:'There is no way there from the rooms you know.',[]);return}
+  const cost=p.length+' notch'+(p.length>1?'es':''),d=mzWho(q);
+  if(unk){btns.push(['Walk in blind · '+cost,()=>mzGo(id),{id:'mzWalk'}]);
+    if(mzKnows())btns.push(['Cast Light · '+M.light+' left',()=>mzLight(id),{gh:1,off:!near||M.light<1,id:'mzLight'}]);
+    mzSay('A dark room','You can not see inside.',btns,mzKnows()?(near?(M.light<1?'Light is used up. A rest in your dormitory brings it back.':''):'Stand beside the room to cast Light.'):'Light shows a dark room from its doorway. Prof. Quill teaches it in Spell class.');return}
+  let text=q.say;if(M.done[id]&&!q.keep)text=q.seal?'Seal won: '+d.name+' is beaten.':'Nothing more here.';
+  else if(d&&!q.spar&&!M.done[id])text=q.say+(q.dark&&M.lit[id]?' Your Light shows it: it will not strike first.':'');
+  btns.push(['Walk here · '+cost,()=>mzGo(id),{id:'mzWalk'}]);mzSay(nm,text,btns)}
+
+// ----- walking, and what happens in a room -----
+let mzT=0;
+function mzGo(to){const M=RUN.maze,p=mzRoute(to);if(!p||!p.length||mzT)return;wake();
+  const step=()=>{mzT=0;const id=p.shift(),first=!M.vis[id];M.candle--;M.at=id;M.sel=null;tone(first?330:260,0.05,'triangle',0.04);
+    if(M.candle===MZ.BELL&&!M.bell){M.bell=1;tone(620,0.9,'sine',0.07,600);setTimeout(()=>tone(620,0.9,'sine',0.05,600),420)}
+    if(mzArrive(id,first))return;
+    if(M.candle<=0||!p.length){mzAfter(1);return}
+    mzDraw();mzHud();mzCentre(1);mzT=setTimeout(step,calm?0:230)};
+  step()}
+function mzAfter(keep){const M=RUN.maze;M.pend=null;RUN.rows=[[{t:'maze'}]];RUN.row=0;RUN.cur=0;save();if(M.candle<=0&&!M.out&&!M.done.boss){mzOut();return}showMaze(keep);
+  if(M.bell===1){M.bell=2;save();const far=mzFar('seal');mzSay('The bell rings','Your candle is low: '+M.candle+' notches left.'+(far!=null?' The Sealed Door is '+far+' room'+(far===1?'':'s')+' from here.':''),[['I hear it',()=>mzPick(M.at)]])}}
+function mzOut(){const M=RUN.maze,miss=3-M.seals;M.out=1;save();backdrop('cellar');
+  msg('The candle is out','The school goes dark','Your candle gutters and dies. Footsteps come up from the cellars: whoever is behind the thefts has found you first.'+(miss?' You are '+miss+' seal'+(miss>1?'s':'')+' short, and he is the stronger for it.':''),
+    ()=>{M.pend={k:'out'};mzFight(YEARS[RUN.year-1].boss,1+0.15*miss,null,1)},'Stand your ground')}
+function mzFight(foe,up,note,boss,spar){RUN.rows=[[{t:boss?'boss':'duel',foe,up:up||1,spar:spar?1:0}]];RUN.row=0;RUN.cur=0;save();
+  if(note){backdrop(YEAR_BG[RUN.year-1]||'hall');msg(note[0],note[1],note[2],()=>introScreen(foe),'Face it')}else introScreen(foe)}
+function mzAgain(p){const M=RUN.maze;if(p.k==='out'){mzFight(YEARS[RUN.year-1].boss,1+0.15*(3-M.seals),null,1);return}
+  if(p.k==='brush'){mzFight('imp',mzR(p.id).deep?1.2:1);return}const q=mzR(p.id);mzFight(q.foe,q.up||1,null,q.boss,q.spar)}
+// nextNode() lands here: the step the room handed to the game is over
+function mzNext(){const M=RUN.maze,p=M.pend;
+  if(p&&p.k==='out'){endRun(true);return}
+  if(p&&p.k==='foe'){const q=mzR(p.id);M.done[p.id]=1;if(q.seal){M.seals++;sfx.good()}if(q.boss){endRun(true);return}if(q.guard){M.pend=null;mzChest(p.id);return}}
+  mzAfter(1)}
+function mzGive(kicker,title,text){save();saveMeta();backdrop(YEAR_BG[RUN.year-1]||'hall');msg(kicker,title,text,()=>mzAfter(1))}
+function mzBook(where){if(!mzKnows()){learnForGood('light');return 'A spell book lies '+where+'. You read it by your candle and learn Light, the map spell: draw it at the door of a dark room to see inside.'}
+  META.kp=kpHave()+2;return 'A spell book lies '+where+'. It teaches Light, which you know: the notes in its margins are worth 2 knowledge.'}
+function mzChest(id){const M=RUN.maze;M.done[id]=1;
+  if(id==='clearing'){if(rnd()<0.5){mzGive('Clearing','The chest opens',mzBook('inside'));return}backdrop('forest');chestLoot(()=>mzAfter(1));return}
+  const r=rnd();   // the Store Room's chest, by luck
+  if(r<0.25){mzGive('Store Room','The chest opens',mzBook('on top'));return}
+  if(r<0.6){const ok=addPotion({k:'fire',q:1});mzGive('Store Room','The chest opens','A Fire flask, packed in straw.'+(ok?' It burns in a duel, and it breaks a cracked wall.':' Your potion belt is full, so you leave it.'));return}
+  addMat('cinder',1);M.candle+=3;M.max=Math.max(M.max,M.candle);mzGive('Store Room','The chest opens','A candle stub and a pinch of cinder. +3 notches.')}
+function mzArrive(id,first){const M=RUN.maze,q=mzR(id),blind=first&&q.dark&&!M.lit[id];M.vis[id]=1;
+  if(q.brush&&rnd()<MZ.BRUSH){M.pend={k:'brush',id};mzFight('imp',q.deep?1.2:1,['Whisperwood','Something in the grass','A wild Cinder Imp jumps out of the brush.']);return true}
+  if(M.done[id])return false;
+  if(q.foe&&!q.spar){const d=FOE_DEFS[q.foe];let note=null;
+    if(blind){const hit=Math.min(2,RUN.hp-1);RUN.hp-=hit;note=[mzName(q).join(' '),'Something in the dark','You walk in blind. '+d.name+' strikes first: -'+hit+' health.']}
+    else if(q.guard)note=['Clearing','The chest is guarded','A big Cinder Imp sits on the lid.'];
+    M.pend={k:'foe',id};mzFight(q.foe,q.up||1,note,q.boss);return true}
+  if(id==='hall'){M.done[id]=1;mzGive('Great Hall','Headmistress Wren','"Your report card has three empty seals: Pip in the Duelling Hall, Odile in the Library, and whatever lives in the Deep Cellar. Win all three and the Sealed Door opens. And mind your candle: when it is out, the school is no longer yours to walk."');return true}
+  if(id==='kitchen'){M.done[id]=1;const h=Math.min(3,RUN.maxHp-RUN.hp);RUN.hp+=h;M.candle+=4;M.max=Math.max(M.max,M.candle);mzGive('Kitchens','A snack','The cook slides a plate across the table'+(h?': +'+h+' health':'')+'. A candle stub stands beside it: +4 notches.');return true}
+  if(id==='green'){M.done[id]=1;const m=pickOf(['moth','cinder','sparkroot']);addMat('sunleaf',2);addMat(m,1);mzGive('Greenhouse','Ripe for picking','You pick 2 sunleaf and 1 '+MATS[m]+'.');return true}
+  if(id==='nook'){M.done[id]=1;META.kp=kpHave()+2;mzGive('Reading Nook','An old book','Somebody\'s notes on wand strokes, left open on the desk. +2 knowledge.');return true}
+  if(id==='store'){mzChest(id);return true}
+  if(id==='stash'){M.done[id]=1;META.kp=kpHave()+3;addMat('cinder',1);addMat('moth',1);const ok=addPotion({k:'heal',q:1});mzGive('Raiders\' Stash','Everything that went missing','Crates from the cellars, and the raiders\' own notes: +3 knowledge, 1 cinder, 1 moth wing'+(ok?' and a healing potion.':'.'));return true}
+  if(id==='study'){M.done[id]=1;save();backdrop('class');wandScreen(findableWand(),()=>mzAfter(1));return true}
+  if(id==='trophy'){M.done[id]=1;M.candle+=6;M.max=Math.max(M.max,M.candle);mzGive('Trophy Room','A fat candle stub','Behind the cups: +6 notches.');return true}
+  return false}
+function mzClass(k){RUN.maze.pend={k:'room'};RUN.rows=[[{t:k}]];RUN.row=0;RUN.cur=0;save();enterNode(0)}
+function mzRest(){const M=RUN.maze,heal=Math.min(RUN.maxHp-RUN.hp,Math.ceil(RUN.maxHp/2));M.done.dorm=1;RUN.hp+=heal;addMat('sunleaf',1);addMat('water',1);M.light=MZ.LIGHT;
+  mzGive('Dormitory','A good night\'s sleep',(heal?'You wake up rested. +'+heal+' health.':'You were at full health, but the bed was nice.')+' On the windowsill you find 1 sunleaf and 1 spring water.'+(mzKnows()?' Light has its '+MZ.LIGHT+' casts back.':''))}
+function mzBreak(d){const M=RUN.maze,i=mzFlask();if(i<0)return;RUN.potions.splice(i,1);M.open[mzKey(d)]=1;tone(120,0.5,'sawtooth',0.1,50);save();const to=d[0]===M.at?d[1]:d[0];M.sel=to;showMaze(1)}
+// Light is drawn, like every spell: one stroke on the slate
+function mzLight(id){const M=RUN.maze;if(M.light<1||!mzKnows())return;
+  LAB={mode:'trace',spell:'light',map:{then:()=>{M.lit[id]=1;M.light--;M.sel=id;save();showMaze(1)},back:()=>showMaze(1)},n:2,stroke:null,trail:null,done:false,miss:0};
+  labOpen('Map spell','Cast Light','Draw Light to see into the dark room.');labText()}
+// a hearth: flames in ink, you step in here and out there
+function mzHearth(to){const M=RUN.maze;if(kpHave()<MZ.HEARTH||mzT)return;META.kp=kpHave()-MZ.HEARTH;saveMeta();const from=M.at;
+  const land=()=>{M.at=to;M.sel=null;save();mzDraw();mzHud();mzCentre(1);mzFire(to,0,()=>{mzT=0;showMaze(1)})};
+  mzT=1;tone(180,0.7,'sawtooth',0.05,90);if(calm){land();return}mzFire(from,1,land)}
+function mzFire(id,leave,then){const mi=$('mapBox').querySelector('.mzin');if(!mi||calm){then();return}const b=mzBox(mzR(id)),cv=document.createElement('canvas');cv.className='mzfire';cv.width=b.w>>1;cv.height=b.h>>1;cv.style.cssText='left:'+b.x+'px;top:'+b.y+'px;width:'+b.w+'px;height:'+b.h+'px';mi.appendChild(cv);
+  const g=cv.getContext('2d'),t0=performance.now(),D=820,you=mi.querySelectorAll('.you,.youl'),W=cv.width,H=cv.height,cols=[PL.ink,PL.mid,'#d98a2b',PL.pale];
+  const tick=now=>{const t=(now-t0)/D;if(t>=1){cv.remove();you.forEach(e=>e.style.visibility='');then();return}
+    const k=Math.sin(Math.min(1,t)*Math.PI),f=Math.floor(now/70);g.clearRect(0,0,W,H);you.forEach(e=>e.style.visibility=(leave?t>.45:t<.55)?'hidden':'');
+    for(let x=2;x<W-2;x++){const n=Math.sin(x*1.7+f*1.3)*.5+Math.sin(x*.6-f*.9)*.5,edge=1-Math.abs(x-W/2)/(W/2),h=Math.max(0,Math.round((H-4)*k*edge*(.62+.38*n)));
+      for(let y=0;y<h;y++){const p=y/Math.max(1,h),ci=p<.28?0:p<.55?1:p<.82?2:3;if(ci===3&&(x+y+f)%2)continue;g.fillStyle=cols[ci];g.fillRect(x,H-2-y,1,1)}}
+    requestAnimationFrame(tick)};requestAnimationFrame(tick)}
+// the card that opens the year: what is new, what can be learned and found, what stays shut
+function mzCard(then){const hl=SCHOOL_HALLS[META.hall],L=(h,t)=>'<b>'+h+'</b>'+t;
+  msg('Glyphwick · Year '+RUN.year+' · the maze map (test)','This year','',then,'Open the map');
+  $('msgP').innerHTML='<span class="mzyc">'+[L('To pass','Win 3 seals (Pip, Odile, the Cellar Troll), then the Sealed Door.'),
+    L('The candle',MZ.CANDLE+' notches. Every room you walk to burns one. When it is out, the last duel comes to you.'),
+    L('Learn in Spell class','Light '+kpTag(KP_SPELL.light)+' (map), Mend '+kpTag(KP_SPELL.mend)+', Gust '+kpTag(KP_SPELL.gust)+', Disarm '+kpTag(KP_SPELL.disarm)+'.'),
+    L('Brew','Healing potion. Sleep draught, once you find its recipe.'),
+    L('By luck','Candle stubs, a spell book, a Fire flask that breaks one cracked wall.'),
+    L('Hearths','Step through the fire to a hearth you have stood at: '+MZ.HEARTH+' knowledge, no candle.'),
+    L('Your dormitory',(hl?hl.name:'Your hall')+': rest once.'),
+    L('Stays shut','The Vault (Unlock, Year 2). The fallen statue and the grate (Lift, Year 3).')].map(s=>'<span>'+s+'</span>').join('')+'</span>'}
 function enterNode(i){
   wake();RUN.cur=i;const n=RUN.rows[RUN.row][i],amb=ambushHere();
   if(amb){introScreen(amb,true);return}
@@ -1941,7 +2256,7 @@ function enterNode(i){
 }
 // Class, dorm and chest screens show their room behind the card, dimmed, with no rival (his desktop review, 2026-12-07).
 function backdrop(id){S.bg=id;S.noFoe=1;S.shots=[];S.parts=[];S.floats=[];S.lane=[]}
-function nextNode(){RUN.picks[RUN.row]=RUN.cur;RUN.row++;if(RUN.row>=RUN.rows.length){endRun(true);return}save();showMap()}
+function nextNode(){if(RUN.maze){mzNext();return}RUN.picks[RUN.row]=RUN.cur;RUN.row++;if(RUN.row>=RUN.rows.length){endRun(true);return}save();showMap()}
 function endRun(win){
   clearRun();const y=RUN.year,Y=YEARS[y-1],next=win&&y<BUILT?y+1:null;
   if(win){META.book=bookOnly(RUN.book).filter(id=>META.known.includes(id));META.passed=Math.max(META.passed,y);saveMeta()}else yearBack(RUN.start);
@@ -1962,7 +2277,7 @@ function paintTitle(){
   $('yearNote').textContent='You know '+META.known.length+' of '+Object.keys(SPELLS).length+' spells. In Year '+selYear+' your spellbook holds '+YEARS[selYear-1].slots+'.'+(META.passed>=BUILT?(BUILT<7?' Years '+(BUILT+1)+' to 7 are coming.':' You have graduated. Any year can be played again.'):'');
   $('newBtn').textContent='Start Year '+selYear;
   const h=SCHOOL_HALLS[META.hall];$('hallLine').hidden=!h;$('hallLine').innerHTML=h?crest(META.hall,1)+'<span>'+h.name+' · '+hallNow(META.hall,Math.min(3,selYear))+' · '+kpHave()+' knowledge</span>':'';
-  $('contBtn').hidden=!run;if(run)$('contBtn').textContent='Continue Year '+run.year+' · step '+(run.row+1);
+  $('contBtn').hidden=!run;if(run)$('contBtn').textContent='Continue Year '+run.year+(run.maze?' · the maze':' · step '+(run.row+1));
 }
 const elSpell=el=>SPELLS[Object.keys(SPELLS).find(id=>SPELLS[id].el===el)].name;
 function introScreen(foe,ambush){
@@ -2018,6 +2333,7 @@ function chestLoot(then,perm){   // three cards: a Common pouch, a Rare find, an
 }
 function learnSpell(id,then){
   learnForGood(id);
+  if(SPELLS[id].free){msg('Spell class',SPELLS[id].name+' learned','A map spell, yours for good. It needs no place in your spellbook. On the map, stand beside a dark room and tap Cast Light, then draw it.',then);return}
   if(SPELLS[id].fin){msg('Spell class',SPELLS[id].name+' learned','Your finisher. It has its own place in your spellbook. Hit, get hit and parry perfectly to fill the finisher meter under your health; when it is full, draw ┐: across, then down.',then);return}
   if(RUN.book.length<RUN.slots){RUN.book.push(id);then();return}
   choice({kicker:'You know '+SPELLS[id].name+' for good. This year your spellbook holds '+RUN.slots+'.',title:'Swap one for '+SPELLS[id].name+'?',cols:RUN.slots,
@@ -2035,7 +2351,7 @@ function rewardScreen(foe,amb){   // a beaten rival leaves ingredients and nothi
 function addPotion(p){if(RUN.potions.length<3){RUN.potions.push(p);return true}
   let w=0;RUN.potions.forEach((x,i)=>{if(x.q<RUN.potions[w].q)w=i});if(RUN.potions[w].q<p.q){RUN.potions[w]=p;return true}return false}
 function spellClass(){
-  const Y=YEARS[RUN.year-1],kp=kpHave(),all=unknown(),fin=FIN_OFF?[]:all.filter(id=>kindOf(id)==='fin'),own=id=>Y.pool.includes(id)?0:1,fresh=all.filter(id=>kindOf(id)!=='fin').sort((x,y)=>own(x)-own(y)||kpOf(x)-kpOf(y)).slice(0,3);   // this year's own spells first (2026-12-08)
+  const Y=YEARS[RUN.year-1],kp=kpHave(),all=unknown().concat(RUN.maze&&!META.known.includes('light')?['light']:[]),fin=FIN_OFF?[]:all.filter(id=>kindOf(id)==='fin'),own=id=>id==='light'?-1:Y.pool.includes(id)?0:1,fresh=all.filter(id=>kindOf(id)!=='fin').sort((x,y)=>own(x)-own(y)||kpOf(x)-kpOf(y)).slice(0,3);   // this year's own spells first (2026-12-08)
   const up=Y.master?shuffle(RUN.book.filter(id=>!mastered(id)&&!SPELLS[id].util)).slice(0,3-fresh.length):[];
   const old=shuffle(bookOnly(META.known).filter(id=>!RUN.book.includes(id))).slice(0,3-fresh.length-up.length);
   if(!fresh.length&&!fin.length&&!up.length&&!old.length){RUN.maxHp+=2;RUN.hp=Math.min(RUN.maxHp,RUN.hp+2);msg('Spell class','Nothing new this year','You already know every spell taught in Year '+RUN.year+'. You help the teacher instead: +2 max health.',nextNode);return}
@@ -2134,7 +2450,7 @@ function cauFrame(now){
 
 // ---------- lab: trace a spell, brew a potion (stir, pour, heat, shake, crush) ----------
 const mini=$('mini'),mx=mini.getContext('2d');
-function labOpen(k,t,p){$('labK').textContent=k;$('labT').textContent=t;$('labP').textContent=p;show('lab');mini.width=Math.round(mini.clientWidth*DPR);mini.height=Math.round(mini.clientHeight*DPR)}
+function labOpen(k,t,p){$('labX').hidden=!(LAB&&LAB.map);$('labK').textContent=k;$('labT').textContent=t;$('labP').textContent=p;show('lab');mini.width=Math.round(mini.clientWidth*DPR);mini.height=Math.round(mini.clientHeight*DPR)}
 // Practice in Spell class (his request, 2026-12-09: "practice it like a real duel: the teacher disappears in the same room and a
 // dummy appears, like the director and the teacher"). After you pick a spell, Prof. Quill tells you to show it on the dummy, fades
 // out with sparkles, and the practice dummy (PixelLab, art/dummy.png) fades in where she stood. Then a duel in the classroom with
@@ -2210,7 +2526,7 @@ function crushTap(){
 }
 function labText(){
   if(!LAB)return;
-  if(LAB.mode==='trace')$('labS').textContent=LAB.chest?(LAB.done?'Click. It opens!':LAB.miss>0?'The lock holds. Draw Unlock again.':SPELLS.unlock.how):LAB.done?(LAB.master?'Mastered!':'Learned!'):LAB.miss>0?'Not quite. Try the shape again.':LAB.master?['From memory','Again','Once more'][LAB.n]:['Follow the dashed shape','Again','Now from memory'][LAB.n];
+  if(LAB.mode==='trace')$('labS').textContent=LAB.map?(LAB.done?'Light!':LAB.miss>0?'Not quite. '+SPELLS.light.how+'.':SPELLS.light.how):LAB.chest?(LAB.done?'Click. It opens!':LAB.miss>0?'The lock holds. Draw Unlock again.':SPELLS.unlock.how):LAB.done?(LAB.master?'Mastered!':'Learned!'):LAB.miss>0?'Not quite. Try the shape again.':LAB.master?['From memory','Again','Once more'][LAB.n]:['Follow the dashed shape','Again','Now from memory'][LAB.n];
   else{const m=LAB.mode,sec=' · '+Math.ceil(LAB.t)+' s';
     $('labS').textContent=LAB.done?'':m==='stir'?(LAB.started?(LAB.dir>0?'Clockwise':'Other way!')+sec:'Touch the cauldron and stir')
       :m==='pour'?(LAB.res||'Pour '+(LAB.n+1)+' of 3 · hold, then let go on the line')
@@ -2233,9 +2549,9 @@ mini.addEventListener('pointermove',e=>{if(!LAB||!LAB.down||LAB.done)return;cons
   else if(LAB.mode==='shake'){const dx=p.x-LAB.lx,sg=Math.sign(dx);LAB.lx=p.x;LAB.off=Math.max(-0.5,Math.min(0.5,p.x/p.w-0.5));if(!sg)return;
     if(sg===LAB.sd)LAB.trav+=Math.abs(dx);else{if(LAB.sd&&LAB.trav>=p.w*0.15){LAB.n++;labText()}LAB.sd=sg;LAB.trav=Math.abs(dx)}}});
 const labUp=()=>{if(!LAB)return;LAB.down=false;if(LAB.mode==='pour'&&LAB.pouring&&!LAB.done)pourEnd(false);
-  if(LAB.mode==='trace'&&LAB.stroke&&!LAB.done){const pts=LAB.stroke;LAB.stroke=null;const r=recognize(pts);
+  if(LAB.mode==='trace'&&LAB.stroke&&!LAB.done){const pts=LAB.stroke;LAB.stroke=null;const r=SPELLS[LAB.spell].shape==='lamp'?recMap(pts):recognize(pts);
     if(r.why==='tap')return;const ok=r.k===SPELLS[LAB.spell].shape;LAB.trail={pts,ok,t:0.5};
-    if(ok){LAB.n++;LAB.miss=0;sfx.cast();if(LAB.n>=3){LAB.done=true;LAB.openAt=performance.now();sfx.good();const id=LAB.spell,ms=LAB.master,ch=LAB.chest;setTimeout(()=>{LAB=null;if(ch)chestLoot(ch.then,ch.perm);else if(ms){masterSpell(id);msg('Spell class',SPELLS[id].name+' mastered','It is now ready 30% sooner'+(SPELLS[id].dmg>0?' and does 1 more damage':id==='mend'?' and heals 5':'')+'. Mastered spells show a + after their name.',nextNode)}else learnSpell(id,nextNode)},ch?1100:700)}}
+    if(ok){LAB.n++;LAB.miss=0;sfx.cast();if(LAB.n>=3){LAB.done=true;LAB.openAt=performance.now();sfx.good();const id=LAB.spell,ms=LAB.master,ch=LAB.chest,mp=LAB.map;setTimeout(()=>{LAB=null;if(mp)mp.then();else if(ch)chestLoot(ch.then,ch.perm);else if(ms){masterSpell(id);msg('Spell class',SPELLS[id].name+' mastered','It is now ready 30% sooner'+(SPELLS[id].dmg>0?' and does 1 more damage':id==='mend'?' and heals 5':'')+'. Mastered spells show a + after their name.',nextNode)}else learnSpell(id,nextNode)},ch?1100:700)}}
     else{LAB.miss=1.5;sfx.fizzle()}
     labText()}};
 mini.addEventListener('pointerup',labUp);mini.addEventListener('pointercancel',labUp);
@@ -2271,10 +2587,10 @@ function labDraw(){
   if(LAB.mode==='trace'){
     if(LAB.chest){mx.globalAlpha=LAB.done?1:0.7;drawPic(mx,LAB.done?'chest_open':'chest',w/2,h*0.5,Math.max(48,Math.floor(w*0.62/48)*48));mx.globalAlpha=1;
       if(LAB.done&&LAB.openAt&&fxOK('unlock')){const fr=Math.floor((performance.now()-LAB.openAt)/1000*FX.unlock.fps);if(fr<FX.unlock.n)drawFxFrame(mx,'unlock',fr,w/2,h*0.45,Math.floor(w*0.8/64)*64||64,false)}}   // gold stars burst as the lock opens (his note, 2026-12-08)
-    const pts=shapePts(SPELLS[LAB.spell].shape),m=w*0.16,s=w-2*m,al=LAB.chest?0.8:LAB.master?0.12:[0.85,0.4,0.1][Math.min(2,LAB.n)];
+    const pts=shapePts(SPELLS[LAB.spell].shape),m=w*0.16,s=w-2*m,al=LAB.chest||LAB.map?0.8:LAB.master?0.12:[0.85,0.4,0.1][Math.min(2,LAB.n)];
     mx.setLineDash([8,10]);mx.strokeStyle='rgba(255,244,220,'+al+')';mx.lineWidth=5;mx.beginPath();pts.forEach((p,i)=>i?mx.lineTo(m+p[0]*s,m+p[1]*s):mx.moveTo(m+p[0]*s,m+p[1]*s));mx.stroke();mx.setLineDash([]);
     mx.fillStyle='rgba(240,217,160,'+Math.max(al,0.35)+')';mx.beginPath();mx.arc(m+pts[0][0]*s,m+pts[0][1]*s,8,0,TAU);mx.fill();
-    if(!LAB.chest)for(let i=0;i<3;i++){mx.beginPath();mx.arc(w/2-22+i*22,h-18,6,0,TAU);if(i<LAB.n){mx.fillStyle='#f0d9a0';mx.fill()}else{mx.strokeStyle='#8a7558';mx.lineWidth=2;mx.stroke()}}
+    if(!LAB.chest&&!LAB.map)for(let i=0;i<3;i++){mx.beginPath();mx.arc(w/2-22+i*22,h-18,6,0,TAU);if(i<LAB.n){mx.fillStyle='#f0d9a0';mx.fill()}else{mx.strokeStyle='#8a7558';mx.lineWidth=2;mx.stroke()}}
     const st=(pp,col,a)=>{if(!pp||pp.length<2)return;mx.globalAlpha=a;mx.strokeStyle=col;mx.lineWidth=6;mx.beginPath();pp.forEach((p,i)=>i?mx.lineTo(p.x,p.y):mx.moveTo(p.x,p.y));mx.stroke();mx.globalAlpha=1};
     if(LAB.trail)st(LAB.trail.pts,LAB.trail.ok?'#f0d9a0':'#8a7558',LAB.trail.t/0.5);
     st(LAB.stroke,'#fff4dc',1);
@@ -3200,6 +3516,9 @@ $('schoolBtn').onclick=()=>{const b=$('schoolBtn');if(!b.dataset.arm){b.dataset.
   try{['sig','sigpts','intro'].forEach(k=>localStorage.removeItem('quickwand.'+k))}catch(e){}goTitle();if(!navigator.webdriver)bootStart({reset:true})};
 // Settings (his request, 2026-12-07; simplified the same day: "remove the name and hall, rename Reset account so it starts from the
 // logo and the teacher"): only Reset account. Restart this year stays in the map's menu.
+const mazeLabel=()=>{$('mazeBtn').textContent='Maze map for Year 1 (test): '+(mazeSwitch()?'On':'Off')};mazeLabel();
+$('mazeBtn').onclick=()=>{try{if(mazeSwitch())localStorage.removeItem('quickwand.maze');else localStorage.setItem('quickwand.maze','1')}catch(e){}mazeLabel()};
+$('labX').onclick=()=>{if(LAB&&LAB.map){const b=LAB.map.back;LAB=null;b()}};
 $('setBtn').onclick=()=>show('settings');$('setBack').onclick=goTitle;
 $('quitBtn').onclick=()=>{clearTimeout(resetT);if(S&&pauseFrom==='duel')S.paused=true;if(RUN&&RUN.lab)labOpen2();else goTitle()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&screen==='duel'&&S.phase==='fight')setPause(true)});
@@ -3921,7 +4240,7 @@ async function bootStart(o){   // o.reset: after Reset account, the loading and 
   await bootEnd();BOOT.busy=false;
 }
 bootStart();
-window.__qw={set scenes(v){window.__qwScenes=v},pracStart,mapGift,meNibble,foeMoves(k){const d=blankDuel(k).e.def;return Object.keys(Object.assign({},d.p1,d.p2))},bootBg:()=>BOOT.bg&&BOOT.bg.src,get CAU(){return CAU},COMBOS,winPick,cOn,startFin,setFin(on){FIN_OFF=!on},setLoad(on){FIRST_LOAD=!!on},introScreen,showMap,blankDuelDef:f=>blankDuel(f,1).e.def,get S(){return S},startYear,endRun,endDuel,potionClass,spellClass,rollLoot,chestLoot,setRoll(v){ROLL=v==null?null:typeof v==='function'?v:()=>v},perfect(){return PERFECT},lanternHp,foeDef(k){const d=blankDuel(k).e.def;return {hp:d.hp,par:d.par||0,cdx:d.cdx||1}},homeIcons(){return HOME.g?homeRooms(HOME.g).filter(r=>r.fits).map(r=>r.fig||'crest:'+r.crest):[]},homeHall(){const g=HOME.g;return g?{L:g.hallL,R:g.hallR,spots:HOME.nodes.filter(n=>n.room&&n.y>g.ctY1&&n.y<g.cbY0).length}:null},sim:{K:HALL_K,foes:LAB_FOES,load:labLoad,duel:labDuel,set(o){PR=o},drink:openPotion,hold(v){holding=v},meta(k,v){META[k]=v},update,hud,cast:castPlayer},get RUN(){return RUN},foeMay,foeAct,launchFoe,get LAB(){return LAB},get screen(){return screen},recognize,shapePts,SPELLS,FOE_DEFS,FOES,YEARS,BOONS,WANDS,POTIONS,MATS,DROPS,tip(){return tipPos()},art(){return !!artOf(S.e.def)},arts(){return Object.keys(FOE_DEFS).filter(k=>artOf(FOE_DEFS[k]))},fx(){return {ready:fxImg.complete&&fxImg.naturalWidth>0,names:Object.keys(FX),playing:S.fx.map(q=>q.k),missing:Object.values(FLY_FX).concat(Object.values(HIT_FX),['flash','heal','block','gust','unlock','toad','wall','wall_w','parry_hit','parry_perfect']).filter(k=>!FX[k]),rings:(S&&S.rings||[]).length,ringLast:S&&S.ringLast,ringLooks:Object.keys(RING),cols:{storm:SPELLS.storm.col,foeStorm:FOES.storm.col,dread:FOES.dread.col,glow:SPELLS.glow.col},dome:S&&S.e?{me:myDome(),foe:foeDome(),imp:impact(),box:foePos(),H}:null,fly:FLY_FX,hit:HIT_FX,stroke:FOE_STROKE,foot:FX.toad&&FX.toad.foot}},pix(){return {ready:pixImg.complete&&pixImg.naturalWidth>0,names:PIX.names.length,bg:S.bg,arena:AR.key,cam:AR.cam,all:Object.keys(SHOT_PIC).map(k=>SHOT_PIC[k]).concat(Object.keys(SPELLS).filter(k=>!SHAPE_IDS.includes(SPELLS[k].shape)).map(k=>'stroke:'+k),Object.keys(POTIONS),Object.keys(MATS),Object.keys(WANDS).map(k=>'w_'+k),Object.keys(BOONS).map(k=>'b_'+k),Object.values(NODE_PIC),['heart','chest_open']).filter(n=>PIXI[n]==null)}},place(f,a,b){return placeOf(f,!!a,b?{t:'boss'}:null)},pose(){return artPose(S.e)},myWand(){return Object.assign({hudTop},wandGeo())},findWand(id){wandScreen(id,showMap)},plan(){return {ready:inkImg.complete&&inkImg.naturalWidth>0,missing:Object.keys(FOE_DEFS).filter(k=>k!=='dummy').map(k=>FOE_DEFS[k].art).concat(['n_spell','n_potion','n_dorm','chest']).filter(k=>k&&!INK[k]),w:$('planCv')?$('planCv').width:0,go:document.querySelectorAll('#mapBox .fp.go').length,walked:document.querySelectorAll('#mapBox .fp:not(.go)').length}},get META(){return META},
+window.__qw={maze:{MZ,ROOMS:MZ_ROOMS,DOORS:MZ_DOORS,get on(){return mazeSwitch()},set(on){try{if(on)localStorage.setItem('quickwand.maze','1');else localStorage.removeItem('quickwand.maze')}catch(e){}mazeLabel()},state:()=>RUN&&RUN.maze,seen:mzSeen,route:mzRoute,pick:mzPick,go:mzGo,hearth:mzHearth,rest:mzRest,light:mzLight,klass:mzClass,again:mzAgain,busy:()=>!!mzT,recMap,lab:()=>LAB},set scenes(v){window.__qwScenes=v},pracStart,mapGift,meNibble,foeMoves(k){const d=blankDuel(k).e.def;return Object.keys(Object.assign({},d.p1,d.p2))},bootBg:()=>BOOT.bg&&BOOT.bg.src,get CAU(){return CAU},COMBOS,winPick,cOn,startFin,setFin(on){FIN_OFF=!on},setLoad(on){FIRST_LOAD=!!on},introScreen,showMap,blankDuelDef:f=>blankDuel(f,1).e.def,get S(){return S},startYear,endRun,endDuel,potionClass,spellClass,rollLoot,chestLoot,setRoll(v){ROLL=v==null?null:typeof v==='function'?v:()=>v},perfect(){return PERFECT},lanternHp,foeDef(k){const d=blankDuel(k).e.def;return {hp:d.hp,par:d.par||0,cdx:d.cdx||1}},homeIcons(){return HOME.g?homeRooms(HOME.g).filter(r=>r.fits).map(r=>r.fig||'crest:'+r.crest):[]},homeHall(){const g=HOME.g;return g?{L:g.hallL,R:g.hallR,spots:HOME.nodes.filter(n=>n.room&&n.y>g.ctY1&&n.y<g.cbY0).length}:null},sim:{K:HALL_K,foes:LAB_FOES,load:labLoad,duel:labDuel,set(o){PR=o},drink:openPotion,hold(v){holding=v},meta(k,v){META[k]=v},update,hud,cast:castPlayer},get RUN(){return RUN},foeMay,foeAct,launchFoe,get LAB(){return LAB},get screen(){return screen},recognize,shapePts,SPELLS,FOE_DEFS,FOES,YEARS,BOONS,WANDS,POTIONS,MATS,DROPS,tip(){return tipPos()},art(){return !!artOf(S.e.def)},arts(){return Object.keys(FOE_DEFS).filter(k=>artOf(FOE_DEFS[k]))},fx(){return {ready:fxImg.complete&&fxImg.naturalWidth>0,names:Object.keys(FX),playing:S.fx.map(q=>q.k),missing:Object.values(FLY_FX).concat(Object.values(HIT_FX),['flash','heal','block','gust','unlock','toad','wall','wall_w','parry_hit','parry_perfect']).filter(k=>!FX[k]),rings:(S&&S.rings||[]).length,ringLast:S&&S.ringLast,ringLooks:Object.keys(RING),cols:{storm:SPELLS.storm.col,foeStorm:FOES.storm.col,dread:FOES.dread.col,glow:SPELLS.glow.col},dome:S&&S.e?{me:myDome(),foe:foeDome(),imp:impact(),box:foePos(),H}:null,fly:FLY_FX,hit:HIT_FX,stroke:FOE_STROKE,foot:FX.toad&&FX.toad.foot}},pix(){return {ready:pixImg.complete&&pixImg.naturalWidth>0,names:PIX.names.length,bg:S.bg,arena:AR.key,cam:AR.cam,all:Object.keys(SHOT_PIC).map(k=>SHOT_PIC[k]).concat(Object.keys(SPELLS).filter(k=>!SPELLS[k].free&&!SHAPE_IDS.includes(SPELLS[k].shape)).map(k=>'stroke:'+k),Object.keys(POTIONS),Object.keys(MATS),Object.keys(WANDS).map(k=>'w_'+k),Object.keys(BOONS).map(k=>'b_'+k),Object.values(NODE_PIC),['heart','chest_open']).filter(n=>PIXI[n]==null)}},place(f,a,b){return placeOf(f,!!a,b?{t:'boss'}:null)},pose(){return artPose(S.e)},myWand(){return Object.assign({hudTop},wandGeo())},findWand(id){wandScreen(id,showMap)},plan(){return {ready:inkImg.complete&&inkImg.naturalWidth>0,missing:Object.keys(FOE_DEFS).filter(k=>k!=='dummy').map(k=>FOE_DEFS[k].art).concat(['n_spell','n_potion','n_dorm','chest']).filter(k=>k&&!INK[k]),w:$('planCv')?$('planCv').width:0,go:document.querySelectorAll('#mapBox .fp.go').length,walked:document.querySelectorAll('#mapBox .fp:not(.go)').length}},get META(){return META},
   setMeta(m){META=Object.assign({passed:0,known:START_KNOWN.slice(),book:START_KNOWN.slice(),master:[],hall:'-',kp:99,recipes:Object.keys(KP_RECIPE),studied:Object.keys(KP_RECIPE)},m);saveMeta();goTitle()},
   open(t,foe,chest){RUN.cur=0;RUN.ambDone[RUN.row]=1;RUN.rows[RUN.row]=[foe?{t,foe,chest:!!chest}:{t}];enterNode(0)},ambush(foe){RUN.amb[RUN.row]=foe;delete RUN.ambDone[RUN.row];showMap()}};
 }

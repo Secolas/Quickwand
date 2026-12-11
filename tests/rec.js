@@ -1,7 +1,7 @@
 // Recognizer test: node tests/rec.js
 const fs=require('fs');const src=fs.readFileSync(__dirname+'/../index.html','utf8');
 const code=src.split('// REC-START')[1].split('// REC-END')[0];
-const recognize=new Function(code+';return recognize;')();
+const {recognize,recMap}=new Function(code+';return {recognize,recMap};')();
 let seed=7;const rnd=()=>{seed=seed*16807%2147483647;return seed/2147483647};
 function poly(pts,n=60,j=3){const out=[];for(let s=0;s<pts.length-1;s++){const[a,b]=[pts[s],pts[s+1]];for(let i=0;i<n;i++){const t=i/n;out.push({x:a[0]+(b[0]-a[0])*t+(rnd()-.5)*j,y:a[1]+(b[1]-a[1])*t+(rnd()-.5)*j})}}const l=pts[pts.length-1];out.push({x:l[0],y:l[1]});return out}
 function circ(cx,cy,r,start,dir,sweep=6.4,ry=r){const o=[];for(let i=0;i<=80;i++){const a=start+dir*sweep*i/80;o.push({x:cx+Math.cos(a)*r+(rnd()-.5)*4,y:cy+Math.sin(a)*ry+(rnd()-.5)*4})}return o}
@@ -56,4 +56,10 @@ const cases={
  none:[poly([[100,400],[300,540]]),poly([[100,300],[180,380],[260,300]],60,2),circ(200,400,80,0,1,4.7),circ(200,400,80,2,-1,5.0),circ(200,400,70,-1.5,1,5.1)]
 };
 let bad=0,n=0;for(const [want,list] of Object.entries(cases))list.forEach((p,i)=>{n++;const r=recognize(p);const got=r.k||'none';if(got!==want){bad++;console.log('MISS',want,i,'->',got,r.why||'')}});
+// Light's lamp post (2026-12-11): read only by recMap, the map's slate. Six lamp posts (curling right, left, small, big, a short drop, a tall
+// narrow one) must read as lamp there; a duel (recognize) must never read one; and recMap must read every stroke above exactly as a duel does.
+const lampPts=(x,y,h,r,dir,drop=0)=>{const o=[];for(let i=0;i<=16;i++)o.push({x,y:y-h*i/16});for(let i=1;i<=14;i++){const a=Math.PI+Math.PI*i/14;o.push({x:x+dir*(r+r*Math.cos(a)),y:y-h+r*Math.sin(a)})}for(let i=1;i<=drop;i++)o.push({x:x+dir*2*r,y:y-h+i*6});return o};
+const lamps=[lampPts(160,480,240,40,1),lampPts(240,480,240,40,-1),lampPts(180,420,110,20,1),lampPts(150,520,330,60,1),lampPts(170,470,220,36,1,4),lampPts(230,500,280,30,-1)];
+lamps.forEach((p,i)=>{n+=2;const m=recMap(p).k,d=recognize(p).k;if(m!=='lamp'){bad++;console.log('MISS lamp',i,'-> map reads',m||'none')}if(d==='lamp'){bad++;console.log('MISS lamp',i,'a duel read it')}});
+for(const [want,list] of Object.entries(cases))list.forEach((p,i)=>{if(want==='cee')return;n++;const got=recMap(p).k||'none';if(got!==want){bad++;console.log('MISS on the map',want,i,'->',got)}});
 console.log(bad?bad+' misses of '+n:'all '+n+' ok');process.exit(bad?1:0);

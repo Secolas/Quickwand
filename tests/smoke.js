@@ -1208,6 +1208,72 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
    await N.click('#boxInfo .drinkb');const d1=await N.evaluate(()=>({hp:__qw.RUN.hp,pots:__qw.RUN.potions.map(p=>p.k).join(),txt:document.getElementById('mapHp').textContent}));
    await N.click('#potList .bx[data-k="p:0"]');const d2=await N.evaluate(()=>({btn:!!document.querySelector('#boxInfo .drinkb'),txt:document.getElementById('boxInfo').textContent}));
    ok(/Drink now · \+6 health/.test(d0)&&d1.hp===16&&d1.pots==='quick'&&/16/.test(d1.txt)&&!d2.btn&&/Only works in a duel/.test(d2.txt),'map: a healing potion can be drunk from its box; a tonic only works in a duel '+JSON.stringify([d0,d1,d2]))}
+  // ---------- the Year 1 maze map behind its test switch (2026-12-11) ----------
+  {const Z=await (await b.newContext({viewport:{width:360,height:740},reducedMotion:'reduce'})).newPage();watch(Z);await Z.goto(URL);
+   const zs=n=>Z.waitForFunction(k=>__qw.screen===k,n,{timeout:9000}),ZE=(f,a)=>Z.evaluate(f,a),st=()=>ZE(()=>JSON.parse(JSON.stringify(__qw.maze.state())));
+   const go=async id=>{await ZE(i=>{__qw.maze.pick(i);document.getElementById('mzWalk').click()},id);await Z.waitForFunction(()=>!__qw.maze.busy())};
+   const beat=async()=>{await zs('intro');await Z.click('#inGo');await Z.waitForFunction(()=>__qw.screen==='duel'&&__qw.S.phase==='fight',null,{timeout:16000});await ZE(()=>__qw.endDuel(true));await zs('choice');await Z.click('#chSkip');
+     await Z.waitForTimeout(900);if(await ZE(()=>__qw.screen==='choice'))await Z.click('#chSkip')};
+   const lamp=async()=>{await zs('lab');await Z.waitForTimeout(150);const bx=await (await Z.$('#mini')).boundingBox(),m=bx.width*0.16,sz=bx.width-2*m,L=await ZE(()=>__qw.shapePts('lamp'));
+     await Z.mouse.move(bx.x+m+L[0][0]*sz,bx.y+m+L[0][1]*sz);await Z.mouse.down();for(const q of L.slice(1))await Z.mouse.move(bx.x+m+q[0]*sz,bx.y+m+q[1]*sz,{steps:2});await Z.mouse.up();await Z.waitForTimeout(120)};
+   await ZE(()=>{__qw.setMeta({hall:'tide',kp:5,tutDone:1,known:['spark','parry'],book:['spark','parry']});__qw.setRoll(0.6)});
+   ok(await ZE(()=>!__qw.maze.on),'maze: the switch is off by default');
+   await Z.click('#setBtn');const l0=await Z.textContent('#mazeBtn');await Z.click('#mazeBtn');const l1=await Z.textContent('#mazeBtn');await Z.click('#setBack');
+   ok(/Off$/.test(l0)&&/On$/.test(l1)&&await ZE(()=>__qw.maze.on),'maze: Settings turns the test on '+l1);
+   await Z.click('#newBtn');await zs('msg');await Z.click('#msgBtn');await Z.waitForTimeout(200);const card=await Z.textContent('#msgP');await Z.click('#msgBtn');await zs('map');
+   const a0=await ZE(()=>({m:__qw.maze.state(),seen:Object.keys(__qw.maze.seen()).sort().join(),cv:!!document.getElementById('mzCv'),old:!!document.getElementById('planCv'),hits:document.querySelectorAll('.mzhit').length,
+     boxes:document.querySelectorAll('#bookList .bx').length+document.querySelectorAll('#potList .bx').length,info:!document.getElementById('mzInfo').hidden,wide:document.documentElement.scrollWidth>innerWidth,dorms:__qw.maze.ROOMS.filter(r=>r.dorm).length,rooms:__qw.maze.ROOMS.length}));
+   ok(/3 seals/.test(card)&&/36 notches/.test(card)&&/Hearths/.test(card)&&/Tide Hall/.test(card),'maze: a card opens the year (seals, candle, hearths, your dormitory)');
+   ok(a0.m.at==='gate'&&a0.m.candle===36&&a0.seen==='gate,hall'&&a0.cv&&!a0.old&&a0.hits===2&&a0.boxes===5&&a0.info&&!a0.wide&&a0.dorms===1&&a0.rooms===29,'maze: the year starts at the gate with 36 notches, one dormitory, and the spell and potion boxes under the sheet '+JSON.stringify({seen:a0.seen,hits:a0.hits,boxes:a0.boxes,rooms:a0.rooms}));
+   await go('hall');await zs('msg');await Z.click('#msgBtn');await zs('map');
+   await go('duel');await beat();await zs('map');const a1=await st();
+   ok(a1.seals===1&&a1.done.duel&&a1.candle===34&&a1.at==='duel','maze: a room costs a notch, and beating Pip in the Duelling Hall wins a seal '+JSON.stringify({seals:a1.seals,candle:a1.candle}));
+   // the dormitory: rest once
+   await go('dorm');await ZE(()=>{__qw.RUN.hp=10});await Z.click('#mzRest');await zs('msg');await Z.click('#msgBtn');await zs('map');
+   const a2=await ZE(()=>({hp:__qw.RUN.hp,done:__qw.maze.state().done.dorm,btn:!!document.getElementById('mzRest'),name:document.querySelector('#mzRoom h3').textContent}));
+   ok(a2.hp===22&&a2.done&&!a2.btn&&a2.name==='Tide Dormitory','maze: your own hall\'s dormitory rests you once '+JSON.stringify(a2));
+   // Spell class sells Light, a map spell that takes no spellbook place; it is drawn like a lamp post
+   await go('spell');await Z.click('#mzClass');await zs('choice');const c0=await ZE(()=>[...document.querySelectorAll('#chCards .opt b')].map(b=>b.textContent).join());
+   await Z.click('#chCards .opt:first-child');for(let i=0;i<3;i++)await lamp();await zs('msg');const lt=await Z.textContent('#msgT');await Z.click('#msgBtn');await zs('map');
+   const a3=await ZE(()=>({known:__qw.META.known.includes('light'),book:__qw.RUN.book.join(),kp:__qw.META.kp,util:document.querySelectorAll('#utilList .bx:not(.off):not(.none)').length,at:__qw.maze.state().at}));
+   ok(/^Light/.test(c0)&&lt==='Light learned'&&a3.known&&a3.book==='spark,parry'&&a3.kp===5&&a3.util===1&&a3.at==='spell','maze: Light is bought in Spell class for 1 knowledge, drawn 3 times, and needs no spellbook place '+JSON.stringify({c0,a3}));
+   // a dark room: Light from its doorway shows it; Back leaves the cast unspent
+   await go('library');await beat();await zs('map');await ZE(()=>__qw.maze.pick('nook'));
+   const d0=await ZE(()=>({t:document.querySelector('#mzRoom h3').textContent,l:!!document.getElementById('mzLight')&&!document.getElementById('mzLight').disabled}));
+   await Z.click('#mzLight');await zs('lab');await Z.click('#labX');await zs('map');const d1=await st();
+   await ZE(()=>__qw.maze.pick('nook'));await Z.click('#mzLight');await lamp();await zs('map');const d2=await ZE(()=>({m:__qw.maze.state(),t:document.querySelector('#mzRoom h3').textContent}));
+   ok(d0.t==='A dark room'&&d0.l&&d1.light===3&&!d1.lit.nook&&d2.m.lit.nook===1&&d2.m.light===2&&d2.t==='Reading Nook'&&d2.m.seals===2,'maze: a dark room is unknown until Light is drawn at its door; Back spends nothing '+JSON.stringify({d0,light:d2.m.light}));
+   const cee=await ZE(()=>{const up=[];for(let i=0;i<=20;i++)up.push({x:200,y:400-i*12});return {line:__qw.maze.recMap(up).k,duel:__qw.recognize(__qw.shapePts('lamp').map(q=>({x:q[0]*240,y:q[1]*240}))).k||'none',map:__qw.maze.recMap(__qw.shapePts('lamp').map(q=>({x:q[0]*240,y:q[1]*240}))).k}});
+   ok(cee.line==='up'&&cee.map==='lamp'&&cee.duel!=='lamp','maze: the lamp post is read only on the map\'s slate; a duel never reads it '+JSON.stringify(cee));
+   // a hearth: fire to a hearth you have stood at, for knowledge and no candle
+   const h0=await st();await ZE(()=>__qw.maze.pick('library'));const hb=await ZE(()=>[...document.querySelectorAll('#mzRoom .mzb')].map(b=>b.id).join());
+   await Z.click('#mzFire_hall');await Z.waitForFunction(()=>__qw.maze.state().at==='hall');const h1=await ZE(()=>({m:__qw.maze.state(),kp:__qw.META.kp}));
+   ok(/mzFire_hall/.test(hb)&&/mzFire_dorm/.test(hb)&&!/mzFire_stairs/.test(hb)&&h1.m.candle===h0.candle&&h1.kp===4,'maze: a hearth takes you to another you have stood at for 2 knowledge and no candle '+hb);
+   // shut doors, and the route through rooms you know
+   const r0=await ZE(()=>({vault:__qw.maze.route('vault'),trophy:__qw.maze.route('trophy'),boss:__qw.maze.route('boss'),yard:__qw.maze.route('yard')}));
+   await ZE(()=>__qw.maze.pick('trophy'));const shut=await Z.textContent('#mzRoom p');
+   ok(r0.vault===null&&r0.trophy===null&&r0.boss===null&&r0.yard.join()==='yard'&&/Lift, a Year 3 spell/.test(shut),'maze: the Vault, the Trophy Room and the Sealed Door stay shut in Year 1 '+shut);
+   // walking in blind: the one in the dark strikes first
+   await ZE(()=>{const M=__qw.maze.state();M.at='stairs';M.vis.stairs=1;__qw.RUN.hp=20;__qw.showMap()});await go('wine');await zs('msg');const bl=await Z.textContent('#msgP');const hp1=await ZE(()=>__qw.RUN.hp);await Z.click('#msgBtn');await beat();await zs('map');
+   ok(/strikes first: -2 health/.test(bl)&&hp1===18&&await ZE(()=>!!__qw.maze.state().done.wine),'maze: walking into a dark room blind costs 2 health before the fight');
+   // saved and continued
+   await Z.reload();await Z.waitForTimeout(500);const ct=await Z.textContent('#contBtn');await Z.click('#contBtn');await zs('map');const s1=await st();
+   ok(/the maze/.test(ct)&&s1.at==='wine'&&s1.seals===2&&s1.lit.nook===1&&await ZE(()=>!!document.getElementById('mzCv')),'maze: the year is saved and continued where you stood '+ct);
+   // the third seal opens the Sealed Door; the boss is best of 3 and ends the year
+   await ZE(()=>{const M=__qw.maze.state();M.done.deep=1;M.seals=3;for(const id of ['store','deep','seal'])M.vis[id]=1;M.at='seal';__qw.showMap()});
+   ok((await ZE(()=>__qw.maze.route('boss'))||[]).join()==='boss','maze: three seals open the Sealed Door');
+   await go('boss');await zs('intro');const bs=await ZE(()=>({t:__qw.RUN.rows[0][0].t,foe:__qw.RUN.rows[0][0].foe}));
+   ok(bs.t==='boss'&&bs.foe==='vellx','maze: the Lower Cellars hold the year\'s boss '+JSON.stringify(bs));
+   // the candle out: the boss comes to you, stronger for each seal you lack
+   await ZE(()=>{__qw.setMeta({hall:'thorn',kp:0,tutDone:1});__qw.startYear(1)});await zs('msg');await Z.click('#msgBtn');await Z.waitForTimeout(150);await Z.click('#msgBtn');await zs('map');
+   await ZE(()=>{__qw.maze.state().candle=1;__qw.maze.state().done.hall=1});await go('hall');await zs('msg');const ot=await Z.textContent('#msgT');await Z.click('#msgBtn');await zs('intro');
+   const o1=await ZE(()=>({n:__qw.RUN.rows[0][0],out:__qw.maze.state().out,name:document.querySelector('#mzRoom')?1:0}));
+   ok(ot==='The school goes dark'&&o1.n.t==='boss'&&o1.n.foe==='vellx'&&Math.abs(o1.n.up-1.45)<1e-6&&o1.out===1,'maze: when the candle is out the boss comes to you, stronger for each missing seal '+JSON.stringify(o1.n));
+   // switched off again: Year 1 is the old map of eight steps
+   await ZE(()=>{__qw.maze.set(false);__qw.setMeta({hall:'tide',tutDone:1});__qw.startYear(1)});await zs('msg');await Z.click('#msgBtn');await zs('map');
+   const off=await ZE(()=>({old:!!document.getElementById('planCv'),mz:!!document.getElementById('mzCv'),rows:__qw.RUN.rows.length,info:document.getElementById('mzInfo').hidden,cls:document.getElementById('map').classList.contains('mz'),maze:!!__qw.RUN.maze}));
+   ok(off.old&&!off.mz&&off.rows===8&&off.info&&!off.cls&&!off.maze,'maze: with the switch off Year 1 is the map of eight steps '+JSON.stringify(off));
+   ok(errs.length===0,'maze: no page errors '+JSON.stringify(errs));await Z.close()}
   await b.close();
   console.log(fails?fails+' failed':'all passed');process.exit(fails?1:0);
 })().catch(e=>{console.error(e);process.exit(1)});
