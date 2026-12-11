@@ -287,6 +287,87 @@ Playable as `docs/review/tame.html` (pictures `docs/review/tame1.png` to `6`; ev
 - **Art it needs:** per familiar an idle, a run out from the side, the trick, a covered-up hit: about 8 to 10 generations each, about 60 for six.
 - **To decide with him:** bring one or a team; a tap or a drawn stroke to call; whether a lost year takes back the creatures tamed in it (the "all goes back" rule says yes); whether a familiar may be swapped mid-year.
 
+### Year 1 played many ways, the years plan, map spells drawn, three dormitories (2026-12-11, his ask: "review many scenarios to complete year 1, then we have to work year 2 etc. Should all locations be the same or do we move around... when we open the map, do we click each room or does it show all locations like the ink map... I should use spell stroke for light, lift, blast, those spells will have to be learned in their year. Lift and light you can learn in spell class if you have knowledge points, or found a spell book in a treasure if lucky. When you open year 2, mention new spells and potions that can be found in this map or learned", and "we must set up a dormitory for the 3 halls")
+
+Still a draft outside the game (`docs/review/maze-y1.html`); nothing in `index.html` changed. Pictures: `maze-y1-walk1.png` (the year card), `maze-y1-class.png` (Spell class prices), `maze-y1-cast.png` (drawing Light), `maze-y1-walk5.png`, `maze-years.png` (all seven year cards).
+
+**What changed in the draft**
+- **31 rooms, three dormitories**: Lantern (off the Duelling Hall), Tide (off the Kitchens), Thorn (off the School Gate), each a dead end two rooms from the Great Hall, each with its hall's crest in ink. You pick your hall on the year card; only your own dormitory lets you rest (health, Light's uses). Another hall's says "only its own students rest here". What the other two could give is open (see decisions).
+- **Map spells are learned and drawn.** Spell Classroom sells **Light for 1 knowledge** and **Lift for 5** (beside Mend 1, Gust 1, Disarm 3). A chest can hold a **spell book** by luck (Store Room 25%, Forest Clearing 50%): it teaches the map spell you lack, free. To use one you tap "Cast Light" / "Cast Lift" and **draw its stroke** on a slate; the page reads the stroke with the game's own recognizer. A wrong stroke loses nothing. Knowing Lift does not open the statue: you must be beside it and draw it.
+  - **Lift** = its game stroke, a line with one loop. **Blast** = ┌ (Year 4). **Unlock** = Φ (Year 2).
+  - **Light needs a stroke of its own**, since all 25 are used (the star is Boost, the clover Tame). Tried against the game's recognizer, 400 shaky copies each: a line with a circle on the tip reads as an unfinished circle; a question mark is half read as Guardian's C; fish, heart, dome, N, Z, arrow and arch all read as strokes in use. **The lamp post (a line up that curls over at the top, like a cane) reads as nothing in use: 100% free.** Its rule (`lampRule()` in the draft: a straight upright post for at least a third of the stroke, then the top swings round half a turn one way and ends beside the post) fires only on strokes the game calls unknown, so no stroke in use can change. `node tests/shake-lamp.js`: lamp posts (curl left or right, small, big, with a short drop, very shaky, tilted to 25 degrees) read as Light 100%; a curl only two-thirds done 49%; the 25 strokes in use, 20,000 shaky copies: 0 read as a lamp.
+- **Shut doors stay shut until opened**: the statue (Lift, drawn), a cracked wall (a Fire flask thrown from beside it; the flask is used up), the Vault (Unlock, Year 2).
+- **Knowledge in the walk**: Pip 1, Odile 1, the raider 1, a spar with Bram 1, an old book in the Reading Nook 2, the Raiders' Stash 3.
+- **A year card opens each year** (and the button All years shows the seven): where you are, what you can learn (with prices), what you can brew, what you may find, what opens, what stays shut, the goal.
+- Digits use the game's own digit font (Pixelify's 5 read as S on the price list).
+- **Phone, tablet, desktop** (his note the same day): under 900 px wide the room text sits under the map (phone, tablet upright); from 900 px it is a panel beside the map, the candle sits beside the title and the map is centred (tablet on its side, desktop). Year cards: 1 column on a phone, 2 on a tablet, 4 on a desktop. The maze in the game must follow the same rule: the run map's side panel on wide screens, the bottom sheet on phones.
+
+**Year 1, played many ways** (`node tests/sim-maze.js`; 2,000 years per way of playing; duels are counted, not fought; candle 30)
+
+| Way of playing | Graduates | Walked | Left at the boss | Notes |
+|---|---|---|---|---|
+| Straight to graduation | 100% | 11 | 19 | 12 rooms, 4 needed duels + the raider |
+| Round the raider by the Kitchens | 100% | 15 | 19 | the Kitchens' candle stub pays for the detour; the Wine Cellar imp is still on the way |
+| Careful: classes, rest, Light at every dark room | 100% | 19 | 15 | Light cast 4 times (3 uses + a rest) |
+| Never learns Light | 100% | 11 | 19 | walks into 2 dark rooms blind |
+| Forest Clearing chest, then the school | 100% | 21 | 9 | 2 brush fights + the guard; Lift from the spell book 64% |
+| Saves for Lift (every knowledge duel, then the Trophy Room) | 100% | 19 | 17 | earns 6, spends 6: nothing left for Mend, Gust or Disarm |
+| Lift, then the Old Drain | 100% | 24 | 12 | the Drain saves 1 notch and costs 2 brush rolls |
+| Fights everyone, buys duel spells | 100% | 23 | 11 | earns 6, spends 6 |
+| Troll first | 100% | 19 | 11 | |
+| Both secret rooms | 100% | 24 | 6 | Stash reached 36% (one lucky flask), Hidden Study never (needs a second flask) |
+| Sees everything, turns for the boss in time | 98% | 27 | 5 | 19 of 31 rooms |
+| **New player: always the nearest room not seen, boss once the seals are won** | **52%** | 31 | 6 | **candle out 48%**; with 36 notches out 22%, with 24 out 78% |
+| Sees everything, never looks at the candle | 0% | 37 | 0 | 24 of 31 rooms |
+
+What this says:
+- **30 notches is generous for anyone with a plan and tight for anyone without one.** The shortest way is 11. But a player who simply opens the nearest unknown room (which is what a first-time player does) runs out about one year in two; three dormitories and the forest are where the notches go. Either Year 1 gets **36 notches**, or the bell rings at 10 left ("the candle is low: the Sealed Door is N rooms away"), or both. My pick: both, and 30 from Year 2.
+- **There is no fight-free way to the cellars**: East Corridor = the raider, Kitchens way = the imp in the dark Wine Cellar, Old Drain = brush. Idea: Light shows the imp from the doorway, and a creature you have seen can be slipped past (no fight, 1 extra notch).
+- **The Old Drain is not a shortcut** (saves 1 notch, costs Lift and 2 brush rolls). Either it comes out nearer the Deep Cellar, or it holds something (a candle stub, an ingredient).
+- **Lift at 5 costs the whole year's knowledge** (6 can be earned before the boss, 9 with the Stash). That is a real choice (the Trophy Room and its candle stub, or three duel spells), but it means most first years will not have Lift unless a spell book drops. Without it being sold at all (spell book only) the Trophy Room is reached 10% of years.
+- **The secret rooms are Year 2 content in practice**: one flask by luck opens one wall at most. Fine if said on the year card ("stays shut").
+- A lost year takes back what it gave (the game's rule), so a map spell bought in a failed Year 1 is lost too.
+
+**His two questions, answered (proposal)**
+- **Same school or moving around?** The same school every year. You learn it, and that is the pleasure: a door that was shut in Year 1 opens in Year 2 with the spell you just learned. Each year adds **one new wing** and moves the people and creatures about. Exactly one part moves: from Year 5 the Old Hall wing's rooms change places when the bell rings (how often is open; a first guess is every 8 notches), which is the "school that moves" as one feature, not as a map you can never learn.
+- **One sheet or room by room?** One sheet, like the ink map: you open the map and see every room you have found, the ink drawing itself as you walk; rooms beside you show as a door and a name, dark rooms as a question mark, secret rooms not at all. Tap a room to read it and walk there. You never open rooms one at a time. What you found stays drawn in later years (in faded ink until you walk it again).
+
+**The seven years (the year cards, `YEAR_CARDS` in the draft; all to agree with him)**
+
+| Year | Where | Map spell (drawn) | Opens | New to learn or find | Goal |
+|---|---|---|---|---|---|
+| 1 | the school: 31 rooms, the Whisperwood's edge | Light 1 kp, Lift 5 kp (or a spell book) | dark rooms, the fallen statue | Mend, Gust, Disarm; Sleep draught; candle stubs | 3 seals, Prof. Vell |
+| 2 | + the Old Well and its tunnels | Unlock (Φ), 2 kp | the Vault, locked chests; a Fire flask opens the Hidden Study and the Stash | Frost, Ember, Bind; Fire flask | the Well Serpent |
+| 3 | + the deep Whisperwood | Lift also in duels | fallen trees, the Old Drain | Storm, Viper, Soak; Tame in Creatures class; Quick tonic | the Moon Wolf |
+| 4 | + the Cup Arena and the visitors' camp | Blast (┌) | any cracked wall without a flask, thick walls | Hex, Undo; Ironbark | the Cup final |
+| 5 | + the Old Hall wing (rooms change places at the bell) | Reveal (∠) | hidden doors | Mirror, Smoke | the Grey Duelist |
+| 6 | + the North Tower, floor by floor | none new (idea, not on the card: Morph, a toad fits through a grate) | scorched rooms to search | Muddle, Guardian; mastery | the Cinder Drake |
+| 7 | the whole school, raiders hold rooms you must win back | all of them | everything | Bulwark, Boost; mastery | the Raider King at the School Gate |
+
+**Decisions for him**
+1. Light's stroke: the lamp post? (If yes it goes into the game's recognizer with its own icon and effect.)
+2. Do map spells take a spellbook place like Unlock does (his rule of 2026-12-08)? With 2 places in Year 1 that would mean Spark or Parry stays home. Proposal: map spells live in their own **satchel** (no limit, never shown in a duel), and Unlock moves there too.
+3. Lift sold in Year 1 for the map at 5, with its duel use from Year 3? Or spell book only in Year 1?
+4. Candle: 36 in Year 1 with a bell at 10 left, 30 later?
+5. Other halls' dormitories: nothing (as drafted), or a trade (a hall friend gives one ingredient or one hint a year)?
+6. Fire flask in Year 1 only by luck (as drafted)?
+7. Slipping past a creature you saw with Light?
+
+**What I suggest building, in order**
+1. The Year 1 maze inside the game behind a test switch (the Test lab's "Maze" button), with the art we have: rooms, doors, the candle, the seals, real duels, the three dormitories, the year card. No new art needed to try it.
+2. Light in the recognizer (lamp post), Light and Lift drawn on the map, Spell class prices, spell books in chests.
+3. The map marks as real pixel art (list below), after his yes.
+4. Wild creatures in the brush (needs his letter picks for the other five, then their clips).
+5. Year 2's map: the same sheet plus the Old Well tunnels, as a draft page first.
+
+**Art needed, for his approval before anything is generated** (PixelLab estimates; nothing made on 2026-12-11)
+- Map marks, about 8: fallen statue / rubble, cracked wall, grate, padlock, the seal, spell book, candle stub on the map, a dormitory bed in ink.
+- Light: stroke icon 1, cast effect (a glow that opens) 1. Lift's and Blast's icons and effects exist.
+- Wild creatures: six kinds x about 8 clips (idle, hurt, beaten, attack, dodge) = about 50, after his picks.
+- New room pictures in ink: a few a year (Year 2: well mouth, tunnel, underground pool = 3).
+- Duel backgrounds for new places: Whisperwood (1), tunnels (1), arena (1), tower (1), about 1 a year.
+- Familiars in a duel (their walk-out clips): about 60, later.
+
 ### Forest paths with wild creatures (his idea, 2026-12-07, for when the map becomes a maze)
 
 Inspired by creature-catching games (random meetings in tall grass) and by fantasy action RPGs (a group of small enemies you switch between, a warning before each attack). Only the ideas are borrowed: our own creatures, art and names.

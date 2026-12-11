@@ -10,9 +10,10 @@
 /* A design draft, not part of the game: the Year 1 maze drawn with the run map's own paper, walls, lettering and ink figures.
    Drag to move around it, tap a room to read what it is. Notes: docs/roadmap.md, section E, "Year 1 maze, first draft". Pictures: node tests/shot-maze.js */
 @font-face{font-family:'Jacquard 12';src:url(../../art/fonts/jacquard12.woff2) format('woff2');font-display:swap}
-*{box-sizing:border-box}
+@font-face{font-family:'QW Digits';src:url(../../art/fonts/digits.woff2) format('woff2');unicode-range:U+30-39}
+*{box-sizing:border-box;font-variant-ligatures:none}
 html,body{margin:0;height:100%}
-body{background:#1a120b;color:#3b2a1a;font:500 14px/1.35 'Pixelify Sans',system-ui,sans-serif;display:flex;flex-direction:column}
+body{background:#1a120b;color:#3b2a1a;font:500 14px/1.35 'QW Digits','Pixelify Sans',system-ui,sans-serif;display:flex;flex-direction:column}
 header{background:#e6d6b0;padding:8px 10px 6px;border-bottom:2px solid #3b2a1a}
 h1{font:24px 'Jacquard 12',Georgia,serif;margin:0}
 header p{margin:2px 0 6px;font-size:12px;color:#6b5238}
@@ -20,7 +21,8 @@ header p{margin:2px 0 6px;font-size:12px;color:#6b5238}
 .seg button{font:inherit;font-size:12px;padding:6px 10px;border:2px solid #3b2a1a;background:transparent;color:#3b2a1a}
 .seg button.on{background:#3b2a1a;color:#eee0be}
 #box{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;background:#c0a97c}
-#in{position:relative;transform-origin:0 0}
+#box{display:flex}
+#in{position:relative;transform-origin:0 0;flex:none;margin:auto}
 #cv{display:block;image-rendering:pixelated}
 .hit{position:absolute;background:transparent;border:0;padding:0}
 .hit.on{outline:2px solid #1a120b;outline-offset:-4px}
@@ -36,16 +38,59 @@ footer{background:#e6d6b0;border-top:2px solid #3b2a1a;padding:8px 10px;min-heig
 .act.gh{background:transparent;color:#3b2a1a}
 footer i{display:block;color:#6b5238;font-style:normal;margin-top:4px}
 footer b{font:24px 'Jacquard 12',Georgia,serif;font-weight:400;display:block;line-height:1}
+.act:disabled{opacity:.45}
+#years{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;background:#c0a97c;padding:10px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:10px;align-items:start;align-content:start;padding-inline:max(10px,(100% - 1400px)/2)}
+#years .ycard{max-width:none;max-height:none;overflow:visible}
+#years:not([hidden])~footer{display:none}
+#years[hidden],#yr[hidden],#pad[hidden],#box[hidden]{display:none}
+#yr{position:fixed;inset:0;z-index:15;background:rgba(26,18,11,.72);display:flex;align-items:center;justify-content:center;padding:10px}
+.ycard{background:#e6d6b0;border:2px solid #3b2a1a;padding:8px 12px 10px;max-width:430px;width:100%;max-height:100%;overflow:auto;font-size:13px;line-height:1.25;flex:none}
+#yr .ycard{flex:0 1 auto}
+.ycard small{color:#6b5238;font-size:11px}
+.ycard h2{font:36px 'Jacquard 12',Georgia,serif;font-weight:400;margin:0;line-height:1}
+.ycard p{margin:4px 0 0}
+.ycard h3{font:500 11px 'QW Digits','Pixelify Sans',system-ui,sans-serif;color:#6b5238;margin:6px 0 1px;border-top:2px solid #3b2a1a;padding-top:4px}
+.ycard ul{margin:0;padding:0;list-style:none}
+.ycard li{padding:0;overflow:hidden}
+.ycard li u{text-decoration:none;color:#6b5238;float:right;margin-left:8px}
+.ycard li em{font-style:normal;font-size:11px;border:2px solid #3b2a1a;padding:0 4px;margin-left:4px}
+.ycard .foot{position:sticky;bottom:-10px;background:#e6d6b0;padding:5px 0 6px;margin-top:6px;border-top:2px solid #3b2a1a}
+.hallrow{display:flex;gap:6px;margin:4px 0 6px}
+.hallb{flex:1;font:inherit;font-size:12px;padding:3px 2px;border:2px solid #a08660;background:transparent;color:#3b2a1a}
+.hallb.on{border-color:#1a120b;background:#eee0be}
+.hallb i{display:block;width:48px;height:48px;margin:0 auto 2px;background:url(../../art/halls.png) 0 0/144px 48px no-repeat;image-rendering:pixelated}
+.ycard .foot .act{margin:0;width:100%}
+#pad{position:fixed;inset:0;z-index:20;background:rgba(26,18,11,.86);touch-action:none}
+#padCv{position:absolute;inset:0;width:100%;height:100%}
+#padTop{position:absolute;left:0;right:0;top:0;padding:12px 10px 10px;background:#1a120b;text-align:center;color:#eee0be;pointer-events:none;font-size:13px}
+#padTop b{font:36px 'Jacquard 12',Georgia,serif;font-weight:400;display:block;line-height:1.1}
+#padX{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);margin:0;background:#eee0be;color:#3b2a1a}
+/* one layout for phone, tablet and desktop: from 900 px wide the room text is a panel beside the map and the candle sits beside the title */
+@media (min-width:900px){
+ body{display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:auto minmax(0,1fr)}
+ header{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:28px;align-items:end;padding:10px 16px 8px}
+ header h1,header p,header .seg{grid-column:1}
+ #cand{grid-column:2;grid-row:1/4;margin:0;align-self:center}
+ #box{grid-column:1;grid-row:2;min-width:0;min-height:0}
+ #years{grid-column:1/-1;grid-row:2;min-height:0;padding:16px}
+ footer{grid-column:2;grid-row:2;border-top:0;border-left:2px solid #3b2a1a;padding:16px;font-size:15px;overflow:auto;min-height:0}
+ footer b{font-size:36px;margin-bottom:6px}
+ .act{font-size:15px;padding:9px 14px}
+ .seg button{font-size:13px;padding:7px 12px}
+}
 </style>
 </head>
 <body>
 <header>
   <h1>Glyphwick · Year 1 · maze draft</h1>
   <p id="goal">To graduate: win 3 seals (Pip, Odile, the Cellar Troll), open the Sealed Door, beat Prof. Vell.</p>
-  <div class="seg"><button id="vAll" class="on">Whole map</button><button id="vStart">At the start</button><button id="vWalk">Walk it</button><button id="vFit">Fit</button></div>
+  <div class="seg"><button id="vAll" class="on">Whole map</button><button id="vStart">At the start</button><button id="vWalk">Walk it</button><button id="vYears">All years</button><button id="vFit">Fit</button></div>
   <div id="cand" hidden><canvas id="candCv" width="32" height="44"></canvas><div><b id="candN"></b><canvas id="pipCv" width="240" height="8"></canvas><div id="stat"></div></div></div>
 </header>
 <div id="box"><div id="in"><canvas id="cv"></canvas></div></div>
+<div id="years" hidden></div>
+<div id="yr" hidden></div>
+<div id="pad" hidden><canvas id="padCv"></canvas><div id="padTop"><b id="padT"></b><span id="padS"></span></div><button class="act" id="padX">Cancel</button></div>
 <footer id="info"><b>Tap a room</b>Drag the map to move around it.</footer>
 <script>
 const PL={ink:'#3b2a1a',mid:'#6b5238',wash:'#a08660',pale:'#d4c198',paper:['#eee0be','#e6d6b0','#ddcba2','#d1bd92','#c0a97c','#aa9066'],WL:6};
@@ -58,11 +103,13 @@ const ROOMS=[
  {id:'gate',r:6,c:2,w:2,name:['School Gate'],sub:'Start',say:'You start here, with Spark and Parry.'},
  {id:'hall',r:5,c:2,w:2,name:['Great Hall'],fig:'wren',tag:'Wren',sub:'Report card',say:'The middle of the school. Headmistress Wren keeps your report card: 3 seals to earn. Come back here after the last duel to graduate.'},
  {id:'duel',r:5,c:1,name:['Duelling','Hall'],fig:'pip',tag:'Pip',seal:1,say:'Seal 1 of 3: beat Pip. The guided first duel.'},
- {id:'dorm',r:5,c:0,name:['Dormitory'],fig:'n_dorm',sub:'Rest',say:'Rest once: half your health back, 1 sunleaf, 1 spring water. Light gets its 3 uses back.'},
+ {id:'dorm',r:5,c:0,name:['Lantern','Dormitory'],fig:'n_dorm',hall:'lantern',sub:'Rest',say:'Lantern Hall\'s dormitory. If it is your hall you rest here, once: half your health back, 1 sunleaf, 1 spring water, and Light gets its 3 uses back.'},
+ {id:'dormT',r:6,c:4,name:['Tide','Dormitory'],fig:'n_dorm',hall:'tide',sub:'Rest',say:'Tide Hall\'s dormitory, under the Kitchens. If it is your hall you rest here, once: half your health back, 1 sunleaf, 1 spring water, and Light gets its 3 uses back.'},
+ {id:'dormH',r:6,c:1,name:['Thorn','Dormitory'],fig:'n_dorm',hall:'thorn',sub:'Rest',say:'Thorn Hall\'s dormitory, beside the gate. If it is your hall you rest here, once: half your health back, 1 sunleaf, 1 spring water, and Light gets its 3 uses back.'},
  {id:'kitchen',r:5,c:4,name:['Kitchens'],fig:'heart',sub:'Snack · +4 candle',stub:4,say:'A snack, once: +3 health. A candle stub on the table: +4 notches. The quiet way to the cellars.'},
  {id:'potion',r:5,c:5,name:['Potions','Cellar'],fig:'n_potion',sub:'Class',say:'Prof. Sorrel\'s class: brew whenever you walk in with ingredients.'},
  {id:'trophy',r:4,c:0,name:['Trophy','Room'],fig:'chest',sub:'+6 candle',stub:6,say:'Behind a fallen statue (needs Lift): a chest with a boost for the year and a fat candle stub, +6 notches.'},
- {id:'spell',r:4,c:1,name:['Spell','Classroom'],fig:'n_spell',sub:'Class',say:'Prof. Quill\'s class: spells for knowledge (Mend, Gust, Disarm). Your first visit teaches Light, free. Lift for the map is sold here too.'},
+ {id:'spell',r:4,c:1,name:['Spell','Classroom'],fig:'n_spell',sub:'Class',say:'Prof. Quill\'s class: spells for knowledge (Mend, Gust, Disarm). Two map spells are sold here as well, Light (1 knowledge) and Lift (5): you draw them on the map.'},
  {id:'yard',r:4,c:2,w:2,name:['Courtyard'],sub:'Crossroads',say:'Open air. Four ways on: the classroom, the Practice Yard, the Greenhouse, the East Corridor.'},
  {id:'ecorr',r:4,c:4,name:['East','Corridor'],fig:'raider',tag:'Raider',say:'A Masked Raider stands in the way. The short way to the cellars; you can go round through the Kitchens.'},
  {id:'stairs',r:4,c:5,name:['Cellar','Stairs'],sub:'Going down',say:'Down to the cellars. From here on the rooms are dark.'},
@@ -70,7 +117,7 @@ const ROOMS=[
  {id:'library',r:3,c:1,name:['Library'],fig:'odile',tag:'Odile',seal:1,say:'Seal 2 of 3: beat Odile. A cracked wall at the back hides a study.'},
  {id:'practice',r:3,c:2,name:['Practice','Yard'],fig:'bram',tag:'Bram',sub:'Spar',say:'Bram offers a spar. Not needed to graduate: say no and walk through, or win for knowledge and a reward pick.'},
  {id:'green',r:3,c:3,name:['Greenhouse'],fig:'mend',sub:'Ingredients',say:'Pick ingredients, once: 2 sunleaf and 1 other. The Vault door at the back is locked.'},
- {id:'store',r:3,c:4,name:['Store','Room'],fig:'chest',dark:1,sub:'Dark',say:'Dark room. Inside: a chest with the Fire flask recipe and cinder for it.'},
+ {id:'store',r:3,c:4,name:['Store','Room'],fig:'chest',dark:1,sub:'Dark',say:'Dark room. Inside: a chest. By luck: a spell book (Lift or Light, free), a Fire flask that breaks one cracked wall, or cinder and a candle stub.'},
  {id:'wine',r:3,c:5,name:['Wine','Cellar'],fig:'imp',tag:'Imp',dark:1,sub:'Dark',say:'Dark room. A Cinder Imp hides here: walk in blind and it strikes first. Light shows it from the doorway. A cracked wall leads on.'},
  {id:'study',r:2,c:1,name:['Hidden','Study'],fig:'w_oak',secret:1,say:'Secret room behind the Library\'s cracked wall (needs Blast or a Fire flask): a wand.'},
  {id:'edge',r:2,c:2,name:['Forest','Edge'],brush:1,say:'Brush. Every step in brush can start a fight with a wild creature you did not see coming (first guess: 1 step in 4).'},
@@ -82,14 +129,14 @@ const ROOMS=[
  {id:'thick2',r:1,c:2,name:['Thicket'],brush:1,say:'Brush. An iron grate on the east side (needs Lift) opens the Old Drain.'},
  {id:'drain',r:1,c:3,name:['Old','Drain'],sub:'Shortcut',say:'A shortcut from the forest to the Sealed Door, past the raider and the dark cellars.'},
  {id:'seal',r:1,c:4,name:['Sealed','Door'],sub:'3 seals',say:'Opens only with all 3 seals: Pip, Odile, the Troll.'},
- {id:'clearing',r:0,c:0,name:['Clearing'],fig:'chest',forest:1,sub:'Guarded',say:'A strong wild creature guards a chest here. The best treasure of the year, and you can only walk to it through brush.'},
+ {id:'clearing',r:0,c:0,name:['Clearing'],fig:'chest',forest:1,sub:'Guarded',say:'A strong wild creature guards a chest here. Half the time a spell book is inside, else a wand. You can only walk to it through brush.'},
  {id:'boss',r:0,c:4,w:2,name:['Lower Cellars'],fig:'vell',tag:'Vell',boss:1,sub:'Best of 3',say:'The last duel: Prof. Vell, who led the raiders all along. Best of 3 rounds. Win, and you graduate from Year 1.'},
 ];
 // a door: [room, room, kind]; kind: lift (a fallen statue or grate), crack (a secret wall), lock, seal
 const DOORS=[['gate','hall'],['hall','duel'],['hall','kitchen'],['hall','yard'],['duel','dorm'],['duel','spell'],['spell','yard'],['spell','trophy','lift'],['spell','library'],
  ['library','nook'],['library','study','crack'],['library','practice'],['yard','practice'],['yard','green'],['yard','ecorr'],['practice','edge'],['green','vault','lock'],
  ['edge','thick2'],['thick2','thick1'],['thick1','bramble'],['bramble','clearing'],['thick2','drain','lift'],['drain','seal'],['ecorr','store'],['ecorr','stairs'],
- ['kitchen','potion'],['potion','stairs'],['stairs','wine'],['wine','store'],['wine','stash','crack'],['store','deep'],['deep','seal'],['seal','boss','seal']];
+ ['kitchen','potion'],['kitchen','dormT'],['gate','dormH'],['potion','stairs'],['stairs','wine'],['wine','store'],['wine','stash','crack'],['store','deep'],['deep','seal'],['seal','boss','seal']];
 const DOOR_SAY={lift:'Blocked: needs Lift.',crack:'A cracked wall: needs Blast or a Fire flask.',lock:'Locked: needs Unlock.',seal:'Needs 3 seals.'};
 const R_=id=>ROOMS.find(r=>r.id===id),doorOf=(a,b)=>DOORS.find(d=>d[0]===a&&d[1]===b||d[0]===b&&d[1]===a);
 const open=r=>r.brush||r.forest;
@@ -99,18 +146,20 @@ const box=q=>({x:X0+q.c*CW,y:Y0+q.r*CH,w:(q.w||1)*CW,h:CH});
 let VIEW='all';
 // "Walk it": the candle idea as a walk-through. Every room you walk to burns one notch; when the candle is out the boss comes to find you.
 // Stand-ins for what the game would do: duels are won, Lift is bought at the first Spell class, the Store Room's chest gives the Fire flask.
-let WALK=null;const CANDLE=30;
-const W0=()=>({at:'gate',vis:{gate:1},lit:{},candle:CANDLE,max:CANDLE,seals:0,light:0,knows:0,lift:0,flask:0,over:null,busy:0,steps:0,fights:0,rn:rnd(11)});
+let WALK=null,RUNS=0,HALL='lantern';const CANDLE=30,dkey=d=>d[0]+'|'+d[1];
+// knowledge, as in the game: 1 for a student or a raider beaten, none for a creature; here also an old book and the raiders' stash
+const KP={duel:1,library:1,ecorr:1,nook:2,stash:3};
+const W0=()=>({at:'gate',vis:{gate:1},lit:{},open:{},has:{},candle:CANDLE,max:CANDLE,seals:0,kp:0,light:0,knows:0,lift:0,flask:0,spar:0,hall:HALL,begun:0,over:null,busy:0,steps:0,fights:0,rn:rnd(11+RUNS*7)});
 // at the start you see where you stand, the rooms next to it, and the rooms next to those as outlines
 function seen(){if(VIEW==='all')return null;
   if(VIEW==='walk'){const s={};for(const id in WALK.vis)s[id]=2;for(const id in WALK.lit)s[id]=2;
-    for(const d of DOORS)for(const [a,b] of [[d[0],d[1]],[d[1],d[0]]])if(WALK.vis[a]&&!s[b]&&!(R_(b).secret&&!WALK.flask))s[b]=1;return s}
-  const s={gate:2,hall:2};for(const d of DOORS)if(!d[2]){if(d[0]==='hall')s[d[1]]=s[d[1]]||1;if(d[1]==='hall')s[d[0]]=s[d[0]]||1}return s}
+    for(const d of DOORS)for(const [a,b] of [[d[0],d[1]],[d[1],d[0]]])if(WALK.vis[a]&&!s[b]&&!(R_(b).secret&&!WALK.flask&&!WALK.open[dkey(d)]))s[b]=1;return s}
+  const s={gate:2,hall:2};for(const d of DOORS)if(!d[2])for(const [x,y] of [[d[0],d[1]],[d[1],d[0]]])if(x==='hall'||x==='gate')s[y]=s[y]||1;return s}
 
 const cv=document.getElementById('cv'),c=cv.getContext('2d');cv.width=W;cv.height=H;cv.style.width=W+'px';cv.style.height=H+'px';
-const inkImg=new Image(),pixImg=new Image(),paperImg=new Image();let left=3;
-for(const [im,src] of [[inkImg,'../../art/ink.png'],[pixImg,'../../art/items.png'],[paperImg,'../../art/paper.png']]){im.onload=im.onerror=()=>{if(!--left)draw()};im.src=src}
-try{document.fonts.load('24px "Jacquard 12"').then(draw,()=>{});document.fonts.load('500 11px "Pixelify Sans"').then(draw,()=>{})}catch(e){}
+const inkImg=new Image(),pixImg=new Image(),paperImg=new Image(),hallImg=new Image();let left=4;
+for(const [im,src] of [[inkImg,'../../art/ink.png'],[pixImg,'../../art/items.png'],[paperImg,'../../art/paper.png'],[hallImg,'../../art/halls.png']]){im.onload=im.onerror=()=>{if(!--left)draw()};im.src=src}
+try{document.fonts.load('24px "Jacquard 12"').then(draw,()=>{});document.fonts.load('500 11px "Pixelify Sans"').then(draw,()=>{});document.fonts.load('500 11px "QW Digits"','0123456789').then(draw,()=>{})}catch(e){}
 
 const R=(col,x,y,w,h)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
 const hwall=(x0,x1,y,t)=>{t=t||PL.WL;if(x1-x0<4)return;R(PL.pale,x0,y,x1-x0,t);R(PL.ink,x0,y,x1-x0,2);R(PL.ink,x0,y+t-2,x1-x0,2);
@@ -126,6 +175,12 @@ function inkPic(n){if(inkCache[n])return inkCache[n];const i=PIXN.indexOf(n),g=d
   try{const d=x.getImageData(0,0,32,32),p=d.data,T=[[0x3b,0x2a,0x1a],[0x6b,0x52,0x38],[0xa0,0x86,0x60],[0xd4,0xc1,0x98]];
     for(let k=0;k<p.length;k+=4){if(p[k+3]<110){p[k+3]=0;continue}const l=p[k]*.3+p[k+1]*.59+p[k+2]*.11,t=T[l<60?0:l<120?1:l<185?2:3];p[k]=t[0];p[k+1]=t[1];p[k+2]=t[2];p[k+3]=255}x.putImageData(d,0,0)}catch(e){}
   return inkCache[n]=g}
+// a hall's crest (art/halls.png, 48 px each) at half size in the four ink tones
+const HALLS={lantern:'Lantern',tide:'Tide',thorn:'Thorn'},HALL_I={lantern:0,tide:1,thorn:2};
+function crestInk(k){const key='crest_'+k;if(inkCache[key])return inkCache[key];const g=document.createElement('canvas');g.width=g.height=24;const x=g.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(hallImg,HALL_I[k]*48,0,48,48,0,0,24,24);
+  try{const d=x.getImageData(0,0,24,24),p=d.data,T=[[0x3b,0x2a,0x1a],[0x6b,0x52,0x38],[0xa0,0x86,0x60],[0xd4,0xc1,0x98]];
+    for(let i=0;i<p.length;i+=4){if(p[i+3]<110){p[i+3]=0;continue}const l=p[i]*.3+p[i+1]*.59+p[i+2]*.11,t=T[l<60?0:l<120?1:l<185?2:3];p[i]=t[0];p[i+1]=t[1];p[i+2]=t[2];p[i+3]=255}x.putImageData(d,0,0)}catch(e){}
+  return inkCache[key]=g}
 // brush: tufts of tall grass; a tree
 const tuft=(x,y)=>{R(PL.ink,x,y,2,8);R(PL.ink,x-4,y+2,2,6);R(PL.ink,x+4,y+2,2,6);R(PL.mid,x-2,y+4,2,4);R(PL.mid,x+2,y+4,2,4)};
 const tree=(x,y)=>{for(let k=0;k<5;k++){R(PL.ink,x+8-k*2,y+k*4,4+k*4,4);if(k)R(k%2?PL.wash:PL.mid,x+10-k*2,y+k*4,k*4,2)}R(PL.ink,x+7,y+20,6,6);R(PL.mid,x+9,y+20,2,4)};
@@ -140,10 +195,10 @@ function doorArt(kind,x,y,horiz){   // x,y = the middle of the gap
   if(kind==='crack'){const P=[[-10,-6],[-8,-4],[-6,-2],[-6,0],[-4,2],[-2,0],[0,-2],[0,2],[2,4],[4,2],[6,0],[6,-2],[8,4],[10,6],[-2,-6],[-2,-8],[2,8]];   // a split across the wall
     R(PL.paper[1],x-(horiz?5:3),y-(horiz?3:5),horiz?10:6,horiz?6:10);for(const [a,bb] of P)R(PL.ink,x+(horiz?a:bb),y+(horiz?bb:a),2,2)}
 }
-function label(t,x,y,col,al){c.font='500 10px "Pixelify Sans",system-ui,sans-serif';c.textAlign=al||'left';c.fillStyle=col||PL.mid;c.fillText(t,x,y);c.textAlign='left'}
+function label(t,x,y,col,al){c.font='500 10px "QW Digits","Pixelify Sans",system-ui,sans-serif';c.textAlign=al||'left';c.fillStyle=col||PL.mid;c.fillText(t,x,y);c.textAlign='left'}
 
 // name banners, as on the run map
-const TAG_F='500 11px "Pixelify Sans",system-ui,sans-serif',tagCtx=document.createElement('canvas').getContext('2d');
+const TAG_F='500 11px "QW Digits","Pixelify Sans",system-ui,sans-serif',tagCtx=document.createElement('canvas').getContext('2d');
 function nameTag(txt){tagCtx.font=TAG_F;const tw=Math.ceil(tagCtx.measureText(txt).width),pad=4,bw=tw+pad*2+2,Hh=14,T=6,Wd=bw+T*2-2,D=Math.min(6,2+Math.round(bw/16))+6;
   const g=document.createElement('canvas');g.width=Wd;g.height=Hh+4;const x=g.getContext('2d'),Q=(col,a,b,w,h)=>{x.fillStyle=col;x.fillRect(a,b,w,h)};
   for(const side of [0,1]){const x0=side?Wd-T-1:0;Q(PL.ink,x0,4,T+1,Hh);Q('#c4b086',x0+1,5,T-1,Hh-2);for(let i=0;i<4;i++){const xx=side?Wd-4+i:0;x.clearRect(xx,4+Hh/2-1-i,4-i,1);x.clearRect(xx,4+Hh/2-1+i,4-i,1)}}
@@ -172,6 +227,7 @@ function draw(){
       const k=n?gap(q,n):null,x=X0+cc*CW,y=Y0+r*CH,wx=horiz?x:(nc>cc?x+CW:x)-3,wy=horiz?(nr>r?y+CH:y)-3:y;
       if(open(q)&&(!n||open(n)))return;                                   // the wood has no walls
       let kk=hid(n)?null:k;
+      if(walk&&kk&&n){const dd=doorOf(q.id,n.id);if(dd&&WALK.open[dkey(dd)])kk='open'}
       if(walk&&kk&&kk!=='open'&&n){const va=WALK.vis[q.id],vb=WALK.vis[n.id];   // a door you went through stands open; a crack shows once you stand beside it
         if(kk==='crack'){if(va&&vb)kk='open';else if(!va&&!vb)kk=null}else if(kk!=='lock'&&va&&vb)kk='open'}
       let mid=horiz?wx+CW/2:wy+CH/2;
@@ -202,7 +258,8 @@ function draw(){
     if(q.id==='gate'&&!walk){R(PL.ink,b.x+b.w/2-5,b.y+38,10,10);label('You',b.x+b.w/2,b.y+62,PL.ink,'center');for(let k=0;k<3;k++){R(PL.ink,b.x+b.w/2-8+(k%2)*10,b.y+24-k*12,6,6);R(PL.ink,b.x+b.w/2-7+(k%2)*10,b.y+19-k*12,4,4)}}
     if(here_(q)){R(PL.ink,b.x+10,b.y+b.h-22,12,12);R(PL.paper[0],b.x+14,b.y+b.h-18,4,4);label('You',b.x+27,b.y+b.h-12,PL.ink)}
     else if(q.seal){const sx=b.x+10,sy=b.y+b.h-20;R(PL.ink,sx,sy,10,10);R(PL.pale,sx+2,sy+2,6,6);R(PL.ink,sx+4,sy+4,2,2);label(walk&&WALK.vis[q.id]?'Seal won':'Seal',sx+14,sy+9,PL.ink)}
-    else if(q.sub)label(q.sub,b.x+(q.dark&&(!S||walk)?34:10),b.y+b.h-10,q.dark?PL.ink:PL.mid);
+    else if(q.sub)label(q.hall&&walk?(q.hall===WALK.hall?'Your hall':'Other hall'):q.sub,b.x+(q.hall||q.dark&&(!S||walk)?36:10),b.y+b.h-10,q.dark||(q.hall&&walk&&q.hall===WALK.hall)?PL.ink:PL.mid);
+    if(q.hall&&hallImg.naturalWidth&&!here_(q))c.drawImage(crestInk(q.hall),b.x+8,bot-22);
     if(q.brush&&!here_(q))label('? wild creatures',b.x+10,b.y+b.h-8,PL.ink);
     if(q.tag&&INK[q.fig]&&!spent){const g=nameTag(q.tag),fw=INK[q.fig][1],fh=INK[q.fig][2],cx=right-fw/2,top=bot-fh,up=top-g.height+6,mid=up<b.y-2;
       g.className='ntag';g.style.left=Math.max(b.x+4,Math.min(b.x+b.w-g.width-4,Math.round(cx-g.width/2)))+'px';g.style.top=(mid?top+Math.round(fh/2)-8:Math.max(b.y+2,up))+'px';inEl.appendChild(g)}}
@@ -214,7 +271,7 @@ function draw(){
   L.forEach(([k,txt],i)=>{const x=X0+8+(i%2)*((W-X0*2)/2),y=ly+12+Math.floor(i/2)*20;
     if(k==='dark'){R(PL.paper[3],x,y,24,14);hatch(x,y,24,14,PL.wash,6)}else if(k==='brush'){tuft(x+6,y+4);tuft(x+18,y+4)}else if(k==='secret'){c.setLineDash([4,4]);c.strokeStyle=PL.mid;c.lineWidth=2;c.strokeRect(x+1,y+1,22,12);c.setLineDash([])}
     else if(k==='sealr'){R(PL.ink,x+6,y+2,10,10);R(PL.pale,x+8,y+4,6,6);R(PL.ink,x+10,y+6,2,2)}else{if(k==='crack')hwall(x-2,x+26,y+4);doorArt(k,x+12,y+7,true)}
-    c.font='500 11px "Pixelify Sans",system-ui,sans-serif';c.fillStyle=PL.ink;c.fillText(txt,x+34,y+11)});
+    c.font='500 11px "QW Digits","Pixelify Sans",system-ui,sans-serif';c.fillStyle=PL.ink;c.fillText(txt,x+34,y+11)});
   // tap targets
   for(const q of ROOMS){if(!vis(q)||hid(q))continue;const b=box(q),h=document.createElement('button');h.className='hit';h.style.cssText='left:'+b.x+'px;top:'+b.y+'px;width:'+b.w+'px;height:'+b.h+'px';h.setAttribute('aria-label',q.name.join(' '));
     h.onclick=()=>{inEl.querySelectorAll('.hit.on').forEach(n=>n.classList.remove('on'));h.classList.add('on');if(walk)return pick(q);const ds=DOORS.filter(d=>d[2]&&(d[0]===q.id||d[1]===q.id)).map(d=>{const o=R_(d[0]===q.id?d[1]:d[0]);return (o.secret&&S?'':'Door to '+o.name.join(' ')+': ')+DOOR_SAY[d[2]]}).filter(s=>!S||!/cracked/.test(s));
@@ -225,17 +282,21 @@ let FIT=false;
 function fit(){const inEl=document.getElementById('in'),bw=document.getElementById('box').clientWidth,k=FIT?Math.min(1,bw/W):1;inEl.style.transform=k<1?'scale('+k+')':'';inEl.style.width=W+'px';inEl.style.height=(FIT?H*k:H)+'px'}
 const seg=(id,f)=>document.getElementById(id).onclick=f;
 const $=id=>document.getElementById(id);
-function setView(v){VIEW=v;for(const [id,k] of [['vAll','all'],['vStart','start'],['vWalk','walk']])$(id).classList.toggle('on',k===v);
+function setView(v){VIEW=v;for(const [id,k] of [['vAll','all'],['vStart','start'],['vWalk','walk'],['vYears','years']])$(id).classList.toggle('on',k===v);
+  $('years').hidden=v!=='years';$('box').hidden=v==='years';$('info').hidden=v==='years';
+  if(v==='years'){$('goal').hidden=false;$('cand').hidden=true;$('yr').hidden=true;$('years').innerHTML=YEAR_CARDS.map((y,i)=>yearCard(i)).join('');$('years').scrollTop=0;return}
   if(v==='walk'&&!WALK)WALK=W0();$('goal').hidden=v==='walk';$('cand').hidden=v!=='walk';draw();
+  $('yr').hidden=!(v==='walk'&&!WALK.begun);if(!$('yr').hidden)opener();
   if(v==='walk'){hud();here();if(!WALK.over)$('info').innerHTML=HELLO}else $('info').innerHTML='<b>Tap a room</b>Drag the map to move around it.'}
-seg('vAll',()=>setView('all'));seg('vStart',()=>setView('start'));seg('vWalk',()=>setView('walk'));
+seg('vAll',()=>setView('all'));seg('vStart',()=>setView('start'));seg('vWalk',()=>setView('walk'));seg('vYears',()=>setView('years'));
 seg('vFit',()=>{FIT=!FIT;vFit.classList.toggle('on',FIT);vFit.textContent=FIT?'Full size':'Fit';fit();if(VIEW==='walk')here()});
 
 // ---------- Walk it: the candle ----------
-const KEEP={hall:1,spell:1,potion:1,dorm:1,boss:1};   // who or what stays in a room after your visit
-const HELLO='<b>Walk the year</b>Tap a room you can see, then Walk here. Every room you walk to burns one notch of the candle, going back too. When it is out, the boss comes to find you.';
-const WHY={lift:'Blocked by a fallen statue or a grate. Lift is sold in the Spell Classroom.',crack:'A cracked wall. A Fire flask breaks it: the recipe is in the Store Room.',lock:'Locked. Unlock is a Year 2 spell: come back next year.'};
-const passD=d=>!d[2]||(d[2]==='lift'?WALK.lift:d[2]==='crack'?WALK.flask:d[2]==='seal'?WALK.seals>=3:0);
+const KEEP={hall:1,spell:1,potion:1,dorm:1,dormT:1,dormH:1,boss:1};   // who or what stays in a room after your visit
+const HELLO='<b>Walk the year</b>Tap a room you can see, then Walk here. Every room you walk to burns one notch of the candle, going back too. When it is out, the boss comes to find you. A dark room or a blocked door needs a map spell: you learn it, then draw it.';
+const WHY={lift:'Blocked by a fallen statue or a grate. Lift moves it: Prof. Quill teaches it for 5 knowledge, or a spell book may turn up in a chest.',crack:'A cracked wall. A Fire flask breaks it (this year only by luck, from a chest; its recipe is a Year 2 one), and so does Blast, a Year 4 spell.',lock:'Locked. Unlock is a Year 2 spell: come back next year.'};
+// a blocked door stays shut until you open it: Lift is drawn at a statue or a grate, a Fire flask is thrown at a cracked wall
+const passD=d=>!d[2]||WALK.open[dkey(d)]||(d[2]==='seal'&&WALK.seals>=3);
 // the shortest way from where you stand, through rooms you have been in (you stop in every new room); any = also through shut doors
 function route(to,any){const prev={[WALK.at]:0},Q=[WALK.at];while(Q.length){const a=Q.shift();if(a===to)break;if(a!==WALK.at&&!WALK.vis[a])continue;
     for(const d of DOORS){const b=d[0]===a?d[1]:d[1]===a?d[0]:null;if(!b||b in prev||(!any&&!passD(d)))continue;prev[b]=a;Q.push(b)}}
@@ -248,40 +309,157 @@ function hud(){const g=$('candCv').getContext('2d'),n=Math.max(0,WALK.candle),m=
     if(n>0){g.drawImage(candImg,0,3,32,4,0,15-ex,32,4);g.drawImage(candImg,0,0,32,3,flick?1:0,12-ex,32,3)}else{g.fillStyle=PL.wash;g.fillRect(15,16,2,2);g.fillRect(17,13,2,2);g.fillRect(15,10,2,2)}}
   const q=$('pipCv').getContext('2d');q.clearRect(0,0,240,8);for(let i=0;i<Math.min(m,40);i++){const x=i*6;q.fillStyle=PL.ink;q.fillRect(x,1,5,6);if(i>=n){q.fillStyle='#e6d6b0';q.fillRect(x+1,2,3,4)}else if(n<=6){q.fillStyle='#d98a2b';q.fillRect(x+1,2,3,4)}}
   $('candN').textContent=n>0?n+' of '+m+(n<=6?' · low':''):'The candle is out';
-  $('stat').textContent='Seals '+WALK.seals+' of 3'+(WALK.knows?' · Light '+WALK.light:'')+(WALK.lift?' · Lift':'')+(WALK.flask?' · Fire flask':'')}
+  $('stat').textContent='Seals '+WALK.seals+' of 3 · Knowledge '+WALK.kp+(WALK.knows?' · Light '+WALK.light:'')+(WALK.lift?' · Lift':'')+(WALK.flask?' · Fire flask':'')}
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(()=>{if(VIEW==='walk'&&WALK&&WALK.candle>0){flick^=1;hud()}},320);
 function here(){const b=box(R_(WALK.at)),bx=$('box'),k=FIT?Math.min(1,bx.clientWidth/W):1;try{bx.scrollTo({left:k<1?0:(b.x+b.w/2)*k-bx.clientWidth/2,top:(b.y+b.h/2)*k-bx.clientHeight/2,behavior:'smooth'})}catch(e){}}
-function arrive(q,blind){const w=WALK;
-  if(q.seal){w.seals++;return 'You beat '+({duel:'Pip',library:'Odile',deep:'the Cellar Troll'})[q.id]+'. Seal '+w.seals+' of 3.'+(blind?' You walked in blind, so he struck first.':q.dark?' Light showed him from the doorway: you were ready.':'')}
-  if(q.id==='spell'){w.light=3;w.knows=1;w.lift=1;return 'Prof. Quill teaches Light (3 uses) and sells you Lift: fallen statues and grates can be moved now.'}
-  if(q.id==='store'){w.flask=1;return 'The chest: the Fire flask recipe and cinder for it. Cracked walls can be broken now.'}
-  if(q.id==='wine')return blind?'You walked in blind: the Cinder Imp strikes first.':'Light showed the Cinder Imp: you strike first.';
-  if(q.id==='dorm'){if(w.knows)w.light=3;return 'You rest: half your health back, 1 sunleaf, 1 spring water.'+(w.knows?' Light has its 3 uses back.':'')}
+const NAMES={duel:'Pip',library:'Odile',deep:'the Cellar Troll'},gain=n=>{WALK.kp+=n;return ' +'+n+' knowledge.'};
+// a spell book in a chest teaches a map spell you do not know, for free
+function book(){const w=WALK;if(!w.lift){w.lift=1;return 'a spell book: Lift. You know it now, for free.'}if(!w.knows){w.knows=1;w.light=3;return 'a spell book: Light. You know it now, for free.'}w.kp+=2;return 'a spell book of spells you know: +2 knowledge.'}
+function arrive(q,blind){const w=WALK,id=q.id;
+  if(q.seal){w.seals++;return 'You beat '+NAMES[id]+'. Seal '+w.seals+' of 3.'+(KP[id]?gain(KP[id]):'')+(blind?' You walked in blind, so he struck first.':q.dark?' Light showed him from the doorway: you were ready.':'')}
+  if(id==='ecorr')return 'You beat the Masked Raider.'+gain(KP.ecorr);
+  if(id==='nook')return (blind?'You feel your way in. ':'')+'An old book on the table.'+gain(KP.nook);
+  if(id==='stash')return 'Everything that went missing: ingredients and a potion.'+gain(KP.stash);
+  if(id==='spell')return 'Prof. Quill: "A map spell is drawn like any other. Light shows a dark room from its doorway. Lift moves what blocks a door."';
+  if(id==='practice')return 'Bram offers a spar. Not needed to graduate.';
+  if(id==='store'){const r=w.rn();if(r<.25)return 'The chest: '+book();if(r<.6){w.flask++;return 'The chest: a Fire flask. It breaks one cracked wall.'}w.candle+=3;w.max=Math.max(w.max,w.candle);return 'The chest: cinder and a candle stub, +3 notches.'}
+  if(id==='clearing')return 'You beat the creature that guards the chest. Inside: '+(w.rn()<.5?book():'a wand.');
+  if(id==='wine')return blind?'You walked in blind: the Cinder Imp strikes first.':'Light showed the Cinder Imp: you strike first.';
+  if(q.hall){if(q.hall!==w.hall)return HALLS[q.hall]+' Hall\'s dormitory. You may look in, but only its own students rest here.';if(w.knows)w.light=3;return 'Your dormitory. You rest: half your health back, 1 sunleaf, 1 spring water.'+(w.knows?' Light has its 3 uses back.':'')}
   if(q.stub){w.candle+=q.stub;w.max=Math.max(w.max,w.candle)}
   return q.say}
+// what you can do in the room you stand in: buy spells from Prof. Quill, spar with Bram
+const SHOP=[['light','Light',1,1],['lift','Lift',5,1],['mend','Mend',1,0],['gust','Gust',1,0],['disarm','Disarm',3,0]];
+const knowsS=k=>k==='light'?WALK.knows:k==='lift'?WALK.lift:WALK.has[k];
+function acts(q){const w=WALK;let h='';if(w.over)return h;
+  if(q.id==='spell'){for(const [k,n,c] of SHOP)if(!knowsS(k))h+='<button class="act'+(w.kp<c?' gh':'')+'" data-buy="'+k+'"'+(w.kp<c?' disabled':'')+'>'+n+' · '+c+'</button>';
+    h=h?'<i>You have '+w.kp+' knowledge. Light and Lift are map spells, the others are for duels.</i>'+h:'<i>Nothing left to learn here this year.</i>'}
+  if(q.id==='practice'&&!w.spar)h+='<br><button class="act" id="sparBtn">Spar with Bram · +1 knowledge</button>';
+  return h}
+function show(q,text){$('info').innerHTML='<b>'+q.name.join(' ')+'</b>'+text+acts(q);
+  document.querySelectorAll('#info [data-buy]').forEach(b=>b.onclick=()=>buy(b.dataset.buy));if($('sparBtn'))$('sparBtn').onclick=spar}
+function spar(){if(WALK.spar||WALK.at!=='practice')return;WALK.spar=1;WALK.kp++;WALK.fights++;hud();show(R_('practice'),'You beat Bram in a friendly spar. +1 knowledge.')}
+function buy(k){const it=SHOP.find(x=>x[0]===k),w=WALK;if(!it||w.at!=='spell'||w.kp<it[2]||knowsS(k))return false;w.kp-=it[2];if(k==='light'){w.knows=1;w.light=3}else if(k==='lift')w.lift=1;else w.has[k]=1;hud();
+  show(R_('spell'),k==='light'?'You learn Light: 3 uses, back when you rest in your dormitory. Stand beside a dark room and draw it.':k==='lift'?'You learn Lift. Stand beside a fallen statue or a grate and draw it.':'You learn '+it[1]+', a duel spell.');return true}
 function go(p,inst){if(WALK.busy||WALK.over||!p||!p.length)return;WALK.busy=1;p=p.slice();
   const step=()=>{const id=p.shift(),q=R_(id),first=!WALK.vis[id],blind=q.dark&&!WALK.lit[id]&&first;WALK.at=id;WALK.vis[id]=1;WALK.candle--;WALK.steps++;
     let note=first?arrive(q,blind):'';if(q.brush&&WALK.rn()<.25){WALK.fights++;note='A wild creature jumps out of the brush. '+(first?note:'')}
     if(id==='boss')WALK.over='win';else if(WALK.candle<=0)WALK.over='out';
     draw();hud();here();
     if(WALK.over){WALK.busy=0;over();return}
-    if(p.length&&!note){if(inst)step();else setTimeout(step,240)}else{WALK.busy=0;$('info').innerHTML='<b>'+q.name.join(' ')+'</b>'+(note||q.say)}};step()}
+    if(p.length&&!note){if(inst)step();else setTimeout(step,240)}else{WALK.busy=0;show(q,note||q.say)}};step()}
 function over(){const w=WALK,again='<br><button class="act" id="again">Start again</button>';
-  $('info').innerHTML=(w.over==='win'?'<b>You graduate</b>Prof. Vell is beaten with '+w.candle+' of '+w.max+' notches left, after '+w.steps+' rooms walked'+(w.fights?' and '+w.fights+' brush fight'+(w.fights>1?'s':''):'')+'. First guess: each notch left is worth a little knowledge.'
+  $('info').innerHTML=(w.over==='win'?'<b>You graduate</b>Prof. Vell is beaten with '+w.candle+' of '+w.max+' notches left, after '+w.steps+' rooms walked'+(w.fights?' and '+w.fights+' fight'+(w.fights>1?'s':'')+' you did not need':'')+'. First guess: each notch left is worth a little knowledge.'
     :'<b>The candle is out</b>The school goes dark and Prof. Vell comes to find you, here in the '+R_(w.at).name.join(' ')+'. The last duel starts now, with the health you have and '+w.seals+' of 3 seals. First guess: each missing seal makes him stronger.')+again;
-  $('again').onclick=()=>{WALK=W0();setView('walk')}}
-function pick(q){if(WALK.over)return over();const S=seen(),f=S[q.id]===2||!q.dark;let h='<b>'+(f?q.name.join(' '):'A dark room')+'</b>',btn='';
-  if(q.id===WALK.at){$('info').innerHTML=h+'You are here. '+q.say;return}
-  h+=f?q.say:'You can not see inside.';const p=route(q.id);
+  $('again').onclick=()=>{RUNS++;WALK=W0();setView('walk')}}
+function pick(q){if(WALK.over)return over();const S=seen(),f=S[q.id]===2||!q.dark;
+  if(q.id===WALK.at){show(q,'You are here. '+q.say);return}
+  let h='<b>'+(f?q.name.join(' '):'A dark room')+'</b>'+(f?q.say:'You can not see inside.'),btn='',door=null;const p=route(q.id);
   if(p){btn='<br><button class="act" id="goBtn">'+(f?'Walk here':'Walk in blind')+' · '+p.length+(p.length>1?' notches':' notch')+'</button>';
-    if(!f&&p.length===1){if(WALK.light>0)btn+='<button class="act gh" id="ltBtn">Cast Light · '+WALK.light+' left</button>';else h+='<i>'+(WALK.knows?'Light is used up: rest in the Dormitory.':'Light is taught in the Spell Classroom.')+'</i>'}}
-  else{const a=route(q.id,1);let why='Walk to a room next to it first.';if(a){let x=WALK.at;for(const y of a){const d=doorOf(x,y);if(!passD(d)){why=d[2]==='seal'?'The Sealed Door needs 3 seals. You have '+WALK.seals+'.':WHY[d[2]];break}x=y}}h+='<i>'+why+'</i>'}
+    if(!f&&p.length===1){if(WALK.light>0)btn+='<button class="act gh" id="ltBtn">Cast Light · '+WALK.light+' left</button>';else h+='<i>'+(WALK.knows?'Light is used up: rest in your dormitory.':'Light is taught in the Spell Classroom for 1 knowledge.')+'</i>'}}
+  else{const a=route(q.id,1);let why='Walk to a room next to it first.';
+    if(a){let x=WALK.at;for(const y of a){const d=doorOf(x,y);if(!passD(d)){const can=d[2]==='lift'?WALK.lift:d[2]==='crack'?WALK.flask>0:0;
+        if(d[2]==='seal')why='The Sealed Door needs 3 seals. You have '+WALK.seals+'.';
+        else if(can&&x===WALK.at){door=d;why=d[2]==='lift'?'A fallen statue or a grate blocks the way. You know Lift.':'A cracked wall. You carry a Fire flask.';
+          btn='<br><button class="act" id="'+(d[2]==='lift'?'liftBtn">Cast Lift':'flaskBtn">Throw the Fire flask')+'</button>'}
+        else why=WHY[d[2]]+(can?' You have what it takes: stand next to it.':'');
+        break}x=y}}
+    h+='<i>'+why+'</i>'}
   $('info').innerHTML=h+btn;if($('goBtn'))$('goBtn').onclick=()=>go(p);
-  if($('ltBtn'))$('ltBtn').onclick=()=>{WALK.light--;WALK.lit[q.id]=1;draw();hud();pick(q)}}
+  if($('ltBtn'))$('ltBtn').onclick=()=>castPad('light',()=>{WALK.light--;WALK.lit[q.id]=1;draw();hud();pick(q)});
+  if($('liftBtn'))$('liftBtn').onclick=()=>castPad('lift',()=>{WALK.open[dkey(door)]=1;draw();hud();pick(q)});
+  if($('flaskBtn'))$('flaskBtn').onclick=()=>{WALK.flask--;WALK.open[dkey(door)]=1;draw();hud();pick(q)}}
+
+// ---------- map spells are drawn (his rule, 2026-12-11) ----------
+// The stroke is read by the game's own recognizer, taken from index.html. Lift is its loop. Light has no stroke in the game yet: the draft
+// tries "the lamp post", a line up that curls over at the top, with a rule that only looks at strokes the game's reader gives up on (or reads
+// as the C, which is no map spell), so none of the 25 strokes in use can change.
+let REC=null,PAD=null;fetch('../../index.html').then(r=>r.text()).then(t=>{REC=new Function(t.split('// REC-START')[1].split('// REC-END')[0]+';return {recognize,resample,dist,angDiff};')()}).catch(()=>{});
+function lampRule(raw){const G=REC,N=32,R=G.resample(raw,N);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const p of raw){x0=Math.min(x0,p.x);y0=Math.min(y0,p.y);x1=Math.max(x1,p.x);y1=Math.max(y1,p.y)}
+  const size=Math.max(x1-x0,y1-y0);if(size<40)return false;
+  for(const P of [R,R.slice().reverse()]){                    // the post first, either drawing direction
+    let n=0;for(let i=8;i<N;i++){const p=P[0],q=P[i],l=G.dist(p,q)||1;let ok=true;for(let j=1;j<i;j++)if(Math.abs((q.x-p.x)*(P[j].y-p.y)-(q.y-p.y)*(P[j].x-p.x))/l>0.07*size){ok=false;break}if(ok)n=i;else break}
+    if(n<11)continue;if(n>24)n=24;                            // the post is at least a third of the stroke
+    const p=P[0],q=P[n],l=G.dist(p,q),ux=(q.x-p.x)/l,uy=(q.y-p.y)/l;
+    if(uy>-0.75)continue;                                     // the post stands up, read from its foot
+    // the top: how far the heading has swung by the end, one way only (every other point, so a shaky hand does not count)
+    let turn=0,pos=0,neg=0,prev=Math.atan2(uy,ux);for(let i=Math.max(2,n-4);i+2<N;i+=2){const h=Math.atan2(P[i+2].y-P[i].y,P[i+2].x-P[i].x),t=G.angDiff(h,prev);turn+=t;if(t>0)pos+=t;else neg-=t;prev=h}
+    if(Math.abs(turn)<1.7||Math.abs(turn)>4.4||Math.min(pos,neg)>0.7)continue;   // about half a turn
+    const e=P[N-1],top=P.reduce((m,z)=>Math.max(m,(z.x-p.x)*ux+(z.y-p.y)*uy),0),along=(e.x-p.x)*ux+(e.y-p.y)*uy,off=Math.abs((e.x-p.x)*uy-(e.y-p.y)*ux);
+    if(off<0.1*top||off>0.95*top)continue;                    // the end hangs beside the post, not on it and not far away
+    if(along>top-0.02*size||along<top*0.3)continue;           // below the top of the curl, above the lower third
+    return true}
+  return false}
+function readMap(pts){if(!REC)return null;const r=REC.recognize(pts)||{};if(r.k&&r.k!=='cee')return r.k;if((r.k==='cee'||r.why==='unknown')&&lampRule(pts))return 'lamp';return r.k||null}
+// the guide drawings, in a 1 x 1 box
+const SH={lamp:(()=>{const o=[];for(let i=0;i<=16;i++)o.push([.4,1-.8*i/16]);for(let i=1;i<=14;i++){const a=Math.PI+Math.PI*i/14;o.push([.6+.2*Math.cos(a),.2+.2*Math.sin(a)])}return o})(),
+  loop:(()=>{const o=[];for(let i=0;i<=60;i++){const th=-Math.PI+i/60*2*Math.PI;o.push([(30*th-70*Math.sin(th)+95)/190,.75-(100-(30-70*Math.cos(th)))/140*.6])}return o})()};
+const CAST={light:{name:'Light',how:'A line up that curls over at the top, like a lamp post',sh:'lamp'},lift:{name:'Lift',how:'A line with one loop in it',sh:'loop'}};
+const padBox=()=>{const r=$('padCv').getBoundingClientRect(),s=Math.min(r.width,r.height)*.52;return {w:r.width,h:r.height,s,x:r.width/2-s/2,y:r.height/2-s/2}};
+const guide=kind=>{const b=padBox();return SH[CAST[kind].sh].map(([x,y])=>({x:b.x+x*b.s,y:b.y+y*b.s}))};
+function castPad(kind,done){PAD={kind,done,pts:null,read:null};$('pad').hidden=false;$('padT').textContent='Draw '+CAST[kind].name;$('padS').textContent=CAST[kind].how;padDraw()}
+function padDraw(){if(!PAD)return;const cv=$('padCv'),b=padBox(),d=devicePixelRatio||1;if(cv.width!==Math.round(b.w*d)||cv.height!==Math.round(b.h*d)){cv.width=Math.round(b.w*d);cv.height=Math.round(b.h*d)}
+  const g=cv.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,b.w,b.h);const sq=(x,y,n)=>g.fillRect(Math.round(x/4)*4-n/2,Math.round(y/4)*4-n/2,n,n);
+  g.fillStyle='rgba(238,224,190,.3)';const G_=guide(PAD.kind);for(let i=1;i<G_.length;i++){const a=G_[i-1],e=G_[i],n=Math.ceil(Math.hypot(e.x-a.x,e.y-a.y)/4);for(let k=0;k<n;k++)sq(a.x+(e.x-a.x)*k/n,a.y+(e.y-a.y)*k/n,4)}
+  g.fillStyle='#eee0be';sq(G_[0].x,G_[0].y,8);            // where the stroke starts
+  if(PAD.pts){g.fillStyle='#f0d9a0';for(let i=1;i<PAD.pts.length;i++){const a=PAD.pts[i-1],e=PAD.pts[i],n=Math.ceil(Math.hypot(e.x-a.x,e.y-a.y)/4)||1;for(let k=0;k<n;k++)sq(a.x+(e.x-a.x)*k/n,a.y+(e.y-a.y)*k/n,6)}}}
+// a finished stroke: the right one casts, anything else is only a miss (no use of Light is lost); under 60 px is a slip
+function stroke(pts){if(!PAD||!pts||pts.length<2)return null;let len=0;for(let i=1;i<pts.length;i++)len+=Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y);if(len<60){PAD.pts=null;padDraw();return null}
+  const want=CAST[PAD.kind].sh,k=REC?readMap(pts):want;PAD.read=k;
+  if(k===want){const d=PAD.done;PAD=null;$('pad').hidden=true;d();return k}
+  $('padS').textContent='That is not '+CAST[PAD.kind].name+'. '+CAST[PAD.kind].how+'.';PAD.pts=null;padDraw();return k||'nothing'}
+{const cv=$('padCv'),P=e=>{const r=cv.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}};
+  cv.addEventListener('pointerdown',e=>{if(!PAD)return;try{cv.setPointerCapture(e.pointerId)}catch(_){}PAD.pts=[P(e)];padDraw();e.preventDefault()});
+  cv.addEventListener('pointermove',e=>{if(!PAD||!PAD.pts||!(e.buttons||e.pointerType==='touch'))return;PAD.pts.push(P(e));padDraw()});
+  const up=()=>{if(PAD&&PAD.pts){const p=PAD.pts;stroke(p)}};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',()=>{if(PAD){PAD.pts=null;padDraw()}});
+  $('padX').onclick=()=>{PAD=null;$('pad').hidden=true};addEventListener('resize',padDraw)}
+
+// ---------- what is new each year (his ask: "when you open year 2, mention new spells, potions that can be found in this map or learn; same with year 1") ----------
+// Year 1 is this draft. Years 2 to 7 are a plan: the same school every year, one new wing a year, and the doors you saw shut open with that year's spell.
+// Spells, prices and potions are the game's own (YEARS, KP_SPELL, POTIONS in index.html); Light is new.
+const YEAR_CARDS=[
+ {t:'First year',where:'The school, its cellars and the edge of the Whisperwood.',
+  learn:[['Light',1,'map'],['Lift',5,'map'],['Mend',1],['Gust',1],['Disarm',3]],brew:['Healing potion (you know it)','Sleep draught (find its recipe)'],
+  find:['Candle stubs: more notches','A spell book, by luck: Light or Lift for free','A Fire flask, by luck: it breaks one cracked wall','A wand, in the Hidden Study'],
+  shut:['The Vault: Unlock, Year 2','Cracked walls, unless you find a Fire flask'],goal:'3 seals (Pip, Odile, the Cellar Troll), then Prof. Vell in the Lower Cellars.'},
+ {t:'Second year',where:'The same school, drawn as you left it. New: the Old Well in the Courtyard and the tunnels under it.',
+  learn:[['Unlock',2,'map'],['Frost',3],['Ember',3],['Bind',3]],brew:['Fire flask: breaks cracked walls, and burns in a duel'],
+  find:['Locked chests','Gloom Wisps in dark rooms'],opens:['The Vault and every locked door (Unlock)','The Hidden Study and the Raiders\' Stash (Fire flask)'],
+  goal:'3 seals (Bram, Odile, Prof. Sorrel), then the Well Serpent at the bottom of the well.'},
+ {t:'Third year',where:'New: the deep Whisperwood, past the Clearing.',
+  learn:[['Lift',5,'map + duel'],['Storm',5],['Viper',5],['Soak',4],['Tame','?','Creatures class']],brew:['Quick tonic'],
+  find:['Wild creatures to tame','Rare ones deep in the wood'],opens:['The Trophy Room, the Old Drain, every grate and fallen statue (Lift), if you did not open them before'],
+  goal:'3 seals (Voss, Prof. Sorrel, Odile), then the Moon Wolf in the wood.'},
+ {t:'Fourth year · the Ember Cup',where:'New: the Cup Arena and the visitors\' camp on the grounds.',
+  learn:[['Blast',7,'map + duel'],['Hex',6],['Undo',6]],brew:['Ironbark tonic'],
+  find:['Things the visitors trade'],opens:['Any cracked wall, without a flask (Blast)','Thick walls between wings: shortcuts'],
+  goal:'3 Cup rounds (Kaja, Idris, Voss), then the final.'},
+ {t:'Fifth year',where:'New: the Old Hall wing, locked for two hundred years. Its rooms change places when the bell rings: the one part of the school that moves.',
+  learn:[['Reveal',7,'map + duel'],['Mirror',7],['Smoke',7]],find:['Secret doors that no crack gives away'],opens:['Hidden doors, shown by Reveal'],
+  goal:'3 seals (Bram, Prof. Quill, Prof. Sorrel), then the Grey Duelist.'},
+ {t:'Sixth year',where:'New: the North Tower, floor by floor, to the nest on top.',
+  learn:[['Muddle',8],['Guardian',8],['Morph',8],['Mastery','free']],find:['Scorched rooms: the drake has been here'],
+  goal:'3 seals (Voss, Prof. Quill, Odile), then the Cinder Drake.'},
+ {t:'Seventh year',where:'The whole school, every door you ever opened. Raiders hold some rooms: win them back.',
+  learn:[['Bulwark',12],['Boost',9],['Mastery','free']],find:['Everything you left behind in six years'],
+  goal:'3 seals (Odile, Headmistress Wren, the raider at the gate), then the Raider King at the School Gate, where you started.'},
+];
+function yearCard(i,walk){const y=YEAR_CARDS[i],li=a=>'<ul>'+a.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
+  let h='<div class="ycard"><small>Year '+(i+1)+(i?' · a plan, nothing drawn yet':' · new this year')+'</small><h2>'+y.t+'</h2><p>'+y.where+'</p>'+
+    '<h3>Learn in class, for knowledge</h3><ul>'+y.learn.map(([n,c,m])=>'<li>'+n+(m?'<em>'+m+'</em>':'')+'<u>'+c+'</u></li>').join('')+'</ul>';
+  if(y.brew)h+='<h3>Brew in Potions class</h3>'+li(y.brew);if(y.find)h+='<h3>Find on the map</h3>'+li(y.find);
+  if(y.opens)h+='<h3>Opens this year</h3>'+li(y.opens);if(y.shut)h+='<h3>Stays shut this year</h3>'+li(y.shut);
+  h+='<h3>To pass the year</h3><p>'+y.goal+'</p>';
+  if(walk)h+='<div class="foot"><small>Your hall: you rest in its dormitory</small><div class="hallrow">'+Object.keys(HALLS).map(k=>'<button class="hallb'+(k===HALL?' on':'')+'" data-h="'+k+'"><i style="background-position:'+HALL_I[k]*50+'% 0"></i>'+HALLS[k]+'</button>').join('')+'</div><button class="act" id="yrGo">Begin the year</button></div>';
+  return h+'</div>'}
+// the card you get when a year opens
+function opener(){$('yr').innerHTML=yearCard(0,1);document.querySelectorAll('#yr .hallb').forEach(b=>b.onclick=()=>{setHall(b.dataset.h);opener()});$('yrGo').onclick=begin}
+function setHall(k){if(!HALLS[k])return;HALL=k;if(WALK&&!WALK.steps)WALK.hall=k;if(VIEW==='walk')draw()}
+function begin(){if(!WALK)return;WALK.begun=1;$('yr').hidden=true;here()}
 addEventListener('resize',fit);
 // open on the School Gate
 addEventListener('load',()=>setTimeout(()=>{const b=document.getElementById('box');b.scrollLeft=(W-b.clientWidth)/2;b.scrollTop=H},300));
-window.__maze={ROOMS,DOORS,W,H,setView,walk:()=>WALK,route,go:id=>go(route(id),1),light:id=>{WALK.light--;WALK.lit[id]=1;draw();hud()},pick:id=>pick(R_(id))};
+window.__maze={ROOMS,DOORS,W,H,setView,walk:()=>WALK,route,go:id=>go(route(id),1),pick:id=>pick(R_(id)),begin,setHall,buy,spar,cast:(kind,id)=>{pick(R_(id));const b=$(kind==='light'?'ltBtn':kind==='lift'?'liftBtn':'flaskBtn');if(b)b.click();return !!b},stroke,read:readMap,pad:()=>PAD,SH,guide,YEAR_CARDS,yearCard,rec:()=>!!REC};
 </script>
 </body>
 </html>
