@@ -396,8 +396,12 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
 @keyframes mzpop{from{transform:translate(-50%,-50%) scale(.6);opacity:0}}
 .cnd{display:inline-block;flex:none;width:14px;height:30px;margin:-6px 0;background:url(art/candle.png) center/32px no-repeat;image-rendering:pixelated}
 .cndp{display:block;flex:none;width:32px;height:32px;background:url(art/candle.png) center/32px no-repeat;image-rendering:pixelated}
-.inks{display:block;flex:none;background:url(art/ink.png) no-repeat;image-rendering:pixelated}.inks.sil,.inkf.sil{filter:brightness(0);opacity:.38}.mzi{display:block;flex:none;width:40px;height:32px;image-rendering:pixelated}
-.hpline{display:flex;align-items:center;gap:8px;margin-top:6px}.hpline .bar{flex:none;width:50%;min-width:0;transition:width .6s}
+.inks{display:block;flex:none;background:url(art/ink.png) no-repeat;image-rendering:pixelated}.inks.sil,.inkf.sil{filter:brightness(0);opacity:.55}.mzi{display:block;flex:none;width:40px;height:32px;image-rendering:pixelated}
+.hpline{display:flex;align-items:center;gap:6px;margin-top:6px}.hpline .bar{position:relative;flex:none;width:50%;min-width:0;height:16px;margin-top:0;transition:width .6s}
+.hpline .bar b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 11px/1 'QW Digits','Pixelify Sans',system-ui,sans-serif;color:var(--ink);text-shadow:0 0 2px var(--cream),0 0 2px var(--cream);white-space:nowrap}
+.hpl{font:700 12px/1 'QW Digits','Pixelify Sans',system-ui,sans-serif;color:var(--ink2)}
+.mtrow{display:flex;align-items:center;gap:8px;min-width:0}.mtname{min-width:0;line-height:1}.mtname small{display:block;font-size:11px;letter-spacing:.04em;color:var(--ink2,#5a4430);white-space:nowrap}.mtname h2{margin:0}.mbadge{width:32px;height:32px;flex:none;image-rendering:pixelated;filter:var(--inkf)}
+#mapKp+.mzseal{margin-left:10px}
 #mapKp .px{filter:var(--inkf)}.mzseal{margin-left:6px;vertical-align:middle;gap:2px}.mzseal u{margin-left:1px}#mapHp{white-space:nowrap}
 .mzseal{display:inline-flex;flex:none;align-items:center;gap:3px;font:700 12px/1 'QW Digits','Pixelify Sans',system-ui,sans-serif;color:var(--ink)}.mzseal[hidden]{display:none}
 .mzseal i{width:10px;height:10px;box-sizing:border-box;border:2px solid var(--ink);background:linear-gradient(var(--ink),var(--ink)) center/2px 2px no-repeat var(--cream)}.mzseal i.won{background:var(--ink)}.mzseal u{text-decoration:none;margin-left:2px}
@@ -634,8 +638,8 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
       <div class="mapcol">
         <div class="maphead">
           <div>
-            <h2 id="mapTitle">Glyphwick · Year 1</h2>
-            <div class="row" style="margin-top:4px"><span class="small" style="white-space:nowrap">Health <span id="mapHp"></span><span id="mapKp" class="kphave sm"></span><span id="mapSeal" class="mzseal" hidden></span></span><span class="small" id="mapStep" style="white-space:nowrap"></span></div><div class="hpline"><div class="bar"><i id="mapHpBar"></i></div></div>
+            <div class="mtrow"><img class="mbadge" src="art/badge.png" alt=""><div class="mtname"><small>Glyphwick Academy</small><h2 id="mapTitle">Year 1</h2></div></div>
+            <div class="row" style="margin-top:4px"><span class="small" style="white-space:nowrap"><span id="mapKp" class="kphave sm"></span><span id="mapSeal" class="mzseal" hidden></span></span><span class="small" id="mapStep" style="white-space:nowrap"></span></div><div class="hpline"><span class="hpl">HP</span><div class="bar"><i id="mapHpBar"></i><b id="mapHp"></b></div></div>
           </div>
           <button id="mapMenuBtn" class="pbox" aria-label="Menu: restart the year or go to the title"><svg width="20" height="18" shape-rendering="crispEdges"><rect y="1" width="20" height="3" fill="#3b2a1a"/><rect y="8" width="20" height="3" fill="#3b2a1a"/><rect y="15" width="20" height="3" fill="#3b2a1a"/></svg></button>
           <button id="bookBtn" class="pbox" aria-label="Open your spellbook"><span class="bookpic"></span></button>
@@ -1314,7 +1318,7 @@ let META=loadMeta(),selYear=1;
 let CAST=null;
 const met=k=>{if(!META.met)return true;if(!CAST)CAST=new Set(Object.values(FOE_DEFS).map(d=>d.art).filter(Boolean));return !CAST.has(k)||META.met.includes(k)};
 function meet(k){if(!k||met(k))return;META.met.push(k);saveMeta()}
-function loadMeta(){try{const m=JSON.parse(localStorage.getItem('quickwand.meta'));if(m&&Array.isArray(m.known)&&m.passed>=0){if(!m.mats)m.mats=Object.assign({},START_MATS);m.book=bookOnly(m.book);if(!m.recipes)m.recipes=m.passed>0?Object.keys(KP_RECIPE).filter(k=>POTIONS[k].year<=m.passed+1):[];if(!m.studied)m.studied=m.recipes.slice();return m}}catch(e){}return {passed:0,known:START_KNOWN.slice(),book:START_KNOWN.slice(),mats:Object.assign({},START_MATS),met:['wren']}}
+function loadMeta(){try{const m=JSON.parse(localStorage.getItem('quickwand.meta'));if(m&&Array.isArray(m.known)&&m.passed>=0){if(!m.mats)m.mats=Object.assign({},START_MATS);m.book=bookOnly(m.book);if(!m.recipes)m.recipes=m.passed>0?Object.keys(KP_RECIPE).filter(k=>POTIONS[k].year<=m.passed+1):[];if(!m.studied)m.studied=m.recipes.slice();if(m.met===undefined){const a=['wren'];for(const y of YEARS.slice(0,m.passed))for(const f of [...y.duels.map(d=>d[0]),y.boss,y.spar,...(y.amb||[])])if(f&&FOE_DEFS[f])a.push(FOE_DEFS[f].art);m.met=[...new Set(a)]}return m}}catch(e){}return {passed:0,known:START_KNOWN.slice(),book:START_KNOWN.slice(),mats:Object.assign({},START_MATS),met:['wren']}}
 function saveMeta(){try{localStorage.setItem('quickwand.meta',JSON.stringify(META))}catch(e){}}
 const openYear=()=>Math.min(BUILT,META.passed+1);
 const matN=k=>(META.mats&&META.mats[k])||0;
@@ -1845,7 +1849,7 @@ function showMap(){
   box._walk={here,M,T,RH,amb,pair:rows[RUN.row].length>1};
   box.querySelectorAll('.node.open').forEach(b=>b.onclick=()=>youWalk(+b.dataset.i));
   const live=drawPlan(g);$('planCv').insertAdjacentHTML('afterend',live.map(idleFig).join(''));planTags=live.tags;putTags();
-  $('mapTitle').textContent='Glyphwick · Year '+RUN.year;
+  $('mapTitle').textContent='Year '+RUN.year;
   $('mapStep').textContent='Step '+(RUN.row+1)+' of '+rows.length;
   $('mapHp').textContent=RUN.hp+' / '+RUN.maxHp;$('mapKp').innerHTML=kpTag(kpHave());hpBar();
   paintBoxes();paintBag();
@@ -2099,18 +2103,20 @@ function mzSteps(a,b,go){const D=mzDoorPt(a,b),P=D.v?[[D.x-10,D.y-19],[D.x-2,D.y
 let mzBuf=null,mzLast=null,mzShown=null,mzShownFor=null,mzInkRaf=0,mzInkEnd=null;
 function mzCommit(cv,now){const c=cv.getContext('2d'),W=cv.width,H=cv.height,mi=cv.parentNode,M=RUN.maze;
   if(mzShownFor!==M){mzShown={};mzShownFor=M;mzLast=null}
-  const ch=MZ_ROOMS.filter(q=>now[q.id]&&mzShown[q.id]!==now[q.id]).map(mzBox);mzShown=now;
+  const open=!mzLast,chq=MZ_ROOMS.filter(q=>now[q.id]&&mzShown[q.id]!==now[q.id]),ch=chq.map(mzBox);mzShown=now;
+  // the opening (a new year, or a Continue): slower, room by room from where you stand, as the old map drew itself (his note, 2026-12-11: "when you start year 1, ink starting from the first room to the Great Hall")
+  const rank=chq.map(q=>q.id===M.at?0:Math.min(4,((mzRoute(q.id)||[]).length)||3));
   const flat=()=>{c.clearRect(0,0,W,H);c.drawImage(mzBuf,0,0);if(!mzLast){mzLast=document.createElement('canvas');mzLast.width=W;mzLast.height=H}const l=mzLast.getContext('2d');l.clearRect(0,0,W,H);l.drawImage(mzBuf,0,0)};
   if(calm||!ch.length||screen!=='map'){flat();return}
   const G=4,gw=Math.ceil(W/G)+1,seen=new Set(),cells=[],o=mzSpot(mzR(M.at)),ox=o.x+8,oy=o.y+8,pa=Math.random()*6,pb=Math.random()*6;
   c.clearRect(0,0,W,H);c.drawImage(mzBuf,0,0);
-  for(const b of ch){const x0=Math.max(0,Math.floor((b.x-4)/G)*G),y0=Math.max(0,Math.floor((b.y-4)/G)*G),x1=Math.ceil((b.x+b.w+4)/G)*G,y1=Math.ceil((b.y+b.h+4)/G)*G;
+  for(const [bi,b] of ch.entries()){const ox2=b.x+b.w/2,oy2=b.y+b.h,x0=Math.max(0,Math.floor((b.x-4)/G)*G),y0=Math.max(0,Math.floor((b.y-4)/G)*G),x1=Math.ceil((b.x+b.w+4)/G)*G,y1=Math.ceil((b.y+b.h+4)/G)*G;
     c.clearRect(x0,y0,x1-x0,y1-y0);if(mzLast)c.drawImage(mzLast,x0,y0,x1-x0,y1-y0,x0,y0,x1-x0,y1-y0);
-    for(let y=y0;y<y1;y+=G)for(let x=x0;x<x1;x+=G){const k=(y/G)*gw+x/G;if(seen.has(k))continue;seen.add(k);cells.push([Math.hypot(x-ox,y-oy)+16*Math.sin(x*.07+pa)*Math.cos(y*.08+pb)+Math.random()*9,x,y])}}
+    for(let y=y0;y<y1;y+=G)for(let x=x0;x<x1;x+=G){const k=(y/G)*gw+x/G;if(seen.has(k))continue;seen.add(k);cells.push([(open?rank[bi]*170+Math.hypot(x-ox2,y-oy2)*.9:Math.hypot(x-ox,y-oy))+16*Math.sin(x*.07+pa)*Math.cos(y*.08+pb)+Math.random()*9,x,y])}}
   const els=[];for(const e of mi.children){if(e===cv||/mzhit|you|mzask|go/.test(e.className))continue;const x=(parseFloat(e.style.left)||0)+(parseFloat(e.style.width)||e.width||12)/2,y=(parseFloat(e.style.top)||0)+(parseFloat(e.style.height)||e.height||12)/2;
     if(ch.some(b=>x>=b.x-4&&x<b.x+b.w+4&&y>=b.y-4&&y<b.y+b.h+4)){e.style.opacity=0;els.push([Math.hypot(x-ox,y-oy),e])}}
   cells.sort((p,q)=>p[0]-q[0]);els.sort((p,q)=>p[0]-q[0]);
-  const dmax=cells[cells.length-1][0],WET=46,DUR=Math.min(1500,420+dmax*2.4);let wet=0,dry=0,ei=0,t0=0,tk=0;
+  const dmax=cells[cells.length-1][0],WET=46,DUR=open?Math.min(4200,900+dmax*6):Math.min(1500,420+dmax*2.4);let wet=0,dry=0,ei=0,t0=0,tk=0;
   const put=(i,al)=>{const x=cells[i][1],y=cells[i][2];c.clearRect(x,y,G,G);c.globalAlpha=al;c.drawImage(mzBuf,x,y,G,G,x,y,G,G);c.globalAlpha=1};
   const end=()=>{cancelAnimationFrame(mzInkRaf);mzInkEnd=null;els.forEach(q=>{q[1].style.opacity='';q[1].style.transition=''});flat()};
   const frame=t=>{if(!t0)t0=t;if(screen!=='map'||!cv.isConnected){end();return}const u=Math.min(1,(t-t0)/DUR),r=(dmax+WET)*u;
@@ -2201,7 +2207,7 @@ function showMaze(keep){
   if(unfoldEnd)unfoldEnd();show('map');$('map').classList.add('mz');$('mzInfo').hidden=false;$('mapSeal').hidden=false;
   const M=RUN.maze,box=$('mapBox'),W=MZ.X0*2+MZ.CW*MZ.COLS,H=MZ.Y0*2+MZ.CH*MZ.ROWS;
   box.innerHTML='<div class="mzin" style="width:'+W+'px;height:'+H+'px"><canvas id="mzCv" width="'+W+'" height="'+H+'" aria-hidden="true"></canvas></div>';
-  $('mapTitle').textContent='Glyphwick · Year '+RUN.year;paintBoxes();paintBag();paperPage();mzFit();
+  $('mapTitle').textContent='Year '+RUN.year;paintBoxes();paintBag();paperPage();mzFit();
   if(M.pend&&M.pend.k!=='room'){const p=M.pend;M.sel=null;mzDraw();mzHud();mzSay(mzName(mzR(M.at)).join(' '),'You were in the middle of a duel.',[['Face it',()=>mzAgain(p)]]);mzCentre();return}
   mzDraw();mzHud();mzPick(M.sel&&mzSeen()[M.sel]?M.sel:M.at,1);mzCentre()}
 for(const im of [inkImg,pixImg,hallImg,candImg])im.addEventListener('load',()=>{if(screen==='map'&&RUN&&RUN.maze&&!mzT){mzDraw();mzHud()}});
@@ -2396,7 +2402,7 @@ function mzCard(then){const hl=SCHOOL_HALLS[META.hall],esc=t=>t.replace(/&/g,'&a
       T(inkPic('c_'+(META.hall||'lantern')+'_s'),hl?hl.name:'Your hall','Your dormitory: rest there once this year for half your health, 1 sunleaf and 1 spring water.')]],
     ['New spells',['light','mend','gust','disarm'].map(sp),'fit'],
     ['New potions',[T(pic('heal'),'Healing','Healing potion: brew it in Potions class from sunleaf and spring water.'),T(pic('sleep'),'Sleep','Sleep draught: brew it once you find its recipe.')]],
-    ['Stays shut',[T(mzIcon('lock'),'Year 2','The Vault is locked. It needs Unlock, a Year 2 spell.'),T(mzIcon('lift'),'Year 3','The fallen statue and the grate need Lift, a Year 3 spell.')]],
+    ['Locked',[T(mzIcon('lock'),'Year 2','The Vault is locked. It needs Unlock, a Year 2 spell.'),T(mzIcon('lift'),'Year 3','The fallen statue and the grate need Lift, a Year 3 spell.')]],
 
     ['To find',[T(MZ_CANDLE,'Stubs','Candle stubs: more candles.'),T(inkPic('book'),'Book','A spell book, by luck: it teaches Light for free.'),T(pic('fire'),'Flask','A Fire flask, by luck: it breaks one cracked wall.'),T(pic('sunleaf'),'Plants','Ingredients grow in the Greenhouse.')]]];
   msg('Glyphwick · Year '+RUN.year+' · the maze map (test)','This year','',then,'Open the map');
@@ -4404,7 +4410,7 @@ async function bootStart(o){   // o.reset: after Reset account, the loading and 
 }
 bootStart();
 window.__qw={maze:{MZ,ROOMS:MZ_ROOMS,DOORS:MZ_DOORS,get on(){return mazeSwitch()},set(on){try{if(on)localStorage.setItem('quickwand.maze','1');else localStorage.removeItem('quickwand.maze')}catch(e){}mazeLabel()},state:()=>RUN&&RUN.maze,seen:mzSeen,route:mzRoute,pick:mzPick,tap:mzTap,legend:mzLegend,card:mzCard,go:mzGo,hearth:mzHearth,rest:mzRest,light:mzLight,klass:mzClass,again:mzAgain,busy:()=>!!mzT,recMap,lab:()=>LAB},set scenes(v){window.__qwScenes=v},pracStart,mapGift,meNibble,foeMoves(k){const d=blankDuel(k).e.def;return Object.keys(Object.assign({},d.p1,d.p2))},bootBg:()=>BOOT.bg&&BOOT.bg.src,get CAU(){return CAU},COMBOS,winPick,cOn,startFin,setFin(on){FIN_OFF=!on},setLoad(on){FIRST_LOAD=!!on},introScreen,showMap,blankDuelDef:f=>blankDuel(f,1).e.def,get S(){return S},startYear,endRun,endDuel,potionClass,spellClass,rollLoot,chestLoot,setRoll(v){ROLL=v==null?null:typeof v==='function'?v:()=>v},perfect(){return PERFECT},lanternHp,foeDef(k){const d=blankDuel(k).e.def;return {hp:d.hp,par:d.par||0,cdx:d.cdx||1}},homeIcons(){return HOME.g?homeRooms(HOME.g).filter(r=>r.fits).map(r=>r.fig||'crest:'+r.crest):[]},homeHall(){const g=HOME.g;return g?{L:g.hallL,R:g.hallR,spots:HOME.nodes.filter(n=>n.room&&n.y>g.ctY1&&n.y<g.cbY0).length}:null},sim:{K:HALL_K,foes:LAB_FOES,load:labLoad,duel:labDuel,set(o){PR=o},drink:openPotion,hold(v){holding=v},meta(k,v){META[k]=v},update,hud,cast:castPlayer},get RUN(){return RUN},foeMay,foeAct,launchFoe,get LAB(){return LAB},get screen(){return screen},recognize,shapePts,SPELLS,FOE_DEFS,FOES,YEARS,BOONS,WANDS,POTIONS,MATS,DROPS,tip(){return tipPos()},art(){return !!artOf(S.e.def)},arts(){return Object.keys(FOE_DEFS).filter(k=>artOf(FOE_DEFS[k]))},fx(){return {ready:fxImg.complete&&fxImg.naturalWidth>0,names:Object.keys(FX),playing:S.fx.map(q=>q.k),missing:Object.values(FLY_FX).concat(Object.values(HIT_FX),['flash','heal','block','gust','unlock','toad','wall','wall_w','parry_hit','parry_perfect']).filter(k=>!FX[k]),rings:(S&&S.rings||[]).length,ringLast:S&&S.ringLast,ringLooks:Object.keys(RING),cols:{storm:SPELLS.storm.col,foeStorm:FOES.storm.col,dread:FOES.dread.col,glow:SPELLS.glow.col},dome:S&&S.e?{me:myDome(),foe:foeDome(),imp:impact(),box:foePos(),H}:null,fly:FLY_FX,hit:HIT_FX,stroke:FOE_STROKE,foot:FX.toad&&FX.toad.foot}},pix(){return {ready:pixImg.complete&&pixImg.naturalWidth>0,names:PIX.names.length,bg:S.bg,arena:AR.key,cam:AR.cam,all:Object.keys(SHOT_PIC).map(k=>SHOT_PIC[k]).concat(Object.keys(SPELLS).filter(k=>!SPELLS[k].free&&!SHAPE_IDS.includes(SPELLS[k].shape)).map(k=>'stroke:'+k),Object.keys(POTIONS),Object.keys(MATS),Object.keys(WANDS).map(k=>'w_'+k),Object.keys(BOONS).map(k=>'b_'+k),Object.values(NODE_PIC),['heart','chest_open']).filter(n=>PIXI[n]==null)}},place(f,a,b){return placeOf(f,!!a,b?{t:'boss'}:null)},pose(){return artPose(S.e)},myWand(){return Object.assign({hudTop},wandGeo())},findWand(id){wandScreen(id,showMap)},plan(){return {ready:inkImg.complete&&inkImg.naturalWidth>0,missing:Object.keys(FOE_DEFS).filter(k=>k!=='dummy').map(k=>FOE_DEFS[k].art).concat(['n_spell','n_potion','n_dorm','chest']).filter(k=>k&&!INK[k]),w:$('planCv')?$('planCv').width:0,go:document.querySelectorAll('#mapBox .fp.go').length,walked:document.querySelectorAll('#mapBox .fp:not(.go)').length}},get META(){return META},
-  setMeta(m){META=Object.assign({passed:0,known:START_KNOWN.slice(),book:START_KNOWN.slice(),master:[],hall:'-',kp:99,recipes:Object.keys(KP_RECIPE),studied:Object.keys(KP_RECIPE)},m);saveMeta();goTitle()},
+  setMeta(m){META=Object.assign({met:null,passed:0,known:START_KNOWN.slice(),book:START_KNOWN.slice(),master:[],hall:'-',kp:99,recipes:Object.keys(KP_RECIPE),studied:Object.keys(KP_RECIPE)},m);saveMeta();goTitle()},
   open(t,foe,chest){RUN.cur=0;RUN.ambDone[RUN.row]=1;RUN.rows[RUN.row]=[foe?{t,foe,chest:!!chest}:{t}];enterNode(0)},ambush(foe){RUN.amb[RUN.row]=foe;delete RUN.ambDone[RUN.row];showMap()}};
 }
 </script>

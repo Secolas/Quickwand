@@ -43,7 +43,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   ok((await p.textContent('#msgT'))==='First year','starting a year shows its story');
   await p.click('#msgBtn');await scr('map');
   ok(await E(()=>__qw.RUN.book.join()==='spark,parry'&&__qw.RUN.slots===2),'a first-year starts with Spark and Parry in a spellbook of 2');
-  ok((await p.textContent('#mapTitle'))==='Glyphwick · Year 1','the map names the year');
+  ok((await p.textContent('#mapTitle'))==='Year 1','the map names the year');
   await E(()=>{__qw.RUN.slots=4;__qw.RUN.book=['spark','parry','frost','storm']}); // test only: a full spellbook
   ok(await p.locator('.node.open').count()===1&&await p.locator('.node').count()===12,'the map has 8 steps and one open node');
   // the paper plan, the boxes and the bag

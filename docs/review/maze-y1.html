@@ -64,6 +64,8 @@ footer b{font:24px 'Jacquard 12',Georgia,serif;font-weight:400;display:block;lin
 .ysh{width:32px;height:32px;background:url(../../art/shapes-ink.png) no-repeat;background-size:2500% 100%;background-position:calc(var(--c)*-32px) 0}
 .ypx{--s:32px;width:var(--s);height:var(--s);background:url(../../art/items.png) no-repeat;background-size:calc(var(--s)*12) auto;background-position:calc(var(--c)*var(--s)*-1.5 - var(--s)*.25) calc(var(--r)*var(--s)*-1.5 - var(--s)*.25)}
 .ypx.kp{--s:14px}
+/* like a creature list in a monster game: people and creatures are dark shapes until you meet them (his idea, 2026-12-11) */
+.yt .ysil{filter:brightness(0)!important;opacity:.55}
 .yt .ypx,.yt .ycn{filter:grayscale(1) sepia(1) saturate(.9) hue-rotate(-8deg) brightness(.72) contrast(1.9)}.yt .yrat{filter:grayscale(1) sepia(1) saturate(.9) hue-rotate(-8deg) brightness(1.25) contrast(1.15)}
 .yink{background:url(../../art/ink.png) no-repeat}
 .ycn{width:32px;height:32px;background:url(../../art/candle.png) center/32px no-repeat}
@@ -555,15 +557,15 @@ const yEsc=t=>String(t).replace(/&/g,'&amp;').replace(/"/g,'&quot;');
 function yIco(k){const j=k.indexOf(':'),t=j<0?k:k.slice(0,j),n=k.slice(j+1);
   if(t==='s')return n==='lamp'?'<svg class="ysv" viewBox="0 0 32 32"><polyline points="'+SH.lamp.map(p=>(4+p[0]*24).toFixed(1)+','+(4+p[1]*24).toFixed(1)).join(' ')+'" fill="none" stroke="#3b2a1a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="square"/></svg>':'<i class="ysh" style="--c:'+SHN.indexOf(n)+'"></i>';
   if(t==='p'){const i=PIXN.indexOf(n);return '<i class="ypx" style="--c:'+i%8+';--r:'+Math.floor(i/8)+'"></i>'}
-  if(t==='i'||t==='f'){const f=INK[n];return '<i class="yink" style="width:'+f[1]+'px;height:'+(t==='i'?Math.min(30,f[2]):Math.min(34,f[2]))+'px;background-position:-'+f[0]+'px 0"></i>'}
-  if(t==='c')return '<i class="ycn"></i>';if(t==='r')return '<i class="yrat"></i>';
+  if(t==='i'||t==='f'){const f=INK[n];return '<i class="yink'+(t==='i'?' ysil':'')+'" style="width:'+f[1]+'px;height:'+(t==='i'?Math.min(30,f[2]):Math.min(34,f[2]))+'px;background-position:-'+f[0]+'px 0"></i>'}
+  if(t==='c')return '<i class="ycn"></i>';if(t==='r')return '<i class="yrat ysil"></i>';
   return '<svg class="ysv" viewBox="0 0 32 32" fill="#3b2a1a">'+XI[n]+'</svg>'}
 const yTile=([ic,label,tip,price])=>'<button class="yt" data-t="'+yEsc(tip)+'">'+yIco(ic)+'<u>'+label+'</u>'+(price!==undefined?'<u>'+price+(price==='free'?'':yIco('p:n_spell').replace('ypx','ypx kp'))+'</u>':'')+'</button>';
 const ySpell=k=>{if(Array.isArray(k))return yTile(k);const q=SP[k];return yTile(['s:'+q[1],q[0],q[3]+(q[2]==='?'?'':' Spell class, '+q[2]+' knowledge.'),q[2]])};
 function yearCard(i,walk){const y=walk?Y1_OLD:YEAR_CARDS[i],row=(t,a,f)=>a&&a.length?'<h3>'+t+'</h3><div class="yrow">'+a.map(f||yTile).join('')+'</div>':'';
   let h='<div class="ycard"><small>Year '+(i+1)+(walk?' · the earlier design':i>1?' · a plan, nothing drawn yet':i?' · drawn as a draft':' · in the game, as a test')+'</small><h2>'+y.t+'</h2><p>'+y.where+'</p>'+
     row(i===3?'Win 3 Cup rounds, then the final':'Win 3 seals, then the last duel',y.seals)+row('Your candle',y.candle)+row('New spells',y.learn,ySpell)+row('New potions',y.brew,k=>yTile(['p:'+k,PO[k][0],PO[k][1]]))+
-    row('To find',y.find)+row('Opens this year',y.opens)+row('Stays shut',y.shut)+'<p class="ytip">Tap a picture to read what it is.</p>';
+    row('To find',y.find)+row('Opens this year',y.opens)+row('Locked',y.shut)+'<p class="ytip">Tap a picture to read what it is.</p>';
   if(walk)h+='<div class="foot"><small>Your hall: you rest in its dormitory</small><div class="hallrow">'+Object.keys(HALLS).map(k=>'<button class="hallb'+(k===HALL?' on':'')+'" data-h="'+k+'"><i style="background-position:'+HALL_I[k]*50+'% 0"></i>'+HALLS[k]+'</button>').join('')+'</div><button class="act" id="yrGo">Begin the year</button></div>';
   return h+'</div>'}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.yt');if(!b)return;const card=b.closest('.ycard');card.querySelectorAll('.yt.on').forEach(o=>o.classList.remove('on'));b.classList.add('on');card.querySelector('.ytip').textContent=b.dataset.t});

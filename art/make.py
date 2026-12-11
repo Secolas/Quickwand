@@ -105,6 +105,15 @@ C['wolf'].update(sleep='it lies down flat on its belly, rests its head on its fr
 # shake, dragon can fly to land", "we need pixel for avoid as well"). Extra clips, each one more row on the sheet (meta rows):
 #   walk / run: a loop toward the viewer, the game brings the rival in from the back of the room; fly: hovering on beating wings;
 #   dodge: a quick hop aside and back. 1 generation each.
+# the wild rat (his pick A, 2026-12-11: art/raw/style/rat4f_6.png): a wild creature for Tame, not a rival yet. Clips for the catch (eat, alert, flee) and a fight (bite)
+C['rat']=dict(kind='beast',size=(48,48),who='big brown rat on four legs, prowling low, long bare tail, beady eyes, pink nose and ears',
+  up_a='it crouches low on all four legs, pulls its head back and bares its two long front teeth, its eyes fixed on the viewer, and holds that pose',out_a='it lunges forward at the viewer and bites, its open mouth with two long front teeth snapping shut, then it hops back to where it was, only the rat, no marks, no effects',
+  hurt='it is hit and braces: it flinches back, ducks its head and curls its tail around itself, eyes squeezed shut, mouth shut, then steadies again',
+  beaten='it is defeated: it rolls onto its side and lies still, eyes shut',sleep='it curls up into a ball on the ground with its tail around it and falls asleep, eyes closed',
+  cheer='it wins: it rises up on its hind legs and squeaks, its whiskers twitching',
+  extra={'eat':'it sits up on its hind legs holding a small piece of food in its front paws and nibbles it quickly, its cheeks moving, then drops back onto four legs',
+         'alert':'it freezes and lifts its head high, sniffing the air, its whiskers twitching, its eyes wide and watching the viewer, then it lowers its head again',
+         'flee':'it gets a fright, jumps up and spins round and scurries quickly away out of sight to the side, then comes back to where it was'})
 C['pip']=dict(kind='wand',p='he',size=(32,48),who='young wizard school student, nervous first year boy',hold='holding a short wand in one hand down at his side')   # only for extra clips: Pip's sheet is made by pip_anim.py, base = pip-base.png
 # The duelling salute before the countdown ends (his request, 2026-12-09: "when they start getting ready, the wand in front of the face"). 1 generation each.
 for k in ['pip','bram','odile','voss','kaja','idris','raider','vell','wren','sorrel','quill','ghost','vellk']:
