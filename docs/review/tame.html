@@ -61,8 +61,52 @@ button:active:not(:disabled){transform:scale(.97)}
 .slot.spell.idle{opacity:.55}.slot.spell.now{animation:snow .4s steps(2) infinite}@keyframes snow{50%{box-shadow:0 0 0 3px #f0d9a0}}
 .dv{flex:0 0 2px;background:var(--cream3);opacity:.6;margin:6px 1px}
 #msg .pet{display:block;width:64px;height:64px;margin:2px auto;image-rendering:pixelated}#msg small{font-size:11px;opacity:.8}
-#ghost{position:fixed;z-index:9;pointer-events:none;width:56px;height:56px;margin:-28px 0 0 -28px;background:url(../../art/items.png) no-repeat;background-size:448px 448px;image-rendering:pixelated;display:none}
-.slot.back{animation:backIn .45s ease-out}@keyframes backIn{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}
+#ghost{position:fixed;z-index:30;pointer-events:none;width:56px;height:56px;margin:-28px 0 0 -28px;background:url(../../art/items.png) no-repeat;background-size:448px 448px;image-rendering:pixelated;display:none}
+.slot.back,.slot.tool.back{animation:backIn .45s ease-out}@keyframes backIn{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}
+.slot.tool .pic{display:block;width:34px;height:34px;background-repeat:no-repeat;image-rendering:pixelated;pointer-events:none}
+#sBag .pic{width:27px;background-image:url(../../art/bag.png);background-size:240px 34px;background-position:0 0}   /* art/bag.png: 9 frames of 44 x 56; the first */
+#sCase .pic{background-image:url(../../art/raw/case/base.png);background-size:64px 64px;background-position:-15px -24px}
+.slot.tool.call{animation:callMe 1s ease-in-out infinite}@keyframes callMe{50%{box-shadow:0 0 0 3px #f0d9a0}}
+/* the Bag and the Suitcase: the map's bag sheet (index.html #bag), same sizes and the same opening (his note: "do the effect of opening the bag
+   and make them the same size as the map UI"). A paper sheet rises from the bottom, the big picture hops and opens, the things jump out */
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(20,13,8,.72);display:flex;align-items:flex-end;justify-content:center}
+.sheet[hidden]{display:none}
+.sheet .card{width:100%;max-width:440px;max-height:94%;overflow:auto;padding:4px 10px calc(env(safe-area-inset-bottom,0px) + 10px);display:flex;flex-direction:column;gap:8px;animation:rise .22s ease-out}
+@keyframes rise{from{transform:translateY(40px);opacity:0}}
+.sheet h3{margin:0;font:700 15px "Pixelify Sans",system-ui,sans-serif;color:#3b2a1a}
+.bagstage{position:relative;flex:none;height:158px;display:flex;align-items:flex-end;justify-content:center}
+.bagpic{display:block;background:url(../../art/bag.png) no-repeat;image-rendering:pixelated}
+.bagpic.big{width:132px;height:156px;background-size:1188px 168px;background-position:0 -6px;transform-origin:50% 100%}
+.bagpic.big.still{background-position:-1056px -6px}
+.bagpic.big.go{animation:baghop .7s ease-out,bagopen .5s steps(8) .28s forwards}
+@keyframes bagopen{from{background-position:0 -6px}to{background-position:-1056px -6px}}
+.bagpic.big.close{background-position:-1056px -6px;animation:bagshut .4s steps(8) .16s forwards,baghop .6s ease-out .1s}
+@keyframes bagshut{from{background-position:-1056px -6px}to{background-position:0 -6px}}
+/* the suitcase: its opening clip (art/raw/case/open223.png, 9 frames of 64 x 64) at the bag's height */
+.casepic{display:block;width:156px;height:156px;background:url(../../art/raw/case/open223.png) no-repeat;background-size:1404px 156px;background-position:0 0;image-rendering:pixelated;transform-origin:50% 100%}
+.casepic.still{background-position:-1248px 0}
+.casepic.go{animation:baghop .7s ease-out,caseopen .5s steps(8) .28s forwards}
+@keyframes caseopen{from{background-position:0 0}to{background-position:-1248px 0}}
+.casepic.close{background-position:-1248px 0;animation:caseshut .4s steps(8) .16s forwards,baghop .6s ease-out .1s}
+@keyframes caseshut{from{background-position:-1248px 0}to{background-position:0 0}}
+@keyframes baghop{0%{transform:none}18%{transform:scale(1.08,.9)}40%{transform:translateY(-10px) scale(.96,1.05)}62%{transform:none}74%{transform:scale(1.04,.96)}100%{transform:none}}
+.sfx{position:absolute;left:50%;top:52px;width:0;height:0}
+.sfx i{position:absolute;left:-3px;top:-3px;width:6px;height:6px;background:#c8962e;opacity:0;animation:spk .8s ease-out both}
+@keyframes spk{0%{transform:translate(0,0) rotate(45deg) scale(.4);opacity:0}15%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(45deg);opacity:0}}
+.matgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.matgrid.pets{grid-template-columns:repeat(3,minmax(0,1fr))}
+.mat{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px 6px;color:#5a4430;background:#e1cfa5;border:2px solid transparent;border-image:var(--box) 2;background-clip:padding-box;font:500 12px "Pixelify Sans",system-ui,sans-serif;line-height:1.2;cursor:pointer;touch-action:none}
+.mat b{position:absolute;right:5px;top:3px;font-size:13px;color:#3b2a1a}
+.mat span{text-align:center}.mat:disabled{opacity:.45}
+.mat .ico{display:block;width:32px;height:32px;background:url(../../art/items.png) no-repeat;background-size:256px 256px;image-rendering:pixelated;pointer-events:none}
+.mat img{width:56px;height:56px;image-rendering:pixelated;pointer-events:none}.mat.no img{filter:brightness(0);opacity:.38}
+.mat.on{border-image:var(--box-ink) 2;box-shadow:inset 0 0 0 2px #17120d}
+.sinfo{flex:none;min-height:40px;margin:0;font:500 13px/1.45 "Pixelify Sans",system-ui,sans-serif;color:#3b2a1a}
+.sheet .close{flex:none;height:42px;background:none;border:2px solid #3b2a1a;color:#3b2a1a;font:700 14px "Pixelify Sans",system-ui,sans-serif;cursor:pointer}
+.sheet.shut .card{animation:sink .26s .5s ease-in forwards}@keyframes sink{to{transform:translateY(60px);opacity:0}}
+.sheet.shut{animation:dimout .26s .5s forwards}@keyframes dimout{to{background:rgba(20,13,8,0)}}
+@media(min-width:900px){.sheet{align-items:center}}
+@media(prefers-reduced-motion:reduce){.sheet .card,.sheet.shut,.sheet.shut .card,.bagpic.big.close,.casepic.close{animation:none}}
 </style>
 </head>
 <body>
@@ -77,10 +121,17 @@ button:active:not(:disabled){transform:scale(.97)}
   <div id="coach" class="pbox"><b class="t" id="msgT"></b><span id="msg"></span><div id="note"></div><div id="acts"></div></div>
   <footer class="bot">
     <div class="slots" id="slots"></div>
-    <div class="me"><div class="row"><span class="small">You</span><span class="small">Lift · Tame · your foods</span></div></div>
+    <div class="me"><div class="row"><span class="small">You</span><span class="small">Lift · Tame · Bag · Suitcase</span></div></div>
   </footer>
 </div>
 <div id="ghost"></div>
+<div id="bag" class="sheet" hidden><div class="card pbox" role="dialog" aria-label="Your bag">
+  <div class="bagstage"><span class="bagpic big" id="bagPic"></span><div class="sfx" id="bagFx"></div></div>
+  <h3>Ingredients</h3><div class="matgrid" id="bagGrid"></div><p class="sinfo" id="bagInfo"></p><button class="close" id="bagX">Close the bag</button></div></div>
+<div id="case" class="sheet" hidden><div class="card pbox" role="dialog" aria-label="Your suitcase">
+  <div class="bagstage"><span class="casepic" id="casePic"></span><div class="sfx" id="caseFx"></div></div>
+  <h3 id="caseT">Suitcase</h3><div class="matgrid pets" id="caseGrid"></div><p class="sinfo" id="caseTip"></p><button class="close" id="caseX">Close the suitcase</button></div></div>
+
 <script>
 // ---------- the draft's rules (all first guesses) ----------
 // Draft 6 and 7 (his notes, 2026-12-11): the duel screen of draft 5, plus a trail per creature to draw the food along (draft 7;
@@ -192,27 +243,70 @@ function ui(){
   for(const [id,nm,ci] of [['sLift','Lift',12],['sTame','Tame',18]]){const b=btn('<i class="sh" style="--c:'+ci+'"></i><span>'+nm+'</span>',()=>spellTap(nm),0,sl);b.className='slot spell';b.id=id}
   const dv=document.createElement('i');dv.className='dv';sl.appendChild(dv);
   if(S.ph==='greet')for(const k of ['left','down','up','right']){const b=btn(DIR[k][2],()=>swipe(k),0,sl);b.className='slot arrow'}
-  else for(const m in MATS){const b=btn('<b class="n">'+BAG[m]+'</b><i class="ico" style="background-position:'+(-MATS[m][1]*32)+'px '+(-MATS[m][2]*32)+'px"></i><span>'+MATS[m][3]+'</span>','',S.ph!=='feed'||!BAG[m],sl);b.className='slot';b.dataset.m=m;b.title=MATS[m][0];b.addEventListener('pointerdown',e=>dragStart(e,m,b))}
+  else{const bg=btn('<i class="pic"></i><span>Bag</span>',()=>bagOpen(),0,sl);bg.className='slot tool'+(S.ph==='feed'&&$('bag').hidden?' call':'');bg.id='sBag';
+    const cs=btn('<b class="n">'+CAUGHT.length+'</b><i class="pic"></i><span>Suitcase</span>',()=>caseOpen(),0,sl);cs.className='slot tool';cs.id='sCase'}
+  bagFill();
   if(S.ph==='luck')btn('See if it stays<small>'+S.d.stay+' in 100</small>',roll);
   if(S.ph==='caught'||S.ph==='lost'){btn('Meet another',()=>meet(S.k));if(Object.values(BAG).some(n=>n<BAG0))btn('Refill the bag<small>draft only</small>',()=>{for(const m in BAG)BAG[m]=BAG0;say('Bag refilled','Every food is back to '+BAG0+'.');ui()})}
   hudLast=''}
+// his idea (2026-12-11): your two spells for taming, then a Bag (take a food out: drag it to the floor or tap it) and a Suitcase
+// (every creature you have tamed; the others are dark shapes). Caught ones are kept in this browser for the draft.
+let CAUGHT=[];try{CAUGHT=JSON.parse(localStorage.getItem('quickwand.tameDraft.caught')||'[]').filter(k=>CR[k])}catch(e){}
+function keepCaught(k){if(!CAUGHT.includes(k))CAUGHT.push(k);try{localStorage.setItem('quickwand.tameDraft.caught',JSON.stringify(CAUGHT))}catch(e){}}
+function bagFill(){const g=$('bagGrid');g.innerHTML='';
+  for(const m in MATS){const b=document.createElement('button');b.className='mat';b.dataset.m=m;b.disabled=!BAG[m];b.title=MATS[m][0];
+    b.innerHTML='<b>'+BAG[m]+'</b><i class="ico" style="background-position:'+(-MATS[m][1]*32)+'px '+(-MATS[m][2]*32)+'px"></i><span>'+MATS[m][0][0].toUpperCase()+MATS[m][0].slice(1)+'</span>';
+    b.addEventListener('pointerdown',e=>dragStart(e,m,b));g.appendChild(b)}}
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SPARKS=[[-70,-52],[64,-60],[-28,-84],[30,-90],[-96,-14],[92,-20],[-50,-70],[52,-44],[0,-100],[-14,-58]];
+// the map's opening, for either sheet: the picture hops and opens, sparkles, then each thing jumps out of it into its box
+function sheetOpen(id,picId,fxId,cls){const b=$(id),bp=$(picId);b.hidden=false;b.classList.remove('shut');bp.classList.remove('go','still','close');$(fxId).innerHTML='';
+  if(calm){bp.classList.add('still');return}
+  void bp.offsetWidth;bp.classList.add('go');SFX.lift();
+  $(fxId).innerHTML=SPARKS.map((q,i)=>'<i style="--dx:'+q[0]+'px;--dy:'+q[1]+'px;animation-delay:'+(0.62+i*0.05).toFixed(2)+'s'+(i%3?'':';background:#3b2a1a')+'"></i>').join('');
+  const m=bp.getBoundingClientRect(),mx=m.left+m.width/2,my=m.top+m.height*0.5;
+  b.querySelectorAll('.mat').forEach((el,i)=>{const r=el.getBoundingClientRect(),dx=mx-(r.left+r.width/2),dy=my-(r.top+24),t=800+i*130,px=el.querySelector('.ico,img');
+    try{px.animate([{transform:'translate('+dx+'px,'+dy+'px) scale(.3)',opacity:0},{opacity:1,offset:.12},{transform:'translate('+dx*0.35+'px,'+(dy*0.35-46)+'px) scale(1.15)',opacity:1,offset:.6},{transform:'translate(0,-5px) scale(1)',opacity:1,offset:.86},{transform:'none',opacity:1}],{duration:750,delay:t,fill:'backwards',easing:'ease-out'});
+      el.querySelectorAll('b,span').forEach(x=>x.animate([{opacity:0},{opacity:1}],{duration:220,delay:t+640,fill:'backwards'}))}catch(e){}})}
+// closing plays it backwards: every thing jumps back in, the flap or lid shuts, it hops and the sheet sinks away
+const shT={};
+function sheetClose(id,picId,fast){const b=$(id),bp=$(picId);if(b.hidden||b.classList.contains('shut'))return;
+  const done=()=>{clearTimeout(shT[id]);b.hidden=true;b.classList.remove('shut');bp.classList.remove('close')};
+  if(calm||fast){done();return}
+  bp.classList.remove('go','still');void bp.offsetWidth;bp.classList.add('close');b.classList.add('shut');
+  const m=bp.getBoundingClientRect(),mx=m.left+m.width/2,my=m.top+m.height*0.5;
+  b.querySelectorAll('.mat').forEach((el,i)=>{const r=el.getBoundingClientRect(),dx=mx-(r.left+r.width/2),dy=my-(r.top+24),t=Math.min(i*40,160),px=el.querySelector('.ico,img');
+    try{px.animate([{transform:'none',opacity:1},{transform:'translate('+dx*0.35+'px,'+(dy*0.35-40)+'px) scale(1.1)',opacity:1,offset:.45},{transform:'translate('+dx+'px,'+dy+'px) scale(.3)',opacity:0}],{duration:360,delay:t,fill:'forwards',easing:'ease-in'});
+      el.querySelectorAll('b,span').forEach(x=>x.animate([{opacity:1},{opacity:0}],{duration:120,fill:'forwards'}))}catch(e){}});
+  shT[id]=setTimeout(done,780)}
+function bagOpen(on){const open=!$('bag').hidden&&!$('bag').classList.contains('shut');if(on===false||on!==true&&open){sheetClose('bag','bagPic');return}
+  sheetClose('case','casePic',1);bagFill();$('bagInfo').textContent=S.ph==='feed'?'Drag its food onto the floor, or tap it.':'Your foods. You can put one down when a creature stays.';sheetOpen('bag','bagPic','bagFx')}
+function caseOpen(on){const open=!$('case').hidden&&!$('case').classList.contains('shut');if(on===false||on!==true&&open){sheetClose('case','casePic');return}
+  sheetClose('bag','bagPic',1);
+  $('caseT').textContent='Tamed · '+CAUGHT.length+' of '+Object.keys(CR).length;const g=$('caseGrid');g.innerHTML='';$('caseTip').textContent='Tap one to read about it.';
+  for(const k in CR){const got=CAUGHT.includes(k),b=document.createElement('button');b.className='mat'+(got?'':' no');b.innerHTML='<img src="'+picOf(k)+'" alt=""><span>'+(got?CR[k].n:'?')+'</span>';
+    b.onclick=()=>{g.querySelectorAll('.mat').forEach(x=>x.classList.remove('on'));b.classList.add('on');$('caseTip').textContent=got?CR[k].n+': '+CR[k].pet:'Not tamed yet.'};g.appendChild(b)}
+  sheetOpen('case','casePic','caseFx')}
+$('bagX').onclick=()=>bagOpen(false);$('caseX').onclick=()=>caseOpen(false);
+$('bag').onclick=e=>{if(e.target===$('bag'))bagOpen(false)};$('case').onclick=e=>{if(e.target===$('case'))caseOpen(false)};
 function spellTap(nm){if(nm==='Lift')S.note=S.ph==='come'?'Draw Lift (the stroke in its box) on the picture while it sniffs.':'Lift is for the food, while the creature sniffs it.';
   else S.note=S.ph==='bond'?'Draw Tame (the stroke in its box) on the picture.':'Tame comes last, once it trusts you.'}
 function lose(t,s,took){S.took=!!took;if(took&&S.food){BAG[S.food]=Math.max(0,BAG[S.food]-1);s+=' It took your '+MATS[S.food][0]+': '+BAG[S.food]+' left.'}S.from=S.ph;S.ph='lost';S.hold=false;S.up=false;S.cue=null;S.note='';S.flash=.5;say(t,s);ui()}
 // luck: does a beaten one stay?
-function roll(){if(S.ph!=='luck')return;if(rnd()*100<S.d.stay){S.ph='feed';say('It stays','Clue: '+S.d.clue+' Drag its food onto the floor.');ui()}
+function roll(){if(S.ph!=='luck')return;if(rnd()*100<S.d.stay){S.ph='feed';say('It stays','Clue: '+S.d.clue+' Open your bag and drag its food onto the floor.');ui()}
   else lose('It slips away','Not this time.')}
 // food: drag an ingredient onto the floor (a tap works too); it lands in the middle and the creature comes for it
-function feed(m){if(S.ph!=='feed'||!MATS[m]||!BAG[m])return;S.food=m;S.fx=BAIT.x;S.fz=BAIT.z;
+function feed(m){if(S.ph!=='feed'||!MATS[m]||!BAG[m])return;S.food=m;sheetClose('bag','bagPic',1);S.fx=BAIT.x;S.fz=BAIT.z;
   if(m!==S.d.fav)return lose('Wrong food','It sniffs the '+MATS[m][0]+' and leaves. Each kind takes one food only.');
   S.ph='come';S.sniff=0;S.note='';say('It comes for the '+MATS[m][0],'Wait until it sniffs it, then draw Lift.');ui()}
 let drag=null;const ghost=$('ghost');
-function dragStart(e,m,b){if(S.ph!=='feed'||!BAG[m])return;drag={m,x:e.clientX,y:e.clientY,moved:false};try{b.setPointerCapture(e.pointerId)}catch(x){}
+function dragStart(e,m,b){if(S.ph!=='feed'||!BAG[m])return;e.preventDefault();drag={m,x:e.clientX,y:e.clientY,moved:false};
   ghost.style.backgroundPosition=(-MATS[m][1]*56)+'px '+(-MATS[m][2]*56)+'px';
-  const mv=ev=>{if(!drag)return;if(Math.hypot(ev.clientX-drag.x,ev.clientY-drag.y)>8)drag.moved=true;if(drag.moved){ghost.style.display='block';ghost.style.left=ev.clientX+'px';ghost.style.top=ev.clientY+'px'}};
-  const up=ev=>{b.removeEventListener('pointermove',mv);b.removeEventListener('pointerup',up);b.removeEventListener('pointercancel',up);ghost.style.display='none';const d=drag;drag=null;if(!d||ev.type==='pointercancel')return;
-    const r=$('stage').getBoundingClientRect(),over=ev.clientY>=r.top&&ev.clientY<=r.bottom&&ev.clientX>=r.left&&ev.clientX<=r.right;if(!d.moved||over)feed(d.m)};
-  b.addEventListener('pointermove',mv);b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up)}
+  const mv=ev=>{if(!drag)return;if(!drag.moved&&Math.hypot(ev.clientX-drag.x,ev.clientY-drag.y)>8){drag.moved=true;sheetClose('bag','bagPic',1)}
+    if(drag.moved){ghost.style.display='block';ghost.style.left=ev.clientX+'px';ghost.style.top=ev.clientY+'px'}};
+  const up=ev=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);ghost.style.display='none';const d=drag;drag=null;if(!d||ev.type==='pointercancel')return;
+    const r=$('stage').getBoundingClientRect(),over=ev.clientY>=r.top&&ev.clientY<=r.bottom&&ev.clientX>=r.left&&ev.clientX<=r.right;if(!d.moved||over)feed(d.m);else bagOpen(true)};
+  addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up)}
 function strokeLen(p){let l=0;for(let i=1;i<p.length;i++)l+=Math.hypot(p[i].x-p[i-1].x,p[i].y-p[i-1].y);return l}
 const sniffing=()=>S.ph==='come'&&S.back<=0&&Math.hypot((S.fx-S.cx)*.6,S.fz-S.cz)<=.17;
 // Lift: only while it sniffs (his note: "when the rat approaches the material and is sniffing, you need to trigger the spell").
@@ -248,7 +342,7 @@ function stroke(pts){if(S.ph!=='bond')return;S.stroke=null;
   S.read=k||'none';if(k==='clover')startCatch();
   else lose('The spell slips',(k?'That read as '+k+'.':'The wand did not know that stroke.')+' It startles and runs.')}
 // the catch: the clover of light folds round it into a ball, the ball drops into the suitcase, the case wobbles three times
-function startCatch(){const sl=S.food&&document.querySelector('#slots button[data-m="'+S.food+'"]');if(sl)setTimeout(()=>{sl.classList.remove('back');void sl.offsetWidth;sl.classList.add('back')},600);S.ph='catch';S.ct=0;S.ci=0;S.wi=0;S.crackAt=-1;S.shakes=0;S.cp=catchP();const q=Math.pow(S.cp,1/3);S.cres=[0,1,2].map(()=>rnd()<q);S.note='';
+function startCatch(){const sl=S.food&&$('sBag');if(sl)setTimeout(()=>{sl.classList.remove('back');void sl.offsetWidth;sl.classList.add('back')},600);S.ph='catch';S.ct=0;S.ci=0;S.wi=0;S.crackAt=-1;S.shakes=0;S.cp=catchP();const q=Math.pow(S.cp,1/3);S.cres=[0,1,2].map(()=>rnd()<q);S.note='';
   SFX.seal();S.sb=0;say('Tame!','The clover closes…');ui()}
 function tick(dt){S.t+=dt;if(S.flash>0)S.flash-=dt;if(S.good>0)S.good-=dt;const d=S.d;S.moving=0;
   const gap=()=>Math.hypot((S.fx-S.cx)*.6,S.fz-S.cz);
@@ -287,7 +381,7 @@ function tick(dt){S.t+=dt;if(S.flash>0)S.flash-=dt;if(S.good>0)S.good-=dt;const 
     if(S.crackAt<0&&t>=2.05&&S.sb<1){S.sb=1;SFX.lift()}if(S.crackAt<0&&t>=2.55&&S.sb<2){S.sb=2;SFX.thud()}
     if(S.crackAt<0&&S.wi<3&&t>=W0+S.wi*WP){S.wi++;SFX.tick()}
     if(S.crackAt<0&&S.ci<3&&t>=W0+S.ci*WP+.55){if(S.cres[S.ci]){S.ci++;S.shakes=S.ci;SFX.click();
-        if(S.ci===3){S.ph='caught';S.burst=S.t;SFX.win();say('New familiar: '+d.n,'<img class="pet" src="'+picOf(S.k)+'" alt="">'+d.pet+'<br><small>Catch chance was '+Math.round(S.cp*100)+' in 100.</small>');ui()}}
+        if(S.ci===3){S.ph='caught';keepCaught(S.k);S.burst=S.t;SFX.win();say('New familiar: '+d.n,'<img class="pet" src="'+picOf(S.k)+'" alt="">'+d.pet+'<br><small>Catch chance was '+Math.round(S.cp*100)+' in 100.</small>');ui()}}
       else{S.crackAt=t;SFX.crack();say('It broke out','The case burst open.')}}
     if(S.crackAt>=0&&t>=S.crackAt+.9)return lose('It broke free','The case burst open and it ran. Luck was not with you ('+Math.round(S.cp*100)+' in 100).')}}
 // ---------- the picture ----------
@@ -352,7 +446,7 @@ function drawCase(cx,fy,w,u,t){const {D,x,y}=caseBox(cx,fy,w);
   if(S.ph==='caught'){const bt=S.t-S.burst;
     if(bt<1.8){c.fillStyle=COL.gold;for(let i=0;i<10;i++){const an=i*2.39,r=bt*w*.9,xx=cx+Math.cos(an)*r,yy=y+D*.4+Math.sin(an)*r*.7-bt*w*.2;c.fillStyle=i%2?'#fff4dc':COL.gold;c.fillRect(xx-u,yy,u*3,u);c.fillRect(xx,yy-u,u,u*3)}}
     const q=Math.min(1,bt/.3);c.textAlign='center';c.textBaseline='alphabetic';c.font=font(Math.round(34*q+6),1);
-    c.fillStyle='#1a120b';c.fillText('Tamed!',cx+2,fy+62);c.fillStyle=COL.gold;c.fillText('Tamed!',cx,fy+60)}}
+    c.fillStyle='#1a120b';const ty2=Math.min(fy+58,G.bot-14);c.fillText('Tamed!',cx+2,ty2+2);c.fillStyle=COL.gold;c.fillText('Tamed!',cx,ty2)}}
 function food(m,x,y,s){if(pix.naturalWidth)c.drawImage(pix,MATS[m][1]*48,MATS[m][2]*48,48,48,Math.round(x-s/2),Math.round(y-s),s,s)}
 // the trail: dots only (his note: "just the dotted path is enough"); the part you have covered is gold, and they all turn red while
 // the food is off the trail
@@ -413,7 +507,7 @@ function draw(){const W=cv.width=cv.clientWidth,H=cv.height=cv.clientHeight,im=I
   // its four petals fold shut into a ball, the ball drops into the open suitcase, the lid shuts, the case wobbles three times
   if(S.ph==='catch'||S.ph==='caught'||S.ph==='lost'&&S.from==='catch'){const t=S.ph==='catch'?ct2:S.ct,u=Math.max(3,K+1),cyc=fy-w*.45;
     // the food goes back into your bag: it flies to its box (his note: "the material was behind the suitcase, it should return to inventory")
-    if(S.ph==='catch'&&S.food&&t<.6){const sl=document.querySelector('#slots button[data-m="'+S.food+'"]'),cr=cv.getBoundingClientRect();
+    if(S.ph==='catch'&&S.food&&t<.6){const sl=$('sBag'),cr=cv.getBoundingClientRect();
       if(sl){const r=sl.getBoundingClientRect(),q=ease(t/.6),x0=Math.round(zx(S.fx,S.fz)),y0=Math.round(zy(S.fz)),x1=r.left-cr.left+r.width/2,y1=r.top-cr.top+r.height*.7,sz=Math.round(36+S.fz*30)*(1-.5*q);
         food(S.food,x0+(x1-x0)*q,y0+(y1-y0)*q-Math.sin(q*Math.PI)*60,sz)}}
     const cs=caseBox(px,fy,w);drawCase(px,fy,w,u,t);
@@ -477,7 +571,7 @@ st.addEventListener('pointerup',up);st.addEventListener('pointercancel',()=>{if(
 addEventListener('keydown',e=>{if(e.repeat)return;const k={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down'}[e.key];if(k){e.preventDefault();swipe(k)}});
 for(const k in CR){const b=document.createElement('button');b.textContent=CR[k].n.split(' ').pop();b.dataset.k=k;b.onclick=()=>meet(k);$('who').appendChild(b)}
 meet('rat');requestAnimationFrame(loop);
-window.__tame={loopAt,cloverAt,BAG,get S(){return S},get rec(){return !!REC},G,CLOVER,LOOP,PATHS,TRAPC,inTrap,onPath,atArc,tolPx,catchP,sniffing,zx,zy,meet,roll,feed,lift,grab,moveFood,swipe,stroke,leafy,tick,setRnd:f=>{rnd=f}};
+window.__tame={bagOpen,caseOpen,get CAUGHT(){return CAUGHT},loopAt,cloverAt,BAG,get S(){return S},get rec(){return !!REC},G,CLOVER,LOOP,PATHS,TRAPC,inTrap,onPath,atArc,tolPx,catchP,sniffing,zx,zy,meet,roll,feed,lift,grab,moveFood,swipe,stroke,leafy,tick,setRnd:f=>{rnd=f}};
 </script>
 </body>
 </html>

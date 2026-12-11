@@ -43,7 +43,7 @@ const TYPES={'.html':'text/html','.png':'image/png','.woff2':'font/woff2','.js':
   // the Tame draft on the phone (draft 6): luck after the fight, food dragged to the floor, Lift while it sniffs, the lure along its
   // S trail into the trap circle, its greeting, the Tame stroke, the token wobbling, tamed
   const t=await b_open(open,'tame.html');await t.waitForFunction(()=>__tame.rec);await t.evaluate(()=>{__tame.setRnd(()=>0);__tame.meet('rat')});await t.waitForTimeout(300);await t.screenshot({path:out+'/tame1.png'});
-  await t.click('#acts button');await t.waitForTimeout(200);const ib=await (await t.$('#slots button[data-m="ironbark"]')).boundingBox();
+  await t.click('#acts button');await t.waitForTimeout(200);const ib=(await t.click('#sBag'),await t.waitForTimeout(450),await (await t.$('#bag .mat[data-m="ironbark"]')).boundingBox());
   await t.mouse.move(ib.x+ib.width/2,ib.y+20);await t.mouse.down();await t.mouse.move(200,330,{steps:6});await t.waitForTimeout(150);await t.screenshot({path:out+'/tame2.png'});await t.mouse.up();
   const sb=await (await t.$('#stage')).boundingBox(),LG=await t.evaluate(()=>({g:__tame.loopAt(),L:__tame.LOOP})),LP=i=>[sb.x+LG.g.x+LG.L[i][0]*LG.g.R,sb.y+LG.g.y+LG.L[i][1]*LG.g.R];
   await t.waitForFunction(()=>__tame.sniffing(),null,{timeout:8000});await t.waitForTimeout(400);await t.mouse.move(...LP(0));await t.mouse.down();for(let i=1;i<=48;i++)await t.mouse.move(...LP(i));await t.screenshot({path:out+'/tame3.png'});await t.mouse.up();
