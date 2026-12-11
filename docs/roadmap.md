@@ -416,6 +416,13 @@ All ten are built behind the same test switch; details in `CLAUDE.md` ("His revi
 - Seals show in the top bar ("2 / 3") and as a report card in the bag.
 - The welcome has sounds, and each emblem lands in its square with a pop.
 
+Later that night (built): candles in place of notches, every room asks, unmet faces as shapes, ink icons, seals on the health line, a health bar that grows with your health.
+
+Waiting for his picks
+- **Seal icon**: A to F (new) or G to I (his old logo seals). Then: the seal in the header, on the report card and on the sheet, and **the stamp**: when a seal is won, the report card opens and the seal stamps onto it (his idea). He also asked whether the school emblem could be the report card (`art/badge.png`, the three halls' crest): my plan is the card with the school emblem at the top and three seal places under it.
+- **Fireplace travel**: a better name than "hearth" (my suggestion: **Fire door**) and an icon, 1 to 3.
+- The rat has only its still picture: no idle, walk, eat, attack or flee clips yet. Next creatures: his letter picks for bat, spider, sprite, fox and owl are still open.
+
 Still open from this review
 - He has not played any of it. The sounds can only be judged on his phone.
 - A door label over a new room can show a moment before the room's ink arrives.

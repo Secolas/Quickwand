@@ -1224,17 +1224,18 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
    await Z.click('#newBtn');await zs('msg');await Z.click('#msgBtn');await Z.waitForTimeout(200);const card=await Z.textContent('#msgP');await Z.click('#msgBtn');await zs('map');
    const a0=await ZE(()=>({m:__qw.maze.state(),seen:Object.keys(__qw.maze.seen()).sort().join(),cv:!!document.getElementById('mzCv'),old:!!document.getElementById('planCv'),hits:document.querySelectorAll('.mzhit').length,
      boxes:document.querySelectorAll('#bookList .bx').length+document.querySelectorAll('#potList .bx').length,info:!document.getElementById('mzInfo').hidden,wide:document.documentElement.scrollWidth>innerWidth,dorms:__qw.maze.ROOMS.filter(r=>r.dorm).length,rooms:__qw.maze.ROOMS.length}));
-   ok(/3 seals/.test(card)&&/36 notches/.test(card)&&/Hearths/.test(card)&&/Tide Hall/.test(card),'maze: a card opens the year (seals, candle, hearths, your dormitory)');
-   ok(a0.m.at==='gate'&&a0.m.candle===36&&a0.seen==='gate,hall'&&a0.cv&&!a0.old&&a0.hits===2&&a0.boxes===5&&a0.info&&!a0.wide&&a0.dorms===1&&a0.rooms===29,'maze: the year starts at the gate with 36 notches, one dormitory, and the spell and potion boxes under the sheet '+JSON.stringify({seen:a0.seen,hits:a0.hits,boxes:a0.boxes,rooms:a0.rooms}));
+   ok(/3 seals/.test(card)&&/36 candles/.test(card)&&/Hearths/.test(card)&&/Tide Hall/.test(card),'maze: a card opens the year (seals, candle, hearths, your dormitory)');
+   ok(a0.m.at==='gate'&&a0.m.candle===36&&a0.seen==='gate,hall'&&a0.cv&&!a0.old&&a0.hits===2&&a0.boxes===5&&a0.info&&!a0.wide&&a0.dorms===1&&a0.rooms===29,'maze: the year starts at the gate with 36 candles, one dormitory, and the spell and potion boxes under the sheet '+JSON.stringify({seen:a0.seen,hits:a0.hits,boxes:a0.boxes,rooms:a0.rooms}));
    await go('hall');await zs('msg');await Z.click('#msgBtn');await zs('map');
    await go('duel');await beat();await zs('map');const a1=await st();
-   ok(a1.seals===1&&a1.done.duel&&a1.candle===34&&a1.at==='duel','maze: a room costs a notch, and beating Pip in the Duelling Hall wins a seal '+JSON.stringify({seals:a1.seals,candle:a1.candle}));
+   ok(a1.seals===1&&a1.done.duel&&a1.candle===34&&a1.at==='duel','maze: a room costs a candle, and beating Pip in the Duelling Hall wins a seal '+JSON.stringify({seals:a1.seals,candle:a1.candle}));
    // his review, 2026-12-11 (night): one tap walks next door, a room farther away asks on the sheet, the seals are in the top bar, the report card is in the bag, the key explains the pictures
-   const t0=await st();await ZE(()=>__qw.maze.tap('hall'));await Z.waitForFunction(()=>!__qw.maze.busy());const t1=await ZE(()=>({m:__qw.maze.state(),ask:!!document.querySelector('.mzask'),walkBtn:!!document.querySelector('#mzRoom #mzWalk')}));
-   ok(t1.m.at==='hall'&&t1.m.candle===t0.candle-1&&!t1.walkBtn,'maze: one tap on the room next door walks there, with no Walk button '+JSON.stringify({at:t1.m.at,candle:t1.m.candle}));
+   const t0=await st();await ZE(()=>__qw.maze.tap('hall'));const t0b=await ZE(()=>({at:__qw.maze.state().at,ask:(document.querySelector('.mzask')||{}).textContent}));
+   await ZE(()=>__qw.maze.tap('hall'));await Z.waitForFunction(()=>!__qw.maze.busy());const t1=await ZE(()=>({m:__qw.maze.state(),ask:!!document.querySelector('.mzask'),walkBtn:!!document.querySelector('#mzRoom #mzWalk')}));
+   ok(t0b.at==='duel'&&/Burn 1 candle\?/.test(t0b.ask)&&t1.m.at==='hall'&&t1.m.candle===t0.candle-1&&!t1.walkBtn,'maze: the room next door asks "Burn 1 candle?" too, and a second tap walks, with no Walk button '+JSON.stringify({ask:t0b.ask,at:t1.m.at,candle:t1.m.candle}));
    await ZE(()=>__qw.maze.tap('dorm'));const t2=await ZE(()=>({at:__qw.maze.state().at,ask:(document.querySelector('.mzask')||{}).textContent,note:document.querySelector('#mzRoom').textContent}));
    await ZE(()=>__qw.maze.tap('dorm'));await Z.waitForFunction(()=>!__qw.maze.busy());const t3=await st();
-   ok(t2.at==='hall'&&/Burn 2 notches\?/.test(t2.ask)&&/Tap the room again/.test(t2.note)&&t3.at==='dorm'&&t3.candle===t1.m.candle-2,'maze: a room farther away asks "Burn 2 notches?" on the sheet, and a second tap walks '+JSON.stringify({ask:t2.ask,at:t3.at,candle:t3.candle}));
+   ok(t2.at==='hall'&&/Burn 2 candles\?/.test(t2.ask)&&/Tap the room again/.test(t2.note)&&t3.at==='dorm'&&t3.candle===t1.m.candle-2,'maze: a room farther away asks "Burn 2 candles?" on the sheet, and a second tap walks '+JSON.stringify({ask:t2.ask,at:t3.at,candle:t3.candle}));
    const u0=await ZE(()=>({seal:document.getElementById('mapSeal').textContent,won:document.querySelectorAll('#mapSeal i.won').length,hid:document.getElementById('mapSeal').hidden,you:!!document.querySelector('.mzin .you'),lab:(document.querySelector('.mzin .youl')||{}).textContent,
      go:document.querySelectorAll('.mzin .fp.go').length,been:document.querySelectorAll('.mzin .fp:not(.go)').length,walk:Object.keys(__qw.maze.state().walk).length}));
    ok(u0.seal==='1 / 3'&&u0.won===1&&!u0.hid,'maze: the top bar shows the seals '+JSON.stringify(u0.seal));
@@ -1244,6 +1245,10 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
    ok(!rc.hid&&rc.n===3&&rc.won==='duel'&&rc.pics===3&&/Seal to win: beat Odile/.test(rt),'maze: the bag holds the report card with the three seals '+JSON.stringify(rc)+' '+rt);
    await Z.click('#mzKeyBtn');const k0=await ZE(()=>document.querySelectorAll('.mzkey button').length);await Z.click('.mzkey button:nth-child(6)');const k1=await Z.textContent('#mzKeyT');await Z.click('#mzKeyX');const k2=await Z.textContent('#mzRoom h3');
    ok(k0===17&&/^A hearth\./.test(k1)&&k2==='Tide Dormitory','maze: the map key lists every picture and says what the tapped one means '+k0+' '+k1);
+   // faces you have not met are only their shape and "?" (his idea, 2026-12-11, "like pokemons")
+   const sil=await ZE(()=>{const q=__qw;q.META.met=['wren','pip'];q.maze.card(q.showMap);const t=[...document.querySelectorAll('#msgP .ycs:first-child .yci u')].map(u=>u.textContent),n=document.querySelectorAll('#msgP .inks.sil').length;return {t,n}});
+   await Z.click('#msgBtn');await zs('map');const sil2=await ZE(()=>{const t=[...document.querySelectorAll('#mapBox .ntag')].map(e=>e.dataset.name),f=document.querySelectorAll('#mapBox .inkf.sil').length;delete __qw.META.met;__qw.showMap();return {t,f}});
+   ok(sil.t.slice(0,3).join()==='Pip,?,?'&&sil.n===2,'maze: a face you have not met shows only its shape and "?" on the year card and the map; met ones show as usual '+JSON.stringify([sil,sil2]));
    await ZE(()=>__qw.maze.tap('duel'));await Z.waitForFunction(()=>!__qw.maze.busy());
    // the dormitory: rest once
    await go('dorm');await ZE(()=>{__qw.RUN.hp=10});await Z.click('#mzRest');const rest=await take();

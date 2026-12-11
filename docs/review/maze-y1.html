@@ -64,6 +64,7 @@ footer b{font:24px 'Jacquard 12',Georgia,serif;font-weight:400;display:block;lin
 .ysh{width:32px;height:32px;background:url(../../art/shapes-ink.png) no-repeat;background-size:2500% 100%;background-position:calc(var(--c)*-32px) 0}
 .ypx{--s:32px;width:var(--s);height:var(--s);background:url(../../art/items.png) no-repeat;background-size:calc(var(--s)*12) auto;background-position:calc(var(--c)*var(--s)*-1.5 - var(--s)*.25) calc(var(--r)*var(--s)*-1.5 - var(--s)*.25)}
 .ypx.kp{--s:14px}
+.yt .ypx,.yt .ycn{filter:grayscale(1) sepia(1) saturate(.9) hue-rotate(-8deg) brightness(.72) contrast(1.9)}.yt .yrat{filter:grayscale(1) sepia(1) saturate(.9) hue-rotate(-8deg) brightness(1.25) contrast(1.15)}
 .yink{background:url(../../art/ink.png) no-repeat}
 .ycn{width:32px;height:32px;background:url(../../art/candle.png) center/32px no-repeat}
 .yrat{width:44px;height:32px;background:url(../../art/raw/style/rat4f_6.png) center 70%/48px no-repeat}
@@ -191,7 +192,7 @@ const ROOMS2=[
  {id:'wellb',r:4,c:6,name:['Well','Bottom'],well:1,sub:'Rope up',say:'The bottom of the Old Well. The rope goes back up to the Courtyard. From here on: tunnels.'},
  {id:'tun1',r:3,c:6,name:['Wet','Tunnel'],dark:1,sub:'Dark · +4 candle',stub:4,say:'Dark room. Somebody left a candle stub on a ledge: +4 notches. Two ways on: north through the water, or east by the cistern.'},
  {id:'cist',r:3,c:7,name:['Old','Cistern'],fig:'chest',sub:'Locked chest',say:'A locked chest on the dry side. Unlock opens it. The dry way north goes on from here.'},
- {id:'tun2',r:2,c:6,name:['Flooded','Tunnel'],sub:'Wading · 2 notches',say:'Knee-deep water: walking in costs 2 notches, not 1. The short way to the Serpent\'s Gate, and no fight.'},
+ {id:'tun2',r:2,c:6,name:['Flooded','Tunnel'],sub:'Wading · 2 candles',say:'Knee-deep water: walking in costs 2 notches, not 1. The short way to the Serpent\'s Gate, and no fight.'},
  {id:'tun3',r:2,c:7,name:['Side','Tunnel'],fig:'wisp',tag:'Wisp',dark:1,sub:'Dark',say:'Dark room. A Gloom Wisp drifts here: walk in blind and it strikes first.'},
  {id:'tun4',r:1,c:7,name:['Bone','Tunnel'],fig:'book',dark:1,sub:'Dark',say:'Dark room. Old bones, and among them a book: +2 knowledge.'},
  {id:'sgate',r:1,c:6,name:['Serpent\'s','Gate'],sub:'3 seals',say:'Opens only with all 3 seals: Bram, Odile, Prof. Sorrel.'},
@@ -504,23 +505,23 @@ const SP={light:['Light','lamp',1,'Light: a map spell. See into a dark room befo
 const PO={heal:['Healing','Healing potion: sunleaf and spring water. You know it from the start.'],sleep:['Sleep','Sleep draught: find its recipe, study it once, then brew it.'],fire:['Fire flask','Fire flask: breaks a cracked wall on the map, and burns in a duel.'],
   quick:['Quick','Quick tonic: your spells load faster for a while.'],bark:['Ironbark','Ironbark tonic: hits on you are halved for a while.']};
 const MASTER=['s:up','Mastery','Mastery: draw a spell you know three times with almost no guide. It loads faster and hits harder, for good.','free'];
-const STUBS=['c','Stubs','Candle stubs: more notches for your candle.'],HEARTHS=['x:hearth','Hearths','Hearths: step through the fire from one to another you have stood at. 2 knowledge, no candle.'];
+const STUBS=['c','Stubs','Candle stubs: more candles.'],HEARTHS=['x:hearth','Hearths','Hearths: step through the fire from one to another you have stood at. 2 knowledge, no candle.'];
 // the Year 1 card of the earlier design, still used by this page's own walk-through (it sells Lift)
 const Y1_OLD={t:'First year',where:'The school, its cellars and the edge of the Whisperwood.',
   seals:[['i:pip','Pip','A seal: beat Pip.'],['i:odile','Odile','A seal: beat Odile.'],['i:troll','Troll','A seal: beat the Cellar Troll.'],['i:vell','Prof. Vell','With 3 seals: Prof. Vell in the Lower Cellars.']],
-  candle:[['c','30 notches','A candle of 30 notches. A room walked burns one.']],learn:['light','lift','mend','gust','disarm'],brew:['heal','sleep'],
+  candle:[['c','30 candles','30 candles. A room walked uses one.']],learn:['light','lift','mend','gust','disarm'],brew:['heal','sleep'],
   find:[STUBS,['f:book','Spell book','A spell book, by luck: Light or Lift for free.'],['p:fire','Fire flask','A Fire flask, by luck: it breaks one cracked wall.'],['p:w_ash','Wand','A wand, in the Hidden Study.']],
   shut:[['s:phi','Year 2','The Vault: it needs Unlock, a Year 2 spell.'],['x:crack','Cracks','Cracked walls stay shut, unless you find a Fire flask.']]};
 const YEAR_CARDS=[
  {t:'First year',where:'The school, its cellars and the edge of the Whisperwood. Only your own hall\'s dormitory is on the map.',
   seals:[['i:pip','Pip','A seal: beat Pip in the Duelling Hall.'],['i:odile','Odile','A seal: beat Odile in the Library.'],['i:troll','Troll','A seal: beat the Cellar Troll in the Deep Cellar.'],['i:vell','Prof. Vell','With 3 seals: Prof. Vell in the Lower Cellars.']],
-  candle:[['c','36 notches','A candle of 36 notches. A room walked burns one; the bell rings at 10. When it is out, the last duel comes to you.'],HEARTHS],
+  candle:[['c','36 candles','36 candles. A room walked uses one; the bell rings at 10. When it is out, the last duel comes to you.'],HEARTHS],
   learn:['light','mend','gust','disarm'],brew:['heal','sleep'],
   find:[STUBS,['f:book','Spell book','A spell book, by luck: Light for free.'],['p:fire','Fire flask','A Fire flask, by luck: it breaks one cracked wall.'],['p:w_ash','Wand','A wand, in the Hidden Study.']],
   shut:[['s:phi','Year 2','The Vault: it needs Unlock, a Year 2 spell.'],['s:loop','Year 3','The Trophy Room and the Old Drain: they need Lift, a Year 3 spell.'],['x:crack','Cracks','Cracked walls stay shut, unless you find a Fire flask.']]},
  {t:'Second year',where:'The same school, drawn as you left it. New: the Old Well in the Courtyard, the tunnels under it, and the Creatures Classroom behind the Kitchens.',
   seals:[['i:bram','Bram','A seal: beat Bram.'],['i:odile','Odile','A seal: beat Odile.'],['i:sorrel','Sorrel','A seal: beat Prof. Sorrel.'],['i:serpent','Serpent','With 3 seals: down the Old Well to the Well Serpent.']],
-  candle:[['c','42 notches','A new candle every year: 42 notches.'],['x:hearth','5 hearths','A fifth hearth, in the Greenhouse.']],
+  candle:[['c','42 candles','New candles every year: 42.'],['x:hearth','5 hearths','A fifth hearth, in the Greenhouse.']],
   learn:['unlock','frost','ember','bind',['f:book','Feeding','Feeding notes: Creatures class. What each creature likes to eat. The price is not set.','?'],['f:book','Calm voice','Calm voice: Creatures class. Wild creatures stay a little longer. The price is not set.','?']],brew:['fire'],
   find:[['f:chest','Chests','Locked chests: the Reading Nook, the Old Cistern, the Lower Cellars.'],['i:wisp','Wisp','A Gloom Wisp in the tunnels.']],
   opens:[['s:phi','Vault','Unlock opens the Vault and every locked door and chest.'],['p:fire','Hidden rooms','The Fire flask, now brewed in class, opens the Hidden Study and the Raiders\' Stash.']],

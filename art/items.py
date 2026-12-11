@@ -124,6 +124,9 @@ def pixen(desc,w,h,seed,nobg=True,detail='low detail'):
 # Drafts: pictures shown to him before they are in the game. Not in the build (items.png) until he picks one and it moves into I.
 DRAFT={
  'candle':'one tall straight cream white wax candle standing upright in a small round brass candle holder with a handle, a small bright orange flame on top, a few wax drips, front view',
+ 'seal':'one round wax seal, a thick disc of dark red sealing wax with uneven melted edges, a wand and star pressed into its middle, front view',
+ 'sealm':'one round school medal seal, a flat bronze disc with a raised rim and a pressed wand and star in its middle, a short ribbon under it, front view',
+ 'firedoor':'one small stone fireplace seen from the front, with tall bright magic flames inside it shaped like an arched doorway, sparks rising, a stone mantel on top',
  'candle_stub':'one very short melted candle stub in a small round brass candle holder with a handle, a tiny orange flame, a puddle of melted wax, front view',
 }
 def one(job):
