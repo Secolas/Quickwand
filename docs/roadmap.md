@@ -254,6 +254,20 @@ Ours, playable as `docs/review/tame.html` (pictures `docs/review/tame1.png` to `
 
 **The rat on four feet** (his note the same evening: "rat should look like wolf, 4 feet in floor"). The first rat stood upright like a person. `art/style.py` takes two more arguments: the style pictures (here `wolf,imp,pip`) and the view. Two calls of 25: `rat4` (side view, realistic) and `rat4f` (front, prowling like the wolf). `docs/review/rat4.png` shows the wolf, the rat before, front picks A to D (`rat4f_6`, `_2`, `_20`, `_13`) and side pick E (`rat4_1`); the Tame draft uses A. 20 generations; about 520 left. His pick is open.
 
+### Tame, draft 6: things in the way, Lift on the sniff, a trap circle, a lucky catch (2026-12-11)
+
+His notes: "add obstacles like barrels... if it's forest then bushes... if you touch those obstacles it drops", "trigger the spell when the rat is sniffing, don't show the stroke, we have this UI as spell equipped", "success tamed, like Pokemon luck? some success animation?", "add spell Lift and the material in this tame duel UI", "can we design something other than 'bring it past this line', it's a game", "show a progress bar for each step", "don't make it fast for the creature to grab the food".
+
+1. **Food** as before. **Lift** while it sniffs the food (the Lift box and the Lift step glow gold, "Now!"). Too soon, while it is still walking up: it jumps back and the Alert bar fills by half; the second time it is gone. Too late: it eats the food (one less in your bag).
+2. **No stroke guides.** Lift and Tame are two boxes in your bottom row, like spells in a duel, showing their stroke; the six foods follow after a divider. Tap a spell box for a reminder.
+3. **Lure round things.** The cellar has barrels and a crate, the forest a bush, a stump and a rock (code-drawn stand-ins, `OBS`, `SPR`). The floating food's shadow must not touch one (it turns red just before); touching drops the food and it runs (the food stays in your bag). The creature follows the food's own path (`S.trail`), so it walks round the same things.
+4. **The trap circle** (`TRAPC`): a ring of glowing rune marks on the floor near you, in place of the line. It must step inside.
+5. **A slower grab**: it slows down near the food, and only takes it after 1.2 s close (`GRAB_T`; a red ring fills round the food, and empties again when you pull ahead).
+6. **Steps** under the Alert bar: Food, Lift, Lure, Copy, Tame, each with its own fill (the sniff, how near the circle it is, the moves copied, the wobbles); done ones get a check.
+7. **The catch is luck**: after the clover a gold clover seal turns and closes round it, it shrinks into a token, and the token wobbles three times (a tick each, a green pip when it holds). Each wobble holds with p^(1/3), so all three = p = its base (rat .85, bat .8, spider .75, sprite .7, fox and owl .5) + up to .15 for a calm creature (empty Alert bar), at most .97. Shown before you draw ("Catch chance 97 in 100"). Success: rays, stars, "Tamed!" and a "New familiar" card with its picture and gift. Fail: the token cracks, it pops out and runs. Small sounds made in code.
+
+Untested by him; all numbers are first guesses. Open: PixelLab pictures for the barrels, crate, bush, stump and rock (stand-ins now; I ask first); whether two rolls of luck (does it stay, does the token hold) is one too many; whether the catch chance should also grow with how cleanly you copied its moves.
+
 ### Tame, draft 5: a duel screen (2026-12-11)
 
 The Tame page now looks like a duel: the rat's Alert bar where a rival's health is, your foods in the spell boxes, your wand with a line of light to the floating food. The rat takes the food it reaches (one less in your bag), and it notices food that moves faster than it walks or floats too far ahead (suspicion fills; full = it leaves). In the game the wand and the strokes would show as in a duel. Open: the numbers, a walk clip, Tame in the game itself.
