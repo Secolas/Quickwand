@@ -254,6 +254,15 @@ Ours, playable as `docs/review/tame.html` (pictures `docs/review/tame1.png` to `
 
 **The rat on four feet** (his note the same evening: "rat should look like wolf, 4 feet in floor"). The first rat stood upright like a person. `art/style.py` takes two more arguments: the style pictures (here `wolf,imp,pip`) and the view. Two calls of 25: `rat4` (side view, realistic) and `rat4f` (front, prowling like the wolf). `docs/review/rat4.png` shows the wolf, the rat before, front picks A to D (`rat4f_6`, `_2`, `_20`, `_13`) and side pick E (`rat4_1`); the Tame draft uses A. 20 generations; about 520 left. His pick is open.
 
+### Tame, fourth draft: the lure (2026-12-11, his idea)
+
+1. **Food.** Drag its food onto the floor; it lands in the middle and the creature comes for it.
+2. **Lift.** Before it gets there, draw Lift (a line with one loop). Too slow and it eats the food and leaves. A wrong stroke only costs time.
+3. **Lure.** Hold your finger down and draw the floating food toward you; it follows. Let go: the food drops and it runs. Let it catch up: it grabs the food and runs. When it goes alert (?) and stares (!), freeze but keep holding. Too far ahead and it just waits.
+4. **Copy** its greeting, then 5. **Tame**: the four-leaf clover, one try.
+
+Untested on a phone: how hard holding and dragging is with one thumb, and the speeds (`spd`, `GAP`, `LEASH` per creature are first guesses). Open: whether Lift costs its own spellbook place here; a walk clip for the rat (it bobs with its idle clip while it follows).
+
 ### Tame, third draft: one try (2026-12-11; his words: "use rat A, we should use spell tame in the end, should be once try if catch my movement, add clover spell for test, should be once try as well. add materials icons to feed, drag it to floor. each animal has preferences food, if you feed food wrong it leaves. don't say ears up... spider don't have ears. tame possibility for each creature: beat battle, trigger possibility luck if we can enter tame mode?")
 
 Playable as `docs/review/tame.html` (pictures `docs/review/tame1.png` to `6`; every number is a first guess). The second draft (three calm, a button for the spell) is in git at c8bb5c5.
