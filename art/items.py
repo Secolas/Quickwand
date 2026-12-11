@@ -85,7 +85,7 @@ F={
  's_bite':'wide open wolf jaws with big white fangs and a red mouth',
  's_wing':'crescent shaped blade of white wind',
 }
-SIZE={'s_meteor':48,'s_club':48,'s_tail':48,'s_bite':48,'chest':48,'chest_open':48}
+SIZE={'case1':48,'case2':48,'case3':48,'s_meteor':48,'s_club':48,'s_tail':48,'s_bite':48,'chest':48,'chest_open':48}
 BG_LOOK='pixel art background for a retro handheld RPG battle, straight-on view of the far wall, the bottom third is flat empty ground, dark muted colours, limited palette, no people, no characters, no text'
 BG={
  'class':'empty duelling hall inside a wizard school: a long stone back wall with tall arched windows, bookshelves set into the wall, wall candles and one long hanging banner, and in front of the wall a wide open bare flagstone floor',   # nothing may stand on the floor: the game stretches the floor toward the player, and a prop standing on it turns into long streaks (his screenshot, 2026-12-05). Naming things to leave out ("no tables") made the model draw them.
@@ -130,6 +130,9 @@ DRAFT={
  'tcoin':'one round gold charm coin with a green four-leaf clover pressed into its middle and a thin bright rim, front view',
  'torb':'one small round glass orb with a glowing green four-leaf clover floating inside it and a thin gold band round its middle, front view',
  'tlocket':'one small round closed bronze locket with a green four-leaf clover on its lid and a tiny clasp, front view',
+ 'case1':'one small closed travel suitcase of deep green leather with gold corners and a glowing green four-leaf clover lock on its front, a short handle on top, front view',
+ 'case2':'one small closed magic trunk case of dark blue wood with silver bands and a round gold clover seal glowing on its lid, a short handle on top, front view',
+ 'case3':'one small closed wizard satchel case of plum purple cloth with brass clasps and a bright green four-leaf clover charm hanging from its lock, front view',
  'candle_stub':'one very short melted candle stub in a small round brass candle holder with a handle, a tiny orange flame, a puddle of melted wax, front view',
 }
 def one(job):

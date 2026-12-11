@@ -256,6 +256,9 @@ Ours, playable as `docs/review/tame.html` (pictures `docs/review/tame1.png` to `
 
 ### Tame, draft 7: a trail per creature, no grab (2026-12-11)
 
+- **Suitcase in place of the token** (2026-12-11, candidates only): six stills on `docs/review/pick-case.png`. After his pick: open, close and shake, success clips; then the Tame draft uses it.
+
+
 His idea: "instead of obstacles, each creature has a pattern, e.g. the rat: you follow an S path without failing the stroke path, holding Lift", then "should we remove that the creature can grab the item and focus on doing the path carefully?" (yes).
 
 - **Trails** (`PATHS`): rat an S, bat a zigzag, spider a line and a hook, sprite a wave, owl a C, fox an S with a loop (the rare one, and its trail is narrower). Dots on the floor from where the food lands to the trap circle; a soft band shows how far you may stray (`TOL`, 6.5% of the screen width, per creature `tw`). What you have covered turns gold, and the Lure step fills with it.
