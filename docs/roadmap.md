@@ -254,6 +254,10 @@ Ours, playable as `docs/review/tame.html` (pictures `docs/review/tame1.png` to `
 
 **The rat on four feet** (his note the same evening: "rat should look like wolf, 4 feet in floor"). The first rat stood upright like a person. `art/style.py` takes two more arguments: the style pictures (here `wolf,imp,pip`) and the view. Two calls of 25: `rat4` (side view, realistic) and `rat4f` (front, prowling like the wolf). `docs/review/rat4.png` shows the wolf, the rat before, front picks A to D (`rat4f_6`, `_2`, `_20`, `_13`) and side pick E (`rat4_1`); the Tame draft uses A. 20 generations; about 520 left. His pick is open.
 
+### Tame, draft 5: a duel screen (2026-12-11)
+
+The Tame page now looks like a duel: the rat's Alert bar where a rival's health is, your foods in the spell boxes, your wand with a line of light to the floating food. The rat takes the food it reaches (one less in your bag), and it notices food that moves faster than it walks or floats too far ahead (suspicion fills; full = it leaves). In the game the wand and the strokes would show as in a duel. Open: the numbers, a walk clip, Tame in the game itself.
+
 ### Tame, fourth draft: the lure (2026-12-11, his idea)
 
 1. **Food.** Drag its food onto the floor; it lands in the middle and the creature comes for it.
