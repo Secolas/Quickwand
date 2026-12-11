@@ -262,7 +262,7 @@ His idea: "instead of obstacles, each creature has a pattern, e.g. the rat: you 
 - **Off the trail** the band turns red; off for 0.5 s (`OFF_T`) and the food drops and it runs (you keep the food).
 - **No grab.** It walks the trail behind the food (`LAG`) and never catches it, so you can go as slowly as you like. When the food reaches the circle it walks in.
 - **Speed** fills the Alert bar (a fuller bar lowers the catch chance at the end); only a full bar makes it leave. Freezing while it stares, and letting go, are as before.
-- The barrels, crates, bushes, stumps and rocks only dress the trail now (inside and outside the bends, where there is room); nothing happens if you pass over one.
+- No obstacles at all (his note: "remove obstacles"): the floor holds only the trail and the trap circle.
 
 Untested by him. Open: the trail widths with his thumb; whether the trail should be hidden until Lift (now shown from the moment the food lands).
 
