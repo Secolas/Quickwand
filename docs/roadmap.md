@@ -257,6 +257,8 @@ Ours, playable as `docs/review/tame.html` (pictures `docs/review/tame1.png` to `
 ### Tame, draft 7: a trail per creature, no grab (2026-12-11)
 
 - **Suitcase in place of the token** (2026-12-11, candidates only): six stills on `docs/review/pick-case.png`. After his pick: open, close and shake, success clips; then the Tame draft uses it.
+- **Tame, draft 8** (built 2026-12-11): the catch is a clover of bright light in the Tame stroke's shape that folds into a ball, drops into suitcase B, which shuts and wobbles three times, then bursts with light (caught) or pops open (it runs). Open: whether the case should stay on the floor afterwards, a lock without the clover (he said no clover inside), and the case in the real game once Tame is built.
+
 - **Wild creatures in the tall grass**: the imp and the Cellar Rat now (built 2026-12-11). Next: battle art for the bat, spider, sprite, fox and owl (a base and clips, about 10 generations each), then add each to `MZ_WILD`; after a won wild fight, the stay roll and the Tame mode with the suitcase.
 
 

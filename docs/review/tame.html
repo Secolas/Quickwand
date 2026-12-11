@@ -10,7 +10,7 @@
 /* A design draft, not part of the game: taming as a game of its own (draft 7, 2026-12-11). After a won fight luck decides whether
    it stays; put its food down and it comes for it; cast Lift while it sniffs the food; draw the floating food slowly along the
    creature's own trail (the rat's is an S) into the trap circle while it follows (let go, stray off the trail, or move while it
-   stares, and it leaves); copy its greeting; draw Tame (the four-leaf clover); then luck: a token wobbles three times. The strokes are read by
+   stares, and it leaves); copy its greeting; draw Tame (the four-leaf clover); then luck: a clover of light folds into a ball, drops into the suitcase and the case wobbles three times. The strokes are read by
    the game's own recognizer.
    Notes: docs/roadmap.md, section E, "Tame, third draft". Earlier drafts are in git: 3d9aaf5 (a duel with a catch ring), c8bb5c5 (three calm).
    The creatures are candidates from art/raw/style/. Pictures: node tests/shot-maze.js */
@@ -65,7 +65,7 @@ button:active:not(:disabled){transform:scale(.97)}
 </style>
 </head>
 <body>
-<div id="pick"><b>Tame draft 7</b><div id="who"></div></div>
+<div id="pick"><b>Tame draft 8</b><div id="who"></div></div>
 <div id="stage"><canvas id="cv"></canvas>
   <header class="top" id="top">
     <div class="erow1"><span class="name" id="eName"></span><span class="small" id="eTxt"></span></div>
@@ -132,7 +132,7 @@ function onPath(){const P=S.path,sx=zx(S.fx,S.fz),sy=zy(S.fz);let best={d:1e9,s:
     u=Math.max(0,Math.min(1,((sx-ax)*vx+(sy-ay)*vy)/L2)),d=Math.hypot(sx-(ax+vx*u),sy-(ay+vy*u));if(d<best.d)best={d,s:a.s+(b.s-a.s)*u,i}}return best}
 // the luck catch (his note: "success tamed, like Pokemon luck"): after the clover a seal closes round it and it turns into a token
 // that wobbles 3 times; each wobble it stays in with chance p^(1/3), so all three = p. p = its base + up to .15 for a calm creature.
-const W0=1.9,WP=1.1;
+const W0=2.85,WP=1.1;   // the catch: the light clover (0 to 1.45 s), the ball into the case (to 2.15), the lid shuts (to 2.6), then three wobbles
 const catchP=()=>Math.max(.05,Math.min(.97,S.d.base+.15*(1-Math.min(1,S.sus))));
 // your bag: what each food costs you (only when the creature reaches it); the draft starts every food at 3 (Refill puts them back)
 const BAG0=3,BAG={};for(const m in MATS)BAG[m]=BAG0;
@@ -153,6 +153,8 @@ const picOf=k=>'../../art/raw/style/'+(CR[k].pic||k+'_0')+'.png';
 for(const k in CR){IMG[k]=new Image();IMG[k].src=picOf(k)}
 // moving clips (64 px frames in a row) where a creature has them; the others still show one picture
 const CLIP={rat:{idle:['idle',5,6,1],eat:['v2/eat',9,8,1],alert:['v1/alert',4,10,0],watch:['v1/alert',[3,4],3,1],turn:['v2/turn',7,12,0],flee:['v2/flee',9,12,0]}};
+// the catching suitcase (his pick B; art/raw/case): base = closed, open223 = opening (9 frames; played backwards it shuts), win_11 = the lock bursts with light
+const CASE={};for(const k of ['base','open223','win_11']){const im=new Image();im.src='../../art/raw/case/'+k+'.png';CASE[k]=im}
 const CLIPI={};for(const k in CLIP){CLIPI[k]={};for(const a in CLIP[k]){const im=new Image();im.src='../../art/raw/'+k+'/'+CLIP[k][a][0]+'.png';CLIPI[k][a]=im}}
 let anim={key:'',t0:0};
 // the strokes are read by the game's own recognizer, taken from index.html, so the draft and the game can not disagree
@@ -244,9 +246,9 @@ function stroke(pts){if(S.ph!=='bond')return;S.stroke=null;
   let k=REC?(REC(pts)||{}).k:null;if(k!=='clover'&&leafy(pts))k='clover';
   S.read=k||'none';if(k==='clover')startCatch();
   else lose('The spell slips',(k?'That read as '+k+'.':'The wand did not know that stroke.')+' It startles and runs.')}
-// the catch: the seal closes, it becomes a token, the token wobbles three times
+// the catch: the clover of light folds round it into a ball, the ball drops into the suitcase, the case wobbles three times
 function startCatch(){S.ph='catch';S.ct=0;S.ci=0;S.wi=0;S.crackAt=-1;S.shakes=0;S.cp=catchP();const q=Math.pow(S.cp,1/3);S.cres=[0,1,2].map(()=>rnd()<q);S.note='';
-  SFX.seal();say('Tame!','The seal closes…');ui()}
+  SFX.seal();S.sb=0;say('Tame!','The clover closes…');ui()}
 function tick(dt){S.t+=dt;if(S.flash>0)S.flash-=dt;if(S.good>0)S.good-=dt;const d=S.d;S.moving=0;
   const gap=()=>Math.hypot((S.fx-S.cx)*.6,S.fz-S.cz);
   const stepTo=(tx,tz,sp)=>{const dx=tx-S.cx,dz=tz-S.cz,g=Math.hypot(dx*.6,dz);if(g<1e-4)return 0;const st=Math.min(g,sp*dt);S.cx+=dx/g*st;S.cz+=dz/g*st;S.moving=1;return g-st};
@@ -281,13 +283,68 @@ function tick(dt){S.t+=dt;if(S.flash>0)S.flash-=dt;if(S.good>0)S.good-=dt;const 
       say('In the circle','Copy its moves: swipe, or tap the arrows.');ui()}}
   if(S.ph==='greet'){if(S.wait>0){S.wait-=dt;if(S.wait<=0)nextCue()}else if(S.cue){S.cue.t+=dt;if(S.cue.t>d.ans)return lose('Too slow','You did not answer. It loses interest.')}}
   if(S.ph==='catch'){S.ct+=dt;const t=S.ct;
+    if(S.crackAt<0&&t>=2.05&&S.sb<1){S.sb=1;SFX.lift()}if(S.crackAt<0&&t>=2.55&&S.sb<2){S.sb=2;SFX.thud()}
     if(S.crackAt<0&&S.wi<3&&t>=W0+S.wi*WP){S.wi++;SFX.tick()}
     if(S.crackAt<0&&S.ci<3&&t>=W0+S.ci*WP+.55){if(S.cres[S.ci]){S.ci++;S.shakes=S.ci;SFX.click();
         if(S.ci===3){S.ph='caught';S.burst=S.t;SFX.win();say('New familiar: '+d.n,'<img class="pet" src="'+picOf(S.k)+'" alt="">'+d.pet+'<br><small>Catch chance was '+Math.round(S.cp*100)+' in 100.</small>');ui()}}
-      else{S.crackAt=t;SFX.crack()}}
-    if(S.crackAt>=0&&t>=S.crackAt+.9)return lose('It broke free','The seal cracked and it ran. Luck was not with you ('+Math.round(S.cp*100)+' in 100).')}}
+      else{S.crackAt=t;SFX.crack();say('It broke out','The case burst open.')}}
+    if(S.crackAt>=0&&t>=S.crackAt+.9)return lose('It broke free','The case burst open and it ran. Luck was not with you ('+Math.round(S.cp*100)+' in 100).')}}
 // ---------- the picture ----------
 const font=(px,b)=>(b?'700 ':'500 ')+px+'px "Pixelify Sans",system-ui,sans-serif';
+// ---- the light clover: the four-petal rose of the Tame stroke (r = |cos 2a|, petals on the axes), as pixel cells ----
+const LC={edge:'#b48cff',core:'#ffffff',fill:'#fffbe6',glow:'rgba(255,250,225,'};
+const ease=q=>q<0?0:q>1?1:q*q*(3-2*q);
+function drawLightClover(cx,cy,R,u,t,dx0,dy0){
+  const tr=ease(t/.45),fl=ease((t-.4)/.4),k=ease((t-.85)/.6),gone=t>1.7?ease((t-1.7)/.45):0;   // trace, fill, fold, drop
+  if(gone>=1)return;
+  const rot=k*.6,ball=.42,R2=R*(1-.35*k)*(1-gone);   // the ball rises a little as it closes, then drops into the case's mouth and shrinks away
+  const up=cy-k*R*.55,y0=up+(dy0-up)*gone*gone;cx=cx+(dx0-cx)*gone;
+  // the glow behind
+  const gr=c.createRadialGradient(cx,y0,0,cx,y0,R2*1.3);gr.addColorStop(0,LC.glow+(.25+.5*fl)+')');gr.addColorStop(1,LC.glow+'0)');c.fillStyle=gr;c.fillRect(cx-R2*1.3,y0-R2*1.3,R2*2.6,R2*2.6);
+  // the filled petals, closing into a ball: radius at angle a = (1-k)|cos 2a| + k*ball
+  if(fl>0){const n=Math.ceil(R2/u)+1,ew=1.7*u/R2,pulse=k>=1?.12*Math.sin(t*14):0;
+    for(let j=-n;j<=n;j++)for(let i=-n;i<=n;i++){const dx=i*u,dy=j*u,d=Math.hypot(dx,dy)/R2;if(d>1.05)continue;
+      const an=Math.atan2(dy,dx)-rot,f=(1-k)*Math.abs(Math.cos(2*an))+k*ball+pulse*k;if(d>f)continue;
+      const seam=k>.5&&Math.abs(Math.cos(2*an))<.13&&d<f-ew;   // where two petals meet: a thin violet line on the ball
+      c.globalAlpha=d>f-ew||seam?Math.min(1,fl*1.3)*(seam?(k-.5)*2:1):fl*(.75+.25*(1-d/f));
+      c.fillStyle=d>f-ew?LC.edge:seam?LC.edge:d<f*.45?LC.core:LC.fill;c.fillRect(Math.round((cx+dx)/u)*u,Math.round((y0+dy)/u)*u,u,u)}
+    c.globalAlpha=1}
+  // the outline being traced, like your stroke: violet edge, white core (gone once the petals start to fold)
+  if(k<1){const m=Math.floor(96*tr),a=1-k;c.globalAlpha=a;
+    for(let pass=0;pass<2;pass++){c.fillStyle=pass?LC.core:LC.edge;const sz=pass?u:u*2;
+      for(let i=0;i<=m;i++){const p=CLOVER[i],an=Math.atan2(p[1],p[0]),r=Math.hypot(p[0],p[1]),rr=(1-k)*r+k*ball;
+        const x=cx+Math.cos(an+rot)*rr*R2,y=y0+Math.sin(an+rot)*rr*R2;c.fillRect(Math.round(x/u)*u-(sz-u)/2,Math.round(y/u)*u-(sz-u)/2,sz,sz)}}
+    // the pen point
+    if(tr<1){const p=CLOVER[m];c.fillStyle='#fff';c.fillRect(Math.round((cx+p[0]*R2)/u)*u-u,Math.round((y0+p[1]*R2)/u)*u-u,u*3,u*3)}
+    c.globalAlpha=1}}
+// ---- the suitcase: pops up open where it stood, takes the ball, shuts (the opening clip backwards), wobbles, then bursts with light or pops open ----
+function caseBox(cx,fy,w){const D=Math.round(w*1.1);return {D,x:cx-D/2,y:fy-D+Math.round(D*.03)}}
+function drawCase(cx,fy,w,u,t){const {D,x,y}=caseBox(cx,fy,w);
+  const fr=(im,i)=>{if(im.naturalWidth)c.drawImage(im,i*64,0,64,64,0,0,D,D)};
+  if(S.ph==='catch'&&t<1.2)return;
+  c.save();c.translate(x,y);
+  if(S.ph==='catch'&&S.crackAt<0&&t<1.5){const q=ease((t-1.25)/.25),sc=.4+.6*q+(q<1?0:0);c.translate(D/2,D);c.scale(sc,sc);c.translate(-D/2,-D);c.globalAlpha=q}
+  // a wobble: it rocks on one bottom corner, then the other
+  let ang=0,piv=D/2;if(S.ph==='catch'&&S.crackAt<0)for(let i=0;i<3;i++){const ws=W0+i*WP;if(t>=ws&&t<ws+.5){const q=(t-ws)/.5;ang=Math.sin(q*Math.PI*2)*.22*(1-q*.4);piv=ang>0?D*.78:D*.22}}
+  if(ang){c.translate(piv,D*.92);c.rotate(ang);c.translate(-piv,-D*.92)}
+  c.imageSmoothingEnabled=false;
+  if(S.ph==='caught'){const bt=S.t-S.burst;fr(CASE.win_11,Math.min(8,Math.floor(bt*12)))}
+  else if(S.ph==='lost'||S.crackAt>=0){const q=S.ph==='lost'?1:Math.min(1,(t-S.crackAt)/.3);fr(CASE.open223,Math.min(8,Math.floor(q*8)))}
+  else if(t<2.15)fr(CASE.open223,8);
+  else if(t<2.6)fr(CASE.open223,Math.max(0,8-Math.floor((t-2.15)/.45*9)));
+  else fr(CASE.base,0);
+  c.restore();c.globalAlpha=1;
+  // the ball goes in: a flash at the mouth of the case
+  if(S.ph==='catch'&&S.crackAt<0&&t>=2.05&&t<2.4){const q=(t-2.05)/.35,gr=c.createRadialGradient(cx,y+D*.45,0,cx,y+D*.45,D*.6);gr.addColorStop(0,'rgba(255,250,225,'+(.8*(1-q))+')');gr.addColorStop(1,'rgba(255,250,225,0)');c.fillStyle=gr;c.fillRect(cx-D*.6,y-D*.15,D*1.2,D*1.2)}
+  // it broke out: a burst of light
+  if(S.ph==='catch'&&S.crackAt>=0&&t-S.crackAt<.5){const q=(t-S.crackAt)/.5;c.fillStyle=LC.core;for(let i=0;i<10;i++){const an=i/10*Math.PI*2,r=D*(.2+q*.6);c.globalAlpha=1-q;c.fillRect(Math.round((cx+Math.cos(an)*r)/u)*u,Math.round((y+D*.5+Math.sin(an)*r*.7)/u)*u,u*2,u*2)}c.globalAlpha=1}
+  // three pips under it: one lights for every wobble it holds
+  if(S.ph==='catch'||S.ph==='caught')for(let i=0;i<3;i++){c.fillStyle=i<S.shakes||S.ph==='caught'?COL.green:S.crackAt>=0&&i===S.ci?COL.red:'rgba(0,0,0,.5)';c.fillRect(cx-26+i*20,fy+10,12,12)}
+  // success: stars out of the case and the word
+  if(S.ph==='caught'){const bt=S.t-S.burst;
+    if(bt<1.8){c.fillStyle=COL.gold;for(let i=0;i<10;i++){const an=i*2.39,r=bt*w*.9,xx=cx+Math.cos(an)*r,yy=y+D*.4+Math.sin(an)*r*.7-bt*w*.2;c.fillStyle=i%2?'#fff4dc':COL.gold;c.fillRect(xx-u,yy,u*3,u);c.fillRect(xx,yy-u,u,u*3)}}
+    const q=Math.min(1,bt/.3);c.textAlign='center';c.textBaseline='alphabetic';c.font=font(Math.round(34*q+6),1);
+    c.fillStyle='#1a120b';c.fillText('Tamed!',cx+2,fy+62);c.fillStyle=COL.gold;c.fillText('Tamed!',cx,fy+60)}}
 function food(m,x,y,s){if(pix.naturalWidth)c.drawImage(pix,MATS[m][1]*48,MATS[m][2]*48,48,48,Math.round(x-s/2),Math.round(y-s),s,s)}
 // the trail: dots only (his note: "just the dotted path is enough"); the part you have covered is gold, and they all turn red while
 // the food is off the trail
@@ -300,14 +357,6 @@ function drawTrap(){const u=4,n=64,on=inTrap(S.cx,S.cz),pulse=.55+.35*Math.sin(S
     c.fillStyle=on?'rgba(255,244,210,.95)':'rgba(240,217,160,'+(i%8===0?pulse+.1:pulse*.6)+')';c.fillRect(Math.round(px/u)*u,Math.round(py/u)*u,u,u);
     if(i%8===0){c.fillRect(Math.round(px/u)*u-u,Math.round(py/u)*u-u,u,u);c.fillRect(Math.round(px/u)*u+u,Math.round(py/u)*u-u,u,u)}}
   const g=c.createRadialGradient(zx(0,TRAPC.z),zy(TRAPC.z),0,zx(0,TRAPC.z),zy(TRAPC.z),G.W*.3);g.addColorStop(0,'rgba(240,217,160,'+(.1*pulse)+')');g.addColorStop(1,'rgba(240,217,160,0)');c.fillStyle=g;c.fillRect(0,zy(TRAPC.z)-G.W*.3,G.W,G.W*.6)}
-// the token: a gold coin with a green clover, as pixel cells
-const TOKEN=['...ooooo...','..oyyyyyo..','.oyGGGGGyo.','oyGGcGcGGyo','oyGcccccGyo','oyGGcocGGyo','oyGcccccGyo','oyGGcGcGGyo','.oyGGGGGyo.','..oyyyyyo..','...ooooo...'];
-const TOKC={o:'#3b2a1a',y:'#fff0b8',G:'#e0b84a',c:'#5a9a3a'};
-function drawToken(x,y,u,ang,half){c.save();c.translate(x,y);c.rotate(ang);
-  TOKEN.forEach((row,j)=>{for(let i=0;i<11;i++){const col=TOKC[row[i]];if(!col)continue;let dx=0,dy=0;if(half){if(i<5){dx=-half*u*1.5;dy=half*u*.6}else if(i>5){dx=half*u*1.5;dy=half*u*.6}else continue}
-    c.fillStyle=col;c.fillRect((i-5.5)*u+dx,(j-11)*u+dy,u,u)}});
-  if(half){c.fillStyle='#1a120b';for(let j=0;j<11;j++)c.fillRect(-.5*u+((j%2)?u*.5:-u*.5),(j-11)*u,u*.6,u)}
-  c.restore()}
 function draw(){const W=cv.width=cv.clientWidth,H=cv.height=cv.clientHeight,im=IMG[S.k],cell=4;c.imageSmoothingEnabled=false;
   const hz=Math.round(H*.43),sr=st.getBoundingClientRect(),top=$('top').getBoundingClientRect();G.W=W;G.H=H;G.hz=hz;G.bot=Math.round($('slots').getBoundingClientRect().top-sr.top)-6;
   const ct=Math.round(top.bottom-sr.top)+6;if(G.ct!==ct){G.ct=ct;$('coach').style.top=ct+'px'}G.cb=Math.round($('coach').getBoundingClientRect().bottom-sr.top);
@@ -322,11 +371,11 @@ function draw(){const W=cv.width=cv.clientWidth,H=cv.height=cv.clientHeight,im=I
   let sx=0,sy=0,a=1,sc=1;if(S.ph==='caught')sy=0;
   if(S.cue){const p=Math.sin(Math.min(1,S.cue.t/CUE)*Math.PI),v=DIR[S.cue.dir];sx=Math.round(v[0]*p*7)*K;sy=Math.round(v[1]*p*5)*K}
   if(S.moving)sy-=Math.round(Math.abs(Math.sin(S.t*10))*1.5*K);
-  // the catch: it flickers inside the seal, shrinks into the token, and comes back out if the token cracks
+  // the catch: it flickers inside the light clover and shrinks away; it comes back out if the case bursts open
   let hide=false;const ct2=S.ct;
   if(S.ph==='catch'||S.ph==='caught'||S.ph==='lost'&&S.from==='catch'){
-    if(S.ph==='catch'&&S.crackAt<0){if(ct2<.6)a=(Math.floor(ct2*16)%2)?.55:1;else if(ct2<1.1){sc=1-(ct2-.6)/.5;a=sc}else hide=true}
-    else if(S.ph==='catch'){const q=Math.min(1,(ct2-S.crackAt)/.4);sc=q;a=q;if(q<=0)hide=true}
+    if(S.ph==='catch'&&S.crackAt<0){if(ct2<.85)a=(Math.floor(ct2*16)%2)?.6:1;else if(ct2<1.35){sc=1-(ct2-.85)/.5;a=sc}else hide=true}
+    else if(S.ph==='catch'){const q=Math.max(0,Math.min(1,(ct2-S.crackAt-.25)/.4));sc=q;a=q;if(q<=0)hide=true}
     else if(S.ph==='caught')hide=true}
   const clip=CLIP[S.k];let ak=null;
   if(clip){ak=S.ph==='lost'?'leave':S.ph==='lure'&&S.look==='warn'||S.ph==='come'&&S.back>0?'alert':S.ph==='lure'&&S.look==='watch'?'watch':S.ph==='come'&&!S.moving?'eat':'idle';if(anim.key!==ak)anim={key:ak,t0:S.t}}
@@ -352,22 +401,11 @@ function draw(){const W=cv.width=cv.clientWidth,H=cv.height=cv.clientHeight,im=I
   // everything on the floor, far to near
   const L=[{z:z,f:drawCreature}];if(showFood)L.push({z:S.fz+(S.up?.02:-.001),f:drawFood});
   L.sort((p,q)=>p.z-q.z).forEach(e=>e.f());
-  // the catch: a gold clover seal turns and closes round it; then the token lands, wobbles, and cracks or shines
+  // the catch (his design, 2026-12-11): the clover you drew comes back as a line of bright light round it, fills with light,
+  // its four petals fold shut into a ball, the ball drops into the open suitcase, the lid shuts, the case wobbles three times
   if(S.ph==='catch'||S.ph==='caught'||S.ph==='lost'&&S.from==='catch'){const t=S.ph==='catch'?ct2:S.ct,u=Math.max(3,K+1),cyc=fy-w*.45;
-    if(S.ph==='catch'&&t<1.2){const R=w*(.75-.4*Math.min(1,t/1.1)),rot=t*4;c.fillStyle=COL.gold;
-      for(let i=0;i<96;i+=2){const p=CLOVER[i],xx=p[0]*Math.cos(rot)-p[1]*Math.sin(rot),yy=p[0]*Math.sin(rot)+p[1]*Math.cos(rot);c.fillRect(Math.round((px+xx*R)/u)*u,Math.round((cyc+yy*R)/u)*u,u,u)}
-      glow(px,cyc,w*.7,'rgba(255,240,190,'+(.5*Math.min(1,t*2))+')')}
-    if(t>=.9){const land=Math.min(1,(t-.9)/.5),bounce=land<1?Math.abs(Math.sin(land*Math.PI*2))*(1-land)*w*.25:0,ty=Math.round(fy-(1-land)*w*.4-bounce);
-      let ang=0;if(S.ph==='catch'&&S.crackAt<0)for(let i=0;i<3;i++){const ws=W0+i*WP;if(t>=ws&&t<ws+.5){const q=(t-ws)/.5;ang=Math.sin(q*Math.PI*2)*.38*(1-q*.4)}}
-      const half=S.crackAt>=0?Math.min(1,(t-S.crackAt)/.3)*1.6:S.ph==='lost'&&S.from==='catch'?1.6:0;
-      if(S.ph==='caught'){const bt=S.t-S.burst;glow(px,ty-u*6,w*(.5+.1*Math.sin(S.t*4)),'rgba(255,240,190,.6)');
-        if(bt<1.8){c.fillStyle=COL.gold;for(let i=0;i<12;i++){const an=i/12*Math.PI*2+bt*.8,r0=u*8+bt*w*.5;for(let k=0;k<4;k++){const r=r0+k*u*2;c.fillRect(Math.round(px+Math.cos(an)*r),Math.round(ty-u*6+Math.sin(an)*r),u,u)}}
-          for(let i=0;i<10;i++){const an=i*2.39,r=bt*w*.9,xx=px+Math.cos(an)*r,yy=ty-u*6+Math.sin(an)*r*.7-bt*w*.2;c.fillStyle=i%2?'#fff4dc':COL.gold;c.fillRect(xx-u,yy,u*3,u);c.fillRect(xx,yy-u,u,u*3)}}}
-      if(S.ph!=='lost'||half)drawToken(px,ty,u,ang,half);
-      // three pips: one lights green for every wobble it stays in
-      if(S.ph==='catch'||S.ph==='caught')for(let i=0;i<3;i++){c.fillStyle=i<S.shakes||S.ph==='caught'?COL.green:S.crackAt>=0&&i===S.ci?COL.red:'rgba(0,0,0,.5)';c.fillRect(px-26+i*20,ty+8,12,12)}
-      if(S.ph==='caught'){const bt=S.t-S.burst,q=Math.min(1,bt/.3);c.textAlign='center';c.textBaseline='alphabetic';c.font=font(Math.round(34*q+6),1);
-        c.fillStyle='#1a120b';c.fillText('Tamed!',W/2+2,ty-w*.75+2);c.fillStyle=COL.gold;c.fillText('Tamed!',W/2,ty-w*.75)}}}
+    const cs=caseBox(px,fy,w);drawCase(px,fy,w,u,t);
+    if(S.ph==='catch')drawLightClover(px,cyc,w*.9,u,t,cs.x+cs.D/2,cs.y+cs.D*.5)}
   // what it is doing: a mark over its head
   c.textAlign='center';c.textBaseline='alphabetic';
   if(S.ph==='come'||S.ph==='lure'){const far=S.ph==='lure'&&S.pc>=S.pf-LAG-.01;
@@ -398,7 +436,7 @@ function stepFill(i,cur){if(i<cur)return 1;if(i>cur)return 0;
   if(i===2){if(!S.path)return 0;const s0=S.path[1].s,e=S.path[S.path.length-1].s;return clamp((S.pf-s0)/(e-s0),0,1)}
   if(i===3)return S.seq.length?S.qi/S.seq.length:0;if(i===4)return S.ph==='catch'?S.shakes/3:0;return 0}
 let hudLast='';function hudTick(){const ph=S.ph==='lost'?S.from:S.ph,cur=SPH[ph]===undefined?-1:SPH[ph],a=S.ph==='lost'&&S.from!=='luck'&&S.from!=='feed'?1:Math.min(1,S.sus);
-  const look=S.ph==='lure'&&(S.look==='warn'||S.look==='watch'),doing=S.ph==='come'||S.ph==='lure'?G.doing||'':S.ph==='greet'?'greeting you':S.ph==='bond'?'trusts you':S.ph==='catch'?'in the seal':S.ph==='caught'?'tamed':S.ph==='lost'?'gone':S.ph==='feed'?'watching you':'beaten';
+  const look=S.ph==='lure'&&(S.look==='warn'||S.look==='watch'),doing=S.ph==='come'||S.ph==='lure'?G.doing||'':S.ph==='greet'?'greeting you':S.ph==='bond'?'trusts you':S.ph==='catch'?'in the suitcase':S.ph==='caught'?'tamed':S.ph==='lost'?'gone':S.ph==='feed'?'watching you':'beaten';
   const now=sniffing(),fills=STEPS.map((_,i)=>Math.round(stepFill(i,cur)*20)),key=[Math.round(a*100),look,doing,S.note,cur,fills.join(','),now,S.ph,S.ph==='bond'].join('|');if(key===hudLast)return;hudLast=key;
   $('aFill').style.width=Math.round(a*100)+'%';$('aBar').classList.toggle('hot',a>.6);$('aBar').classList.toggle('look',look);$('eDo').textContent=doing;$('note').textContent=S.note||'';
   const lost=S.ph==='lost';$('steps').innerHTML=STEPS.map((n,i)=>{const done=i<cur&&!(lost&&i===cur),on=i===cur,nw=on&&i===1&&now;
