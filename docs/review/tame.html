@@ -7,9 +7,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
 <style>
-/* A design draft, not part of the game: taming as a game of its own, with the wand put away (second draft, 2026-12-10).
-   Treat, creep closer while it is not looking, answer its greeting, then seal the bond. Notes: docs/roadmap.md, section E, "Tame, second draft".
-   The first draft (a duel with a catch ring) is in git: commit 3d9aaf5. The creatures are candidates from art/raw/style/. Pictures: node tests/shot-maze.js */
+/* A design draft, not part of the game: taming as a game of its own, with the wand put away until the last step (third draft, 2026-12-11).
+   After a won fight luck decides whether it stays; then feed it (drag its food to the floor), creep closer while it is not looking,
+   answer its greeting, and draw the Tame stroke (the four-leaf clover, read by the game's own recognizer). One mistake anywhere and it leaves.
+   Notes: docs/roadmap.md, section E, "Tame, third draft". Earlier drafts are in git: 3d9aaf5 (a duel with a catch ring), c8bb5c5 (three calm).
+   The creatures are candidates from art/raw/style/. Pictures: node tests/shot-maze.js */
 @font-face{font-family:'Jacquard 12';src:url(../../art/fonts/jacquard12.woff2) format('woff2');font-display:swap}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
@@ -35,11 +37,17 @@ button:active:not(:disabled){transform:translateY(1px)}
 #acts.four button{flex-basis:20%;font-size:18px}
 #acts button.big{flex-basis:100%;font-size:15px;padding:11px}
 #acts small{display:block;font-size:10px;opacity:.75}
+/* the shelf of ingredients: the game's own pictures (art/items.png, 48 px cells) */
+#acts.shelf{gap:4px;flex-wrap:nowrap}
+#acts.shelf button{flex:1 1 0;min-width:0;padding:4px 0 3px;touch-action:none}
+.ico{display:block;width:40px;height:40px;margin:0 auto;background:url(../../art/items.png) no-repeat;background-size:320px 320px;image-rendering:pixelated;pointer-events:none}
+#acts.shelf small{font-size:9px;opacity:1;white-space:nowrap;overflow:hidden}
+#ghost{position:fixed;z-index:9;pointer-events:none;width:56px;height:56px;margin:-28px 0 0 -28px;background:url(../../art/items.png) no-repeat;background-size:448px 448px;image-rendering:pixelated;display:none}
 </style>
 </head>
 <body>
 <header>
-  <h1>Tame · wand away · draft 2</h1>
+  <h1>Tame · one try · draft 3</h1>
   <div class="seg" id="who"></div>
 </header>
 <div id="stage"><canvas id="cv"></canvas></div>
@@ -48,94 +56,133 @@ button:active:not(:disabled){transform:translateY(1px)}
   <div id="msg"></div>
   <div id="acts"></div>
 </footer>
+<div id="ghost"></div>
 <script>
 // ---------- the draft's rules (all first guesses) ----------
-// eat = how long it looks away (s), warn = how long its ears are up before it looks, watch = how long it stares, feint = ears up for nothing
+// stay = chance in 100 that a beaten one stays to be tamed; fav = the one food it takes; eat = how long it looks away (s),
+// warn = how long it is alert before it looks, watch = how long it stares, feint = goes alert for nothing; moves, len, ans = its greeting
 const CR={
- rat:{n:'Cellar Rat',pic:'rat4f_6',fav:'ironbark',clue:'Rats gnaw on bark.',eat:[1.3,2.2],warn:.5,watch:[.8,1.4],moves:['left','right'],len:3,ans:1.3,pet:'It finds 1 more ingredient after every duel.'},
- bat:{n:'Dusk Bat',fav:'moth',clue:'Bats hunt moths at dusk.',eat:[1.4,2.3],warn:.5,watch:[.9,1.5],moves:['up','down'],len:3,ans:1.3,pet:'It shows what is in a dark room beside you, once a year, for free.'},
- spider:{n:'Thicket Spider',fav:'spring water',clue:'Spiders drink the dew on their webs.',eat:[1.1,1.9],warn:.6,watch:[1,1.6],moves:['left','right','down'],len:3,ans:1.3,pet:'Its web slows the rival\'s first spell in every duel.'},
- sprite:{n:'Thorn Sprite',fav:'sunleaf',clue:'Sprites dress in leaves and eat the golden ones.',eat:[1.2,2],warn:.5,watch:[.7,1.2],feint:.35,moves:['left','right','up'],len:3,ans:1.2,pet:'It stings for 1 when you parry perfectly, once a duel.'},
- fox:{n:'Wood Fox',rare:1,fav:'sparkroot',clue:'Foxes dig for roots.',eat:[1.1,1.9],warn:.36,watch:[.9,1.5],moves:['left','right','up','down'],len:4,ans:1.05,pet:'Your Ember burns a second longer.'},
- owl:{n:'Barn Owl',rare:1,fav:'cinder',clue:'Owls like a warm perch.',eat:[1,1.7],warn:.45,watch:[1.3,2.1],moves:['left','right','down'],len:4,ans:1.1,pet:'A rival\'s spell shows a moment earlier.'}};
-const MATS=['spring water','sunleaf','moth','cinder','sparkroot','ironbark'],NERVES=3,CREEP=5.5,BACK=.2,GRACE=.1,CUE=.45,GAP=.7,DROWSY=10;
+ rat:{n:'Cellar Rat',pic:'rat4f_6',stay:60,fav:'ironbark',clue:'Rats gnaw on bark.',eat:[1.3,2.2],warn:.5,watch:[.8,1.4],moves:['left','right'],len:3,ans:1.3,pet:'It finds 1 more ingredient after every duel.'},
+ bat:{n:'Dusk Bat',stay:55,fav:'moth',clue:'Bats hunt moths at dusk.',eat:[1.4,2.3],warn:.5,watch:[.9,1.5],moves:['up','down'],len:3,ans:1.3,pet:'It shows what is in a dark room beside you, once a year, for free.'},
+ spider:{n:'Thicket Spider',stay:50,fav:'water',clue:'Spiders drink the dew on their webs.',eat:[1.1,1.9],warn:.6,watch:[1,1.6],moves:['left','right','down'],len:3,ans:1.3,pet:'Its web slows the rival\'s first spell in every duel.'},
+ sprite:{n:'Thorn Sprite',stay:45,fav:'sunleaf',clue:'Sprites dress in leaves and eat the golden ones.',eat:[1.2,2],warn:.5,watch:[.7,1.2],feint:.35,moves:['left','right','up'],len:3,ans:1.2,pet:'It stings for 1 when you parry perfectly, once a duel.'},
+ fox:{n:'Wood Fox',rare:1,stay:25,fav:'sparkroot',clue:'Foxes dig for roots.',eat:[1.1,1.9],warn:.36,watch:[.9,1.5],moves:['left','right','up','down'],len:4,ans:1.05,pet:'Your Ember burns a second longer.'},
+ owl:{n:'Barn Owl',rare:1,stay:25,fav:'cinder',clue:'Owls like a warm perch.',eat:[1,1.7],warn:.45,watch:[1.3,2.1],moves:['left','right','down'],len:4,ans:1.1,pet:'A rival\'s spell shows a moment earlier.'}};
+// ingredients: name, and the cell (column, row) of its picture in art/items.png
+const MATS={water:['spring water',5,0],sunleaf:['sunleaf',6,0],moth:['moth',7,0],cinder:['cinder',0,1],sparkroot:['sparkroot',1,1],ironbark:['ironbark',2,1]};
+const CREEP=5.5,GRACE=.1,CUE=.45,GAP=.7,DROWSY=10,MIN_STROKE=90;
 const COL={ink:'#3b2a1a',cream:'#eee0be',pale:'#d4c198',red:'#c0503a',amber:'#d98a2b',green:'#6fa84a',gold:'#f0d9a0',dim:'#6b5238'};
 const DIR={left:[-1,0,'←'],right:[1,0,'→'],up:[0,-1,'↑'],down:[0,1,'↓']};
-const $=id=>document.getElementById(id),cv=$('cv'),c=cv.getContext('2d'),IMG={};
+const $=id=>document.getElementById(id),cv=$('cv'),c=cv.getContext('2d'),IMG={},pix=new Image();pix.src='../../art/items.png';
 const FOOT={rat:1,bat:4,spider:1,sprite:1,fox:1,owl:1}; // empty rows under the feet in each picture
 for(const k in CR){IMG[k]=new Image();IMG[k].src='../../art/raw/style/'+(CR[k].pic||k+'_0')+'.png'}
+// the Tame stroke is read by the game's own recognizer, taken from index.html, so the draft and the game can not disagree
+let REC=null;fetch('../../index.html').then(r=>r.text()).then(t=>{REC=new Function(t.split('// REC-START')[1].split('// REC-END')[0]+';return recognize;')()}).catch(()=>{});
+// the four-leaf clover, drawn from its middle: out round each leaf and back
+const CLOVER=[];for(let i=0;i<=96;i++){const a=Math.PI/4+i/96*Math.PI*2,r=Math.cos(2*a);CLOVER.push([r*Math.cos(a),r*Math.sin(a)])}
 let S,last=0,rnd=Math.random;const rr=a=>a[0]+rnd()*(a[1]-a[0]),pickOf=a=>a[Math.floor(rnd()*a.length)];
-function meet(k){const d=CR[k],others=MATS.filter(m=>m!==d.fav).sort(()=>rnd()-.5).slice(0,2);
-  S={k,d,ph:'treat',t:0,nerves:NERVES,close:0,look:'eat',lt:2,hold:false,held:0,treat:null,mult:1,drowsy:0,sleeps:1,seq:[],qi:0,cue:null,wait:0,note:'',flash:0,opts:[d.fav,...others].sort(()=>rnd()-.5)};
+function meet(k){const d=CR[k];
+  S={k,d,ph:'luck',t:0,close:0,look:'eat',lt:2,hold:false,held:0,food:null,drowsy:0,sleeps:1,seq:[],qi:0,cue:null,wait:0,note:'',flash:0,stroke:null};
   document.querySelectorAll('#who button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
-  say('A wild '+d.n,'Put your wand away. '+d.clue+' What do you leave on the ground?');ui()}
+  say('You beat a wild '+d.n,'Beaten, it may stay to be tamed or slip away. That is luck: for this one, '+d.stay+' in 100.');ui()}
 function say(t,s){$('msg').innerHTML='<b>'+t+'</b>'+(s||'')}
-function btn(html,f,cls,off){const b=document.createElement('button');b.innerHTML=html;if(cls)b.className=cls;b.disabled=!!off;b.onclick=f;$('acts').appendChild(b);return b}
-function ui(){const P=['treat','creep','greet','bond'],N=['1 Treat','2 Creep closer','3 Greet','4 Bond'];$('steps').innerHTML=N.map((n,i)=>S.ph===P[i]?'<b>'+n+'</b>':n).join(' › ');$('acts').innerHTML='';$('acts').className=S.ph==='greet'?'four':'';
-  if(S.ph==='treat'){for(const m of S.opts)btn(m,()=>treat(m));btn('Nothing',()=>treat(null))}
+function btn(html,f,cls,off){const b=document.createElement('button');b.innerHTML=html;if(cls)b.className=cls;b.disabled=!!off;if(f)b.onclick=f;$('acts').appendChild(b);return b}
+function ui(){const P=['feed','creep','greet','bond'],N=['1 Feed','2 Creep closer','3 Greet','4 Tame'];$('steps').innerHTML=N.map((n,i)=>S.ph===P[i]?'<b>'+n+'</b>':n).join(' › ');
+  const A=$('acts');A.innerHTML='';A.className=S.ph==='greet'?'four':S.ph==='feed'?'shelf':'';
+  if(S.ph==='luck')btn('See if it stays<small>'+S.d.stay+' in 100</small>',roll,'big');
+  if(S.ph==='feed')for(const m in MATS){const b=btn('<i class="ico" style="background-position:'+(-MATS[m][1]*40)+'px '+(-MATS[m][2]*40)+'px"></i><small>'+m+'</small>');b.dataset.m=m;b.addEventListener('pointerdown',e=>dragStart(e,m,b))}
   if(S.ph==='creep')btn('Sleep draught<small>drowsy for '+DROWSY+' s · '+S.sleeps+' left</small>',sleep,'',!S.sleeps||S.drowsy>0);
   if(S.ph==='greet')for(const k of ['left','down','up','right'])btn(DIR[k][2],()=>swipe(k));
-  if(S.ph==='bond')btn('Cast Tame<small>in the game: draw its stroke</small>',cast,'big');
   if(S.ph==='caught'||S.ph==='lost')btn('Meet another',()=>meet(S.k),'big')}
-function treat(m){if(S.ph!=='treat')return;S.treat=m;S.mult=m===S.d.fav?1.5:m?1:.75;S.ph='creep';S.look='eat';S.lt=rr(S.d.eat)*S.mult;
-  say(m===S.d.fav?'It loves '+m:m?'It nibbles the '+m:'Nothing to eat','Hold your finger on the picture to step closer while it is busy. Let go when its ears go up: if it sees you move, it startles.');ui()}
-function sleep(){if(S.ph!=='creep'||!S.sleeps)return;S.sleeps--;S.drowsy=DROWSY;S.note='A drop of sleep draught on the treat: it gets drowsy.';ui()}
-function startle(why){S.nerves--;S.flash=.5;S.note=why;if(S.nerves<=0){S.ph='lost';S.hold=false;say(S.d.rare?'It is gone':'Startled!',S.d.rare?'The '+S.d.n+' bolts into the dark. Rare ones do not wait.':'The '+S.d.n+' turns on you: a fight starts and it strikes first.');ui();return true}return false}
+function lose(t,s){S.from=S.ph;S.ph='lost';S.hold=false;S.cue=null;S.note='';S.flash=.5;say(t,s);ui()}
+// luck: does a beaten one stay?
+function roll(){if(S.ph!=='luck')return;if(rnd()*100<S.d.stay){S.ph='feed';say('It stays, watching you','Wand away. '+S.d.clue+' Drag its food onto the floor. The wrong food and it leaves.');ui()}
+  else lose('It slips away','Not this time. The '+S.d.n+' is gone before you can try.')}
+// feed: drag an ingredient onto the floor (a tap works too)
+function feed(m){if(S.ph!=='feed'||!MATS[m])return;S.food=m;
+  if(m!==S.d.fav)return lose('Wrong food','The '+S.d.n+' sniffs the '+MATS[m][0]+', turns and leaves. Each kind takes one food only.');
+  S.ph='creep';S.look='eat';S.lt=rr(S.d.eat);say('It eats the '+MATS[m][0],'Hold your finger on the picture to step closer while it eats. Let go the moment it goes alert: if it sees you move, it is gone.');ui()}
+let drag=null;const ghost=$('ghost');
+function dragStart(e,m,b){if(S.ph!=='feed')return;drag={m,x:e.clientX,y:e.clientY,moved:false};try{b.setPointerCapture(e.pointerId)}catch(x){}
+  ghost.style.backgroundPosition=(-MATS[m][1]*56)+'px '+(-MATS[m][2]*56)+'px';
+  const mv=ev=>{if(!drag)return;if(Math.hypot(ev.clientX-drag.x,ev.clientY-drag.y)>8)drag.moved=true;if(drag.moved){ghost.style.display='block';ghost.style.left=ev.clientX+'px';ghost.style.top=ev.clientY+'px'}};
+  const up=ev=>{b.removeEventListener('pointermove',mv);b.removeEventListener('pointerup',up);b.removeEventListener('pointercancel',up);ghost.style.display='none';const d=drag;drag=null;if(!d||ev.type==='pointercancel')return;
+    const r=$('stage').getBoundingClientRect(),over=ev.clientY>=r.top&&ev.clientY<=r.bottom&&ev.clientX>=r.left&&ev.clientX<=r.right;if(!d.moved||over)feed(d.m)};
+  b.addEventListener('pointermove',mv);b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up)}
+function sleep(){if(S.ph!=='creep'||!S.sleeps)return;S.sleeps--;S.drowsy=DROWSY;S.note='A drop of sleep draught on its food: it gets drowsy.';ui()}
 function nextCue(){S.cue={dir:S.seq[S.qi],t:0};S.note='Copy it: swipe '+S.seq[S.qi]+'.'}
 function swipe(dir){if(S.ph!=='greet'||!S.cue||S.wait>0)return;
-  if(dir===S.cue.dir){S.qi++;S.good=.4;S.cue=null;if(S.qi>=S.seq.length){S.ph='bond';S.note='';say('It trusts you','It sniffs your open hand. Seal the bond with Tame, the spell from Creatures class.');ui()}else{S.wait=GAP;S.note='Yes. Again…'}}
-  else{S.cue=null;S.wait=GAP+.3;startle('Wrong way: it backs off.')}}
-function cast(){if(S.ph!=='bond')return;S.ph='caught';S.note='';say('Tamed!','The '+S.d.n+' is your familiar. '+S.d.pet);ui()}
+  if(dir!==S.cue.dir)return lose('Wrong way','It moved '+S.cue.dir+', you went '+dir+'. The '+S.d.n+' backs off and is gone.');
+  S.qi++;S.good=.4;S.cue=null;if(S.qi>=S.seq.length){S.ph='bond';S.note='';say('It trusts you','Wand out. Draw the four-leaf clover on the picture to cast Tame. One line, one try.');ui()}else{S.wait=GAP;S.note='Yes. Again…'}}
+// bond: the Tame stroke, one try
+function turning(p){let t=0,pa=null;for(let i=4;i<p.length;i+=4){const a=Math.atan2(p[i].y-p[i-4].y,p[i].x-p[i-4].x);if(pa!==null){let d=a-pa;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;t+=Math.abs(d)}pa=a}return t}
+function stroke(pts){if(S.ph!=='bond')return;S.stroke=null;let len=0;for(let i=1;i<pts.length;i++)len+=Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y);
+  if(len<MIN_STROKE){S.note='Draw the whole clover in one line.';return}
+  let k;if(REC){k=(REC(pts)||{}).k}else{const a=pts[0],b=pts[pts.length-1];k=turning(pts)>15&&Math.hypot(a.x-b.x,a.y-b.y)<len*.08?'clover':null}   // a rough stand-in if the game's recognizer could not be read
+  S.read=k||'none';if(k==='clover'){S.ph='caught';S.note='';say('Tamed!','The '+S.d.n+' is your familiar. '+S.d.pet);ui()}
+  else lose('The spell slips',(k?'That read as another stroke ('+k+').':'That was not a stroke the wand knows.')+' The '+S.d.n+' startles and runs.')}
 function hold(on){if(S.ph==='creep'){S.hold=on;if(on)S.held=0}}
 function tick(dt){S.t+=dt;if(S.flash>0)S.flash-=dt;if(S.good>0)S.good-=dt;if(S.drowsy>0){S.drowsy-=dt;if(S.drowsy<=0)ui()}
   if(S.ph==='creep'){const d=S.d,dz=S.drowsy>0;S.lt-=dt;if(S.hold)S.held+=dt;
     if(S.lt<=0){if(S.look==='eat'){S.look='warn';S.lt=d.warn*(dz?1.5:1)}
-      else if(S.look==='warn'){if(d.feint&&rnd()<d.feint){S.look='eat';S.lt=rr(d.eat)*S.mult*.7;S.note='A trick: it never looked.'}else{S.look='watch';S.lt=rr(d.watch)*(dz?.5:1);S.seen=0}}
-      else{S.look='eat';S.lt=rr(d.eat)*S.mult*(dz?1.3:1)}}
-    if(S.look==='watch'){S.seen+=dt;if(S.hold&&S.seen>GRACE){S.hold=false;S.close=Math.max(0,S.close-BACK);if(!startle('It saw you move!')){S.look='spook';S.lt=1}}}
-    else if(S.hold&&(S.look==='eat'||S.look==='warn')){S.close+=dt/CREEP;if(S.close>=1){S.close=1;S.ph='greet';S.hold=false;S.seq=Array.from({length:d.len},()=>pickOf(d.moves));S.qi=0;S.wait=1;
-        say('Close enough','It looks you over and moves. Copy each move with a swipe (or the arrows): that is how it says hello.');ui()}}}
-  if(S.ph==='greet'){if(S.wait>0){S.wait-=dt;if(S.wait<=0)nextCue()}else if(S.cue){S.cue.t+=dt;if(S.cue.t>S.d.ans){S.cue=null;S.wait=GAP;startle('Too slow: it loses interest.')}}}}
+      else if(S.look==='warn'){if(d.feint&&rnd()<d.feint){S.look='eat';S.lt=rr(d.eat)*.7;S.note='A trick: it never looked.'}else{S.look='watch';S.lt=rr(d.watch)*(dz?.5:1);S.seen=0}}
+      else{S.look='eat';S.lt=rr(d.eat)*(dz?1.3:1)}}
+    if(S.look==='watch'){S.seen+=dt;if(S.hold&&S.seen>GRACE)return lose('It saw you move','The '+d.n+' bolts. One step at the wrong moment is enough.')}
+    else if(S.hold){S.close+=dt/CREEP;if(S.close>=1){S.close=1;S.ph='greet';S.hold=false;S.seq=Array.from({length:d.len},()=>pickOf(d.moves));S.qi=0;S.wait=1;
+        say('Close enough','It looks you over and moves. Copy each move with a swipe (or the arrows) before the bar runs out. One slip and it is gone.');ui()}}}
+  if(S.ph==='greet'){if(S.wait>0){S.wait-=dt;if(S.wait<=0)nextCue()}else if(S.cue){S.cue.t+=dt;if(S.cue.t>S.d.ans)return lose('Too slow','You did not answer. The '+S.d.n+' loses interest and leaves.')}}}
 // ---------- the picture ----------
+const font=(px,b)=>(b?'700 ':'500 ')+px+'px "Pixelify Sans",system-ui,sans-serif';
+function food(m,x,y,s){if(pix.naturalWidth)c.drawImage(pix,MATS[m][1]*48,MATS[m][2]*48,48,48,Math.round(x-s/2),Math.round(y-s),s,s)}
 function draw(){const W=cv.width=cv.clientWidth,H=cv.height=cv.clientHeight,im=IMG[S.k],cell=4;c.imageSmoothingEnabled=false;
   c.fillStyle='#1a120b';c.fillRect(0,0,W,H);const hz=Math.round(H*.5);c.fillStyle='#241a10';c.fillRect(0,hz,W,H-hz);c.fillStyle='#2e2114';for(let i=0;i<6;i++){const y=hz+Math.round(Math.pow(i/6,1.6)*(H-hz));c.fillRect(0,y,W,2)}
-  const far=S.ph==='treat'?0:S.close,Kmax=Math.max(2,Math.min(4,Math.floor(Math.min(W/70,H/75)))),K=S.ph==='caught'||S.ph==='bond'||S.ph==='greet'?Kmax:Math.max(1,Math.min(Kmax,Math.floor(1+far*Kmax))),w=48*K;
-  const cx=Math.round(W/2),fy=Math.round(hz+12+(H*.3)*(S.ph==='creep'||S.ph==='treat'?far:1));
+  const ph0=S.ph==='lost'?S.from:S.ph,early=ph0==='luck'||ph0==='feed',walk=early||ph0==='creep',far=early?0:S.close,Kmax=Math.max(2,Math.min(4,Math.floor(Math.min(W/70,H/75)))),K=walk?Math.max(2,Math.min(Kmax,Math.floor(1+far*Kmax))):Kmax,w=48*K;
+  const cx=Math.round(W/2),fy=Math.round(hz+12+(H*.3)*(walk?far:1));
   let sx=0,sy=0,a=1;const eating=S.ph==='creep'&&S.look==='eat';
   if(eating||S.ph==='caught')sy=Math.round(Math.sin(S.t*(eating?9:4))*1.2)*K;
-  if(S.look==='spook'&&S.ph==='creep')sx=(Math.floor(S.t*30)%2?2:-2)*K;
   if(S.cue){const p=Math.sin(Math.min(1,S.cue.t/CUE)*Math.PI),v=DIR[S.cue.dir];sx=Math.round(v[0]*p*7)*K;sy=Math.round(v[1]*p*5)*K}
   if(S.ph==='lost'){S.gone=(S.gone||0)+.03;a=Math.max(0,1-S.gone);sx=S.gone*W*.5}else S.gone=0;
+  // where the food goes
+  if(S.ph==='feed'){const bw=Math.min(W-40,260),by=Math.round(hz+(H-hz)*.42);c.strokeStyle=drag&&drag.moved?COL.gold:COL.dim;c.lineWidth=2;c.setLineDash([6,6]);c.strokeRect(cx-bw/2,by,bw,Math.round((H-hz)*.4));c.setLineDash([]);
+    c.font=font(12);c.textAlign='center';c.textBaseline='middle';c.fillStyle=drag&&drag.moved?COL.gold:COL.pale;c.fillText('Drop its food here',cx,by+Math.round((H-hz)*.2))}
   c.fillStyle='rgba(0,0,0,.45)';c.fillRect(cx-w*.3,fy-2*K,w*.6,3*K);
-  if(S.ph==='creep'&&S.treat){c.fillStyle=COL.gold;c.fillRect(cx-w*.5-2*K,fy-2*K,3*K,2*K);c.fillRect(cx-w*.5-K,fy-3*K,K,K)}
+  if(S.food&&(S.ph==='creep'||S.ph==='lost'&&S.food!==S.d.fav))food(S.food,cx-w*.5-6*K,fy+2*K,14*K);
   if(im.naturalWidth){c.globalAlpha=a;c.drawImage(im,cx-w/2+sx,fy-w+sy+(FOOT[S.k]||0)*K,w,w);c.globalAlpha=1}
   // what it is doing: a mark over its head and a word under it
   c.textAlign='center';c.textBaseline='alphabetic';
-  if(S.ph==='creep'){const L={eat:['· · ·',COL.cream,S.drowsy>0?'drowsy, eating':'eating'],warn:['?',COL.amber,'ears up'],watch:['!',COL.red,'watching you'],spook:['!!',COL.red,'startled']}[S.look];
-    c.font='700 '+(S.look==='eat'?16:26)+'px "Pixelify Sans",system-ui,sans-serif';c.fillStyle=L[1];c.fillText(L[0],cx,fy-w-6);c.font='500 12px "Pixelify Sans",system-ui,sans-serif';c.fillText(L[2],cx,fy+16);
-    if(S.look==='watch'||S.look==='spook'){c.fillStyle='rgba(192,80,58,'+(S.look==='watch'?.12:.2)+')';c.fillRect(0,0,W,H)}
+  if(S.ph==='creep'){const L={eat:['· · ·',COL.cream,S.drowsy>0?'drowsy, eating':'eating'],warn:['?',COL.amber,'alert'],watch:['!',COL.red,'watching you']}[S.look];
+    c.font=font(S.look==='eat'?16:26,1);c.fillStyle=L[1];c.fillText(L[0],cx,fy-w-6);c.font=font(12);c.fillText(L[2],cx,fy+16);
+    if(S.look==='watch'){c.fillStyle='rgba(192,80,58,.12)';c.fillRect(0,0,W,H)}
     if(S.hold&&S.look!=='watch'){c.fillStyle=COL.cream;const n=Math.floor(S.held*4)%2;c.fillRect(cx-20+n*26,H-30,8,12);c.fillRect(cx-18+n*26,H-36,4,4)}}
-  if(S.ph==='greet'){if(S.cue){const v=DIR[S.cue.dir],left=1-S.cue.t/S.d.ans;c.font='700 44px "Pixelify Sans",system-ui,sans-serif';c.fillStyle=COL.gold;c.fillText(v[2],cx+v[0]*(w*.5+34),fy-w*.45+v[1]*(w*.5+10)+16);
+  if(S.ph==='greet'){if(S.cue){const v=DIR[S.cue.dir],left=1-S.cue.t/S.d.ans;c.font=font(44,1);c.fillStyle=COL.gold;c.fillText(v[2],cx+v[0]*(w*.5+34),fy-w*.45+v[1]*(w*.5+10)+16);
       c.fillStyle=COL.ink;c.fillRect(cx-60,fy+10,120,8);c.fillStyle=left<.3?COL.red:COL.cream;c.fillRect(cx-58,fy+12,Math.round(116*Math.max(0,left)),4)}
     for(let i=0;i<S.seq.length;i++){c.fillStyle=i<S.qi?COL.green:COL.dim;c.fillRect(cx-(S.seq.length*16)/2+i*16,fy+26,12,12)}}
-  if(S.good>0||S.ph==='bond'||S.ph==='caught'){c.fillStyle=COL.gold;for(let i=0;i<6;i++){const t=(S.t*.6+i/6)%1,x=cx+Math.cos(i*2.1)*w*.5,y=fy-w*.4-t*w*.5;c.fillRect(Math.round(x/cell)*cell,Math.round(y/cell)*cell-cell,cell,cell*3);c.fillRect(Math.round(x/cell)*cell-cell,Math.round(y/cell)*cell,cell*3,cell)}}
+  // the Tame stroke: a faint guide with a light running along it, and what you draw over it
+  if(S.ph==='bond'){const R=Math.min(W*.36,H*.34),gy=Math.round(H*.46),P=i=>[cx+CLOVER[i][0]*R,gy+CLOVER[i][1]*R];
+    c.fillStyle='rgba(26,18,11,.45)';c.fillRect(0,0,W,H);c.fillStyle='rgba(240,217,160,.5)';for(let i=0;i<96;i++){const p=P(i);c.fillRect(Math.round(p[0]/cell)*cell,Math.round(p[1]/cell)*cell,cell,cell)}
+    const run=Math.floor(S.t/3.2%1*96),h=P(run);c.fillStyle='#fff';c.fillRect(Math.round(h[0]/cell)*cell-2,Math.round(h[1]/cell)*cell-2,cell+4,cell+4);
+    c.fillStyle=COL.gold;c.fillRect(cx-5,gy-5,10,10);c.font=font(11);c.fillStyle=COL.pale;c.fillText('start',cx,gy+20);
+    if(S.stroke&&S.stroke.length>1){c.strokeStyle=COL.gold;c.lineWidth=5;c.lineJoin=c.lineCap='round';c.beginPath();S.stroke.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.stroke()}}
+  if(S.good>0||S.ph==='caught'){c.fillStyle=COL.gold;for(let i=0;i<6;i++){const t=(S.t*.6+i/6)%1,x=cx+Math.cos(i*2.1)*w*.5,y=fy-w*.4-t*w*.5;c.fillRect(Math.round(x/cell)*cell,Math.round(y/cell)*cell-cell,cell,cell*3);c.fillRect(Math.round(x/cell)*cell-cell,Math.round(y/cell)*cell,cell*3,cell)}}
   if(S.flash>0){c.fillStyle='rgba(192,80,58,'+S.flash*.5+')';c.fillRect(0,0,W,H)}
-  // name, calm, how close
-  c.font='500 13px "Pixelify Sans",system-ui,sans-serif';c.textBaseline='top';c.textAlign='left';c.fillStyle=COL.cream;c.fillText(S.d.n+(S.d.rare?' · rare':''),12,10);
-  c.textAlign='right';c.fillText('Its calm',W-12-NERVES*14,10);for(let i=0;i<NERVES;i++){c.fillStyle=COL.ink;c.fillRect(W-12-(NERVES-i)*14+2,10,12,12);c.fillStyle=i<S.nerves?COL.green:'#3a2a1c';c.fillRect(W-12-(NERVES-i)*14+4,12,8,8)}
-  if(S.ph==='creep'||S.ph==='treat'){const n=10,bw=n*14;c.textAlign='left';c.fillStyle=COL.pale;c.fillText('Steps',12,30);for(let i=0;i<n;i++){c.fillStyle=COL.ink;c.fillRect(60+i*14,30,12,12);c.fillStyle=i<Math.round(S.close*n)?COL.cream:'#3a2a1c';c.fillRect(62+i*14,32,8,8)}}
-  c.textAlign='center';c.fillStyle=COL.pale;c.font='500 12px "Pixelify Sans",system-ui,sans-serif';if(S.note&&S.ph!=='treat')c.fillText(S.note,cx,H-18)}
+  // name, the rule, how close
+  c.font=font(13);c.textBaseline='top';c.textAlign='left';c.fillStyle=COL.cream;c.fillText(S.d.n+(S.d.rare?' · rare':''),12,10);
+  c.textAlign='right';c.fillStyle=COL.pale;c.fillText(S.ph==='luck'?'stays '+S.d.stay+' in 100':'one mistake and it leaves',W-12,10);
+  if(S.ph==='creep'){const n=10;c.textAlign='left';c.fillStyle=COL.pale;c.fillText('Steps',12,30);for(let i=0;i<n;i++){c.fillStyle=COL.ink;c.fillRect(60+i*14,30,12,12);c.fillStyle=i<Math.round(S.close*n)?COL.cream:'#3a2a1c';c.fillRect(62+i*14,32,8,8)}}
+  c.textAlign='center';c.fillStyle=COL.pale;c.font=font(12);if(S.note)c.fillText(S.note,cx,H-18)}
 function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;tick(dt);draw();requestAnimationFrame(loop)}
 // ---------- finger, mouse, keys ----------
-let down=null;const st=$('stage');
-st.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];hold(true);try{st.setPointerCapture(e.pointerId)}catch(x){}});
-const up=e=>{hold(false);if(down&&S.ph==='greet'&&e.clientX!=null){const dx=e.clientX-down[0],dy=e.clientY-down[1];if(Math.hypot(dx,dy)>22)swipe(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up'))}down=null};
-st.addEventListener('pointerup',up);st.addEventListener('pointercancel',()=>{hold(false);down=null});
+let down=null;const st=$('stage'),at=e=>{const r=st.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}};
+st.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];hold(true);if(S.ph==='bond'){S.stroke=[at(e)];S.note=''}try{st.setPointerCapture(e.pointerId)}catch(x){}});
+st.addEventListener('pointermove',e=>{if(down&&S.ph==='bond'&&S.stroke)S.stroke.push(at(e))});
+const up=e=>{hold(false);if(down&&S.ph==='greet'&&e.clientX!=null){const dx=e.clientX-down[0],dy=e.clientY-down[1];if(Math.hypot(dx,dy)>22)swipe(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up'))}
+  else if(down&&S.ph==='bond'&&S.stroke)stroke(S.stroke);down=null};
+st.addEventListener('pointerup',up);st.addEventListener('pointercancel',()=>{hold(false);down=null;if(S.stroke)S.stroke=null});
 addEventListener('keydown',e=>{if(e.repeat)return;if(e.code==='Space'){e.preventDefault();hold(true)}const k={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down'}[e.key];if(k){e.preventDefault();swipe(k)}});
 addEventListener('keyup',e=>{if(e.code==='Space')hold(false)});
 for(const k in CR){const b=document.createElement('button');b.textContent=CR[k].n.split(' ').pop();b.dataset.k=k;b.onclick=()=>meet(k);$('who').appendChild(b)}
 meet('rat');requestAnimationFrame(loop);
-window.__tame={get S(){return S},meet,treat,hold,swipe,cast,sleep,tick,setRnd:f=>{rnd=f}};
+window.__tame={get S(){return S},get rec(){return !!REC},CLOVER,meet,roll,feed,hold,swipe,stroke,sleep,tick,setRnd:f=>{rnd=f}};
 </script>
 </body>
 </html>

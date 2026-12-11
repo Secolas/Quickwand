@@ -1,5 +1,5 @@
 // usage: NODE_PATH=$(npm root -g) node tests/shot-maze.js [out dir, default docs/review]
-// pictures of the Year 1 maze draft (docs/review/maze-y1.html): the whole map, what you see at the start, a 360 px phone, the candle walk (maze-y1-walk1 to 5), and the Tame draft (docs/review/tame.html, tame1 to 5).
+// pictures of the Year 1 maze draft (docs/review/maze-y1.html): the whole map, what you see at the start, a 360 px phone, the candle walk (maze-y1-walk1 to 5), and the Tame draft (docs/review/tame.html, tame1 to 6).
 // Local files are served to the page through a route, so no server is needed.
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..'),out=process.argv[2]||path.join(ROOT,'docs/review');
@@ -26,11 +26,15 @@ const TYPES={'.html':'text/html','.png':'image/png','.woff2':'font/woff2','.js':
   await H(['hall','duel','dorm','duel','spell','trophy','spell','library','nook','library','practice','edge','thick2','thick1','bramble','clearing','bramble','thick1','thick2','drain','thick2','edge','practice','yard','green','yard','ecorr','stairs','wine','store','ecorr','yard','hall','gate','hall','yard']);
   await r.waitForTimeout(500);await r.screenshot({path:out+'/maze-y1-walk5.png'});
   console.log(JSON.stringify(await r.evaluate(()=>{const w=__maze.walk();return {at:w.at,candle:w.candle,over:w.over,seals:w.seals,fights:w.fights}})));
-  // the Tame draft on the phone (second draft, wand away): the treat, creeping closer while it eats, caught moving, its greeting, tamed
+  // the Tame draft on the phone (third draft, one try): luck after the fight, food dragged to the floor, creeping closer, its greeting, the Tame stroke, tamed
   const t=await b_open(open,'tame.html');await t.evaluate(()=>{__tame.setRnd(()=>0);__tame.meet('rat')});await t.waitForTimeout(300);await t.screenshot({path:out+'/tame1.png'});
-  await t.evaluate(()=>{__tame.treat('ironbark');__tame.S.close=.45;__tame.hold(true)});await t.waitForTimeout(500);await t.screenshot({path:out+'/tame2.png'});
-  await t.waitForTimeout(2200);await t.screenshot({path:out+'/tame3.png'});
-  await t.evaluate(()=>{const S=__tame.S;S.look='eat';S.lt=9;S.close=.99;__tame.hold(true)});await t.waitForTimeout(1500);await t.screenshot({path:out+'/tame4.png'});
-  await t.evaluate(()=>{const S=__tame.S;for(let i=0;i<9&&S.ph==='greet';i++){__tame.tick(1);if(S.cue)__tame.swipe(S.cue.dir)}__tame.cast()});await t.waitForTimeout(700);await t.screenshot({path:out+'/tame5.png'});
-  console.log(JSON.stringify(await t.evaluate(()=>({ph:__tame.S.ph,nerves:__tame.S.nerves}))));
+  await t.click('#acts button.big');await t.waitForTimeout(200);const ib=await (await t.$('#acts button[data-m="ironbark"]')).boundingBox();
+  await t.mouse.move(ib.x+ib.width/2,ib.y+20);await t.mouse.down();await t.mouse.move(200,430,{steps:6});await t.waitForTimeout(150);await t.screenshot({path:out+'/tame2.png'});await t.mouse.up();
+  await t.evaluate(()=>{__tame.S.close=.45;__tame.hold(true)});await t.waitForTimeout(500);await t.screenshot({path:out+'/tame3.png'});
+  await t.evaluate(()=>{const S=__tame.S;S.look='eat';S.lt=9;S.close=.99;__tame.hold(true)});await t.waitForTimeout(1300);await t.screenshot({path:out+'/tame4.png'});
+  await t.evaluate(()=>{const S=__tame.S;for(let i=0;i<60&&S.ph==='greet';i++){if(S.cue)__tame.swipe(S.cue.dir);else __tame.tick(.2)}});await t.waitForTimeout(300);
+  const sb=await (await t.$('#stage')).boundingBox(),R=Math.min(sb.width*.36,sb.height*.34),C=await t.evaluate(()=>__tame.CLOVER),P=i=>[sb.x+sb.width/2+C[i][0]*R,sb.y+Math.round(sb.height*.46)+C[i][1]*R];
+  await t.mouse.move(...P(0));await t.mouse.down();for(let i=1;i<=60;i++)await t.mouse.move(...P(i));await t.screenshot({path:out+'/tame5.png'});for(let i=61;i<=96;i++)await t.mouse.move(...P(i));await t.mouse.up();
+  await t.waitForTimeout(700);await t.screenshot({path:out+'/tame6.png'});
+  console.log(JSON.stringify(await t.evaluate(()=>({ph:__tame.S.ph,read:__tame.S.read,rec:__tame.rec}))));
   console.log(errs.join('\n')||'no errors');await b.close()})();

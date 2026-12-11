@@ -231,7 +231,7 @@ Ours, playable as `docs/review/tame.html` (pictures `docs/review/tame1.png` to `
 - **Stroke for Tame:** the four-leaf clover is already in the recognizer (it read 100% in the shake test) and casts nothing since Boost took the star; it would cost no new rule. To pick with him.
 - **Open:** whether Tame takes a spellbook place or is always with you once learned (like the first Unlock rule); whether a familiar can be lost when a year is lost; treats per creature; whether bosses' creatures (imp, wisp) can be tamed (draft: no).
 
-### Tame, second draft: its own game, wand away (2026-12-10, late; his words: "we need unique different gameplay for tame, like learn spell, make potion, so this is taming; how does [the famous wizard] catch creatures in the movie world?")
+### Tame, second draft, replaced by the third draft below: its own game, wand away (2026-12-10, late; his words: "we need unique different gameplay for tame, like learn spell, make potion, so this is taming; how does [the famous wizard] catch creatures in the movie world?")
 
 He did not want the first draft (a duel with a catch ring and duel spells; it is in git at commit 3d9aaf5). Taming should be an activity of its own, the way tracing a spell and brewing at the cauldron are.
 
@@ -249,6 +249,43 @@ Ours, playable as `docs/review/tame.html` (pictures `docs/review/tame1.png` to `
 - **Untested:** by him, and on a real phone (holding and swiping were checked with a simulated finger at 360 px).
 
 **The rat on four feet** (his note the same evening: "rat should look like wolf, 4 feet in floor"). The first rat stood upright like a person. `art/style.py` takes two more arguments: the style pictures (here `wolf,imp,pip`) and the view. Two calls of 25: `rat4` (side view, realistic) and `rat4f` (front, prowling like the wolf). `docs/review/rat4.png` shows the wolf, the rat before, front picks A to D (`rat4f_6`, `_2`, `_20`, `_13`) and side pick E (`rat4_1`); the Tame draft uses A. 20 generations; about 520 left. His pick is open.
+
+### Tame, third draft: one try (2026-12-11; his words: "use rat A, we should use spell tame in the end, should be once try if catch my movement, add clover spell for test, should be once try as well. add materials icons to feed, drag it to floor. each animal has preferences food, if you feed food wrong it leaves. don't say ears up... spider don't have ears. tame possibility for each creature: beat battle, trigger possibility luck if we can enter tame mode?")
+
+Playable as `docs/review/tame.html` (pictures `docs/review/tame1.png` to `6`; every number is a first guess). The second draft (three calm, a button for the spell) is in git at c8bb5c5.
+
+0. **Luck after the fight.** You beat a wild creature. Whether it stays to be tamed is luck, a chance per kind (`stay`): rat 60 in 100, bat 55, spider 50, sprite 45, fox 25, owl 25. If it does not stay you only get its loot. In the draft a button rolls it.
+1. **Feed.** The six ingredients are a shelf of the game's own pictures; drag one onto the floor (a tap works too). Each kind takes one food only (rat ironbark, bat moth, spider spring water, sprite sunleaf, fox sparkroot, owl cinder); a line of lore is the clue. **The wrong food and it leaves.**
+2. **Creep closer.** Hold the picture to walk while it eats; it goes "alert" (no word about ears: not every creature has them), then watches. **Seen moving once and it is gone.** A sleep draught still makes it drowsy for 10 s, once.
+3. **Greet.** Copy its 3 or 4 moves with swipes in time. One wrong or late swipe and it is gone (my reading of "one try"; he named only the movement and the spell).
+4. **Tame.** Wand out: draw the four-leaf clover on the picture, in one line. The draft reads it with the game's own `recognize()` (taken from `index.html` when the page loads), so what it accepts is what the game will accept. **One try:** any other stroke and it runs. A slip shorter than 90 px is not counted as a try.
+- **Rat:** candidate A (`art/raw/style/rat4f_6.png`, front view on four feet) is his pick. Not installed: wild creatures are not in the game yet.
+- **Open:** what may raise the luck (ideas: a win without losing health, ending the fight with it asleep or frozen and not with a heavy hit, a level of Creatures class, a familiar already tamed that it likes); whether the roll shows as a number before the fight; whether the food is used up when it is wrong; whether Tame takes a spellbook place; whether the greeting should allow one slip.
+- **Untested:** by him and on a real phone. Checked with a simulated finger at 360 px: dragging food, holding, swipes, and the clover drawn five ways (from the middle, backwards, from a leaf tip, small and tilted, shaky), all read as the clover; a circle is refused.
+
+### Familiars in a duel: how everything you tamed is used (2026-12-11, his ask: "add in roadmap how can we use all we tamed for duel?"; a plan, nothing built)
+
+- **You keep them all.** Every creature tamed lives in the den (a page in the book, "Familiars · 2 of 6", and a corner of the Dorm). This replaces "one familiar at a time".
+- **You bring a few.** Before a year's first step, and again at the Dorm, pick who comes: 1 in Years 1 and 2, 2 in Years 3 and 4, 3 from Year 5 (it grows like the spellbook). The ones brought show as small round portraits over the left end of your bar, opposite the wand.
+- **Each does two things.** A quiet gift that is always on while it is with you, and a **call**: tap its portrait and it runs out onto the floor (the walker that Viper's snake already uses, `S.pets`), does its trick and comes home. A call loads like a spell, slowly (first guesses 20 to 30 s, with a first load).
+
+| Familiar | Always on | Call |
+|---|---|---|
+| Cellar Rat | 1 more ingredient after every win | **Snatch:** runs to the rival and steals one potion (spills one being drunk); a creature is bitten for 1 |
+| Dusk Bat | shows what is in a dark room beside you (maze) | **Screech:** the spell the rival is charging is lost; no damage |
+| Thicket Spider | the rival's first spell of the duel loads slowly | **Web:** the rival is stuck for 2 s, no dodge and no parry; it holds flyers, which Lift can not |
+| Thorn Sprite | stings for 1 on a perfect parry, once a duel | **Swarm:** 3 stings of 1 over 3 s that can not be parried |
+| Wood Fox | your Ember burns a second longer | **Decoy:** the rival's next attack goes at the fox and misses you |
+| Barn Owl | a rival's spell shows a moment earlier | **Watch:** for 6 s the perfect-parry moment is wider |
+
+- **They can be hit, never killed.** While one is out on the floor the rival may Spark it, as rivals already do to a snake; a hit sends it home tired until the duel ends.
+- **Rivals bring theirs** in later years (a teacher with an owl, a raider with a rat), with the same rules, like every other spell and potion.
+- **The bond grows** when you feed one its food at the Dorm (ingredients get one more use): three levels, each a shorter load or a stronger call, like the hall ladder.
+- **Pairs with spells,** as rewards like the other combos: Web then Storm, Screech then Blast, Decoy then a Counter.
+- **All six tamed:** a title and a small gift (first guess: creatures stay more often).
+- **Outside duels (the maze):** bat dark rooms, rat finds ingredients in an empty room, owl shows a secret door, spider crosses a gap, fox smells a brush fight before you step, sprite gives the candle 3 notches once a year.
+- **Art it needs:** per familiar an idle, a run out from the side, the trick, a covered-up hit: about 8 to 10 generations each, about 60 for six.
+- **To decide with him:** bring one or a team; a tap or a drawn stroke to call; whether a lost year takes back the creatures tamed in it (the "all goes back" rule says yes); whether a familiar may be swapped mid-year.
 
 ### Forest paths with wild creatures (his idea, 2026-12-07, for when the map becomes a maze)
 
@@ -327,7 +364,7 @@ Order of work: 1, 2, 3, 4, 5. Each step is shown to him before the next.
 
 ## G. Creatures class (his request, 2026-12-09, not built)
 
-**Changed 2026-12-10:** he wants familiars caught in the wild with a catch spell learned in this class, not picked from a nest. See section E, "Wild creatures you can catch"; what follows is the first plan.
+**Changed 2026-12-11:** all tamed creatures are kept and a few are brought to a duel: see section E, "Familiars in a duel". **Changed 2026-12-10:** he wants familiars caught in the wild with a catch spell learned in this class, not picked from a nest. See section E, "Wild creatures you can catch"; what follows is the first plan.
 
 A third class beside Spell class and Potion class: you find a familiar and keep it for the run.
 
