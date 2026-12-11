@@ -257,6 +257,8 @@ Ours, playable as `docs/review/tame.html` (pictures `docs/review/tame1.png` to `
 ### Tame, draft 7: a trail per creature, no grab (2026-12-11)
 
 - **Suitcase in place of the token** (2026-12-11, candidates only): six stills on `docs/review/pick-case.png`. After his pick: open, close and shake, success clips; then the Tame draft uses it.
+- **Wild creatures in the tall grass**: the imp and the Cellar Rat now (built 2026-12-11). Next: battle art for the bat, spider, sprite, fox and owl (a base and clips, about 10 generations each), then add each to `MZ_WILD`; after a won wild fight, the stay roll and the Tame mode with the suitcase.
+
 
 
 His idea: "instead of obstacles, each creature has a pattern, e.g. the rat: you follow an S path without failing the stroke path, holding Lift", then "should we remove that the creature can grab the item and focus on doing the path carefully?" (yes).

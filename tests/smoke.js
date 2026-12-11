@@ -230,9 +230,9 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   // heat: hold below the band, let go above it
   await E(()=>{__qw.META.mats={water:5,cinder:1,sparkroot:1,ironbark:1};__qw.RUN.potions=[];__qw.RUN.year=4;__qw.open('potion')});await scr('choice');
   await p.locator('#chCards .opt').nth(2).click();await scr('lab');ok(await E(()=>__qw.LAB.mode==='heat'),'a fire flask is heated');
-  await p.mouse.move(c.x,c.y);let held=false;
-  for(let i=0;i<4000&&await E(()=>__qw.screen==='lab');i++){const want=await E(()=>__qw.LAB&&__qw.LAB.heat<__qw.LAB.zone);if(want&&!held){await p.mouse.down();held=true}else if(!want&&held){await p.mouse.up();held=false}}
-  if(held)await p.mouse.up();await scr('msg');
+  // hold while the needle is under the band: decided in the page each frame (round trips from here were too slow on a busy machine)
+  await p.mouse.move(c.x,c.y);await p.mouse.down();await E(()=>{const f=()=>{if(__qw.screen!=='lab'||!__qw.LAB)return;__qw.LAB.down=__qw.LAB.heat<__qw.LAB.zone;requestAnimationFrame(f)};f()});
+  await scr('msg');await p.mouse.up();
   ok(await E(()=>__qw.RUN.potions[0].k==='fire'&&__qw.RUN.potions[0].q>=1),'keeping the needle in the band makes a good fire flask: '+(await p.textContent('#msgT')));
   await p.click('#msgBtn');await scr('choice');
   // shake: swipe left and right
@@ -1291,6 +1291,12 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
    await ZE(()=>{__qw.maze.state().candle=1;__qw.maze.state().done.hall=1});await go('hall');await zs('msg');const ot=await Z.textContent('#msgT');await Z.click('#msgBtn');await zs('intro');
    const o1=await ZE(()=>({n:__qw.RUN.rows[0][0],out:__qw.maze.state().out,name:document.querySelector('#mzRoom')?1:0}));
    ok(ot==='The school goes dark'&&o1.n.t==='boss'&&o1.n.foe==='vellx'&&Math.abs(o1.n.up-1.45)<1e-6&&o1.out===1,'maze: when the candle is out the boss comes to you, stronger for each missing seal '+JSON.stringify(o1.n));
+   // tall grass: a wild imp or rat jumps out (2026-12-11)
+   await ZE(()=>{__qw.setMeta({hall:'thorn',kp:0,tutDone:1});__qw.startYear(1)});await zs('msg');await Z.click('#msgBtn');await Z.waitForTimeout(150);await Z.click('#msgBtn');await zs('map');
+   await ZE(()=>{const M=__qw.maze.state();M.at='practice';M.vis.practice=1;M.vis.edge=1;delete M.done.edge;__qw.showMap();window._r=Math.random;const q=[0.1,0.9];Math.random=()=>q.length?q.shift():window._r()});
+   await go('edge');await zs('msg');const wt=await Z.textContent('#msgP');await ZE(()=>{Math.random=window._r});await Z.click('#msgBtn');await zs('intro');
+   const wd=await ZE(()=>({foe:__qw.RUN.rows[0][0].foe,pend:__qw.maze.state().pend,both:(()=>{const R=Math.random,g={};for(let i=0;i<200;i++)g[__qw.maze.wild()]=1;return Object.keys(g).sort().join()})()}));
+   ok(wd.foe==='rat'&&/Cellar Rat/.test(wt)&&wd.pend&&wd.pend.foe==='rat'&&wd.both==='imp,rat','maze: tall grass sends a wild imp or rat '+JSON.stringify(wd)+' '+wt);
    // switched off again: Year 1 is the old map of eight steps
    await ZE(()=>{__qw.maze.set(false);__qw.setMeta({hall:'tide',tutDone:1});__qw.startYear(1)});await zs('msg');await Z.click('#msgBtn');await zs('map');
    const off=await ZE(()=>({old:!!document.getElementById('planCv'),mz:!!document.getElementById('mzCv'),rows:__qw.RUN.rows.length,info:document.getElementById('mzInfo').hidden,cls:document.getElementById('map').classList.contains('mz'),maze:!!__qw.RUN.maze}));
