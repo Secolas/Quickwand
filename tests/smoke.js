@@ -579,7 +579,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   const d=await (await b.newContext({viewport:{width:1440,height:900},reducedMotion:'reduce'})).newPage();watch(d);await d.goto(URL);await d.evaluate(()=>{__qw.META.tutDone=1});
   await d.click('#newBtn');await d.click('#chCards [data-kind="hall"]:last-child');await d.click('#msgBtn');
   const mapR=await d.locator('#mapBox').boundingBox(),side=await d.locator('.side').boundingBox();
-  ok(side.x>=mapR.x+mapR.width&&await d.isVisible('#bookMore .d')&&await d.locator('.side .bx').count()===7,'desktop: the boxes (with the finisher box) and the spellbook sit beside the map, with descriptions');
+  ok(side.x>=mapR.x+mapR.width&&!await d.isVisible('#bookMore')&&await d.locator('.side .bx').count()===7,'desktop: the boxes (with the finisher box) and the spellbook sit beside the map, without the spell texts (tap a box to read one)');
   await d.screenshot({path:path.join(__dirname,'shot-desktop-map.png')});
   // desktop review (2026-12-07): the map grows, a room under the mouse is described, keys open the bag, book and menu
   ok(await d.evaluate(()=>(document.getElementById('mapBox')._s||1)>1.05&&/scale/.test(document.querySelector('#mapBox .mapin').style.transform)),'desktop: the map grows to fill the height');
@@ -1236,7 +1236,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
    await ZE(()=>__qw.maze.tap('dorm'));const t2=await ZE(()=>({at:__qw.maze.state().at,ask:(document.querySelector('.mzask')||{}).textContent,note:document.querySelector('#mzRoom').textContent}));
    await ZE(()=>__qw.maze.tap('dorm'));await Z.waitForFunction(()=>!__qw.maze.busy());const t3=await st();
    ok(t2.at==='hall'&&/Burn 2 candles\?/.test(t2.ask)&&/Tap the room again/.test(t2.note)&&t3.at==='dorm'&&t3.candle===t1.m.candle-2,'maze: a room farther away asks "Burn 2 candles?" on the sheet, and a second tap walks '+JSON.stringify({ask:t2.ask,at:t3.at,candle:t3.candle}));
-   const u0=await ZE(()=>({seal:document.getElementById('mapSeal').textContent,won:document.querySelectorAll('#mapSeal i.won').length,hid:document.getElementById('mapSeal').hidden,you:!!document.querySelector('.mzin .you'),lab:(document.querySelector('.mzin .youl')||{}).textContent,
+   const u0=await ZE(()=>({seal:document.getElementById('mapSeal').textContent,won:document.querySelectorAll('#mapSeal i.won').length,hid:document.getElementById('mapSeal').hidden,you:!!document.querySelector('.mzin .you'),lab:!!document.querySelector('.mzin .youl canvas')?'You':'',
      go:document.querySelectorAll('.mzin .fp.go').length,been:document.querySelectorAll('.mzin .fp:not(.go)').length,walk:Object.keys(__qw.maze.state().walk).length}));
    ok(u0.seal==='1 / 3'&&u0.won===1&&!u0.hid,'maze: the top bar shows the seals '+JSON.stringify(u0.seal));
    ok(u0.you&&u0.lab==='You'&&u0.go===2&&u0.been>=4&&u0.walk===3,'maze: "You" keeps its label, black steps show the doorway you can take and grey ones the doorways you have walked '+JSON.stringify(u0));

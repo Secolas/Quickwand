@@ -281,7 +281,7 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
   .side{width:340px;flex:none;padding-top:8px;gap:12px}
   .boxrow{flex-wrap:wrap;justify-content:flex-start;gap:12px 18px}
   .bx{--b:44px}
-  #bookMore{display:flex;flex-direction:column;gap:8px}
+  #bookMore{display:none}
   #bag{align-items:center}
   .mapbox{background:transparent}
 }
@@ -333,7 +333,7 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
 #iembRow>i{display:grid;place-items:center;width:60px;height:60px;border:2px dashed rgba(238,224,190,.35);background:rgba(18,12,7,.35)}
 #iembRow i .crest{animation:none}
 #boot.emb #iemb,#boot.emb #iembRow{opacity:1}#boot.emb #iembRow.done{opacity:0}#boot.emb #iscene{filter:brightness(.5)}
-.crest.fly{position:fixed;z-index:5;margin:0;transition:transform .55s cubic-bezier(.5,0,.3,1.2)}
+.crest.fly{position:fixed;z-index:60;margin:0;transition:transform .55s cubic-bezier(.5,0,.3,1.2)}.embspk{position:fixed;z-index:59;width:4px;height:4px;background:#f0d9a0;box-shadow:0 0 4px #f0d9a0;pointer-events:none;animation:embSpk .7s ease-out forwards}@keyframes embSpk{to{opacity:0;transform:translateY(14px) scale(.4)}}
 #ibook{position:absolute;left:50%;top:50%;image-rendering:pixelated;transform:translate(-50%,-50%);transition:transform .7s cubic-bezier(.6,0,.4,1);opacity:0}
 #boot.book #ibook{opacity:1;animation:ibook .5s cubic-bezier(.3,1.5,.5,1)}
 @keyframes ibook{from{opacity:0;margin-top:40px}}
@@ -405,10 +405,10 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
 #mapKp .px{filter:var(--inkf)}.mzseal{margin-left:6px;vertical-align:middle;gap:2px}.mzseal u{margin-left:1px}#mapHp{white-space:nowrap}
 .mzseal{display:inline-flex;flex:none;align-items:center;gap:3px;font:700 12px/1 'QW Digits','Pixelify Sans',system-ui,sans-serif;color:var(--ink)}.mzseal[hidden]{display:none}
 .mzseal i{width:18px;height:18px;background:url(art/seal.png) center/100% no-repeat;image-rendering:pixelated;filter:var(--inkf);opacity:.45}.mzseal i.won{filter:none;opacity:1}.mzseal i.stamp{position:relative;animation:stampIn .62s .25s cubic-bezier(.3,1.4,.5,1) both}.mzseal i.stamp::after{content:'';position:absolute;inset:-3px;border:2px solid var(--ink);border-radius:50%;opacity:0;animation:embRing .6s .8s ease-out}@keyframes stampIn{0%{transform:scale(3.2) rotate(-24deg);opacity:0}55%{transform:scale(.8) rotate(4deg);opacity:1}75%{transform:scale(1.12)}100%{transform:none;opacity:1}}.rseal{width:22px;height:22px;background:url(art/seal.png) center/100% no-repeat;image-rendering:pixelated;filter:var(--inkf);opacity:.25}.rep.won .rseal{filter:none;opacity:1}.mzseal u{text-decoration:none;margin-left:2px}
-#mzKeyBtn{flex:none;width:40px;height:40px;padding:0;font:24px/1 'Jacquard 12',Georgia,serif;color:var(--ink)}
+#mzKeyBtn{flex:none;width:40px;height:40px;padding:0;font:700 22px/1 Georgia,'Times New Roman',serif;font-style:italic;color:var(--ink)}#mzKeyPop{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:16px;background:rgba(18,12,7,.45)}#mzKeyPop[hidden]{display:none}#mzKeyPop .card{position:relative;width:min(440px,100%);max-height:calc(100vh - 32px);overflow:auto;animation:keyPop .22s ease-out both}#mzKeyPop h3{margin:0 40px 4px 0}#mzKeyPop #mzKeyT{min-height:3.6em;margin:8px 0 0}#mzKeyX{position:absolute;right:0;top:0;width:36px;height:36px;padding:0;font:700 18px/1 system-ui,sans-serif;color:var(--ink)}@keyframes keyPop{from{opacity:0;transform:scale(.92)}}
 .mzkey{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.mzkey button{width:48px;height:44px;padding:0;display:grid;place-items:center;overflow:hidden}.mzkey button.on{border-image:var(--box-blk) 2;box-shadow:inset 0 0 0 2px var(--blk)}
 .mzkey .inks{transform:scale(.75)}#mzKeyT{min-height:40px}#mzKeyT b{color:var(--ink)}
-#map.mz .you{z-index:3}#map.mz .youl{z-index:3}#map.mz .fp{z-index:1}
+#map.mz .you{z-index:3}#map.mz .youl{z-index:3;background:none;padding:0;line-height:0;transform:translateX(-50%)!important}#map.mz .youl canvas{image-rendering:pixelated}#map.mz .fp{z-index:1}
 .yc{display:grid;gap:7px;text-align:left}.ycs{display:block}.ycs>b{display:block;font-size:12px;line-height:14px;color:var(--ink3);margin-bottom:3px}
 .ycr{display:flex;flex-wrap:wrap;gap:5px}
 .yci{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;min-width:54px;min-height:58px;padding:3px 4px;font-size:11px;line-height:13px;color:var(--ink)}
@@ -645,7 +645,7 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
         <div class="mapbox" id="mapBox"></div>
       </div>
       <aside class="side">
-        <div id="mzInfo" hidden><div class="mzhud"><canvas id="mzCand" width="32" height="44" aria-hidden="true"></canvas><div class="mzhc"><canvas id="mzPips" width="240" height="8" aria-hidden="true"></canvas><span class="small"><span id="mzCandN"></span><span id="mzStat"></span></span></div><button id="mzKeyBtn" class="pbox" aria-label="Map key: what each picture means">?</button></div><div id="mzRoom" class="pbox" aria-live="polite"></div></div>
+        <div id="mzInfo" hidden><div class="mzhud"><canvas id="mzCand" width="32" height="44" aria-hidden="true"></canvas><div class="mzhc"><canvas id="mzPips" width="240" height="8" aria-hidden="true"></canvas><span class="small"><span id="mzCandN"></span><span id="mzStat"></span></span></div><button id="mzKeyBtn" class="pbox" aria-label="Map key: what each picture means">i</button></div><div id="mzRoom" class="pbox" aria-live="polite"></div></div>
         <div class="boxrow">
           <div class="grp"><h3>Spells</h3><div class="boxes" id="bookList"></div></div>
           <div class="grp"><h3>Potions</h3><div class="boxes" id="potList"></div></div>
@@ -2180,7 +2180,9 @@ function mzDraw(){
     if(!full(q)){if(q.dark)label('Dark',b.x+10,b.y+b.h-10,PL.paper[0]);continue}
     if(art){if(INKI[art]&&!spent){live.push([art,right,bot]);if(d||q.tag)tags.push([met(art)?(d?(d.short||d.name.split(' ')[0]):q.tag):'?',art,right,bot,b])}else if(met(art))fig(art,right,bot,spent?.3:1);else mzSil(c,art,right,bot)}
     if(q.boss){const g=mzPic('n_boss');if(g)c.drawImage(g,b.x+b.w-88,bot-32)}
-    if(q.hearth){if(art&&INKI[art]&&!spent)hearth(b.x+12,b.y+8+mzName(q).length*20);else hearth(b.x+b.w-26,b.y+8)}
+    // the fire door stands on the floor as tall as the people (his note, 2026-12-11), just left of whoever is in the room, else at the right
+    if(q.hearth){const fi=mzArtInk('fire'),fw=art?((INKI[art]&&!spent?INKI[art][1]:(INK[art]||[0,32])[1])+8):0,FH=48;
+      if(fi){c.imageSmoothingEnabled=false;c.drawImage(fi,right-fw-FH+4,bot-FH+1,FH,FH)}else if(art&&INKI[art]&&!spent)hearth(b.x+12,b.y+8+mzName(q).length*20);else hearth(b.x+b.w-26,b.y+8)}
     if(q.dorm&&META.hall){const g=mzCrest(META.hall);if(g&&!here(q))c.drawImage(g,b.x+8,bot-22)}
     if(here(q))continue;
     if(q.seal){const sx=b.x+10,sy=b.y+b.h-20,si=M.done[q.id]?mzArtI.seal:mzArtInk('seal');if(si&&si.width){c.imageSmoothingEnabled=false;c.save();if(!M.done[q.id])c.globalAlpha=.45;c.drawImage(si,sx-3,sy-3,16,16);c.restore()}else{R(PL.ink,sx,sy,10,10);if(!M.done[q.id]){R(PL.pale,sx+2,sy+2,6,6);R(PL.ink,sx+4,sy+4,2,2)}}label(M.done[q.id]?'Seal won':'Seal',sx+14,sy+9,PL.ink)}
@@ -2193,7 +2195,7 @@ function mzDraw(){
   // footsteps over the thresholds: black and walking where one tap takes you, grey where you have walked (his note: "we lost the steps walking in the map")
   let fp='';for(const d of MZ_DOORS){if(!S[d[0]]||!S[d[1]])continue;
     if((d[0]===M.at||d[1]===M.at)&&mzPass(d))fp+=mzSteps(M.at,d[0]===M.at?d[1]:d[0],1);else if(M.walk&&M.walk[mzKey(d)])fp+=mzSteps(d[0],d[1])}
-  const sp=mzSpot(mzR(M.at));mi.insertAdjacentHTML('beforeend',fp+'<div class="you" style="left:'+sp.x+'px;top:'+sp.y+'px"></div><div class="youl" style="left:'+(sp.x+8)+'px;top:'+(sp.y+18)+'px">You</div>');
+  const sp=mzSpot(mzR(M.at));mi.insertAdjacentHTML('beforeend',fp+'<div class="you" style="left:'+sp.x+'px;top:'+sp.y+'px"></div><div class="youl" style="left:'+(sp.x+8)+'px;top:'+(sp.y-20)+'px"></div>');{const yl=mi.querySelector('.youl'),t=nameTag('You');t.className='';yl.appendChild(t)}   // a name banner like the teachers' and rivals' (his note, 2026-12-11)
   const now={};for(const q of MZ_ROOMS)now[q.id]=!S[q.id]?0:full(q)?2:1;mzCommit(cv,now);
   mi.querySelectorAll('.mzhit').forEach(el=>el.onclick=()=>{if(mi._drag)return;mzTap(el.dataset.id)});
 }
@@ -2302,10 +2304,15 @@ const MZ_KEY=[['you','You','This is you. Tap a room and the map asks how many ca
  ['p:n_spell','A class','Spell class or Potions class: go in as often as you like.'],['p:n_dorm','Your dormitory','Rest once a year: half your health, 1 sunleaf, 1 spring water, and Light gets its casts back.'],
  ['p:chest','A chest','Something to find, by luck: a spare candle, a spell book, a Fire flask.'],['c:','The candle','Every room you walk to uses one candle. When they are out, the last duel comes to you.']];
 const mzKeyPic=k=>k==='c:'?'<em class="cndp"></em>':k[1]===':'?inkPic(k.slice(2)):mzIcon(k);
-function mzLegend(){const M=RUN.maze,el=$('mzRoom');if(mzT)return;mzAsk(null);
-  el.innerHTML='<h3>Map key</h3><div class="mzkey">'+MZ_KEY.map((k,i)=>'<button class="pbox" data-i="'+i+'" aria-label="'+k[1]+'">'+mzKeyPic(k[0])+'</button>').join('')+'</div><p id="mzKeyT">Tap a picture to read what it means.</p><div class="mzbtns"><button class="mzb gh" id="mzKeyX">Close the key</button></div>';
+// the map key pops up in front of the map and closes again; the map and the room card stay as they were (his note, 2026-12-11)
+function mzLegend(){if(mzT)return;mzAsk(null);let el=$('mzKeyPop');
+  if(!el){el=document.createElement('div');el.id='mzKeyPop';el.setAttribute('role','dialog');el.setAttribute('aria-label','Map key');document.body.appendChild(el);
+    el.addEventListener('pointerdown',e=>{if(e.target===el)mzKeyClose()})}
+  el.innerHTML='<div class="card"><h3>Map key</h3><button class="pbox" id="mzKeyX" aria-label="Close the key">✕</button><div class="mzkey">'+MZ_KEY.map((k,i)=>'<button class="pbox" data-i="'+i+'" aria-label="'+k[1]+'">'+mzKeyPic(k[0])+'</button>').join('')+'</div><p id="mzKeyT">Tap a picture to read what it means.</p></div>';
+  el.hidden=false;
   el.querySelectorAll('.mzkey button').forEach(b=>b.onclick=()=>{el.querySelectorAll('.mzkey .on').forEach(o=>o.classList.remove('on'));b.classList.add('on');const k=MZ_KEY[+b.dataset.i];$('mzKeyT').innerHTML='<b>'+k[1]+'.</b> '+k[2]});
-  $('mzKeyX').onclick=()=>mzPick(M.sel&&mzSeen()[M.sel]?M.sel:M.at,1)}
+  $('mzKeyX').onclick=mzKeyClose}
+function mzKeyClose(){const el=$('mzKeyPop');if(el)el.hidden=true}
 $('mzKeyBtn').onclick=mzLegend;
 
 // ----- walking, and what happens in a room -----
@@ -2320,7 +2327,7 @@ function mzWalkLeg(a,b,done){const mi=$('mapBox').querySelector('.mzin'),you=mi&
   const pts=mzPath(a,b);let k=0;mi.querySelectorAll('.fp.go,.mzask').forEach(f=>f.remove());
   const tick=()=>{if(screen!=='map'||!you.isConnected){mzT=0;return}if(k>=pts.length){done();return}
     for(let n=mzFast?3:1;n>0&&k<pts.length;n--){const [x,y,way,sd]=pts[k++],v=way==='u'||way==='d';mi.insertAdjacentHTML('beforeend',foot(x+(v?4*sd:0),y+(v?0:4*sd),way).replace('class="fp"','class="fp now"'));
-      you.style.left=(x-2)+'px';you.style.top=(y-2)+'px';yl.style.left=(x+6)+'px';yl.style.top=(y+16)+'px';if(k%2)tone(sd>0?170:150,0.03,'triangle',0.03)}
+      you.style.left=(x-2)+'px';you.style.top=(y-2)+'px';yl.style.left=(x+6)+'px';yl.style.top=(y-22)+'px';if(k%2)tone(sd>0?170:150,0.03,'triangle',0.03)}
     mzT=setTimeout(tick,mzFast?50:150)};
   tick()}
 function mzGo(to){const M=RUN.maze,p=mzRoute(to);if(!p||!p.length||mzT)return;wake();mzAsk(null);mzFast=0;mzT=1;if(!M.walk)M.walk={};
@@ -4297,7 +4304,14 @@ async function embFly(k){
   const f=document.createElement('i');f.className='crest fly '+k;document.body.appendChild(f);const s=from.width*48/64/48;
   f.style.left=(to.left+to.width/2-24)+'px';f.style.top=(to.top+to.height/2-24)+'px';
   f.style.transform='translate('+(from.left+from.width/2-(to.left+to.width/2))+'px,'+(from.top+from.height/2-(to.top+to.height/2))+'px) scale('+s+')';$('iemb').getContext('2d').clearRect(0,0,64,64);
-  f.style.transitionDuration='.8s';void f.offsetWidth;f.style.transform='none';tone(880,0.75,'sine',0.04,330);await iwait(calm?0:820);f.remove();slot.innerHTML=crest(k);
+  // it flies down in an arc, turning a little, with sparkles falling behind it and a rising chime (his note, 2026-12-11: "improve the emblem moving to its square")
+  const dx=from.left+from.width/2-(to.left+to.width/2),dy=from.top+from.height/2-(to.top+to.height/2),T0='translate('+dx+'px,'+dy+'px) scale('+s+')';
+  if(calm||!f.animate){f.style.transitionDuration='.8s';void f.offsetWidth;f.style.transform='none';await iwait(calm?0:820)}
+  else{f.style.transition='none';const D=1150,an=f.animate([{transform:T0},{transform:'translate('+(dx*0.55+46)+'px,'+(dy*0.5)+'px) scale('+(s*0.85+0.4)+') rotate(-14deg)',offset:.4},{transform:'translate('+(dx*0.12)+'px,'+(-28)+'px) scale(1.25) rotate(6deg)',offset:.8},{transform:'none'}],{duration:D,easing:'cubic-bezier(.45,0,.4,1)',fill:'forwards'});
+    [523,659,784,1047].forEach((n,i)=>setTimeout(()=>tone(n,0.35,'sine',0.035),i*230));tone(330,1.0,'triangle',0.02,660);
+    const tr=setInterval(()=>{const r=f.getBoundingClientRect();for(let j=0;j<2;j++){const d=document.createElement('i');d.className='embspk';d.style.left=(r.left+r.width/2+(Math.random()-.5)*r.width*.6)+'px';d.style.top=(r.top+r.height/2+(Math.random()-.5)*r.height*.6)+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),700)}},45);
+    await an.finished.catch(()=>{});clearInterval(tr)}
+  f.remove();slot.innerHTML=crest(k);
   // it lands: the square closes round it with a thud and a ring (his note, 2026-12-11: "add transition adding emblem to square, it's quiet in the intro")
   slot.classList.remove('in');void slot.offsetWidth;slot.classList.add('in');tone(150,0.16,'square',0.07,80);setTimeout(()=>tone(1318,0.3,'triangle',0.06),60);buzz(12);await iwait(calm?0:260);
 }
