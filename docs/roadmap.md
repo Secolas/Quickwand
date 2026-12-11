@@ -407,8 +407,7 @@ What this says:
 - Tame itself is taught here in Year 3.
 
 **His notes of 2026-12-11, late (built)**: the header shows the school badge, "Glyphwick Academy" and "Year N", with the health number inside the bar; the year card says Locked; faces not met are black shapes (on the draft page too); the map inks itself in room by room at the start of a year, from the School Gate to the Great Hall and on. Open:
-- **Seal picture**: four seals made from the game logo with plain crossed wands (red wax A, B; bronze C, D). After his pick: the seal in the header, the report card and the year card, and a stamp when one is won (the seal presses down on the report card with a thud and a ring of ink).
-- **Fire door**: a better name for the hearths and one of the three icons.
+- Built since: seal A (red wax) in the header, report card, sheet and key, stamped on when won; the fire door (icon 3, and the name); plain words for the rooms; a straight, slower walk.
 - **The rat's clips** are made (idle, bite, hurt, sleep, beaten, cheer, eat, alert, flee); a walk is still missing. Next creatures: his picks for the bat, spider, sprite, fox and owl.
 
 ### His review of the maze, built 2026-12-11 (night; his words: "candle ok, approve it", "add transition adding emblem to square, it's quiet in the intro", "simple explanation like a game: unlock spells show strokes, unlock potions", "I don't like button walk the notch, same touch we had before, just click room and ask burn candle?", "seal report card in the spellbook or bag?", "icon legend that you can click", "ink spreading the next room like our original map than flashing the rooms... we lost the steps walking", "I lost my label in You for walking", "when you find items or materials always show icons, also show them in year 1, year 2 what's new", "can we show seals numbers in top map")

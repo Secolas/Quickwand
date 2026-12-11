@@ -1224,7 +1224,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
    await Z.click('#newBtn');await zs('msg');await Z.click('#msgBtn');await Z.waitForTimeout(200);const card=await Z.textContent('#msgP');await Z.click('#msgBtn');await zs('map');
    const a0=await ZE(()=>({m:__qw.maze.state(),seen:Object.keys(__qw.maze.seen()).sort().join(),cv:!!document.getElementById('mzCv'),old:!!document.getElementById('planCv'),hits:document.querySelectorAll('.mzhit').length,
      boxes:document.querySelectorAll('#bookList .bx').length+document.querySelectorAll('#potList .bx').length,info:!document.getElementById('mzInfo').hidden,wide:document.documentElement.scrollWidth>innerWidth,dorms:__qw.maze.ROOMS.filter(r=>r.dorm).length,rooms:__qw.maze.ROOMS.length}));
-   ok(/3 seals/.test(card)&&/36 candles/.test(card)&&/Hearths/.test(card)&&/Tide Hall/.test(card),'maze: a card opens the year (seals, candle, hearths, your dormitory)');
+   ok(/3 seals/.test(card)&&/36 candles/.test(card)&&/Fire doors/.test(card)&&/Tide Hall/.test(card),'maze: a card opens the year (seals, candle, hearths, your dormitory)');
    ok(a0.m.at==='gate'&&a0.m.candle===36&&a0.seen==='gate,hall'&&a0.cv&&!a0.old&&a0.hits===2&&a0.boxes===5&&a0.info&&!a0.wide&&a0.dorms===1&&a0.rooms===29,'maze: the year starts at the gate with 36 candles, one dormitory, and the spell and potion boxes under the sheet '+JSON.stringify({seen:a0.seen,hits:a0.hits,boxes:a0.boxes,rooms:a0.rooms}));
    await go('hall');await zs('msg');await Z.click('#msgBtn');await zs('map');
    await go('duel');await beat();await zs('map');const a1=await st();
@@ -1244,7 +1244,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
    await Z.click('#repList .rep:nth-child(2)');const rt=await Z.textContent('#bagInfo');await Z.click('#bagClose');
    ok(!rc.hid&&rc.n===3&&rc.won==='duel'&&rc.pics===3&&/Seal to win: beat Odile/.test(rt),'maze: the bag holds the report card with the three seals '+JSON.stringify(rc)+' '+rt);
    await Z.click('#mzKeyBtn');const k0=await ZE(()=>document.querySelectorAll('.mzkey button').length);await Z.click('.mzkey button:nth-child(6)');const k1=await Z.textContent('#mzKeyT');await Z.click('#mzKeyX');const k2=await Z.textContent('#mzRoom h3');
-   ok(k0===17&&/^A hearth\./.test(k1)&&k2==='Tide Dormitory','maze: the map key lists every picture and says what the tapped one means '+k0+' '+k1);
+   ok(k0===17&&/^A fire door\./.test(k1)&&k2==='Tide Dormitory','maze: the map key lists every picture and says what the tapped one means '+k0+' '+k1);
    // faces you have not met are only their shape and "?" (his idea, 2026-12-11, "like pokemons")
    const sil=await ZE(()=>{const q=__qw;q.META.met=['wren','pip'];q.maze.card(q.showMap);const t=[...document.querySelectorAll('#msgP .ycs:first-child .yci u')].map(u=>u.textContent),n=document.querySelectorAll('#msgP .inks.sil').length;return {t,n}});
    await Z.click('#msgBtn');await zs('map');const sil2=await ZE(()=>{const t=[...document.querySelectorAll('#mapBox .ntag')].map(e=>e.dataset.name),f=document.querySelectorAll('#mapBox .inkf.sil').length;delete __qw.META.met;__qw.showMap();return {t,f}});
@@ -1264,7 +1264,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
    const d0=await ZE(()=>({t:document.querySelector('#mzRoom h3').textContent,l:!!document.getElementById('mzLight')&&!document.getElementById('mzLight').disabled}));
    await Z.click('#mzLight');await zs('lab');await Z.click('#labX');await zs('map');const d1=await st();
    await ZE(()=>__qw.maze.pick('nook'));await Z.click('#mzLight');await lamp();await zs('map');const d2=await ZE(()=>({m:__qw.maze.state(),t:document.querySelector('#mzRoom h3').textContent}));
-   ok(d0.t==='A dark room'&&d0.l&&d1.light===3&&!d1.lit.nook&&d2.m.lit.nook===1&&d2.m.light===2&&d2.t==='Reading Nook'&&d2.m.seals===2,'maze: a dark room is unknown until Light is drawn at its door; Back spends nothing '+JSON.stringify({d0,light:d2.m.light}));
+   ok(d0.t==='A dark room'&&d0.l&&d1.light===3&&!d1.lit.nook&&d2.m.lit.nook===1&&d2.m.light===2&&d2.t==='Reading Room'&&d2.m.seals===2,'maze: a dark room is unknown until Light is drawn at its door; Back spends nothing '+JSON.stringify({d0,light:d2.m.light}));
    const cee=await ZE(()=>{const up=[];for(let i=0;i<=20;i++)up.push({x:200,y:400-i*12});return {line:__qw.maze.recMap(up).k,duel:__qw.recognize(__qw.shapePts('lamp').map(q=>({x:q[0]*240,y:q[1]*240}))).k||'none',map:__qw.maze.recMap(__qw.shapePts('lamp').map(q=>({x:q[0]*240,y:q[1]*240}))).k}});
    ok(cee.line==='up'&&cee.map==='lamp'&&cee.duel!=='lamp','maze: the lamp post is read only on the map\'s slate; a duel never reads it '+JSON.stringify(cee));
    // a hearth: fire to a hearth you have stood at, for knowledge and no candle

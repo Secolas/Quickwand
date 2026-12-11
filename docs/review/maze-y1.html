@@ -127,74 +127,74 @@ const ROOMS=[
  {id:'dorm',r:5,c:0,name:['Lantern','Dormitory'],fig:'n_dorm',hall:'lantern',sub:'Rest',say:'Lantern Hall\'s dormitory. If it is your hall you rest here, once: half your health back, 1 sunleaf, 1 spring water, and Light gets its 3 uses back.'},
  {id:'dormT',r:6,c:4,name:['Tide','Dormitory'],fig:'n_dorm',hall:'tide',sub:'Rest',say:'Tide Hall\'s dormitory, under the Kitchens. If it is your hall you rest here, once: half your health back, 1 sunleaf, 1 spring water, and Light gets its 3 uses back.'},
  {id:'dormH',r:6,c:1,name:['Thorn','Dormitory'],fig:'n_dorm',hall:'thorn',sub:'Rest',say:'Thorn Hall\'s dormitory, beside the gate. If it is your hall you rest here, once: half your health back, 1 sunleaf, 1 spring water, and Light gets its 3 uses back.'},
- {id:'kitchen',r:5,c:4,name:['Kitchens'],fig:'heart',sub:'Snack · +4 candle',stub:4,say:'A snack, once: +3 health. A candle stub on the table: +4 notches. The quiet way to the cellars.'},
+ {id:'kitchen',r:5,c:4,name:['Kitchens'],fig:'heart',sub:'Snack · +4 candle',stub:4,say:'A snack, once: +3 health. A spare candle on the table: +4 candles. The quiet way to the cellars.'},
  {id:'potion',r:5,c:5,name:['Potions','Cellar'],fig:'n_potion',sub:'Class',say:'Prof. Sorrel\'s class: brew whenever you walk in with ingredients.'},
- {id:'trophy',r:4,c:0,name:['Trophy','Room'],fig:'chest',sub:'+6 candle',stub:6,say:'Behind a fallen statue (needs Lift): a chest with a boost for the year and a fat candle stub, +6 notches.'},
+ {id:'trophy',r:4,c:0,name:['Trophy','Room'],fig:'chest',sub:'+6 candle',stub:6,say:'Behind a fallen statue (needs Lift): a chest with a boost for the year and a big spare candle, +6 candles.'},
  {id:'spell',r:4,c:1,name:['Spell','Classroom'],fig:'n_spell',sub:'Class',say:'Prof. Quill\'s class: spells for knowledge (Mend, Gust, Disarm). Two map spells are sold here as well, Light (1 knowledge) and Lift (5): you draw them on the map.'},
  {id:'yard',r:4,c:2,w:2,name:['Courtyard'],sub:'Crossroads',say:'Open air. Four ways on: the classroom, the Practice Yard, the Greenhouse, the East Corridor.'},
  {id:'ecorr',r:4,c:4,name:['East','Corridor'],fig:'raider',tag:'Raider',say:'A Masked Raider stands in the way. The short way to the cellars; you can go round through the Kitchens.'},
  {id:'stairs',r:4,c:5,name:['Cellar','Stairs'],sub:'Going down',say:'Down to the cellars. From here on the rooms are dark.'},
- {id:'nook',r:3,c:0,name:['Reading','Nook'],fig:'book',dark:1,sub:'Dark',say:'Dark room. Inside: an old book, +2 knowledge.'},
+ {id:'nook',r:3,c:0,name:['Reading','Room'],fig:'book',dark:1,sub:'Dark',say:'Dark room. Inside: an old book, +2 knowledge.'},
  {id:'library',r:3,c:1,name:['Library'],fig:'odile',tag:'Odile',seal:1,say:'Seal 2 of 3: beat Odile. A cracked wall at the back hides a study.'},
- {id:'practice',r:3,c:2,name:['Practice','Yard'],fig:'bram',tag:'Bram',sub:'Spar',say:'Bram offers a spar. Not needed to graduate: say no and walk through, or win for knowledge and a reward pick.'},
+ {id:'practice',r:3,c:2,name:['Practice','Yard'],fig:'bram',tag:'Bram',sub:'Practice duel',say:'Bram offers a practice duel. Not needed to graduate: say no and walk through, or win for knowledge and a reward pick.'},
  {id:'green',r:3,c:3,name:['Greenhouse'],fig:'mend',sub:'Ingredients',say:'Pick ingredients, once: 2 sunleaf and 1 other. The Vault door at the back is locked.'},
- {id:'store',r:3,c:4,name:['Store','Room'],fig:'chest',dark:1,sub:'Dark',say:'Dark room. Inside: a chest. By luck: a spell book (Lift or Light, free), a Fire flask that breaks one cracked wall, or cinder and a candle stub.'},
+ {id:'store',r:3,c:4,name:['Store','Room'],fig:'chest',dark:1,sub:'Dark',say:'Dark room. Inside: a chest. By luck: a spell book (Lift or Light, free), a Fire flask that breaks one cracked wall, or cinder and a spare candle.'},
  {id:'wine',r:3,c:5,name:['Wine','Cellar'],fig:'imp',tag:'Imp',dark:1,sub:'Dark',say:'Dark room. A Cinder Imp hides here: walk in blind and it strikes first. Light shows it from the doorway. A cracked wall leads on.'},
  {id:'study',r:2,c:1,name:['Hidden','Study'],fig:'w_oak',secret:1,say:'Secret room behind the Library\'s cracked wall (needs Blast or a Fire flask): a wand.'},
  {id:'edge',r:2,c:2,name:['Forest','Edge'],brush:1,say:'Brush. Every step in brush can start a fight with a wild creature you did not see coming (first guess: 1 step in 4).'},
  {id:'vault',r:2,c:3,name:['Vault'],fig:'chest',say:'Locked door (needs Unlock, a Year 2 spell). Closed in your first year: a reason to come back.'},
  {id:'deep',r:2,c:4,name:['Deep','Cellar'],fig:'troll',tag:'Troll',dark:1,seal:1,say:'Seal 3 of 3: beat the Cellar Troll. Dark room: Light shows him and his weakness before you go in.'},
- {id:'stash',r:2,c:5,name:['Raiders\'','Stash'],fig:'chest',secret:1,say:'Secret room behind the Wine Cellar\'s cracked wall: everything that went missing. Ingredients, a potion, 3 knowledge.'},
- {id:'bramble',r:1,c:0,name:['Bramble','Path'],brush:1,say:'Brush, deeper in: stronger creatures.'},
- {id:'thick1',r:1,c:1,name:['Thicket'],brush:1,say:'Brush.'},
- {id:'thick2',r:1,c:2,name:['Thicket'],brush:1,say:'Brush. An iron grate on the east side (needs Lift) opens the Old Drain.'},
- {id:'drain',r:1,c:3,name:['Old','Drain'],sub:'Shortcut',say:'A shortcut from the forest to the Sealed Door, past the raider and the dark cellars.'},
+ {id:'stash',r:2,c:5,name:['Raiders\'','Hideout'],fig:'chest',secret:1,say:'Secret room behind the Wine Cellar\'s cracked wall: everything that went missing. Ingredients, a potion, 3 knowledge.'},
+ {id:'bramble',r:1,c:0,name:['Forest','Path'],brush:1,say:'Brush, deeper in: stronger creatures.'},
+ {id:'thick1',r:1,c:1,name:['Tall','Grass'],brush:1,say:'Brush.'},
+ {id:'thick2',r:1,c:2,name:['Tall','Grass'],brush:1,say:'Brush. An iron bars on the east side (needs Lift) opens the Old Tunnel.'},
+ {id:'drain',r:1,c:3,name:['Old','Tunnel'],sub:'Shortcut',say:'A shortcut from the forest to the Sealed Door, past the raider and the dark cellars.'},
  {id:'seal',r:1,c:4,name:['Sealed','Door'],sub:'3 seals',say:'Opens only with all 3 seals: Pip, Odile, the Troll.'},
  {id:'clearing',r:0,c:0,name:['Clearing'],fig:'chest',forest:1,sub:'Guarded',say:'A strong wild creature guards a chest here. Half the time a spell book is inside, else a wand. You can only walk to it through brush.'},
  {id:'boss',r:0,c:4,w:2,name:['Lower Cellars'],fig:'vell',tag:'Vell',boss:1,sub:'Best of 3',say:'The last duel: Prof. Vell, who led the raiders all along. Best of 3 rounds. Win, and you graduate from Year 1.'},
 ];
-// a door: [room, room, kind]; kind: lift (a fallen statue or grate), crack (a secret wall), lock, seal
+// a door: [room, room, kind]; kind: lift (a fallen statue or iron bars), crack (a secret wall), lock, seal
 const DOORS=[['gate','hall'],['hall','duel'],['hall','kitchen'],['hall','yard'],['duel','dorm'],['duel','spell'],['spell','yard'],['spell','trophy','lift'],['spell','library'],
  ['library','nook'],['library','study','crack'],['library','practice'],['yard','practice'],['yard','green'],['yard','ecorr'],['practice','edge'],['green','vault','lock'],
  ['edge','thick2'],['thick2','thick1'],['thick1','bramble'],['bramble','clearing'],['thick2','drain','lift'],['drain','seal'],['ecorr','store'],['ecorr','stairs'],
  ['kitchen','potion'],['kitchen','dormT'],['gate','dormH'],['potion','stairs'],['stairs','wine'],['wine','store'],['wine','stash','crack'],['store','deep'],['deep','seal'],['seal','boss','seal']];
 
-// ---------- Year 2 (draft of 2026-12-11): one dormitory (your hall's), hearths, the Old Well and the tunnels, the Creatures Classroom ----------
+// ---------- Year 2 (draft of 2026-12-11): one dormitory (your hall's), fire doors, the Old Well and the tunnels, the Creatures Classroom ----------
 const ROOMS2=[
- {id:'gate',r:6,c:2,w:2,name:['School Gate'],sub:'Start',say:'You start here, with the spells, recipes and wand you kept from Year 1, and a new candle: 42 notches.'},
+ {id:'gate',r:6,c:2,w:2,name:['School Gate'],sub:'Start',say:'You start here, with the spells, recipes and wand you kept from Year 1, and a new candle: 42 candles.'},
  {id:'creat',r:6,c:4,name:['Creatures','Classroom'],fig:'book',sub:'Class · new',say:'New this year (a proposal). Lessons for knowledge. Feeding notes: what each wild creature likes to eat, so you bring the right ingredient. Calm voice: creatures stay to be tamed more often. From Year 3, Training: the creature you bring to a duel gets stronger.'},
- {id:'hall',r:5,c:2,w:2,name:['Great Hall'],fig:'wren',tag:'Wren',hearth:1,sub:'Report card',say:'Headmistress Wren keeps your report card: 3 seals to earn. A hearth: fire to any hearth you have stood at this year, 2 knowledge, no candle.'},
+ {id:'hall',r:5,c:2,w:2,name:['Great Hall'],fig:'wren',tag:'Wren',hearth:1,sub:'Report card',say:'Headmistress Wren keeps your report card: 3 seals to earn. A fire door: step through to any fire door you have stood at this year, 2 knowledge, no candle.'},
  {id:'duel',r:5,c:1,name:['Duelling','Hall'],fig:'bram',tag:'Bram',seal:1,say:'Seal 1 of 3: beat Bram.'},
- {id:'dorm',r:5,c:0,name:['Your hall\'s','Dormitory'],fig:'n_dorm',hearth:1,sub:'Rest',say:'Only your own hall\'s dormitory is on the map. Rest here, once: half your health back, 1 sunleaf, 1 spring water, and Light gets its 3 uses back. A hearth.'},
- {id:'kitchen',r:5,c:4,name:['Kitchens'],fig:'heart',sub:'Snack · +4 candle',stub:4,say:'A snack, once: +3 health. A candle stub: +4 notches. The Creatures Classroom is through the back door.'},
+ {id:'dorm',r:5,c:0,name:['Your hall\'s','Dormitory'],fig:'n_dorm',hearth:1,sub:'Rest',say:'Only your own hall\'s dormitory is on the map. Rest here, once: half your health back, 1 sunleaf, 1 spring water, and Light gets its 3 uses back. A fire door.'},
+ {id:'kitchen',r:5,c:4,name:['Kitchens'],fig:'heart',sub:'Snack · +4 candle',stub:4,say:'A snack, once: +3 health. A spare candle: +4 candles. The Creatures Classroom is through the back door.'},
  {id:'potion',r:5,c:5,name:['Potions','Cellar'],fig:'sorrel',tag:'Sorrel',seal:1,say:'Seal 3 of 3: beat Prof. Sorrel in her own cellar. After that it is her class again: brew whenever you walk in. New this year: the Fire flask.'},
  {id:'trophy',r:4,c:0,name:['Trophy','Room'],fig:'chest',sub:'Shut',say:'Still behind the fallen statue. Lift is a Year 3 spell: this room opens next year.'},
  {id:'spell',r:4,c:1,name:['Spell','Classroom'],fig:'n_spell',sub:'Class',say:'Prof. Quill\'s class: Unlock 2, Frost 3, Ember 3, Bind 3 knowledge. Unlock is drawn on the map at a locked door or chest, and needs a place in your spellbook (3 places this year).'},
- {id:'yard',r:4,c:2,w:2,name:['Courtyard'],well:1,sub:'The Old Well',say:'The Old Well, dry for years. A rope goes down to the tunnels under the school: one notch, like any step.'},
+ {id:'yard',r:4,c:2,w:2,name:['Courtyard'],well:1,sub:'The Old Well',say:'The Old Well, dry for years. A rope goes down to the tunnels under the school: one candle, like any step.'},
  {id:'ecorr',r:4,c:4,name:['East','Corridor'],sub:'Clear',say:'Nobody in the way this year. The short way to the cellars.'},
- {id:'stairs',r:4,c:5,name:['Cellar','Stairs'],hearth:1,sub:'Going down',say:'Down to the cellars. A hearth.'},
- {id:'nook',r:3,c:0,name:['Reading','Nook'],fig:'chest',dark:1,sub:'Dark',say:'Dark room. Inside: a locked chest. Unlock opens it.'},
- {id:'library',r:3,c:1,name:['Library'],fig:'odile',tag:'Odile',seal:1,hearth:1,say:'Seal 2 of 3: beat Odile, who is stronger this year. A hearth. The cracked wall at the back hides the study.'},
- {id:'practice',r:3,c:2,name:['Practice','Yard'],fig:'pip',tag:'Pip',sub:'Spar',say:'Pip offers a spar. Not needed to pass: say no and walk through, or win for knowledge and a reward pick.'},
- {id:'green',r:3,c:3,name:['Greenhouse'],fig:'mend',hearth:1,sub:'Ingredients',say:'Pick ingredients, once. A hearth, new this year: five in all. The Vault door at the back opens with Unlock.'},
- {id:'store',r:3,c:4,name:['Store','Room'],fig:'chest',dark:1,sub:'Dark',say:'Dark room. Inside: a chest, by luck a spell book, a Fire flask, or cinder and a candle stub.'},
+ {id:'stairs',r:4,c:5,name:['Cellar','Stairs'],hearth:1,sub:'Going down',say:'Down to the cellars. A fire door.'},
+ {id:'nook',r:3,c:0,name:['Reading','Room'],fig:'chest',dark:1,sub:'Dark',say:'Dark room. Inside: a locked chest. Unlock opens it.'},
+ {id:'library',r:3,c:1,name:['Library'],fig:'odile',tag:'Odile',seal:1,hearth:1,say:'Seal 2 of 3: beat Odile, who is stronger this year. A fire door. The cracked wall at the back hides the study.'},
+ {id:'practice',r:3,c:2,name:['Practice','Yard'],fig:'pip',tag:'Pip',sub:'Practice duel',say:'Pip offers a practice duel. Not needed to pass: say no and walk through, or win for knowledge and a reward pick.'},
+ {id:'green',r:3,c:3,name:['Greenhouse'],fig:'mend',hearth:1,sub:'Ingredients',say:'Pick ingredients, once. A fire door, new this year: five in all. The Vault door at the back opens with Unlock.'},
+ {id:'store',r:3,c:4,name:['Store','Room'],fig:'chest',dark:1,sub:'Dark',say:'Dark room. Inside: a chest, by luck a spell book, a Fire flask, or cinder and a spare candle.'},
  {id:'wine',r:3,c:5,name:['Wine','Cellar'],fig:'imp',tag:'Imp',dark:1,sub:'Dark',say:'Dark room. A Cinder Imp again, stronger. A locked grate in the east wall (Unlock) is a second way into the tunnels. A cracked wall leads to the stash.'},
  {id:'study',r:2,c:1,name:['Hidden','Study'],fig:'book',secret:1,say:'Secret room behind the Library\'s cracked wall (a Fire flask breaks it): this year a spell book lies on the desk.'},
  {id:'edge',r:2,c:2,name:['Forest','Edge'],brush:1,say:'Brush. Every step in brush can start a fight with a wild creature (1 step in 4).'},
  {id:'vault',r:2,c:3,name:['Vault'],fig:'chest',say:'Locked last year. Unlock opens it now: a treasure for the year, and by luck a wand.'},
  {id:'deep',r:2,c:4,name:['Deep','Cellar'],fig:'raider',tag:'Raider',dark:1,sub:'Dark',say:'Dark room. The troll is gone; a Masked Raider camps here now. Light shows him from the doorway.'},
- {id:'stash',r:2,c:5,name:['Raiders\'','Stash'],fig:'chest',secret:1,say:'Secret room behind the Wine Cellar\'s cracked wall. A second cracked wall at the back opens into the Flooded Tunnel.'},
- {id:'bramble',r:1,c:0,name:['Bramble','Path'],brush:1,say:'Brush, deeper in: stronger creatures.'},
- {id:'thick1',r:1,c:1,name:['Thicket'],brush:1,say:'Brush.'},
- {id:'thick2',r:1,c:2,name:['Thicket'],brush:1,say:'Brush. The iron grate on the east side still needs Lift.'},
- {id:'drain',r:1,c:3,name:['Old','Drain'],sub:'Shut',say:'Behind the iron grate. Lift is a Year 3 spell: it opens next year.'},
+ {id:'stash',r:2,c:5,name:['Raiders\'','Hideout'],fig:'chest',secret:1,say:'Secret room behind the Wine Cellar\'s cracked wall. A second cracked wall at the back opens into the Flooded Tunnel.'},
+ {id:'bramble',r:1,c:0,name:['Forest','Path'],brush:1,say:'Brush, deeper in: stronger creatures.'},
+ {id:'thick1',r:1,c:1,name:['Tall','Grass'],brush:1,say:'Brush.'},
+ {id:'thick2',r:1,c:2,name:['Tall','Grass'],brush:1,say:'Brush. The iron bars on the east side still needs Lift.'},
+ {id:'drain',r:1,c:3,name:['Old','Tunnel'],sub:'Shut',say:'Behind the iron bars. Lift is a Year 3 spell: it opens next year.'},
  {id:'seal',r:1,c:4,name:['Old','Door'],sub:'Open',say:'Last year\'s Sealed Door stands open.'},
  {id:'clearing',r:0,c:0,name:['Clearing'],fig:'chest',forest:1,sub:'Guarded',say:'A strong wild creature guards a chest here. You can only walk to it through brush.'},
  {id:'boss',r:0,c:4,w:2,name:['Lower Cellars'],fig:'chest',sub:'Locked chest',say:'Vell\'s old workroom, empty now. He left a locked chest: Unlock opens it.'},
  {id:'wellb',r:4,c:6,name:['Well','Bottom'],well:1,sub:'Rope up',say:'The bottom of the Old Well. The rope goes back up to the Courtyard. From here on: tunnels.'},
- {id:'tun1',r:3,c:6,name:['Wet','Tunnel'],dark:1,sub:'Dark · +4 candle',stub:4,say:'Dark room. Somebody left a candle stub on a ledge: +4 notches. Two ways on: north through the water, or east by the cistern.'},
+ {id:'tun1',r:3,c:6,name:['Wet','Tunnel'],dark:1,sub:'Dark · +4 candle',stub:4,say:'Dark room. Somebody left a spare candle on a ledge: +4 candles. Two ways on: north through the water, or east by the cistern.'},
  {id:'cist',r:3,c:7,name:['Old','Cistern'],fig:'chest',sub:'Locked chest',say:'A locked chest on the dry side. Unlock opens it. The dry way north goes on from here.'},
- {id:'tun2',r:2,c:6,name:['Flooded','Tunnel'],sub:'Wading · 2 candles',say:'Knee-deep water: walking in costs 2 notches, not 1. The short way to the Serpent\'s Gate, and no fight.'},
+ {id:'tun2',r:2,c:6,name:['Flooded','Tunnel'],sub:'Wading · 2 candles',say:'Knee-deep water: walking in costs 2 candles, not 1. The short way to the Serpent\'s Gate, and no fight.'},
  {id:'tun3',r:2,c:7,name:['Side','Tunnel'],fig:'wisp',tag:'Wisp',dark:1,sub:'Dark',say:'Dark room. A Gloom Wisp drifts here: walk in blind and it strikes first.'},
  {id:'tun4',r:1,c:7,name:['Bone','Tunnel'],fig:'book',dark:1,sub:'Dark',say:'Dark room. Old bones, and among them a book: +2 knowledge.'},
  {id:'sgate',r:1,c:6,name:['Serpent\'s','Gate'],sub:'3 seals',say:'Opens only with all 3 seals: Bram, Odile, Prof. Sorrel.'},
@@ -208,14 +208,14 @@ const DOORS2=[['gate','hall'],['hall','duel'],['hall','kitchen'],['hall','yard']
  ['yard','wellb','rope'],['wellb','tun1'],['tun1','tun2'],['tun1','cist'],['cist','tun3'],['tun2','tun3'],['tun2','sgate'],['tun3','tun4'],['tun4','sgate'],['sgate','pool','seal'],
  ['wine','tun1','lock'],['stash','tun2','crack']];
 if(Y2){ROOMS.length=0;ROOMS.push(...ROOMS2);DOORS.length=0;DOORS.push(...DOORS2)}
-const DOOR_SAY=Y2?{lift:'Blocked: needs Lift, a Year 3 spell.',crack:'A cracked wall: a Fire flask breaks it.',lock:'Locked: Unlock opens it.',seal:'Needs 3 seals.',rope:'The well rope: one notch.'}:{lift:'Blocked: needs Lift.',crack:'A cracked wall: needs Blast or a Fire flask.',lock:'Locked: needs Unlock.',seal:'Needs 3 seals.'};
+const DOOR_SAY=Y2?{lift:'Blocked: needs Lift, a Year 3 spell.',crack:'A cracked wall: a Fire flask breaks it.',lock:'Locked: Unlock opens it.',seal:'Needs 3 seals.',rope:'The well rope: one candle.'}:{lift:'Blocked: needs Lift.',crack:'A cracked wall: needs Blast or a Fire flask.',lock:'Locked: needs Unlock.',seal:'Needs 3 seals.'};
 const R_=id=>ROOMS.find(r=>r.id===id),doorOf=(a,b)=>DOORS.find(d=>d[0]===a&&d[1]===b||d[0]===b&&d[1]===a);
 const open=r=>r.brush||r.forest;
 const at=(r,c)=>ROOMS.find(q=>q.r===r&&c>=q.c&&c<q.c+(q.w||1));
 const box=q=>({x:X0+q.c*CW,y:Y0+q.r*CH,w:(q.w||1)*CW,h:CH});
 
 let VIEW='all';
-// "Walk it": the candle idea as a walk-through. Every room you walk to burns one notch; when the candle is out the boss comes to find you.
+// "Walk it": the candle idea as a walk-through. Every room you walk to burns one candle; when the candle is out the boss comes to find you.
 // Stand-ins for what the game would do: duels are won, Lift is bought at the first Spell class, the Store Room's chest gives the Fire flask.
 let WALK=null,RUNS=0,HALL='lantern';const CANDLE=30,dkey=d=>d[0]+'|'+d[1];
 // knowledge, as in the game: 1 for a student or a raider beaten, none for a creature; here also an old book and the raiders' stash
@@ -342,7 +342,7 @@ function draw(){
   // the banners belong to the picture too (so a saved picture has them)
   inEl.querySelectorAll('.ntag').forEach(g=>c.drawImage(g,parseInt(g.style.left),parseInt(g.style.top)));inEl.querySelectorAll('.ntag').forEach(n=>n.remove());
   // legend
-  const ly=Y0*2+CH*ROWS-6;R(PL.ink,X0,ly,W-X0*2,2);const L=Y2?[['lift','Fallen statue or grate: Lift, a Year 3 spell'],['crack','Cracked wall: a Fire flask breaks it'],['lock','Locked door or chest: Unlock, taught this year'],['seal','Serpent\'s Gate: 3 seals'],['dark','Dark room: Light shows what is inside'],['brush','Brush: wild creatures by luck'],['secret','Dashed frame: a secret room'],['sealr','Seal: a duel you must win to pass the year'],['hearth','Hearth: fire to another one, 2 knowledge, no candle'],['well','Old Well: the rope between the Courtyard and the tunnels']]:[['lift','Fallen statue or grate: Lift moves it'],['crack','Cracked wall: Blast or a Fire flask breaks it'],['lock','Locked door: Unlock (Year 2)'],['seal','Sealed Door: 3 seals'],['dark','Dark room: Light shows what is inside'],['brush','Brush: wild creatures by luck'],['secret','Dashed frame: a secret room'],['sealr','Seal: a duel you must win to graduate']];
+  const ly=Y0*2+CH*ROWS-6;R(PL.ink,X0,ly,W-X0*2,2);const L=Y2?[['lift','Fallen statue or iron bars: Lift, a Year 3 spell'],['crack','Cracked wall: a Fire flask breaks it'],['lock','Locked door or chest: Unlock, taught this year'],['seal','Serpent\'s Gate: 3 seals'],['dark','Dark room: Light shows what is inside'],['brush','Brush: wild creatures by luck'],['secret','Dashed frame: a secret room'],['sealr','Seal: a duel you must win to pass the year'],['hearth','Fire door: step through to another one, 2 knowledge, no candle'],['well','Old Well: the rope between the Courtyard and the tunnels']]:[['lift','Fallen statue or iron bars: Lift moves it'],['crack','Cracked wall: Blast or a Fire flask breaks it'],['lock','Locked door: Unlock (Year 2)'],['seal','Sealed Door: 3 seals'],['dark','Dark room: Light shows what is inside'],['brush','Brush: wild creatures by luck'],['secret','Dashed frame: a secret room'],['sealr','Seal: a duel you must win to graduate']];
   L.forEach(([k,txt],i)=>{const x=X0+8+(i%2)*((W-X0*2)/2),y=ly+12+Math.floor(i/2)*20;
     if(k==='hearth')hearth(x+4,y-3);else if(k==='well')well(x+1,y-8);else if(k==='dark'){R(PL.paper[3],x,y,24,14);hatch(x,y,24,14,PL.wash,6)}else if(k==='brush'){tuft(x+6,y+4);tuft(x+18,y+4)}else if(k==='secret'){c.setLineDash([4,4]);c.strokeStyle=PL.mid;c.lineWidth=2;c.strokeRect(x+1,y+1,22,12);c.setLineDash([])}
     else if(k==='sealr'){R(PL.ink,x+6,y+2,10,10);R(PL.pale,x+8,y+4,6,6);R(PL.ink,x+10,y+6,2,2)}else{if(k==='crack')hwall(x-2,x+26,y+4);doorArt(k,x+12,y+7,true)}
@@ -368,7 +368,7 @@ seg('vFit',()=>{FIT=!FIT;vFit.classList.toggle('on',FIT);vFit.textContent=FIT?'F
 
 // ---------- Walk it: the candle ----------
 const KEEP={hall:1,spell:1,potion:1,dorm:1,dormT:1,dormH:1,boss:1};   // who or what stays in a room after your visit
-const HELLO='<b>Walk the year</b>Tap a room you can see, then Walk here. Every room you walk to burns one notch of the candle, going back too. When it is out, the boss comes to find you. A dark room or a blocked door needs a map spell: you learn it, then draw it.';
+const HELLO='<b>Walk the year</b>Tap a room you can see, then Walk here. Every room you walk to burns one candle of the candle, going back too. When it is out, the boss comes to find you. A dark room or a blocked door needs a map spell: you learn it, then draw it.';
 const WHY={lift:'Blocked by a fallen statue or a grate. Lift moves it: Prof. Quill teaches it for 5 knowledge, or a spell book may turn up in a chest.',crack:'A cracked wall. A Fire flask breaks it (this year only by luck, from a chest; its recipe is a Year 2 one), and so does Blast, a Year 4 spell.',lock:'Locked. Unlock is a Year 2 spell: come back next year.'};
 // a blocked door stays shut until you open it: Lift is drawn at a statue or a grate, a Fire flask is thrown at a cracked wall
 const passD=d=>!d[2]||WALK.open[dkey(d)]||(d[2]==='seal'&&WALK.seals>=3);
@@ -377,7 +377,7 @@ function route(to,any){const prev={[WALK.at]:0},Q=[WALK.at];while(Q.length){cons
     for(const d of DOORS){const b=d[0]===a?d[1]:d[1]===a?d[0]:null;if(!b||b in prev||(!any&&!passD(d)))continue;prev[b]=a;Q.push(b)}}
   if(!(to in prev))return null;const p=[];for(let x=to;x!==WALK.at;x=prev[x])p.unshift(x);return p}
 // the candle is PixelLab's picture (art/raw/items/candle_11.png, 32 x 32): flame rows 1-6, wax rows 7-18, holder from row 19.
-// Full, the wax is 12 rows taller (rows like row 13 are added under its rim); it loses them as the notches burn, and at 0 the flame is out.
+// Full, the wax is 12 rows taller (rows like row 13 are added under its rim); it loses them as the candles burn, and at 0 the flame is out.
 const candImg=new Image();candImg.onload=()=>{if(WALK)hud()};candImg.src='../../art/raw/items/candle_11.png';let flick=0;
 function hud(){const g=$('candCv').getContext('2d'),n=Math.max(0,WALK.candle),m=WALK.max,GROW=12,ex=Math.min(GROW,Math.round(GROW*n/CANDLE)),top=GROW-ex;g.imageSmoothingEnabled=false;g.clearRect(0,0,32,44);
   if(candImg.naturalWidth){g.drawImage(candImg,0,19,32,13,0,31,32,13);g.drawImage(candImg,0,13,32,6,0,25,32,6);for(let i=0;i<ex;i++)g.drawImage(candImg,0,13,32,1,0,24-i,32,1);g.drawImage(candImg,0,7,32,6,0,19-ex,32,6);
@@ -396,8 +396,8 @@ function arrive(q,blind){const w=WALK,id=q.id;
   if(id==='nook')return (blind?'You feel your way in. ':'')+'An old book on the table.'+gain(KP.nook);
   if(id==='stash')return 'Everything that went missing: ingredients and a potion.'+gain(KP.stash);
   if(id==='spell')return 'Prof. Quill: "A map spell is drawn like any other. Light shows a dark room from its doorway. Lift moves what blocks a door."';
-  if(id==='practice')return 'Bram offers a spar. Not needed to graduate.';
-  if(id==='store'){const r=w.rn();if(r<.25)return 'The chest: '+book();if(r<.6){w.flask++;return 'The chest: a Fire flask. It breaks one cracked wall.'}w.candle+=3;w.max=Math.max(w.max,w.candle);return 'The chest: cinder and a candle stub, +3 notches.'}
+  if(id==='practice')return 'Bram offers a practice duel. Not needed to graduate.';
+  if(id==='store'){const r=w.rn();if(r<.25)return 'The chest: '+book();if(r<.6){w.flask++;return 'The chest: a Fire flask. It breaks one cracked wall.'}w.candle+=3;w.max=Math.max(w.max,w.candle);return 'The chest: cinder and a spare candle, +3 candles.'}
   if(id==='clearing')return 'You beat the creature that guards the chest. Inside: '+(w.rn()<.5?book():'a wand.');
   if(id==='wine')return blind?'You walked in blind: the Cinder Imp strikes first.':'Light showed the Cinder Imp: you strike first.';
   if(q.hall){if(q.hall!==w.hall)return HALLS[q.hall]+' Hall\'s dormitory. You may look in, but only its own students rest here.';if(w.knows)w.light=3;return 'Your dormitory. You rest: half your health back, 1 sunleaf, 1 spring water.'+(w.knows?' Light has its 3 uses back.':'')}
@@ -424,13 +424,13 @@ function go(p,inst){if(WALK.busy||WALK.over||!p||!p.length)return;WALK.busy=1;p=
     if(WALK.over){WALK.busy=0;over();return}
     if(p.length&&!note){if(inst)step();else setTimeout(step,240)}else{WALK.busy=0;show(q,note||q.say)}};step()}
 function over(){const w=WALK,again='<br><button class="act" id="again">Start again</button>';
-  $('info').innerHTML=(w.over==='win'?'<b>You graduate</b>Prof. Vell is beaten with '+w.candle+' of '+w.max+' notches left, after '+w.steps+' rooms walked'+(w.fights?' and '+w.fights+' fight'+(w.fights>1?'s':'')+' you did not need':'')+'. First guess: each notch left is worth a little knowledge.'
+  $('info').innerHTML=(w.over==='win'?'<b>You graduate</b>Prof. Vell is beaten with '+w.candle+' of '+w.max+' candles left, after '+w.steps+' rooms walked'+(w.fights?' and '+w.fights+' fight'+(w.fights>1?'s':'')+' you did not need':'')+'. First guess: each candle left is worth a little knowledge.'
     :'<b>The candle is out</b>The school goes dark and Prof. Vell comes to find you, here in the '+R_(w.at).name.join(' ')+'. The last duel starts now, with the health you have and '+w.seals+' of 3 seals. First guess: each missing seal makes him stronger.')+again;
   $('again').onclick=()=>{RUNS++;WALK=W0();setView('walk')}}
 function pick(q){if(WALK.over)return over();const S=seen(),f=S[q.id]===2||!q.dark;
   if(q.id===WALK.at){show(q,'You are here. '+q.say);return}
   let h='<b>'+(f?q.name.join(' '):'A dark room')+'</b>'+(f?q.say:'You can not see inside.'),btn='',door=null;const p=route(q.id);
-  if(p){btn='<br><button class="act" id="goBtn">'+(f?'Walk here':'Walk in blind')+' · '+p.length+(p.length>1?' notches':' notch')+'</button>';
+  if(p){btn='<br><button class="act" id="goBtn">'+(f?'Walk here':'Walk in blind')+' · '+p.length+(p.length>1?' candles':' candle')+'</button>';
     if(!f&&p.length===1){if(WALK.light>0)btn+='<button class="act gh" id="ltBtn">Cast Light · '+WALK.light+' left</button>';else h+='<i>'+(WALK.knows?'Light is used up: rest in your dormitory.':'Light is taught in the Spell Classroom for 1 knowledge.')+'</i>'}}
   else{const a=route(q.id,1);let why='Walk to a room next to it first.';
     if(a){let x=WALK.at;for(const y of a){const d=doorOf(x,y);if(!passD(d)){const can=d[2]==='lift'?WALK.lift:d[2]==='crack'?WALK.flask>0:0;
@@ -507,7 +507,7 @@ const SP={light:['Light','lamp',1,'Light: a map spell. See into a dark room befo
 const PO={heal:['Healing','Healing potion: sunleaf and spring water. You know it from the start.'],sleep:['Sleep','Sleep draught: find its recipe, study it once, then brew it.'],fire:['Fire flask','Fire flask: breaks a cracked wall on the map, and burns in a duel.'],
   quick:['Quick','Quick tonic: your spells load faster for a while.'],bark:['Ironbark','Ironbark tonic: hits on you are halved for a while.']};
 const MASTER=['s:up','Mastery','Mastery: draw a spell you know three times with almost no guide. It loads faster and hits harder, for good.','free'];
-const STUBS=['c','Stubs','Candle stubs: more candles.'],HEARTHS=['x:hearth','Hearths','Hearths: step through the fire from one to another you have stood at. 2 knowledge, no candle.'];
+const STUBS=['c','Candles','Spare candles: more candles.'],HEARTHS=['x:hearth','Fire doors','Fire doors: step through the fire from one to another you have been to. 2 knowledge, no candle.'];
 // the Year 1 card of the earlier design, still used by this page's own walk-through (it sells Lift)
 const Y1_OLD={t:'First year',where:'The school, its cellars and the edge of the Whisperwood.',
   seals:[['i:pip','Pip','A seal: beat Pip.'],['i:odile','Odile','A seal: beat Odile.'],['i:troll','Troll','A seal: beat the Cellar Troll.'],['i:vell','Prof. Vell','With 3 seals: Prof. Vell in the Lower Cellars.']],
@@ -520,19 +520,19 @@ const YEAR_CARDS=[
   candle:[['c','36 candles','36 candles. A room walked uses one; the bell rings at 10. When it is out, the last duel comes to you.'],HEARTHS],
   learn:['light','mend','gust','disarm'],brew:['heal','sleep'],
   find:[STUBS,['f:book','Spell book','A spell book, by luck: Light for free.'],['p:fire','Fire flask','A Fire flask, by luck: it breaks one cracked wall.'],['p:w_ash','Wand','A wand, in the Hidden Study.']],
-  shut:[['s:phi','Year 2','The Vault: it needs Unlock, a Year 2 spell.'],['s:loop','Year 3','The Trophy Room and the Old Drain: they need Lift, a Year 3 spell.'],['x:crack','Cracks','Cracked walls stay shut, unless you find a Fire flask.']]},
+  shut:[['s:phi','Year 2','The Vault: it needs Unlock, a Year 2 spell.'],['s:loop','Year 3','The Trophy Room and the Old Tunnel: they need Lift, a Year 3 spell.'],['x:crack','Cracks','Cracked walls stay shut, unless you find a Fire flask.']]},
  {t:'Second year',where:'The same school, drawn as you left it. New: the Old Well in the Courtyard, the tunnels under it, and the Creatures Classroom behind the Kitchens.',
   seals:[['i:bram','Bram','A seal: beat Bram.'],['i:odile','Odile','A seal: beat Odile.'],['i:sorrel','Sorrel','A seal: beat Prof. Sorrel.'],['i:serpent','Serpent','With 3 seals: down the Old Well to the Well Serpent.']],
   candle:[['c','42 candles','New candles every year: 42.'],['x:hearth','5 hearths','A fifth hearth, in the Greenhouse.']],
   learn:['unlock','frost','ember','bind',['f:book','Feeding','Feeding notes: Creatures class. What each creature likes to eat. The price is not set.','?'],['f:book','Calm voice','Calm voice: Creatures class. Wild creatures stay a little longer. The price is not set.','?']],brew:['fire'],
   find:[['f:chest','Chests','Locked chests: the Reading Nook, the Old Cistern, the Lower Cellars.'],['i:wisp','Wisp','A Gloom Wisp in the tunnels.']],
   opens:[['s:phi','Vault','Unlock opens the Vault and every locked door and chest.'],['p:fire','Hidden rooms','The Fire flask, now brewed in class, opens the Hidden Study and the Raiders\' Stash.']],
-  shut:[['s:loop','Year 3','The Trophy Room and the Old Drain: they need Lift, a Year 3 spell.']]},
+  shut:[['s:loop','Year 3','The Trophy Room and the Old Tunnel: they need Lift, a Year 3 spell.']]},
  {t:'Third year',where:'New: the deep Whisperwood, past the Clearing.',
   seals:[['i:voss','Voss','A seal: beat Lysander Voss.'],['i:sorrel','Sorrel','A seal: beat Prof. Sorrel.'],['i:odile','Odile','A seal: beat Odile.'],['i:wolf','Moon Wolf','With 3 seals: the Moon Wolf in the wood.']],
   learn:['lift','storm','viper','soak','tame',['f:book','Training','Training: Creatures class. Teach a tamed creature its call. The price is not set.','?']],brew:['quick'],
   find:[['r','Creatures','Wild creatures to tame; rare ones deep in the wood.']],
-  opens:[['s:loop','Trophy Room','Lift opens the Trophy Room, the Old Drain, every grate and fallen statue.']]},
+  opens:[['s:loop','Trophy Room','Lift opens the Trophy Room, the Old Tunnel, every grate and fallen statue.']]},
  {t:'Fourth year · the Ember Cup',where:'New: the Cup Arena and the visitors\' camp on the grounds.',
   seals:[['i:kaja','Kaja','Cup round: beat Kaja Frostholm.'],['i:idris','Idris','Cup round: beat Idris Vale.'],['i:voss','Voss','Cup round: beat Lysander Voss.'],['i:odile','Final','After 3 rounds: the Cup final.']],
   learn:['blast','hex','undo'],brew:['bark'],find:[['x:place','Camp','The visitors\' camp: things the visitors trade.']],
