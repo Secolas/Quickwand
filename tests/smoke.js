@@ -442,28 +442,40 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   // a beaten rival leaves ingredients only: no chest (chests stand on the map)
   await E(()=>{__qw.META.known.push('unlock');__qw.open('duel','bram',true)});await scr('intro');await p.click('#inGo');await fight();await win();await scr('choice');
   ok(!(await p.textContent('#chP')).includes('chest')&&(await p.textContent('#chSkip'))==='Take all','a beaten rival drops no chest: the reward says Take all');
-  // the reward pick (2026-12-08): after the loot, three cards, take one, free; a combo is kept for good and shows in the spellbook
-  await E(()=>{window._bk=__qw.RUN.book.slice();window._mh=[__qw.RUN.maxHp,__qw.RUN.hp];__qw.RUN.book=['spark','parry','frost','storm'];__qw.RUN.boons=[];__qw.META.combos=[]});const kp0=await E(()=>__qw.META.kp);
+  // the reward pick (2026-12-08; mixed 2026-12-12, his note: "decrease boosts... more materials, ingredients... recipes, combos, potions rarely, candle, spell super rare"):
+  // after the loot, three cards, take one, free; at most 2 ingredient cards and one of every other kind; a combo is kept for good
+  const keysNow=()=>E(()=>[...document.querySelectorAll('#chCards .opt')].map(b=>b.dataset.key));
+  const capsOk=ks=>{const c={};ks.forEach(k=>{const t=k.split(':')[0];c[t]=(c[t]||0)+1});return Object.keys(c).every(t=>c[t]<=(t==='m'?2:1))};
+  await E(()=>{window._bk=__qw.RUN.book.slice();window._mh=[__qw.RUN.maxHp,__qw.RUN.hp];__qw.RUN.book=['spark','parry','frost','storm'];__qw.RUN.boons=[];__qw.META.combos=[];
+    window._pw=Object.assign({},__qw.PICK_W);Object.assign(__qw.PICK_W,{mat:0,boon:0,candle:0,potion:0,recipe:0,spell:0,combo:1})});const kp0=await E(()=>__qw.META.kp);
   await p.click('#chSkip');
-  const pk=await E(()=>({t:document.getElementById('chT').textContent,n:document.querySelectorAll('#chCards .opt').length,c:[...document.querySelectorAll('#chCards [data-kind=combo] b')].map(b=>b.textContent),b:document.querySelectorAll('#chCards [data-kind=boon]').length,cost:document.querySelectorAll('#chCards .kpcost').length,skip:document.getElementById('chSkip').textContent,dis:document.getElementById('chSkip').disabled}));
-  const mine=['Shatter','Counter','Recharge','Overload'];
-  ok(pk.t==='Pick one'&&pk.n===3&&pk.c.length===2&&pk.b===1&&pk.c.every(n=>mine.includes(n))&&pk.cost===0&&pk.skip==='Skip'&&pk.dis,'reward pick: after the loot, three cards: two combos for spells in the spellbook and a boost, no price; Skip waits a moment so a second tap cannot hit it '+JSON.stringify(pk));
+  const pk=await E(()=>({t:document.getElementById('chT').textContent,n:document.querySelectorAll('#chCards .opt').length,keys:[...document.querySelectorAll('#chCards .opt')].map(b=>b.dataset.key),cost:document.querySelectorAll('#chCards .kpcost').length,skip:document.getElementById('chSkip').textContent,dis:document.getElementById('chSkip').disabled}));
+  ok(pk.t==='Pick one'&&pk.n===3&&pk.keys[0]&&pk.keys[0].startsWith('c:')&&pk.keys.filter(k=>k.startsWith('c:')).length===1&&capsOk(pk.keys)&&pk.cost===0&&pk.skip==='Skip'&&pk.dis,'reward pick: after the loot, three cards, one of a kind (two for ingredients), no price; Skip waits a moment so a second tap cannot hit it '+JSON.stringify(pk));
   await p.screenshot({path:path.join(__dirname,'shot-phone-pick.png')});
-  await p.click('#chCards [data-kind=combo]');await scr('map');
+  await p.click('#chCards [data-key^="c:"]');await scr('map');
   const pk2=await E(()=>({c:__qw.META.combos.slice(),saved:JSON.parse(localStorage.getItem('quickwand.meta')).combos,kp:__qw.META.kp}));
-  ok(pk2.c.length===1&&pk.c.map(n=>({Shatter:'shatter',Counter:'riposte',Recharge:'reload',Overload:'overload'})[n]).includes(pk2.c[0])&&pk2.saved.join()===pk2.c.join()&&pk2.kp===kp0,'reward pick: the combo taken is unlocked for good, and it costs no knowledge '+JSON.stringify(pk2));
-  await E(()=>{__qw.RUN.row=1;__qw.open('duel','bram',true)});await scr('intro');await p.click('#inGo');await fight();await win();await scr('choice');await E(()=>{window._kp=__qw.META.kp;__qw.META.kp=3});await p.click('#chSkip');
+  ok(pk2.c.length===1&&pk.keys[0]==='c:'+pk2.c[0]&&pk2.saved.join()===pk2.c.join()&&pk2.kp===kp0,'reward pick: the combo taken is unlocked for good, and it costs no knowledge '+JSON.stringify(pk2));
+  await E(()=>{Object.assign(__qw.PICK_W,window._pw);__qw.RUN.row=1;__qw.open('duel','bram',true)});await scr('intro');await p.click('#inGo');await fight();await win();await scr('choice');await E(()=>{window._kp=__qw.META.kp;__qw.META.kp=3});await p.click('#chSkip');
   await p.waitForFunction(()=>document.getElementById('chT').textContent==='Pick one');
   // reroll (2026-12-08): new cards for knowledge, 1 then 2 then 3 on the same pick
-  const names=()=>E(()=>[...document.querySelectorAll('#chCards .opt b')].map(b=>b.textContent)),alt=()=>E(()=>{const a=document.getElementById('chAlt');return {hid:a.hidden,dis:a.disabled,t:a.firstChild.textContent,n:+(a.querySelector('.kpcost u')||{}).textContent,kp:__qw.META.kp,k:document.getElementById('chKp').textContent}});
+  const names=keysNow,alt=()=>E(()=>{const a=document.getElementById('chAlt');return {hid:a.hidden,dis:a.disabled,t:a.firstChild.textContent,n:+(a.querySelector('.kpcost u')||{}).textContent,kp:__qw.META.kp,k:document.getElementById('chKp').textContent}});
   const rA=await names(),a0=await alt();await p.click('#chAlt');const rB=await names(),a1=await alt();await p.click('#chAlt');await p.waitForTimeout(600);const rC=await names(),a2=await alt();
-  ok(!a0.hid&&a0.t==='Reroll'&&a0.n===1&&a0.k==='You have3'&&a1.kp===2&&a1.n===2&&a1.k==='You have2'&&rB.length===3&&!rB.some(x=>rA.includes(x)),'reroll: 1 knowledge gives three other cards, and the next one costs 2 '+JSON.stringify([rA,rB,a0,a1]));
-  ok(a2.kp===0&&a2.n===3&&a2.dis&&!rC.some(x=>rA.includes(x)||rB.includes(x)),'reroll: the third costs 3, and without the knowledge the button is off '+JSON.stringify([rC,a2]));
+  ok(!a0.hid&&a0.t==='Reroll'&&a0.n===1&&a0.k==='You have3'&&a1.kp===2&&a1.n===2&&a1.k==='You have2'&&rB.length===3&&!rB.some(x=>rA.includes(x))&&capsOk(rA)&&capsOk(rB),'reroll: 1 knowledge gives three other cards, and the next one costs 2 '+JSON.stringify([rA,rB,a0,a1]));
+  ok(a2.kp===0&&a2.n===3&&a2.dis&&!rC.some(x=>rA.includes(x)||rB.includes(x))&&capsOk(rC),'reroll: the third costs 3, and without the knowledge the button is off '+JSON.stringify([rC,a2]));
   await p.screenshot({path:path.join(__dirname,'shot-phone-reroll.png')});
-  await E(()=>{__qw.META.kp=window._kp});await p.click('#chCards [data-kind=boon]');await scr('map');
+  await E(()=>{__qw.META.kp=window._kp});await p.click('#chSkip');await scr('map');
+  // a boost card goes to this year's boosts; an ingredient card can be tapped and gives 2
+  await E(()=>{__qw.RUN.boons=[];Object.assign(__qw.PICK_W,{mat:0,boon:1,candle:0,potion:0,recipe:0,spell:0,combo:0});__qw.winPick(()=>__qw.showMap())});await scr('choice');
+  await p.click('#chCards [data-key^="b:"]');await scr('map');
   ok(await E(()=>__qw.RUN.boons.length===1&&__qw.META.combos.length===1),'reward pick: a boost goes to this year\'s boosts');
-  await E(()=>{__qw.META.combos=Object.keys(__qw.COMBOS);__qw.RUN.boons=Object.keys({quick:1,spark:1,storm:1,frost:1,ember:1,shield:1,mend:1,brew:1,steady:1,heart:1});__qw.RUN.row=1;__qw.open('duel','bram',true)});await scr('intro');await p.click('#inGo');await fight();await win();await scr('choice');
-  await p.click('#chSkip');await scr('map');ok(true,'reward pick: with nothing left to offer there is no pick screen');
+  await E(()=>{Object.assign(__qw.PICK_W,{mat:1,boon:0});__qw.winPick(()=>__qw.showMap())});await scr('choice');
+  const mk=(await keysNow()).find(k=>k.startsWith('m:')).slice(2),m0=await E(m=>(__qw.META.mats||{})[m]||0,mk);
+  await p.click('#chCards [data-key="m:'+mk+'"]');await scr('map');const m1=await E(m=>(__qw.META.mats||{})[m]||0,mk);
+  ok(m1===m0+2,'reward pick: an ingredient card can be tapped and gives 2 of it '+JSON.stringify([mk,m0,m1]));
+  // after a boss (the year is over) only things kept for good: no boosts, candles or potions
+  await E(()=>{Object.assign(__qw.PICK_W,window._pw);__qw.winPick(()=>__qw.showMap(),true)});await scr('choice');const pm=await keysNow();
+  ok(pm.length===3&&!pm.some(k=>/^[bkp]:/.test(k))&&capsOk(pm),'reward pick after a boss: only ingredients, recipes, combos or a spell '+JSON.stringify(pm));
+  await p.click('#chSkip');await scr('map');
   await E(()=>{__qw.META.combos=['shatter'];__qw.RUN.boons=[];__qw.RUN.book=window._bk;__qw.RUN.maxHp=window._mh[0];__qw.RUN.hp=Math.min(__qw.RUN.hp,window._mh[0])});
   await E(()=>{__qw.RUN.boons=['spark','brew'];__qw.RUN.row=7;__qw.open('boss','serpent')});await scr('intro');
   ok((await p.textContent('#inName'))==='The Well Serpent','the Year 2 boss is the Well Serpent');
@@ -1146,7 +1158,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   ok(reqs.length===0,'no outside requests except fonts '+JSON.stringify(reqs));
   // reward motion (2026-12-08, "a transition for drop and for pick one, rolling like other roguelike games"): motion on, phone height 735
   {const W=await (await b.newContext({viewport:{width:412,height:735}})).newPage();watch(W);await W.goto(URL);await W.waitForTimeout(600);
-   await W.evaluate(()=>{__qw.setMeta({passed:0,known:['spark','parry'],book:['spark','parry'],combos:[],tutDone:1,kp:1});__qw.startYear(1)});
+   await W.evaluate(()=>{__qw.setMeta({passed:0,known:['spark','parry'],book:['spark','parry'],combos:[],tutDone:1,kp:1});__qw.startYear(1);Object.assign(__qw.PICK_W,{mat:0,boon:1e-6,candle:0,potion:0,recipe:0,spell:0,combo:1})});
    for(let i=0;i<6&&await W.evaluate(()=>__qw.screen!=='map');i++){const sc=await W.evaluate(()=>__qw.screen);await W.click(sc==='choice'?'#chSkip':'#msgBtn').catch(()=>{});await W.waitForTimeout(1200)}
    await W.evaluate(()=>__qw.open('duel','pip'));await W.waitForFunction(()=>__qw.screen==='intro');await W.click('#inGo');await W.waitForFunction(()=>__qw.S&&__qw.S.phase==='fight',null,{timeout:15000});
    await W.evaluate(()=>__qw.endDuel(true));await W.waitForFunction(()=>__qw.screen==='choice',null,{timeout:8000});
@@ -1159,7 +1171,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
    await W.waitForFunction(()=>!document.querySelector('#chCards .opt.inkwait')&&!document.querySelector('#chCards.inking')&&!document.getElementById('chSkip').disabled,null,{timeout:6000});
    const r1=await W.evaluate(()=>({land:document.querySelectorAll('#chCards .opt.inked').length,note:document.querySelector('#chCards [data-kind=combo] i').textContent,ink:[...document.querySelectorAll('#chCards canvas.inkc')].map(c=>{const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]>40)n++;return n>60}).join(),names:[...document.querySelectorAll('#chCards .opt b')].map(x=>x.textContent),kinds:[...document.querySelectorAll('#chCards .opt')].map(x=>x.dataset.kind).join(),h:Math.round(document.querySelector('#choice .card').getBoundingClientRect().height)}));
    ok(tk.take>=2&&tk.t==='You pick up','reward motion: Take all sweeps the cards up before the pick shows '+JSON.stringify(tk));
-   ok(r0.roll===3&&r0.cv===3&&r0.skip&&r0.p&&r1.land===3&&r1.ink==='true,true,true'&&r1.note==='Learn this combo'&&r1.kinds==='combo,combo,boon'&&r1.names.includes('Counter')&&r1.names.includes('Recharge')&&r1.h<=735,'reward motion: the pick is written in ink card by card (strokes drawn, the boost soaks in; Skip waits), a combo card says Learn this combo, and the whole pick fits a phone screen '+JSON.stringify([r0,r1]));
+   ok(r0.roll===3&&r0.cv===3&&r0.skip&&r0.p&&r1.land===3&&r1.ink==='true,true,true'&&r1.note==='Learn this combo'&&r1.kinds.split(',')[0]==='combo'&&r1.kinds.split(',')[1]==='boon'&&(r1.names.includes('Counter')||r1.names.includes('Recharge'))&&r1.h<=735,'reward motion: the pick is written in ink card by card (strokes drawn, the boost soaks in; Skip waits), a combo card says Learn this combo, and the whole pick fits a phone screen '+JSON.stringify([r0,r1]));
    await W.click('#chCards .opt');const g=await W.evaluate(()=>({got:document.querySelectorAll('#chCards .opt.got').length,gone:document.querySelectorAll('#chCards .opt.gone').length,s:__qw.screen,c:__qw.META.combos.length}));
    await W.waitForFunction(()=>__qw.screen==='map',null,{timeout:4000});
    ok(g.got===1&&g.gone===2&&g.s==='choice'&&g.c===0&&await W.evaluate(()=>__qw.META.combos.length===1),'reward motion: the card you take pops, the others fade, then it is yours '+JSON.stringify(g));
@@ -1245,6 +1257,9 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
    ok(!rc.hid&&rc.n===3&&rc.won==='duel'&&rc.pics===3&&/Seal to win: beat Odile/.test(rt),'maze: the bag holds the report card with the three seals '+JSON.stringify(rc)+' '+rt);
    await Z.click('#mzKeyBtn');const k0=await ZE(()=>document.querySelectorAll('.mzkey button').length);await Z.click('.mzkey button:nth-child(6)');const k1=await Z.textContent('#mzKeyT');await Z.click('#mzKeyX');const k2=await Z.textContent('#mzRoom h3');
    ok(k0===17&&/^A fire door\./.test(k1)&&k2==='Tide Dormitory','maze: the map key lists every picture and says what the tapped one means '+k0+' '+k1);
+   // tapping a known room with a fire door while you stand at one offers the fire door in the bubble, for 1 knowledge (2026-12-12)
+   const fk=await ZE(()=>{const k=__qw.META.kp;__qw.META.kp=0;__qw.maze.tap('hall');const b0=document.getElementById('mzFireGo'),o={t0:b0&&b0.textContent,off:b0&&b0.disabled};__qw.META.kp=2;__qw.maze.state().sel=null;__qw.showMap();__qw.maze.tap('hall');const b1=document.getElementById('mzFireGo');o.on=b1&&!b1.disabled;o.at=__qw.maze.state().at;__qw.META.kp=k;__qw.maze.state().sel=null;__qw.showMap();return o});
+   ok(/Fire door/.test(fk.t0||'')&&fk.off&&fk.on&&fk.at==='dorm','maze: the bubble of a known room offers the fire door for 1 knowledge, off without it '+JSON.stringify(fk));
    // faces you have not met are only their shape and "?" (his idea, 2026-12-11, "like pokemons")
    const sil=await ZE(()=>{const q=__qw;q.META.met=['wren','pip'];q.maze.card(q.showMap);const t=[...document.querySelectorAll('#msgP .ycs:first-child .yci u')].map(u=>u.textContent),n=document.querySelectorAll('#msgP .inks.sil').length;return {t,n}});
    await Z.click('#msgBtn');await zs('map');const sil2=await ZE(()=>{const t=[...document.querySelectorAll('#mapBox .ntag')].map(e=>e.dataset.name),f=document.querySelectorAll('#mapBox .inkf.sil').length;delete __qw.META.met;__qw.showMap();return {t,f}});
@@ -1258,7 +1273,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
    await go('spell');await Z.click('#mzClass');await zs('choice');const c0=await ZE(()=>[...document.querySelectorAll('#chCards .opt b')].map(b=>b.textContent).join());
    await Z.click('#chCards .opt:first-child');for(let i=0;i<3;i++)await lamp();await zs('msg');const lt=await Z.textContent('#msgT');await Z.click('#msgBtn');await zs('map');
    const a3=await ZE(()=>({known:__qw.META.known.includes('light'),book:__qw.RUN.book.join(),kp:__qw.META.kp,util:document.querySelectorAll('#utilList .bx:not(.off):not(.none)').length,at:__qw.maze.state().at}));
-   ok(/^Light/.test(c0)&&lt==='Light learned'&&a3.known&&a3.book==='spark,parry'&&a3.kp===5&&a3.util===1&&a3.at==='spell','maze: Light is bought in Spell class for 1 knowledge, drawn 3 times, and needs no spellbook place '+JSON.stringify({c0,a3}));
+   ok(/^Light/.test(c0)&&/You learned a map spell: Light!/.test(lt)&&a3.known&&a3.book==='spark,parry'&&a3.kp===5&&a3.util===1&&a3.at==='spell','maze: Light is bought in Spell class for 1 knowledge, drawn 3 times, and needs no spellbook place '+JSON.stringify({c0,a3}));
    // a dark room: Light from its doorway shows it; Back leaves the cast unspent
    await go('library');await beat();await zs('map');await ZE(()=>__qw.maze.pick('nook'));
    const d0=await ZE(()=>({t:document.querySelector('#mzRoom h3').textContent,l:!!document.getElementById('mzLight')&&!document.getElementById('mzLight').disabled}));
@@ -1268,9 +1283,9 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
    const cee=await ZE(()=>{const up=[];for(let i=0;i<=20;i++)up.push({x:200,y:400-i*12});return {line:__qw.maze.recMap(up).k,duel:__qw.recognize(__qw.shapePts('lamp').map(q=>({x:q[0]*240,y:q[1]*240}))).k||'none',map:__qw.maze.recMap(__qw.shapePts('lamp').map(q=>({x:q[0]*240,y:q[1]*240}))).k}});
    ok(cee.line==='up'&&cee.map==='lamp'&&cee.duel!=='lamp','maze: the lamp post is read only on the map\'s slate; a duel never reads it '+JSON.stringify(cee));
    // a hearth: fire to a hearth you have stood at, for knowledge and no candle
-   const h0=await st();await ZE(()=>__qw.maze.pick('library'));const hb=await ZE(()=>[...document.querySelectorAll('#mzRoom .mzb')].map(b=>b.id).join());
+   const h0=await st(),hk=await ZE(()=>__qw.META.kp);await ZE(()=>__qw.maze.pick('library'));const hb=await ZE(()=>[...document.querySelectorAll('#mzRoom .mzb')].map(b=>b.id).join());
    await Z.click('#mzFire_hall');await Z.waitForFunction(()=>__qw.maze.state().at==='hall');const h1=await ZE(()=>({m:__qw.maze.state(),kp:__qw.META.kp}));
-   ok(/mzFire_hall/.test(hb)&&/mzFire_dorm/.test(hb)&&!/mzFire_stairs/.test(hb)&&h1.m.candle===h0.candle&&h1.kp===4,'maze: a hearth takes you to another you have stood at for 2 knowledge and no candle '+hb);
+   ok(/mzFire_hall/.test(hb)&&/mzFire_dorm/.test(hb)&&!/mzFire_stairs/.test(hb)&&h1.m.candle===h0.candle&&h1.kp===hk-1,'maze: a fire door takes you to another you have stood at for 1 knowledge and no candle '+hb);
    // shut doors, and the route through rooms you know
    const r0=await ZE(()=>({vault:__qw.maze.route('vault'),trophy:__qw.maze.route('trophy'),boss:__qw.maze.route('boss'),yard:__qw.maze.route('yard')}));
    await ZE(()=>__qw.maze.pick('trophy'));const shut=await Z.textContent('#mzRoom p');
@@ -1281,6 +1296,13 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
    // saved and continued
    await Z.reload();await Z.waitForTimeout(500);await ZE(()=>__qw.setRoll(0.6));const ct=await Z.textContent('#contBtn');await Z.click('#contBtn');await zs('map');const s1=await st();
    ok(/the maze/.test(ct)&&s1.at==='wine'&&s1.seals===2&&s1.lit.nook===1&&await ZE(()=>!!document.getElementById('mzCv')),'maze: the year is saved and continued where you stood '+ct);
+   // a lit room: its creature can be left (Back to the map) and faced later from the room card, and it starts blinded by your Light (2026-12-12)
+   await ZE(()=>{const M=__qw.maze.state();M.at='store';M.vis.store=1;M.vis.deep=1;M.lit.deep=1;delete M.done.deep;__qw.showMap()});await go('deep');await zs('intro');
+   const lb0=await ZE(()=>({back:!document.getElementById('inBack').hidden,lit:__qw.RUN.rows[0][0].lit}));await Z.click('#inBack');await zs('map');
+   const lb1=await ZE(()=>({at:__qw.maze.state().at,face:!!document.getElementById('mzFace'),done:!!__qw.maze.state().done.deep}));await Z.click('#mzFace');await zs('intro');await Z.click('#inGo');
+   await Z.waitForFunction(()=>__qw.screen==='duel'&&__qw.S.phase==='fight',null,{timeout:16000});const lb2=await ZE(()=>({st:__qw.S.e.st,t:__qw.S.e.t,said:__qw.S.said.some(x=>/Blinded by your Light/.test(x.t||x))}));
+   await ZE(()=>__qw.endDuel(true));await zs('choice');await Z.click('#chSkip');await Z.waitForTimeout(900);if(await ZE(()=>__qw.screen==='choice'))await Z.click('#chSkip');await zs('map');
+   ok(lb0.back&&lb0.lit===1&&lb1.at==='deep'&&lb1.face&&!lb1.done&&lb2.st==='stagger'&&lb2.t>1.5&&lb2.said,'maze: in a room you lit, Back leaves the fight for later, Face starts it, and the rival is blinded at the start '+JSON.stringify({lb0,lb1,lb2}));
    // the third seal opens the Sealed Door; the boss is best of 3 and ends the year
    await ZE(()=>{const M=__qw.maze.state();M.done.deep=1;M.seals=3;for(const id of ['store','deep','seal'])M.vis[id]=1;M.at='seal';__qw.showMap()});
    ok((await ZE(()=>__qw.maze.route('boss'))||[]).join()==='boss','maze: three seals open the Sealed Door');
