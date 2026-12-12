@@ -1310,6 +1310,18 @@ const boonPic=k=>BOONS[k].pic||'b_'+k;
 const boonOk=k=>{const b=BOONS[k];return !has(k)&&(!b.need||RUN.book.includes(b.need))&&(!b.maze||!!RUN.maze)&&(!b.light||META.known.includes('light'))};
 function boonGive(k){RUN.boons.push(k);if(k==='heart'){RUN.maxHp+=6;RUN.hp=Math.min(RUN.maxHp,RUN.hp+6)}if(k==='button'){RUN.maxHp+=3;RUN.hp=Math.min(RUN.maxHp,RUN.hp+3)}
   if(k==='oil'&&RUN.maze)RUN.maze.light+=1}
+// At most 3 charms at a time (his ask, 2026-12-12). A 4th: pick one of the three to drop, or keep the three (the new one is lost).
+const CHARM_MAX=3;
+function boonDrop(k){const i=RUN.boons.indexOf(k);if(i<0)return;RUN.boons.splice(i,1);
+  if(k==='heart'){RUN.maxHp-=6;RUN.hp=Math.min(RUN.hp,RUN.maxHp)}if(k==='button'){RUN.maxHp-=3;RUN.hp=Math.min(RUN.hp,RUN.maxHp)}
+  if(k==='oil'&&RUN.maze)RUN.maze.light=Math.max(0,RUN.maze.light-1)}
+function boonTake(k,then){
+  if(RUN.boons.length<CHARM_MAX){boonGive(k);then();return}
+  const nb=BOONS[k];
+  choice({kicker:'Charms full · '+CHARM_MAX+' of '+CHARM_MAX,title:'Drop one?',text:'New: '+nb.name+'. '+nb.desc+' Tap a charm to drop it and take the new one.',cols:1,
+    cards:RUN.boons.map(o=>({svg:pic(boonPic(o)),name:BOONS[o].name,desc:BOONS[o].desc,note:'Drop this one',kind:'boon',key:'drop:'+o,
+      on:()=>{boonDrop(o);boonGive(k);sfx.good();then()}})),
+    skip:{label:'Keep my '+CHARM_MAX,on:then}})}
 
 // ---------- canvas ----------
 const cv=$('cv'),ctx=cv.getContext('2d');
@@ -1918,9 +1930,10 @@ function paintBag(){
     $('repList').querySelectorAll('.rep').forEach(el=>el.onclick=()=>{pick(el);const q=mzR(el.dataset.id),d=FOE_DEFS[q.foe];
       $('bagInfo').textContent=(MZ0.done[q.id]?'Seal won: you beat '+d.name+' in the '+q.name.join(' ')+'.':'Seal to win: beat '+(met(d.art)?d.name:'someone you have not met yet')+' in the '+q.name.join(' ')+'.')+' You have '+MZ0.seals+' of 3. All three open the Sealed Door.'})}
   // charms and boosts for this year, in the bag (2026-12-12: the maze has no side list for them)
-  const cb=RUN&&RUN.boons||[];$('charmBox').hidden=!cb.length;
-  $('charmList').innerHTML=cb.map(k=>'<button class="mat" data-b="'+k+'" aria-label="'+BOONS[k].name+'">'+pic(boonPic(k))+'<span>'+BOONS[k].name+'</span></button>').join('');
-  $('charmList').querySelectorAll('.mat').forEach(el=>el.onclick=()=>{pick(el);const b=BOONS[el.dataset.b];$('bagInfo').textContent=b.name+': '+b.desc+' Lasts until the end of this year.'});
+  const cb=RUN&&RUN.boons||[];$('charmBox').hidden=!RUN;$('charmBox').querySelector('h3').textContent='Charms this year · '+cb.length+' of '+CHARM_MAX;
+  $('charmList').innerHTML=cb.map(k=>'<button class="mat" data-b="'+k+'" aria-label="'+BOONS[k].name+'">'+pic(boonPic(k))+'<span>'+BOONS[k].name+'</span></button>').join('')
+    +Array.from({length:Math.max(0,CHARM_MAX-cb.length)},()=>'<button class="mat none" data-b=""><em class="pxbox"></em><span>Empty</span></button>').join('');
+  $('charmList').querySelectorAll('.mat').forEach(el=>el.onclick=()=>{pick(el);const b=BOONS[el.dataset.b];$('bagInfo').textContent=b?b.name+': '+b.desc+' Lasts until the end of this year.':'An empty charm place. Win charms in the reward pick and in chests. You can hold '+CHARM_MAX+' at a time.'});
   $('bagPots').querySelectorAll('.mat').forEach(el=>el.onclick=()=>{pick(el);$('bagInfo').textContent=potText(RUN.potions[+el.dataset.p]);drinkBtn($('bagInfo'),+el.dataset.p,n=>{paintBoxes();paintBag();$('bagInfo').textContent='You drink the healing potion: +'+n+' health.'})});
   $('bagRcps').querySelectorAll('.rcp').forEach(el=>el.onclick=()=>{pick(el);$('bagInfo').textContent=rcpText(el.dataset.r)});
   $('matList').querySelectorAll('.mat').forEach(el=>el.onclick=()=>{pick(el);
@@ -2576,7 +2589,7 @@ function chestLoot(then,perm){   // three cards: a Common pouch, a Rare find, an
   const potion=q=>{const k=pickOf(potPool());return {svg:pic(k),name:QUAL[q]+' '+POTIONS[k].name.toLowerCase(),desc:POTIONS[k].desc(q),note:'A potion · this year',kind:'potion',rar:q>=2?2:1,on:()=>{addPotion({k,q});save();then()}}};
   const boon=()=>{const pool=Object.keys(BOONS).filter(k=>boonOk(k)&&!used.has('b'+k));if(!pool.length)return null;const k=pickOf(pool),b=BOONS[k];used.add('b'+k);
     return {svg:pic(boonPic(k)),name:b.name,desc:b.desc,note:b.need?'Boosts '+SPELLS[b.need].name+' · this year':b.icon==='potion'?'Boosts potions · this year':'This year',kind:'boon',rar:1,
-      on:()=>{boonGive(k);then()}}};
+      on:()=>boonTake(k,then)}};
   const rare=()=>{const r=rnd();return (!perm&&r<0.5&&boon())||(!perm&&r>=0.8?potion(1):recipe())};
   const wand=()=>{const wd=findableWand();return {svg:pic('w_'+wd),name:WANDS[wd].name,desc:WANDS[wd].desc,note:'A wand · kept for good · replaces your '+WANDS[myWand()].name.toLowerCase(),kind:'wand',rar:2,on:()=>{META.wand=wd;saveMeta();then()}}};
   cards.push(pouch(),rare());
@@ -3264,7 +3277,7 @@ function pickPool(perm){const P=[],y=RUN.year,add=(kind,list)=>list.forEach(x=>P
     card:{svg:pic(m),ink:{pic:m},name:'2 '+MATS[m],desc:matUse(m),note:'Ingredients',kind:'item',rar:0},give:()=>{addMat(m,2);saveMeta()}})));
   if(!perm)add('boon',Object.keys(BOONS).filter(boonOk).map(k=>{const b=BOONS[k];return {key:'b:'+k,
     card:{svg:pic(boonPic(k)),ink:{pic:boonPic(k)},name:b.name,desc:b.desc,note:b.need?'Boosts '+SPELLS[b.need].name+' · this year':b.icon==='potion'?'Boosts potions · this year':'This year',kind:'boon',rar:0},
-    give:()=>boonGive(k)}}));
+    boon:k}}));
   if(!perm&&RUN.maze)add('candle',[{key:'k:candle',card:{svg:MZ_CANDLE,name:'3 spare candles',desc:'+3 candles: three more rooms to walk.',note:'This year',kind:'item',rar:0},
     give:()=>{const M=RUN.maze;M.candle+=3;M.max=Math.max(M.max,M.candle)}}]);
   if(!perm)add('potion',potPool().map(k=>({key:'p:'+k,card:{svg:pic(k),ink:{pic:k},name:POTIONS[k].name,desc:POTIONS[k].desc(1),note:'In your bag · this year',kind:'item',rar:1},give:()=>{addPotion({k,q:1})}})));
@@ -3283,7 +3296,7 @@ function winPick(then,perm,n,seen){
   if(pick.length<3)pick=pick.concat(draw(P.filter(e=>seen.includes(e.key)&&!pick.includes(e)&&(cnt[e.kind]||0)<(PICK_CAP[e.kind]||1)),3-pick.length));   // not enough new ones: ones already shown
   if(!pick.length){then();return}
   const shown=seen.concat(pick.map(e=>e.key)),more=P.some(e=>!shown.includes(e.key)),cost=n+1,kp=kpHave();
-  const cards=pick.map(e=>Object.assign({},e.card,{key:e.key,on:()=>{if(e.spell){learnSpell(e.spell,()=>{save();then()});return}e.give();save();then()}}));
+  const cards=pick.map(e=>Object.assign({},e.card,{key:e.key,on:()=>{if(e.spell){learnSpell(e.spell,()=>{save();then()});return}if(e.boon){boonTake(e.boon,()=>{save();then()});return}e.give();save();then()}}));
   // Reroll (his idea, 2026-12-08: "maybe reroll cost knowledge point?"): the pick is free, new cards cost knowledge: 1, then 2, then 3 on the same pick
   choice({kicker:'Your reward',kp:1,title:'Pick one',cols:cards.length,cards,fx:'ink',
     alt:more?{label:'Reroll',cost,off:kp<cost,wait:400,on:()=>{if(kpHave()<cost)return;META.kp=kpHave()-cost;saveMeta();winPick(then,perm,n+1,shown)}}:null,skip:{label:'Skip',on:then,wait:700}});

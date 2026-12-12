@@ -480,6 +480,16 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   const ch=await E(()=>{const q=__qw,b=q.RUN.boons;q.RUN.boons=[];const a=q.rollLoot('pip').kp;q.RUN.boons=['clover'];const c=q.rollLoot('pip').kp;q.RUN.boons=[];
     const keys=q.pickPool().map(e=>e.key);q.RUN.boons=b;return {a,c,wick:keys.includes('b:wick'),oil:keys.includes('b:oil'),stone:keys.includes('b:stone'),n:Object.keys(q.BOONS).length}});
   ok(ch.c===ch.a+1&&!ch.wick&&!ch.oil&&ch.stone&&ch.n===20,'little charms: the Four-leaf charm gives 1 more knowledge, the maze charms stay out of the old map '+JSON.stringify(ch));
+  // at most 3 charms (2026-12-12): a 4th asks which one to drop; dropping the Iron button takes its 3 health back; Keep my 3 loses the new one
+  await E(()=>{const q=__qw;q.RUN.boons=['clover','herbs','button'];q.RUN.maxHp+=3;window._cm=q.RUN.maxHp;Object.assign(q.PICK_W,{mat:0,boon:1,candle:0,potion:0,recipe:0,spell:0,combo:0});q.winPick(()=>q.showMap())});await scr('choice');
+  await p.click('#chCards [data-key^="b:"]');await p.waitForFunction(()=>document.getElementById('chT').textContent==='Drop one?');
+  const cm1=await E(()=>[...document.querySelectorAll('#chCards .opt')].map(b=>b.dataset.key));
+  await p.click('#chCards [data-key="drop:button"]');await scr('map');
+  const cm2=await E(()=>({b:__qw.RUN.boons.slice(),hp:__qw.RUN.maxHp,want:window._cm-3}));
+  await E(()=>__qw.winPick(()=>__qw.showMap()));await scr('choice');await p.click('#chCards [data-key^="b:"]');await p.waitForFunction(()=>document.getElementById('chT').textContent==='Drop one?');
+  await p.click('#chSkip');await scr('map');const cm3=await E(()=>__qw.RUN.boons.slice());
+  ok(cm1.join()==='drop:clover,drop:herbs,drop:button'&&cm2.b.length===3&&!cm2.b.includes('button')&&cm2.hp===cm2.want&&cm3.join()===cm2.b.join(),'charms: 3 at most, a 4th asks which to drop '+JSON.stringify([cm1,cm2,cm3]));
+  await E(()=>Object.assign(__qw.PICK_W,window._pw));
   await E(()=>{__qw.META.combos=['shatter'];__qw.RUN.boons=[];__qw.RUN.book=window._bk;__qw.RUN.maxHp=window._mh[0];__qw.RUN.hp=Math.min(__qw.RUN.hp,window._mh[0])});
   await E(()=>{__qw.RUN.boons=['spark','brew'];__qw.RUN.row=7;__qw.open('boss','serpent')});await scr('intro');
   ok((await p.textContent('#inName'))==='The Well Serpent','the Year 2 boss is the Well Serpent');
