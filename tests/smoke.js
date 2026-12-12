@@ -1294,9 +1294,9 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
    // tall grass: a wild imp or rat jumps out (2026-12-11)
    await ZE(()=>{__qw.setMeta({hall:'thorn',kp:0,tutDone:1});__qw.startYear(1)});await zs('msg');await Z.click('#msgBtn');await Z.waitForTimeout(150);await Z.click('#msgBtn');await zs('map');
    await ZE(()=>{const M=__qw.maze.state();M.at='practice';M.vis.practice=1;M.vis.edge=1;delete M.done.edge;__qw.showMap();window._r=Math.random;const q=[0.1,0.9];Math.random=()=>q.length?q.shift():window._r()});
-   await go('edge');await zs('msg');const wt=await Z.textContent('#msgP');await ZE(()=>{Math.random=window._r});await Z.click('#msgBtn');await zs('intro');
-   const wd=await ZE(()=>({foe:__qw.RUN.rows[0][0].foe,pend:__qw.maze.state().pend,both:(()=>{const R=Math.random,g={};for(let i=0;i<200;i++)g[__qw.maze.wild()]=1;return Object.keys(g).sort().join()})()}));
-   ok(wd.foe==='rat'&&/Cellar Rat/.test(wt)&&wd.pend&&wd.pend.foe==='rat'&&wd.both==='imp,rat','maze: tall grass sends a wild imp or rat '+JSON.stringify(wd)+' '+wt);
+   await go('edge');await zs('duel');await ZE(()=>{Math.random=window._r});
+   const wd=await ZE(()=>({foe:__qw.S.foe,bg:__qw.S.bg,enc:!!document.getElementById('enc'),pend:__qw.maze.state().pend,both:(()=>{const g={};for(let i=0;i<200;i++)g[__qw.maze.wild()]=1;return Object.keys(g).sort().join()})()}));
+   ok(wd.foe==='rat'&&wd.bg==='forest'&&wd.pend&&wd.pend.foe==='rat'&&wd.both==='imp,rat','maze: tall grass sends a wild imp or rat straight into a duel in the forest, no message or card '+JSON.stringify(wd));
    // switched off again: Year 1 is the old map of eight steps
    await ZE(()=>{__qw.maze.set(false);__qw.setMeta({hall:'tide',tutDone:1});__qw.startYear(1)});await zs('msg');await Z.click('#msgBtn');await zs('map');
    const off=await ZE(()=>({old:!!document.getElementById('planCv'),mz:!!document.getElementById('mzCv'),rows:__qw.RUN.rows.length,info:document.getElementById('mzInfo').hidden,cls:document.getElementById('map').classList.contains('mz'),maze:!!__qw.RUN.maze}));

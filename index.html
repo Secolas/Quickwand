@@ -408,6 +408,7 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
 #mzKeyBtn{flex:none;width:40px;height:40px;padding:0;font:700 22px/1 Georgia,'Times New Roman',serif;font-style:italic;color:var(--ink)}#mzKeyPop{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:16px;background:rgba(18,12,7,.45)}#mzKeyPop[hidden]{display:none}#mzKeyPop .card{position:relative;width:min(440px,100%);max-height:calc(100vh - 32px);overflow:auto;animation:keyPop .22s ease-out both}#mzKeyPop h3{margin:0 40px 4px 0}#mzKeyPop #mzKeyT{min-height:3.6em;margin:8px 0 0}#mzKeyX{position:absolute;right:0;top:0;width:36px;height:36px;padding:0;font:700 18px/1 system-ui,sans-serif;color:var(--ink)}@keyframes keyPop{from{opacity:0;transform:scale(.92)}}
 .mzkey{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.mzkey button{width:48px;height:44px;padding:0;display:grid;place-items:center;overflow:hidden}.mzkey button.on{border-image:var(--box-blk) 2;box-shadow:inset 0 0 0 2px var(--blk)}
 .mzkey .inks{transform:scale(.75)}#mzKeyT{min-height:40px}#mzKeyT b{color:var(--ink)}
+#enc{position:fixed;inset:0;z-index:90;pointer-events:auto}#enc canvas{position:absolute;inset:0;width:100%;height:100%}#enc .encf{position:absolute;inset:0;background:#fff4dc;opacity:0}
 #map.mz .you{z-index:3}#map.mz .youl{z-index:3;background:none;padding:0;line-height:0;transform:translateX(-50%)!important}#map.mz .youl canvas{image-rendering:pixelated}#map.mz .fp{z-index:1}
 .yc{display:grid;gap:7px;text-align:left}.ycs{display:block}.ycs>b{display:block;font-size:12px;line-height:14px;color:var(--ink3);margin-bottom:3px}
 .ycr{display:flex;flex-wrap:wrap;gap:5px}
@@ -2353,8 +2354,32 @@ const MZ_WILD=[['imp',1],['rat',1]];
 function mzWild(){const L=MZ_WILD.filter(w=>FOE_DEFS[w[0]]),t=L.reduce((a,w)=>a+w[1],0);let r=rnd()*t;for(const w of L){r-=w[1];if(r<0)return w[0]}return L[0][0]}
 function mzFight(foe,up,note,boss,spar){RUN.rows=[[{t:boss?'boss':'duel',foe,up:up||1,spar:spar?1:0}]];RUN.row=0;RUN.cur=0;save();
   if(note){backdrop(YEAR_BG[RUN.year-1]||'hall');msg(note[0],note[1],note[2],()=>introScreen(foe),'Face it')}else introScreen(foe)}
+// a wild creature in the tall grass: no message and no card (his note, 2026-12-12: "remove appearance... when you walk and a creature
+// approaches you, flashing and zoom"). The map flashes three times while it zooms in on you, dark pixel blocks close in from the
+// edges, and the duel starts under them (the creature's entrance plays as usual). Calm mode: a short fade.
+function mzWildFight(foe,up){RUN.rows=[[{t:'duel',foe,up:up||1,spar:0,wild:1}]];RUN.row=0;RUN.cur=0;save();
+  mzEncounter(()=>{meet(FOE_DEFS[foe].art);startDuel(foe)})}
+let encT=[];
+function mzEncounter(go){encT.forEach(clearTimeout);encT=[];const old=$('enc');if(old)old.remove();
+  const ov=document.createElement('div');ov.id='enc';ov.innerHTML='<i class="encf"></i><canvas></canvas>';document.body.appendChild(ov);
+  const at=(ms,f)=>encT.push(setTimeout(f,ms)),mp=$('map'),fl=ov.firstChild,cv=ov.lastChild,W=innerWidth,H=innerHeight;
+  const end=()=>{mp.style.transform='';mp.style.transformOrigin='';go();
+    const a=ov.animate([{opacity:1},{opacity:0}],{duration:calm?200:320,fill:'forwards'});a.onfinish=()=>ov.remove()};
+  if(calm){ov.animate([{opacity:0},{opacity:1}],{duration:220,fill:'forwards'});ov.style.background='#1a120b';tone(520,0.25,'triangle',0.08,260);at(260,end);return}
+  const you=document.querySelector('#map .you'),r=you?you.getBoundingClientRect():{left:W/2,top:H/2,width:0,height:0},ox=r.left+r.width/2,oy=r.top+r.height/2;
+  mp.style.transformOrigin=ox+'px '+oy+'px';mp.animate([{transform:'scale(1)'},{transform:'scale(1.7)'}],{duration:1150,easing:'ease-in',fill:'forwards'});
+  // three flashes, at most three a second (no strobe)
+  for(let i=0;i<3;i++)at(i*360,()=>{fl.animate([{opacity:0},{opacity:.7,offset:.3},{opacity:0}],{duration:240});tone(440+i*220,0.12,'square',0.07)});
+  // dark pixel blocks close in from the edges toward you
+  const N=Math.max(18,Math.round(Math.min(W,H)/22)),cs=Math.ceil(Math.max(W,H)/N),c=cv.getContext('2d');cv.width=W;cv.height=H;
+  const cells=[];for(let y=0;y<H;y+=cs)for(let x=0;x<W;x+=cs){const d=Math.hypot(x+cs/2-ox,y+cs/2-oy);cells.push([x,y,d+Math.random()*cs*2.2])}
+  const far=Math.max(...cells.map(q=>q[2]));cells.sort((a,b)=>b[2]-a[2]);let k=0,t0=0;
+  const step=now=>{if(!ov.isConnected)return;if(!t0)t0=now;const q=Math.min(1,(now-t0)/560),n=Math.round(cells.length*q*q*(3-2*q));c.fillStyle='#1a120b';
+    for(;k<n;k++)c.fillRect(cells[k][0],cells[k][1],cs,cs);if(q<1)requestAnimationFrame(step)};
+  at(1000,()=>{tone(700,0.5,'sawtooth',0.05,140);requestAnimationFrame(step)});
+  at(1700,end)}
 function mzAgain(p){const M=RUN.maze;if(p.k==='out'){mzFight(YEARS[RUN.year-1].boss,1+0.15*(3-M.seals),null,1);return}
-  if(p.k==='brush'){mzFight(p.foe||'imp',mzR(p.id).deep?1.2:1);return}const q=mzR(p.id);mzFight(q.foe,q.up||1,null,q.boss,q.spar)}
+  if(p.k==='brush'){mzWildFight(p.foe||'imp',mzR(p.id).deep?1.2:1);return}const q=mzR(p.id);mzFight(q.foe,q.up||1,null,q.boss,q.spar)}
 // nextNode() lands here: the step the room handed to the game is over
 function mzNext(){const M=RUN.maze,p=M.pend;
   if(p&&p.k==='out'){endRun(true);return}
@@ -2376,7 +2401,7 @@ function mzChest(id){const M=RUN.maze;M.done[id]=1;
   if(r<0.6){const ok=addPotion({k:'fire',q:1});mzFind('Store Room','The chest opens','',[{pic:'fire',name:'Fire flask',desc:ok?'It burns in a duel, and it breaks a cracked wall.':'Your potion belt is full, so you leave it.',rar:1}]);return}
   addMat('cinder',1);M.candle+=3;M.max=Math.max(M.max,M.candle);mzFind('Store Room','The chest opens','',[mzStub(3),mzMat('cinder',1)])}
 function mzArrive(id,first){const M=RUN.maze,q=mzR(id),blind=first&&q.dark&&!M.lit[id];M.vis[id]=1;
-  if(q.brush&&rnd()<MZ.BRUSH){const w=mzWild();M.pend={k:'brush',id,foe:w};mzFight(w,q.deep?1.2:1,['Whisperwood','Something in the grass','A wild '+FOE_DEFS[w].name+' jumps out of the grass.']);return true}
+  if(q.brush&&rnd()<MZ.BRUSH){const w=mzWild();M.pend={k:'brush',id,foe:w};mzWildFight(w,q.deep?1.2:1);return true}
   if(M.done[id])return false;
   if(q.foe&&!q.spar){const d=FOE_DEFS[q.foe];let note=null;
     if(blind){const hit=Math.min(2,RUN.hp-1);RUN.hp-=hit;note=[mzName(q).join(' '),'Something in the dark','You walk in blind. '+d.name+' strikes first: -'+hit+' health.']}
@@ -3042,7 +3067,7 @@ function paintWand(ctx,g,L){
 }
 
 // Where a duel happens: students and teachers in the duelling classroom; creatures (they have a `tip`), raiders, ambushes and the boss in the year's own place. The Cup year is all in the arena.
-function placeOf(foe,ambush,nd){const d=FOE_DEFS[foe],here=YEAR_BG[(RUN?RUN.year:1)-1]||'class';return ambush||(nd&&nd.t==='boss')||!!d.tip||foe==='raider'||(RUN&&RUN.year===4)?here:'class'}
+function placeOf(foe,ambush,nd){const d=FOE_DEFS[foe],here=YEAR_BG[(RUN?RUN.year:1)-1]||'class';if(nd&&nd.wild)return 'forest';return ambush||(nd&&nd.t==='boss')||!!d.tip||foe==='raider'||(RUN&&RUN.year===4)?here:'class'}
 // Year 1 is the easy year (his review, 2026-12-08: "Year 1 looks so hard, too fast; first-year rivals should have fewer spells").
 // YEAR_PACE slows every rival in the early years (charging, throwing, flying spells and waiting all scale with def.speed), and
 // FOE_Y1 gives the humans you meet in Year 1 a short spell list: Spark and a signature of their own (2026-12-09, his question "why no
