@@ -645,5 +645,5 @@ Today the Grey Duelist and the Cinder Drake are drawn one pixel size up (`big:1`
 ### His notes on the maze, 2026-12-12 (built)
 - Fire door smaller under a two-line name, no "Rest" label; shorter texts (Quill, Light, the Book tile); Light blinds a rival in a lit room for 2.5 s; fire door in the room bubble for 1 knowledge; Back to the map on a room rival's card and Face it in the room card; the map zooms back after a wild encounter; the reward pick mixes ingredients (most), boosts, spare candles, potions, recipes, combos and, rarely, a spell (`PICK_W`).
 - Open: he wrote "so they can choose 2 reward more variety". Built as pick 1 of 3; ask whether he meant taking 2 cards. Tune `PICK_W` with him after he plays.
-- Ten little charms for the reward pick (2026-12-12), with stand-in pictures; icon candidates in `docs/review/pick-charms.png`, waiting for his picks.
+- Ten little charms for the reward pick (2026-12-12), icons A installed; they last one year and show in the bag under "Charms this year". Untested by him.
 - His question "why do we have the Kitchens?": it is a find room (a snack heals up to 3 and 4 spare candles), the payoff for a detour off the Great Hall. Open: keep it, or turn it into something else (a shop, a food reward for Tame).

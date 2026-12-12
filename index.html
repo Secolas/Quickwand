@@ -669,7 +669,7 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
     <div id="bag" hidden>
       <div class="bagcard" role="dialog" aria-label="Your bag">
         <div class="bagstage"><span class="bagpic big" id="bagPic"></span><div id="bagFx"></div></div>
-        <div class="sbody" id="bagBody"><div id="repBox" hidden><h3>Report card</h3><div class="reps" id="repList"></div></div><h3>Potions you carry</h3><div class="matgrid" id="bagPots"></div>
+        <div class="sbody" id="bagBody"><div id="repBox" hidden><h3>Report card</h3><div class="reps" id="repList"></div></div><div id="charmBox" hidden><h3>Charms this year</h3><div class="matgrid" id="charmList"></div></div><h3>Potions you carry</h3><div class="matgrid" id="bagPots"></div>
         <h3>Ingredients</h3><div class="matgrid" id="matList"></div>
         <h3>Recipes</h3><div class="rcps" id="bagRcps"></div>
         <h3>Your wand</h3><div id="wandList"></div>
@@ -926,7 +926,7 @@ const ico=d=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+d+'</svg>';
 const ICON={check:'<path d="M5 12l5 5 9-10"/>'};
 // Pictures drawn by PixelLab (art/items.py): item, spell and map icons and flying attacks in one sheet of 48 px cells (art/items.png),
 // the stroke of each spell (art/shapes.png, 64 px each) and the duel backdrops (art/bg/). PIX and BGS are written by `items.py build`.
-const PIX={"cols":8,"rows":8,"big":["chest","chest_open","s_meteor","s_club","s_tail","s_bite"],"names":["heal","sleep","fire","quick","bark","water","sunleaf","moth","cinder","sparkroot","ironbark","w_ash","w_willow","w_oak","w_birch","w_yew","w_rowan","w_storm","toad","n_dark","chest","chest_open","b_quick","b_spark","b_storm","b_frost","b_ember","b_shield","b_mend","b_brew","b_steady","b_heart","spark","parry","frost","storm","ember","gust","hex","mirror","mend","unlock","n_duel","n_spell","n_potion","n_dorm","n_boss","heart","s_fire","s_twin","s_hail","s_curse","s_meteor","s_rock","s_club","s_venom","s_gaze","s_tail","s_claw","s_bite","s_wing"]};
+const PIX={"cols":8,"rows":9,"big":["chest","chest_open","s_meteor","s_club","s_tail","s_bite"],"names":["heal","sleep","fire","quick","bark","water","sunleaf","moth","cinder","sparkroot","ironbark","w_ash","w_willow","w_oak","w_birch","w_yew","w_rowan","w_storm","toad","n_dark","chest","chest_open","b_quick","b_spark","b_storm","b_frost","b_ember","b_shield","b_mend","b_brew","b_steady","b_heart","b_clover","b_herbs","b_wick","b_oil","b_button","b_stone","b_wind","b_keen","b_feather","b_glove","spark","parry","frost","storm","ember","gust","hex","mirror","mend","unlock","n_duel","n_spell","n_potion","n_dorm","n_boss","heart","s_fire","s_twin","s_hail","s_curse","s_meteor","s_rock","s_club","s_venom","s_gaze","s_tail","s_claw","s_bite","s_wing"]};
 const BGS={"class":{"cut":126},"cellar":{"cut":152},"well":{"cut":144},"forest":{"cut":166},"cup":{"cut":146},"hall":{"cut":150},"tower":{"cut":192,"floor":"#2b2226","line":"#3b3036"},"gate":{"cut":152}};
 const PIXI={};PIX.names.forEach((n,i)=>PIXI[n]=i);
 const pixImg=new Image();pixImg.src='art/items.png';
@@ -1293,17 +1293,17 @@ const BOONS={
   steady:{name:'Steady hand',desc:'You use potions twice as fast, and a hit no longer spills them.',icon:'potion'},
   heart:{name:'Golden heart',desc:'+6 max health, and heal 6.',icon:'heart'},
   // little charms (his ask, 2026-12-12: "can we create more charms, little boosts, to choose rewards"): small, for this year only.
-  // pic = a stand-in picture until he approves new icons (candidates: art/raw/items/c_<key>_*.png)
-  clover:{name:'Four-leaf charm',desc:'+1 knowledge from every duel you win.',pic:'n_spell'},
-  herbs:{name:'Herb pouch',desc:'Every duel you win leaves 1 more ingredient.',pic:'sunleaf'},
-  wick:{name:'Slow wick',desc:'+1 candle for every duel you win.',pic:'b_ember',maze:1},
-  oil:{name:'Lamp oil',desc:'Light gets 1 more cast, now and after every rest.',pic:'b_storm',maze:1,light:1},
-  button:{name:'Iron button',desc:'+3 max health, and heal 3.',pic:'b_heart',icon:'heart'},
-  stone:{name:'Lucky stone',desc:'The first hit you take in each duel does no damage.',pic:'b_shield'},
-  wind:{name:'Second wind',desc:'The first time you drop under a quarter of your health in a duel, heal 4.',pic:'b_mend'},
-  keen:{name:'Keen eye',desc:'The perfect parry moment lasts a little longer.',pic:'b_quick',need:'parry'},
-  feather:{name:'Feather',desc:'Gust loads twice as fast.',pic:'b_quick',need:'gust'},
-  glove:{name:'Sticky glove',desc:'Disarm keeps the rival from casting half a second longer.',pic:'b_spark',need:'disarm'}
+  // icons: his picks A (2026-12-12), art/raw/items/b_<key>_3.png
+  clover:{name:'Four-leaf charm',desc:'+1 knowledge from every duel you win.'},
+  herbs:{name:'Herb pouch',desc:'Every duel you win leaves 1 more ingredient.'},
+  wick:{name:'Slow wick',desc:'+1 candle for every duel you win.',maze:1},
+  oil:{name:'Lamp oil',desc:'Light gets 1 more cast, now and after every rest.',maze:1,light:1},
+  button:{name:'Iron button',desc:'+3 max health, and heal 3.',icon:'heart'},
+  stone:{name:'Lucky stone',desc:'The first hit you take in each duel does no damage.'},
+  wind:{name:'Second wind',desc:'The first time you drop under a quarter of your health in a duel, heal 4.'},
+  keen:{name:'Keen eye',desc:'The perfect parry moment lasts a little longer.',need:'parry'},
+  feather:{name:'Feather',desc:'Gust loads twice as fast.',need:'gust'},
+  glove:{name:'Sticky glove',desc:'Disarm keeps the rival from casting half a second longer.',need:'disarm'}
 };
 const boonPic=k=>BOONS[k].pic||'b_'+k;
 // a boost can be offered: not owned, its spell in the spellbook, the maze ones only in the maze, Lamp oil only once Light is known
@@ -1917,6 +1917,10 @@ function paintBag(){
   if(MZ0){$('repList').innerHTML=MZ_ROOMS.filter(q=>q.seal).map(q=>{const d=FOE_DEFS[q.foe];return '<button class="rep pbox'+(MZ0.done[q.id]?' won':'')+'" data-id="'+q.id+'">'+inkPic(d.art||q.foe)+'<span>'+(met(d.art)?(d.short||(d.spr?d.name.split(' ').pop():d.name.split(' ')[0])):'?')+'</span><em class="rseal"></em></button>'}).join('');
     $('repList').querySelectorAll('.rep').forEach(el=>el.onclick=()=>{pick(el);const q=mzR(el.dataset.id),d=FOE_DEFS[q.foe];
       $('bagInfo').textContent=(MZ0.done[q.id]?'Seal won: you beat '+d.name+' in the '+q.name.join(' ')+'.':'Seal to win: beat '+(met(d.art)?d.name:'someone you have not met yet')+' in the '+q.name.join(' ')+'.')+' You have '+MZ0.seals+' of 3. All three open the Sealed Door.'})}
+  // charms and boosts for this year, in the bag (2026-12-12: the maze has no side list for them)
+  const cb=RUN&&RUN.boons||[];$('charmBox').hidden=!cb.length;
+  $('charmList').innerHTML=cb.map(k=>'<button class="mat" data-b="'+k+'" aria-label="'+BOONS[k].name+'">'+pic(boonPic(k))+'<span>'+BOONS[k].name+'</span></button>').join('');
+  $('charmList').querySelectorAll('.mat').forEach(el=>el.onclick=()=>{pick(el);const b=BOONS[el.dataset.b];$('bagInfo').textContent=b.name+': '+b.desc+' Lasts until the end of this year.'});
   $('bagPots').querySelectorAll('.mat').forEach(el=>el.onclick=()=>{pick(el);$('bagInfo').textContent=potText(RUN.potions[+el.dataset.p]);drinkBtn($('bagInfo'),+el.dataset.p,n=>{paintBoxes();paintBag();$('bagInfo').textContent='You drink the healing potion: +'+n+' health.'})});
   $('bagRcps').querySelectorAll('.rcp').forEach(el=>el.onclick=()=>{pick(el);$('bagInfo').textContent=rcpText(el.dataset.r)});
   $('matList').querySelectorAll('.mat').forEach(el=>el.onclick=()=>{pick(el);

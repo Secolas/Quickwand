@@ -90,7 +90,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   // every picture that is not a rival: icons, attacks, spell strokes and backdrops, all drawn by PixelLab
   const px=await E(()=>Object.assign(__qw.pix(),{slots:document.querySelectorAll('#slots .slot').length,slotPx:document.querySelectorAll('#slots .slot .duo .px').length,slotSh:document.querySelectorAll('#slots .slot .duo .sh').length,potPx:document.querySelectorAll('#pots .pot .px').length,pots:document.querySelectorAll('#pots .pot').length,
     places:[__qw.place('pip'),__qw.place('troll'),__qw.place('raider',true),__qw.place('vellx',false,true),__qw.place('sorrel')].join()}));
-  ok(px.ready&&px.names===61&&px.all.length===0,'the picture sheet is loaded and has every potion, ingredient, wand, treasure, map step and attack '+JSON.stringify(px.all)+' (every spell has its stroke)');
+  ok(px.ready&&px.names===71&&px.all.length===0,'the picture sheet is loaded and has every potion, ingredient, wand, treasure, map step and attack '+JSON.stringify(px.all)+' (every spell has its stroke)');
   ok(px.slots>0&&px.slotPx===0&&px.slotSh===px.slots&&px.potPx===px.pots,'each spell button shows its stroke (no spell picture, removed at his request), each potion its bottle');
   const fxs=await E(()=>__qw.fx());
   {const f=fxs,own=['blast','morph','disarm'].map(k=>f.fly[k]);ok(own.join()==='blast_fly,morph_fly,disarm_fly'&&!own.includes(f.fly.ember)&&!f.fly.hollow&&f.hit.disarm==='disarm_hit'&&f.hit.dread==='dread_hit'&&f.hit.hollow==='hollow_hit'&&f.hit.spark!=='block'&&f.stroke.dread==='dreadS'&&f.stroke.hollow==='hollowS',
