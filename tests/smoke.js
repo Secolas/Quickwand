@@ -1279,7 +1279,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
    await ZE(()=>{const M=__qw.maze.state();M.at='stairs';M.vis.stairs=1;__qw.RUN.hp=20;__qw.showMap()});await go('wine');await zs('msg');const bl=await Z.textContent('#msgP');const hp1=await ZE(()=>__qw.RUN.hp);await Z.click('#msgBtn');await beat();await zs('map');
    ok(/strikes first: -2 health/.test(bl)&&hp1===18&&await ZE(()=>!!__qw.maze.state().done.wine),'maze: walking into a dark room blind costs 2 health before the fight');
    // saved and continued
-   await Z.reload();await Z.waitForTimeout(500);const ct=await Z.textContent('#contBtn');await Z.click('#contBtn');await zs('map');const s1=await st();
+   await Z.reload();await Z.waitForTimeout(500);await ZE(()=>__qw.setRoll(0.6));const ct=await Z.textContent('#contBtn');await Z.click('#contBtn');await zs('map');const s1=await st();
    ok(/the maze/.test(ct)&&s1.at==='wine'&&s1.seals===2&&s1.lit.nook===1&&await ZE(()=>!!document.getElementById('mzCv')),'maze: the year is saved and continued where you stood '+ct);
    // the third seal opens the Sealed Door; the boss is best of 3 and ends the year
    await ZE(()=>{const M=__qw.maze.state();M.done.deep=1;M.seals=3;for(const id of ['store','deep','seal'])M.vis[id]=1;M.at='seal';__qw.showMap()});
@@ -1293,9 +1293,15 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
    ok(ot==='The school goes dark'&&o1.n.t==='boss'&&o1.n.foe==='vellx'&&Math.abs(o1.n.up-1.45)<1e-6&&o1.out===1,'maze: when the candle is out the boss comes to you, stronger for each missing seal '+JSON.stringify(o1.n));
    // tall grass: a wild imp or rat jumps out (2026-12-11)
    await ZE(()=>{__qw.setMeta({hall:'thorn',kp:0,tutDone:1});__qw.startYear(1)});await zs('msg');await Z.click('#msgBtn');await Z.waitForTimeout(150);await Z.click('#msgBtn');await zs('map');
-   await ZE(()=>{const M=__qw.maze.state();M.at='practice';M.vis.practice=1;M.vis.edge=1;delete M.done.edge;__qw.showMap();window._r=Math.random;const q=[0.1,0.9];Math.random=()=>q.length?q.shift():window._r()});
-   await go('edge');await zs('duel');await ZE(()=>{Math.random=window._r});
-   const wd=await ZE(()=>({foe:__qw.S.foe,bg:__qw.S.bg,enc:!!document.getElementById('enc'),pend:__qw.maze.state().pend,both:(()=>{const g={};for(let i=0;i<200;i++)g[__qw.maze.wild()]=1;return Object.keys(g).sort().join()})()}));
+   await ZE(()=>{const M=__qw.maze.state();M.at='practice';M.vis.practice=1;M.vis.edge=1;delete M.done.edge;__qw.showMap();const q=[0.1,0.9];__qw.setRoll(()=>q.length?q.shift():0.6)});
+   await go('edge');await zs('duel');await ZE(()=>__qw.setRoll(0.6));
+   const wd=await ZE(()=>({foe:__qw.S.foe,bg:__qw.S.bg,enc:!!document.getElementById('enc'),pend:__qw.maze.state().pend,both:(()=>{__qw.setRoll(null);const g={};for(let i=0;i<200;i++)g[__qw.maze.wild()]=1;__qw.setRoll(0.6);return Object.keys(g).sort().join()})()}));
+   // and they wander into a room whose own thing is over, mostly rats in the cellars, and fight you there (2026-12-12)
+   await ZE(()=>{__qw.setMeta({hall:'thorn',kp:0,tutDone:1});__qw.startYear(1)});await zs('msg');await Z.click('#msgBtn');await Z.waitForTimeout(150);await Z.click('#msgBtn');await zs('map');
+   await ZE(()=>{const M=__qw.maze.state();M.at='stairs';M.vis.stairs=1;M.vis.wine=1;M.lit.wine=1;M.done.wine=1;__qw.showMap();const q=[0.1,0.1];__qw.setRoll(()=>q.length?q.shift():0.6)});
+   await go('wine');await zs('duel');await ZE(()=>__qw.setRoll(0.6));
+   const rw=await ZE(()=>({foe:__qw.S.foe,bg:__qw.S.bg,pend:__qw.maze.state().pend,hall:!!__qw.maze.ROAM.hall,spell:!!__qw.maze.ROAM.spell}));
+   ok(rw.foe==='rat'&&rw.bg==='cellar'&&rw.pend&&rw.pend.k==='roam'&&!rw.hall&&!rw.spell,'maze: a rat wanders into the Wine Cellar after its duel and you fight it in the cellar '+JSON.stringify(rw));
    ok(wd.foe==='rat'&&wd.bg==='forest'&&wd.pend&&wd.pend.foe==='rat'&&wd.both==='imp,rat','maze: tall grass sends a wild imp or rat straight into a duel in the forest, no message or card '+JSON.stringify(wd));
    // switched off again: Year 1 is the old map of eight steps
    await ZE(()=>{__qw.maze.set(false);__qw.setMeta({hall:'tide',tutDone:1});__qw.startYear(1)});await zs('msg');await Z.click('#msgBtn');await zs('map');
