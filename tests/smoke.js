@@ -476,6 +476,10 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   await E(()=>{Object.assign(__qw.PICK_W,window._pw);__qw.winPick(()=>__qw.showMap(),true)});await scr('choice');const pm=await keysNow();
   ok(pm.length===3&&!pm.some(k=>/^[bkp]:/.test(k))&&capsOk(pm),'reward pick after a boss: only ingredients, recipes, combos or a spell '+JSON.stringify(pm));
   await p.click('#chSkip');await scr('map');
+  // little charms (2026-12-12): Four-leaf charm +1 knowledge a won duel; the candle and lamp charms only in the maze
+  const ch=await E(()=>{const q=__qw,b=q.RUN.boons;q.RUN.boons=[];const a=q.rollLoot('pip').kp;q.RUN.boons=['clover'];const c=q.rollLoot('pip').kp;q.RUN.boons=[];
+    const keys=q.pickPool().map(e=>e.key);q.RUN.boons=b;return {a,c,wick:keys.includes('b:wick'),oil:keys.includes('b:oil'),stone:keys.includes('b:stone'),n:Object.keys(q.BOONS).length}});
+  ok(ch.c===ch.a+1&&!ch.wick&&!ch.oil&&ch.stone&&ch.n===20,'little charms: the Four-leaf charm gives 1 more knowledge, the maze charms stay out of the old map '+JSON.stringify(ch));
   await E(()=>{__qw.META.combos=['shatter'];__qw.RUN.boons=[];__qw.RUN.book=window._bk;__qw.RUN.maxHp=window._mh[0];__qw.RUN.hp=Math.min(__qw.RUN.hp,window._mh[0])});
   await E(()=>{__qw.RUN.boons=['spark','brew'];__qw.RUN.row=7;__qw.open('boss','serpent')});await scr('intro');
   ok((await p.textContent('#inName'))==='The Well Serpent','the Year 2 boss is the Well Serpent');

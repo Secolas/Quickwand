@@ -135,6 +135,16 @@ DRAFT={
  'case1':'one small closed travel suitcase of deep green leather with gold corners and a glowing green four-leaf clover lock on its front, a short handle on top, front view',
  'case2':'one small closed magic trunk case of dark blue wood with silver bands and a round gold clover seal glowing on its lid, a short handle on top, front view',
  'case3':'one small closed wizard satchel case of plum purple cloth with brass clasps and a bright green four-leaf clover charm hanging from its lock, front view',
+ 'c_clover':'one small gold charm pendant shaped like a green four-leaf clover on a tiny gold ring, front view',
+ 'c_herbs':'one small brown cloth drawstring pouch with green herb leaves and a little flower poking out of the top, front view',
+ 'c_wick':'one short thick cream candle with a long slow tiny blue flame and a coil of spare wick wrapped round its base, front view',
+ 'c_oil':'one small round glass flask of golden lamp oil with a cork and a tiny glowing light inside, front view',
+ 'c_button':'one big round dark iron coat button with four holes and a red thread through them, front view',
+ 'c_stone':'one small smooth grey pebble with a hole through its middle and a faint green glow, front view',
+ 'c_wind':'one small swirl of pale white wind with a single green leaf caught in it, front view',
+ 'c_keen':'one small round brass magnifying monocle lens with a bright glint on the glass, front view',
+ 'c_feather':'one single long white feather with a pale blue tip, drawn diagonally, front view',
+ 'c_glove':'one small brown leather glove with a sticky golden honey glow on its palm, front view',
  'candle_stub':'one very short melted candle stub in a small round brass candle holder with a handle, a tiny orange flame, a puddle of melted wax, front view',
 }
 def one(job):
