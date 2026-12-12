@@ -99,7 +99,7 @@ button:active:not(:disabled){transform:scale(.97)}
 .mat b{position:absolute;right:5px;top:3px;font-size:13px;color:#3b2a1a}
 .mat span{text-align:center}.mat:disabled{opacity:.45}
 .mat .ico{display:block;width:32px;height:32px;background:url(../../art/items.png) no-repeat;background-size:256px 256px;image-rendering:pixelated;pointer-events:none}
-.mat img{width:56px;height:56px;image-rendering:pixelated;pointer-events:none}.mat.no img{filter:brightness(0);opacity:.38}
+.mat img{width:56px;height:56px;image-rendering:pixelated;pointer-events:none}.mat.no img{filter:brightness(0) invert(.55) sepia(.35)}
 .mat.on{border-image:var(--box-ink) 2;box-shadow:inset 0 0 0 2px #17120d}
 .sinfo{flex:none;min-height:40px;margin:0;font:500 13px/1.45 "Pixelify Sans",system-ui,sans-serif;color:#3b2a1a}
 .sheet .close{flex:none;height:42px;background:none;border:2px solid #3b2a1a;color:#3b2a1a;font:700 14px "Pixelify Sans",system-ui,sans-serif;cursor:pointer}
@@ -143,12 +143,12 @@ button:active:not(:disabled){transform:scale(.97)}
 // calm = seconds it follows between alerts, warn = how long it is alert before it looks, watch = how long it stares,
 // feint = goes alert for nothing; moves, len, ans = its greeting; base = its catch chance before calm; scene = its room
 const CR={
- rat:{n:'Cellar Rat',pic:'rat4f_6',scene:'cellar',stay:60,base:.85,fav:'ironbark',clue:'Rats gnaw on bark.',spd:.16,calm:[1.6,2.6],warn:.6,watch:[.8,1.4],moves:['left','right'],len:3,ans:1.3,pet:'It finds 1 more ingredient after every duel.'},
- bat:{n:'Dusk Bat',scene:'cellar',stay:55,base:.8,fav:'moth',clue:'Bats hunt moths at dusk.',spd:.2,calm:[1.7,2.7],warn:.6,watch:[.9,1.5],moves:['up','down'],len:3,ans:1.3,pet:'It shows what is in a dark room beside you, once a year, for free.'},
- spider:{n:'Thicket Spider',scene:'forest',stay:50,base:.75,fav:'water',clue:'Spiders drink the dew on their webs.',spd:.12,calm:[1.3,2.1],warn:.7,watch:[1,1.6],moves:['left','right','down'],len:3,ans:1.3,pet:'Its web slows the rival\'s first spell in every duel.'},
- sprite:{n:'Thorn Sprite',scene:'forest',stay:45,base:.7,fav:'sunleaf',clue:'Sprites eat golden leaves.',spd:.18,calm:[1.4,2.2],warn:.6,watch:[.7,1.2],feint:.35,moves:['left','right','up'],len:3,ans:1.2,pet:'It stings for 1 when you parry perfectly, once a duel.'},
- fox:{n:'Wood Fox',rare:1,scene:'forest',stay:25,base:.5,fav:'sparkroot',clue:'Foxes dig for roots.',spd:.22,calm:[1.3,2.1],warn:.45,watch:[.9,1.5],moves:['left','right','up','down'],len:4,ans:1.05,pet:'Your Ember burns a second longer.'},
- owl:{n:'Barn Owl',rare:1,scene:'forest',stay:25,base:.5,fav:'cinder',clue:'Owls like a warm perch.',spd:.14,calm:[1.2,2],warn:.5,watch:[1.3,2.1],moves:['left','right','down'],len:4,ans:1.1,pet:'A rival\'s spell shows a moment earlier.'}};
+ rat:{n:'Cellar Rat',pic:'rat4f_6',scene:'cellar',stay:60,base:.85,fav:'ironbark',clue:'Rats gnaw on bark.',spd:.16,calm:[1.6,2.6],warn:.6,watch:[.8,1.4],moves:['left','right'],len:3,ans:1.3,pet:'In a duel: you get 1 more ingredient after every win.',call:'Snatch: it runs to the rival and steals a potion (or spills the one being drunk). A creature rival is bitten for 1.'},
+ bat:{n:'Dusk Bat',scene:'cellar',stay:55,base:.8,fav:'moth',clue:'Bats hunt moths at dusk.',spd:.2,calm:[1.7,2.7],warn:.6,watch:[.9,1.5],moves:['up','down'],len:3,ans:1.3,pet:'In a duel: it shows what is in a dark room beside you.',call:'Screech: the spell the rival is loading is lost.'},
+ spider:{n:'Thicket Spider',scene:'forest',stay:50,base:.75,fav:'water',clue:'Spiders drink the dew on their webs.',spd:.12,calm:[1.3,2.1],warn:.7,watch:[1,1.6],moves:['left','right','down'],len:3,ans:1.3,pet:'In a duel: the rival\'s first spell loads slowly.',call:'Web: the rival is stuck for 2 seconds, no dodge and no parry. It holds flyers too.'},
+ sprite:{n:'Thorn Sprite',scene:'forest',stay:45,base:.7,fav:'sunleaf',clue:'Sprites eat golden leaves.',spd:.18,calm:[1.4,2.2],warn:.6,watch:[.7,1.2],feint:.35,moves:['left','right','up'],len:3,ans:1.2,pet:'In a duel: it stings for 1 when you parry perfectly, once a duel.',call:'Swarm: 3 stings of 1 over 3 seconds that cannot be parried.'},
+ fox:{n:'Wood Fox',rare:1,scene:'forest',stay:25,base:.5,fav:'sparkroot',clue:'Foxes dig for roots.',spd:.22,calm:[1.3,2.1],warn:.45,watch:[.9,1.5],moves:['left','right','up','down'],len:4,ans:1.05,pet:'In a duel: your Ember burns a second longer.',call:'Decoy: the rival\'s next attack goes at the fox and misses you.'},
+ owl:{n:'Barn Owl',rare:1,scene:'forest',stay:25,base:.5,fav:'cinder',clue:'Owls like a warm perch.',spd:.14,calm:[1.2,2],warn:.5,watch:[1.3,2.1],moves:['left','right','down'],len:4,ans:1.1,pet:'In a duel: a rival\'s spell shows a moment earlier.',call:'Watch: for 6 seconds the perfect parry moment is wider.'}};
 // ingredients: name, the cell (column, row) of its picture in art/items.png, and the short word under its box
 const MATS={water:['spring water',5,0,'water'],sunleaf:['sunleaf',6,0,'leaf'],moth:['moth',7,0,'moth'],cinder:['cinder',0,1,'cinder'],sparkroot:['sparkroot',1,1,'root'],ironbark:['ironbark',2,1,'bark']};
 // BAIT = where the food lands; SNIFF = seconds it sniffs the food before eating it: cast Lift in that time, not before (BACK = how long
@@ -232,21 +232,23 @@ function meet(k){const d=CR[k];
     moving:0,sniff:0,back:0,hover:0,path:null,tp:sampleP(k),pf:0,pi:1,pc:0,off:0,pd:0,wpos:null,seen:0,seq:[],qi:0,cue:null,wait:0,note:'',flash:0,stroke:null,
     ct:0,cres:[],ci:0,wi:0,crackAt:-1,cp:0,burst:-9,took:false};
   document.querySelectorAll('#who button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
-  say('You beat a wild '+d.n,'Luck decides if it stays: '+d.stay+' in 100.');ui()}
+  say('You beat a wild '+d.n,'Will it stay, or run away?');ui()}
+// what a familiar does in a duel (roadmap "Familiars in a duel"): always on, and its call
+function petText(d){return d.pet+'<br><b>Call it</b> · '+d.call}
 function say(t,s){$('msgT').textContent=t;$('msg').innerHTML=s||''}
 function btn(html,f,off,box){const b=document.createElement('button');b.innerHTML=html;b.disabled=!!off;if(f)b.onclick=f;(box||$('acts')).appendChild(b);return b}
 // the duel's bottom row: your two spells for this (Lift, Tame), a divider, then your six foods; the arrows take the foods' place
 // while it greets you. Spells are cast by drawing their stroke on the picture, as in a duel; the boxes show the stroke.
 function ui(){
-  $('eName').textContent=S.d.n;$('eTxt').textContent=S.ph==='luck'?'stays '+S.d.stay+' in 100':S.d.rare?'rare':'';
+  $('eName').textContent=S.d.n;$('eTxt').textContent=S.d.rare?'rare':'';
   $('acts').innerHTML='';const sl=$('slots');sl.innerHTML='';
   for(const [id,nm,ci] of [['sLift','Lift',12],['sTame','Tame',18]]){const b=btn('<i class="sh" style="--c:'+ci+'"></i><span>'+nm+'</span>',()=>spellTap(nm),0,sl);b.className='slot spell';b.id=id}
   const dv=document.createElement('i');dv.className='dv';sl.appendChild(dv);
   if(S.ph==='greet')for(const k of ['left','down','up','right']){const b=btn(DIR[k][2],()=>swipe(k),0,sl);b.className='slot arrow'}
   else{const bg=btn('<i class="pic"></i><span>Bag</span>',()=>bagOpen(),0,sl);bg.className='slot tool'+(S.ph==='feed'&&$('bag').hidden?' call':'');bg.id='sBag';
-    const cs=btn('<b class="n">'+CAUGHT.length+'</b><i class="pic"></i><span>Suitcase</span>',()=>caseOpen(),0,sl);cs.className='slot tool';cs.id='sCase'}
+    const cs=btn('<i class="pic"></i><span>Suitcase</span>',()=>caseOpen(),0,sl);cs.className='slot tool';cs.id='sCase'}
   bagFill();
-  if(S.ph==='luck')btn('See if it stays<small>'+S.d.stay+' in 100</small>',roll);
+  if(S.ph==='luck')btn('See if it stays',roll);
   if(S.ph==='caught'||S.ph==='lost'){btn('Meet another',()=>meet(S.k));if(Object.values(BAG).some(n=>n<BAG0))btn('Refill the bag<small>draft only</small>',()=>{for(const m in BAG)BAG[m]=BAG0;say('Bag refilled','Every food is back to '+BAG0+'.');ui()})}
   hudLast=''}
 // his idea (2026-12-11): your two spells for taming, then a Bag (take a food out: drag it to the floor or tap it) and a Suitcase
@@ -285,7 +287,7 @@ function caseOpen(on){const open=!$('case').hidden&&!$('case').classList.contain
   sheetClose('bag','bagPic',1);
   $('caseT').textContent='Tamed · '+CAUGHT.length+' of '+Object.keys(CR).length;const g=$('caseGrid');g.innerHTML='';$('caseTip').textContent='Tap one to read about it.';
   for(const k in CR){const got=CAUGHT.includes(k),b=document.createElement('button');b.className='mat'+(got?'':' no');b.innerHTML='<img src="'+picOf(k)+'" alt=""><span>'+(got?CR[k].n:'?')+'</span>';
-    b.onclick=()=>{g.querySelectorAll('.mat').forEach(x=>x.classList.remove('on'));b.classList.add('on');$('caseTip').textContent=got?CR[k].n+': '+CR[k].pet:'Not tamed yet.'};g.appendChild(b)}
+    b.onclick=()=>{g.querySelectorAll('.mat').forEach(x=>x.classList.remove('on'));b.classList.add('on');$('caseTip').innerHTML=got?'<b>'+CR[k].n+'</b><br>'+petText(CR[k]):'Not tamed yet.'};g.appendChild(b)}
   sheetOpen('case','casePic','caseFx')}
 $('bagX').onclick=()=>bagOpen(false);$('caseX').onclick=()=>caseOpen(false);
 $('bag').onclick=e=>{if(e.target===$('bag'))bagOpen(false)};$('case').onclick=e=>{if(e.target===$('case'))caseOpen(false)};
@@ -328,7 +330,7 @@ function moveFood(x,y){if(S.ph!=='lure'||!S.hold||!S.grab)return;const g=S.grab,
 function nextCue(){S.cue={dir:S.seq[S.qi],t:0};S.note='Copy it: '+S.seq[S.qi]+'.'}
 function swipe(dir){if(S.ph!=='greet'||!S.cue||S.wait>0)return;
   if(dir!==S.cue.dir)return lose('Wrong way','It moved '+S.cue.dir+', you went '+dir+'. It backs off and is gone.');
-  S.qi++;S.good=.4;S.cue=null;SFX.good();if(S.qi>=S.seq.length){S.ph='bond';S.note='';S.cp=catchP();say('It trusts you','Draw Tame on the picture. Catch chance '+Math.round(S.cp*100)+' in 100 (a calm one is easier).');ui()}else{S.wait=PAUSE;S.note='Yes. Again…'}}
+  S.qi++;S.good=.4;S.cue=null;SFX.good();if(S.qi>=S.seq.length){S.ph='bond';S.note='';S.cp=catchP();say('It trusts you','Draw Tame on the picture.');ui()}else{S.wait=PAUSE;S.note='Yes. Again…'}}
 // bond: the Tame stroke, one try
 function turning(p){let t=0,pa=null;for(let i=4;i<p.length;i+=4){const a=Math.atan2(p[i].y-p[i-4].y,p[i].x-p[i-4].x);if(pa!==null){let d=a-pa;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;t+=Math.abs(d)}pa=a}return t}
 // a clover whose last leaf stopped short of the middle reads as a spiral in the game; its leaves still pass through the middle again
@@ -381,9 +383,9 @@ function tick(dt){S.t+=dt;if(S.flash>0)S.flash-=dt;if(S.good>0)S.good-=dt;const 
     if(S.crackAt<0&&t>=2.05&&S.sb<1){S.sb=1;SFX.lift()}if(S.crackAt<0&&t>=2.55&&S.sb<2){S.sb=2;SFX.thud()}
     if(S.crackAt<0&&S.wi<3&&t>=W0+S.wi*WP){S.wi++;SFX.tick()}
     if(S.crackAt<0&&S.ci<3&&t>=W0+S.ci*WP+.55){if(S.cres[S.ci]){S.ci++;S.shakes=S.ci;SFX.click();
-        if(S.ci===3){S.ph='caught';keepCaught(S.k);S.burst=S.t;SFX.win();say('New familiar: '+d.n,'<img class="pet" src="'+picOf(S.k)+'" alt="">'+d.pet+'<br><small>Catch chance was '+Math.round(S.cp*100)+' in 100.</small>');ui()}}
+        if(S.ci===3){S.ph='caught';keepCaught(S.k);S.burst=S.t;SFX.win();say('New familiar: '+d.n,'<img class="pet" src="'+picOf(S.k)+'" alt="">'+petText(d));ui()}}
       else{S.crackAt=t;SFX.crack();say('It broke out','The case burst open.')}}
-    if(S.crackAt>=0&&t>=S.crackAt+.9)return lose('It broke free','The case burst open and it ran. Luck was not with you ('+Math.round(S.cp*100)+' in 100).')}}
+    if(S.crackAt>=0&&t>=S.crackAt+.9)return lose('It broke free','The case burst open and it ran.')}}
 // ---------- the picture ----------
 const font=(px,b)=>(b?'700 ':'500 ')+px+'px "Pixelify Sans",system-ui,sans-serif';
 // ---- the light clover: the four-petal rose of the Tame stroke (r = |cos 2a|, petals on the axes), as pixel cells ----
@@ -441,7 +443,7 @@ function drawCase(cx,fy,w,u,t){const {D,x,y}=caseBox(cx,fy,w);
   // it broke out: a burst of light
   if(S.ph==='catch'&&S.crackAt>=0&&t-S.crackAt<.5){const q=(t-S.crackAt)/.5;c.fillStyle=LC.core;for(let i=0;i<10;i++){const an=i/10*Math.PI*2,r=D*(.2+q*.6);c.globalAlpha=1-q;c.fillRect(Math.round((cx+Math.cos(an)*r)/u)*u,Math.round((y+D*.5+Math.sin(an)*r*.7)/u)*u,u*2,u*2)}c.globalAlpha=1}
   // three pips under it: one lights for every wobble it holds
-  if(S.ph==='catch'||S.ph==='caught')for(let i=0;i<3;i++){c.fillStyle=i<S.shakes||S.ph==='caught'?COL.green:S.crackAt>=0&&i===S.ci?COL.red:'rgba(0,0,0,.5)';c.fillRect(cx-26+i*20,fy+10,12,12)}
+  if(S.ph==='catch')for(let i=0;i<3;i++){c.fillStyle=i<S.shakes||S.ph==='caught'?COL.green:S.crackAt>=0&&i===S.ci?COL.red:'rgba(0,0,0,.5)';c.fillRect(cx-26+i*20,fy+10,12,12)}
   // success: stars out of the case and the word
   if(S.ph==='caught'){const bt=S.t-S.burst;
     if(bt<1.8){c.fillStyle=COL.gold;for(let i=0;i<10;i++){const an=i*2.39,r=bt*w*.9,xx=cx+Math.cos(an)*r,yy=y+D*.4+Math.sin(an)*r*.7-bt*w*.2;c.fillStyle=i%2?'#fff4dc':COL.gold;c.fillRect(xx-u,yy,u*3,u);c.fillRect(xx,yy-u,u,u*3)}}
