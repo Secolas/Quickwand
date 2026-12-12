@@ -759,6 +759,16 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
     e.st='frozen';e.frozen=99;S.shots.length=0;S.pend.length=0;S.p.wallUntil=S.clock+2;S.p.wallHp=99;const hp3=S.p.hp;shot();shot({heavy:true,dmg:8});S.fx.length=0;shot({curse:2});run(10);r.wall=S.p.hp===hp3&&!(S.p.sleep>0);r.wallNoDome=!S.fx.some(q=>q.k==='block')&&S.p.wallHit>0;run(130);shot();run(10);r.wallEnds=S.p.hp<hp3;
     return r});
   ok(Object.values(ef).every(Boolean),'new spells: Lift, Undo, Smoke, Guardian, Muddle and Bulwark work '+JSON.stringify(ef));
+  // Lift by hand (2026-12-12): grab the lifted rival, drag to the top, let go: 4 damage; let go low: none; the line follows; the top strip fades
+  await L.evaluate(()=>{const Q=__qw.sim,o=Q.load();o.foe='odile';o.book=['lift','spark','parry','storm'];o.endless=true;o.still=true;Q.set(o);Q.duel()});
+  await L.waitForFunction(()=>__qw.S.phase==='fight'&&!__qw.S.entry,null,{timeout:20000});
+  const lfAt=()=>L.evaluate(()=>{__qw.S.cds.lift=0;__qw.sim.cast('lift');const f=__qw.liftH.pos(),b=__qw.liftH.base();return {x:f.x+f.w/2,y:f.y+f.h*0.5-b,max:__qw.liftH.max(),hp:__qw.S.e.hp}});
+  await L.waitForTimeout(450);let P=await lfAt();await L.waitForTimeout(450);P=await lfAt();
+  await L.mouse.move(P.x,P.y);await L.mouse.down();for(let i=1;i<=8;i++){await L.mouse.move(P.x,P.y-i*P.max/8*1.2);await L.waitForTimeout(25)}
+  const lh=await L.evaluate(()=>({g:!!__qw.S.grab,top:__qw.S.e.lup>=__qw.liftH.max()-1,fade:document.getElementById('hud').classList.contains('lifting')}));
+  await L.mouse.up();await L.waitForTimeout(700);const l1=await L.evaluate(()=>({hp:__qw.S.e.hp,lift:__qw.S.e.lift,fade:document.getElementById('hud').classList.contains('lifting')}));
+  await L.waitForTimeout(300);const Q2=await lfAt();await L.waitForTimeout(450);await L.mouse.move(Q2.x,Q2.y);await L.mouse.down();await L.mouse.up();await L.waitForTimeout(700);const l2=await L.evaluate(()=>__qw.S.e.hp);
+  ok(lh.g&&lh.top&&lh.fade&&l1.hp===P.hp-4&&l1.lift===0&&!l1.fade&&l2===l1.hp,'Lift by hand: drag to the top and let go for 4, a low drop does nothing '+JSON.stringify([lh,l1,l2,P.hp]));
   // Viper (2026-12-08, his ask): a snake walks slowly to the rival, bites for 1 and poisons for 3; rivals cast it too; a Spark kills a snake on the way
   const vp=await L.evaluate(()=>{const Q=__qw.sim,o=Q.load();o.foe='odile';o.book=['viper','gust','bulwark','glow'];o.endless=true;o.still=false;Q.set(o);Q.duel();const S=__qw.S,e=S.e,d=e.def,r={};S.phase='fight';d.par=0;d.dodge=0;
     const run=(n,f)=>{for(let i=0;i<n&&!(f&&f());i++)Q.update(1/60)};

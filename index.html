@@ -546,6 +546,8 @@ button.big{background:var(--ink);color:var(--cream);border-image:var(--box-blk) 
 .cards.tiles .opt span,.cards.tiles .opt i{display:none}.cards.tiles .opt b{font-size:13px}
 #chInfo{min-height:40px;margin:0;font-size:var(--info);line-height:var(--info-lh);color:var(--ink)}
 @media(prefers-reduced-motion:reduce){.bookpic.big,#book.go #bookBody *,#book.shut,#book .bagcard.shut{animation:none!important}}
+/* Lift held: the rival may rise into the top strip, which fades (2026-12-12) */
+#hud .top{transition:opacity .2s}#hud.lifting .top{opacity:.25}
 </style>
 
 </head>
@@ -1025,7 +1027,7 @@ const SPELLS={
   unlock:{name:'Unlock',util:1,shape:'phi',how:'Up a line, then round into a circle, left open at the top',cd:4,desc:'Opens locked chests on the map. It must be in your spellbook to open one, and it takes a place there; it does nothing in a duel.'},
   light:{name:'Light',util:1,free:1,shape:'lamp',how:'A line up that curls over at the top, like a lamp post',cd:4,desc:'Light a dark room from its door to see what is inside, so no trap or enemy takes you by surprise. An enemy in the light is blinded for a moment. 3 casts, back after a rest in your dormitory.'},   // the maze test, 2026-12-11; `free` = no spellbook place
   // six more (2026-12-08, the plan of 2026-12-07; finisher left out while it is put away), one or two a year from Year 3
-  lift:{name:'Lift',shape:'loop',how:'A line with one loop in it',cd:8,col:'#c9e7ff',desc:'Lifts your rival off the ground for 2.5 seconds: a shield drops, and they cannot parry or dodge. Does nothing to a rival that flies.'},
+  lift:{name:'Lift',shape:'loop',how:'A line with one loop in it',cd:8,col:'#c9e7ff',desc:'Lifts your rival off the ground for 2.5 seconds: a shield drops, and they cannot parry or dodge. Hold them with your finger, drag them up and let go: a drop from high up does up to 4 damage. Does nothing to a rival that flies.'},
   undo:{name:'Undo',shape:'wave',how:'Wave, like ~',cd:9,col:'#bfe8c8',desc:'Clears burning, poison, hex, Soak, Lift, Smoke, Muddle and Bind from you. For 3 seconds nothing can burn, freeze, poison, hex or put you to sleep.'},
   smoke:{name:'Smoke',shape:'dub',how:'W shape',cd:8,col:'#b9b3c4',desc:'A cloud around your rival: their next attack misses you (within 6 seconds).'},
   guardian:{name:'Guardian',shape:'cee',how:'Half a circle, like C',cd:10,col:'#f0d9a0',desc:'Blocks the next spell that would hit you, even a curse or a heavy blow (within 8 seconds).'},
@@ -3086,6 +3088,7 @@ let hudTop=0,hudBot=0;
 function wandGeo(){
   const top=hudTop>0?hudTop:H-165,k=S.cast>0?S.cast/0.18:0,now=performance.now()/1000,zz=S.p.sleep>0?1:0;
   let tx=W/2+Math.min(96,W*0.22)+Math.sin(now*2)*2-k*18+zz*14,ty=top-92+Math.cos(now*1.6)*2-k*16+zz*40;
+  if(S.grab&&S.e){const f=foePos();tx+=Math.max(-20,Math.min(20,(f.x+f.w/2+(S.e.lx||0)-tx)*0.12));ty-=10}   // Lift held: the wand leans to the rival
   if(S.stroke&&S.stroke.length){const q=S.stroke[S.stroke.length-1];tx+=Math.max(-20,Math.min(20,(q.x-tx)*0.1));ty+=Math.max(-20,Math.min(20,(q.y-ty)*0.1))}
   return {tx,ty,bx:W/2+Math.min(96,W*0.22)+46,by:top+34};
 }
@@ -3312,7 +3315,7 @@ function castPlayer(id){
   else if(id==='mirror'){S.p.wardUntil=S.clock+3;sfx.perfect();float('Mirror up',imp.x,imp.y-70,'#f0d9a0',20);fx('mirror',imp.x,imp.y-40,Math.min(W*0.6,240),false,0.8)}   // the triangle (PixelLab, his request 2026-12-08)
   else if(id==='lift'&&S.e.def.flies){const f=foePos();say('No effect: it flies','#c9e7ff');fx('lift',f.x+f.w/2,f.y+f.h*0.6,f.w*1.4,false,0.5);sfx.fizzle()}   // his note, 2026-12-10: Lift does nothing to what already flies (the drake, the wisp, the Grey Duelist)
   else if(id==='lift'){const e=S.e,f=foePos();e.lift=2.5;if(e.st==='guard'){e.st='idle';e.t=0.6;e.guard=0;e.ward=false;float('Shield dropped!',f.x+f.w/2,f.y-10,'#c9e7ff',22)}
-    if(e.st==='parry'){e.st='idle';e.t=0.5}float('Lifted',f.x+f.w/2,f.y-40,'#c9e7ff',24);sparkle(f.x+f.w/2,f.y+f.h,'#c9e7ff',12);fx('lift',f.x+f.w/2,f.y+f.h*0.6,f.w*1.4,false,0.8);sfx.cast()}
+    if(e.st==='parry'){e.st='idle';e.t=0.5}float('Lifted',f.x+f.w/2,f.y-40,'#c9e7ff',24);say('Hold them, drag up, let go','#c9e7ff');sparkle(f.x+f.w/2,f.y+f.h,'#c9e7ff',12);fx('lift',f.x+f.w/2,f.y+f.h*0.6,f.w*1.4,false,0.8);sfx.cast()}
   else if(id==='undo'){const p=S.p,t=S.clock,had=p.burn>0||p.poison>0||p.hex>0||p.soak>0||t<(p.lifted||0)||t<(p.bound||0)||t<(p.smoked||0)||t<(p.muddled||0);p.burn=0;p.poison=0;p.hex=0;p.soak=0;p.lifted=p.smoked=p.muddled=p.bound=0;p.undoUntil=S.clock+3;if(S.practice&&had)pracDone();
     float(had?'Undone! Safe for 3 s':'Safe for 3 s',W/2,H*0.66,'#bfe8c8',22);fx('undo',W/2,H*0.74,Math.min(W*0.7,280),false,0.8);burst(W/2,H*0.8,'#bfe8c8',14,160);sfx.drink()}
   else if(id==='smoke'){const e=S.e,f=foePos();e.smoke=6;float('Smoke!',f.x+f.w/2,f.y-40,'#b9b3c4',24);fx('smoke',f.x+f.w/2,f.y+f.h*0.45,f.w*1.7,false,0.8);burst(f.x+f.w/2,f.y+f.h*0.4,'#8a8496',18,120);sfx.cast()}
@@ -3679,6 +3682,31 @@ function drawFin(){const F=S&&S.fin;if(!F)return;const A=meOrigin(),B=tipPos(1),
   if(F.ph==='land'){const a=F.win==='me'?A:B,b=F.win==='me'?{x:B.x,y:B.y+40}:impact(),al=1-F.t/0.45;beam(a,b,F.win==='me'?FINISHER.col:'#ff8a8a',F.big?12:9,al)}
 }
 
+// Lift by hand (his ask, 2026-12-12: "update Lift in the duel like Tame: a line to move the rival, hold and drag, release in the air
+// so they drop to the floor and take damage"). While a rival is lifted, a touch on them grabs them: a line of light runs from your wand,
+// they follow your finger up (and a little to the side), and letting go drops them: damage by height, up to LIFT_DROP from the top.
+// Low drops (under a quarter) do nothing. The 2.5 s still runs: when it ends in your hand they slip and fall from where they are.
+// Not grabbed, Lift works as before (they float and land softly; Slam and Gale still work on a floating rival).
+const LIFT_DROP=4,LIFT_FALL=0.24;
+const liftBase=(e,f)=>e.lift>0?Math.min(1,e.lift*3,(2.5-e.lift)*4)*f.h*0.14:0;
+const liftMax=()=>{const f=foePos(),A=artOf(S.e.def),top=A?f.y+f.h+(A.top-A.g)*artScale(f):f.y;return Math.max(f.h*0.3,Math.min(f.h*0.9,top-8))};   // the head stays on the screen
+function liftGrab(ev){const e=S.e;if(!e||!(e.lift>0)||e.drop||e.hp<=0)return false;const f=foePos(),lf=liftBase(e,f)+(e.lup||0),x=ev.clientX-(e.lx||0),y=ev.clientY+lf;
+  if(x<f.x-f.w*0.5||x>f.x+f.w*1.5||y<f.y-f.h*0.4||y>f.y+f.h+24)return false;
+  S.grab={x:ev.clientX,y:ev.clientY,u:e.lup||0,lx:e.lx||0};$('hud').classList.add('lifting');tone(700,0.15,'sine',0.05,1000);return true}
+function liftMove(ev){const g=S.grab,e=S.e;e.lup=Math.max(0,Math.min(liftMax(),g.u+(g.y-ev.clientY)));e.lx=Math.max(-W*0.22,Math.min(W*0.22,g.lx+(ev.clientX-g.x)))}
+function liftDrop(){const e=S.e;S.grab=null;$('hud').classList.remove('lifting');if(!e||e.drop)return;const f=foePos(),h=liftBase(e,f)+(e.lup||0),k=h/liftMax(),n=k<0.25?0:Math.max(1,Math.round(LIFT_DROP*Math.min(1,k)));
+  e.lift=0;e.lup=h;e.drop={h,t:0,n,lx:e.lx||0}}
+function liftTick(dt){const e=S.e;if(S.grab&&!(e.lift>0))liftDrop();if(!e.drop)return;const D=e.drop;D.t+=dt;const k=Math.min(1,D.t/LIFT_FALL);e.lup=D.h*(1-k*k);e.lx=D.lx*(1-k);
+  if(k<1)return;e.drop=null;e.lup=0;e.lx=0;const f=foePos();burst(f.x+f.w/2,f.y+f.h,'#c2ab84',8+D.n*3,140);
+  if(D.n>0){S.shake=Math.max(S.shake||0,0.12+0.05*D.n);buzz(30+D.n*10);say(D.n>=LIFT_DROP?'Dropped from the top!':'Dropped!','#c9e7ff');hurtFoe(D.n,'#c9e7ff')}else tone(220,0.08,'triangle',0.05)}
+function liftLine(f,lf){   // the Tame page's line (his ask, 2026-12-12: "use the same lines from Tame mode... a flowing waving line, not straight"): gold pixel dots
+  // with a soft glow every third, swaying like a rope in the wind; it turns red when the 2.5 s are nearly out; a glow at the wand tip
+  const e=S.e,g=wandGeo(),tx=g.tx,ty=g.ty,fx2=f.x+f.w/2+(e.lx||0),fy2=f.y+f.h*0.55-lf,L=Math.hypot(fx2-tx,fy2-ty),n=Math.max(4,Math.round(L/6)),hot=e.lift<0.7,t0=S.clock,
+    nx=-(fy2-ty)/(L||1),ny=(fx2-tx)/(L||1),amp=Math.min(16,6+L*0.03);
+  for(let i=0;i<=n;i++){const t=i/n,w=Math.sin(t*Math.PI)*(Math.sin(t0*5+t*6)*amp+Math.sin(t0*8.3+t*13)*amp*0.3),x=tx+(fx2-tx)*t+nx*w,y=ty+(fy2-ty)*t+ny*w;
+    ctx.fillStyle=hot?'rgba(240,160,120,.9)':'rgba(240,217,160,.85)';ctx.fillRect(Math.round(x/2)*2-1,Math.round(y/2)*2-1,3,3);
+    if(i%3===0){ctx.fillStyle='rgba(255,244,220,.35)';ctx.fillRect(Math.round(x)-3,Math.round(y)-3,7,7)}}
+  ctx.save();ctx.globalAlpha=0.6;const r=ctx.createRadialGradient(tx,ty,0,tx,ty,12);r.addColorStop(0,'#fff4dc');r.addColorStop(1,'rgba(240,217,160,0)');ctx.fillStyle=r;ctx.fillRect(tx-12,ty-12,24,24);ctx.restore()}
 // input: drawing
 cv.addEventListener('pointerdown',e=>{
   if(screen!=='duel'||S.phase!=='fight'||S.paused)return;
@@ -3686,10 +3714,12 @@ cv.addEventListener('pointerdown',e=>{
   if(S.p.sleep>0){float(S.p.zz==='Stone'?'Stone...':S.p.zz==='Frozen'?'Frozen...':S.p.zz==='Paralysed'?'Paralysed...':S.p.zz==='Disarmed'?'Disarmed...':'Asleep...',e.clientX,e.clientY-30,'#b07cff',18);return}
   if(S.drink)return;
   try{cv.setPointerCapture(e.pointerId)}catch(_){}
+  if(liftGrab(e))return;
   S.stroke=[{x:e.clientX,y:e.clientY}];
 });
-cv.addEventListener('pointermove',e=>{if(S.stroke)S.stroke.push({x:e.clientX,y:e.clientY})});
+cv.addEventListener('pointermove',e=>{if(S.grab)liftMove(e);else if(S.stroke)S.stroke.push({x:e.clientX,y:e.clientY})});
 const finish=()=>{
+  if(S.grab){liftDrop();return}
   if(!S.stroke)return;const pts=S.stroke;S.stroke=null;
   const r=recognize(pts),end=pts[pts.length-1];let col='#8a7558';
   if(S.clock<(S.p.toad||0)){meNibble(end);return}   // a toad has no wand: any stroke is a nibble
@@ -3852,7 +3882,7 @@ function update(dt){
   S.p.sleep=Math.max(0,S.p.sleep-dt);
   if(S.p.poison>0){S.p.poisonT-=dt;if(S.p.poisonT<=0){S.p.poison--;S.p.poisonT=1;hurtBar(S.p.hp,1,'#8fe07a');S.p.hp=Math.max(0,S.p.hp-1);const im=impact();float('-1',im.x+50,im.y-40,'#8fe07a',22);burst(im.x,im.y+40,'#8fe07a',6,90);if(S.p.hp<=0){endDuel(false);return}}}
   if(S.p.burn>0){S.p.burnT-=dt;if(S.p.burnT<=0){S.p.burn--;S.p.burnT=0.7;hurtBar(S.p.hp,1,'#ff8a3d');S.p.hp=Math.max(0,S.p.hp-1);const im=impact();float('-1',im.x+50,im.y-40,'#ff8a3d',22);burst(im.x,im.y+40,'#ff8a3d',6,90);if(S.p.hp<=0){endDuel(false);return}}}
-  const slow=e.slow>0?0.5:1;e.slow=Math.max(0,e.slow-dt);e.soak=Math.max(0,(e.soak||0)-dt);e.lift=Math.max(0,(e.lift||0)-dt);e.smoke=Math.max(0,(e.smoke||0)-dt);e.muddle=Math.max(0,(e.muddle||0)-dt);
+  const slow=e.slow>0?0.5:1;e.slow=Math.max(0,e.slow-dt);e.soak=Math.max(0,(e.soak||0)-dt);e.lift=Math.max(0,(e.lift||0)-dt);liftTick(dt);e.smoke=Math.max(0,(e.smoke||0)-dt);e.muddle=Math.max(0,(e.muddle||0)-dt);
   enemyAI(dt*slow);
   if(e.burn>0){e.burnT-=dt;   // the flames are drawn by statusFx()
     if(e.burnT<=0){e.burn--;e.burnT=0.7;hurtFoe(1,'#ff8a3d',1)}}
@@ -3994,11 +4024,11 @@ function drawFoe(){
   if(S.entry&&drawEntry())return;
   const e=S.e,f=foePos(),px=f.px,ps=foePose(),A=artOf(e.def),bob=A?0:ps.wk||ps.fl?Math.round((ps.fl*0.7-ps.wk*0.5)*px):e.st==='idle'?Math.round(Math.sin(S.clock*3)*px*0.25):0,top=A?Math.min(f.y-18,f.y+f.h+(A.tips.up[1]-A.g)*artScale(f)-30,f.y+f.h+(A.top-A.g)*artScale(f)-12):f.y-18;
   ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(f.x+f.w/2,f.y+f.h,f.w*0.45,px*1.2,0,0,TAU);ctx.fill();
-  const lf=e.lift>0?Math.min(1,e.lift*3,(2.5-e.lift)*4)*f.h*0.14*(1+0.08*Math.sin(S.clock*5)):0;ctx.save();ctx.translate(0,-lf);
+  const lf=liftBase(e,f)*(1+0.08*Math.sin(S.clock*5))+(e.lup||0);ctx.save();ctx.translate(e.lx||0,-lf);
   if(e.morph>0){const z=Math.max(84,Math.min(f.w*0.75,f.h*0.6)),hop=Math.abs(Math.sin(S.clock*7))*z*0.08;fxOK('toad')?drawGround('toad',Math.floor(S.clock*FX.toad.fps)%FX.toad.n,f.x+f.w/2,f.y+f.h,z*1.33,0.45):drawPic(ctx,'toad',f.x+f.w/2,f.y+f.h-z/2-hop,z,0)}   // the hopping toad (art/toad_anim.py)
   else if(A){const q=artPose(e),j=artJump(e,A);drawArt(ctx,A,q[0],q[1],f.x+f.w/2,f.y+f.h,artScale(f)*(1+j),{dy:j*f.h*0.55-artHop(e,A)*artScale(f),flash:e.flash>0,frozen:e.st==='frozen'&&!e.asleep,shock:shocked(e)&&Math.floor(S.clock*14)%3===0,tint:statusTint(e),shk:e.flash>0?(Math.random()-0.5)*px:shocked(e)?(Math.floor(S.clock*20)%2?1:-1)*px*0.5:0})}
   else drawSprite(ctx,e.def,f.x,f.y,px,{flash:e.flash>0||(shocked(e)&&Math.floor(S.clock*14)%3===0),frozen:e.st==='frozen'&&!e.asleep,bob,wk:ps.wk,fl:ps.fl,shk:e.flash>0?(Math.random()-0.5)*px:0});
-  ctx.restore();if(shocked(e))shockArcs(f);statusFx(e,f);
+  ctx.restore();if(S.grab)liftLine(f,lf);if(shocked(e))shockArcs(f);statusFx(e,f);
   if(S.clock<(e.guardUntil||0)){const lf=e.guardUntil-S.clock;ring(foeDome(),'guard',{a:0.9,fade:lf>1.2?1:0.6})}
   if(S.clock<(e.wallUntil||0)&&drawWall(f.x+f.w/2,f.y+f.h+px*1.5,ringPx(),e.wallUntil-S.clock,false,e.wallHit,e.wallHp)){}
   else if(S.clock<(e.wallUntil||0)){ctx.fillStyle='rgba(255,244,220,.16)';ctx.strokeStyle='#fff4dc';ctx.lineWidth=4;ctx.fillRect(f.x-f.w*0.25,f.y+f.h*0.75,f.w*1.5,16);ctx.strokeRect(f.x-f.w*0.25,f.y+f.h*0.75,f.w*1.5,16)}
@@ -4538,7 +4568,7 @@ async function bootStart(o){   // o.reset: after Reset account, the loading and 
   await bootEnd();BOOT.busy=false;
 }
 bootStart();
-window.__qw={maze:{MZ,ROOMS:MZ_ROOMS,DOORS:MZ_DOORS,WILD:MZ_WILD,ROAM:MZ_ROAM,wild:mzWild,get on(){return mazeSwitch()},set(on){try{if(on)localStorage.setItem('quickwand.maze','1');else localStorage.removeItem('quickwand.maze')}catch(e){}mazeLabel()},state:()=>RUN&&RUN.maze,seen:mzSeen,route:mzRoute,pick:mzPick,tap:mzTap,legend:mzLegend,card:mzCard,hud:mzHud,go:mzGo,hearth:mzHearth,rest:mzRest,light:mzLight,klass:mzClass,again:mzAgain,busy:()=>!!mzT,recMap,lab:()=>LAB},set scenes(v){window.__qwScenes=v},pracStart,mapGift,meNibble,foeMoves(k){const d=blankDuel(k).e.def;return Object.keys(Object.assign({},d.p1,d.p2))},bootBg:()=>BOOT.bg&&BOOT.bg.src,get CAU(){return CAU},COMBOS,winPick,pickPool,PICK_W,cOn,startFin,setFin(on){FIN_OFF=!on},setLoad(on){FIRST_LOAD=!!on},introScreen,showMap,blankDuelDef:f=>blankDuel(f,1).e.def,get S(){return S},startYear,endRun,endDuel,potionClass,spellClass,rollLoot,chestLoot,setRoll(v){ROLL=v==null?null:typeof v==='function'?v:()=>v},perfect(){return PERFECT},lanternHp,foeDef(k){const d=blankDuel(k).e.def;return {hp:d.hp,par:d.par||0,cdx:d.cdx||1}},homeIcons(){return HOME.g?homeRooms(HOME.g).filter(r=>r.fits).map(r=>r.fig||'crest:'+r.crest):[]},homeHall(){const g=HOME.g;return g?{L:g.hallL,R:g.hallR,spots:HOME.nodes.filter(n=>n.room&&n.y>g.ctY1&&n.y<g.cbY0).length}:null},sim:{K:HALL_K,foes:LAB_FOES,load:labLoad,duel:labDuel,set(o){PR=o},drink:openPotion,hold(v){holding=v},meta(k,v){META[k]=v},update,hud,cast:castPlayer},get RUN(){return RUN},foeMay,foeAct,launchFoe,get LAB(){return LAB},get screen(){return screen},recognize,shapePts,SPELLS,FOE_DEFS,FOES,YEARS,BOONS,WANDS,POTIONS,MATS,DROPS,tip(){return tipPos()},art(){return !!artOf(S.e.def)},arts(){return Object.keys(FOE_DEFS).filter(k=>artOf(FOE_DEFS[k]))},fx(){return {ready:fxImg.complete&&fxImg.naturalWidth>0,names:Object.keys(FX),playing:S.fx.map(q=>q.k),missing:Object.values(FLY_FX).concat(Object.values(HIT_FX),['flash','heal','block','gust','unlock','toad','wall','wall_w','parry_hit','parry_perfect']).filter(k=>!FX[k]),rings:(S&&S.rings||[]).length,ringLast:S&&S.ringLast,ringLooks:Object.keys(RING),cols:{storm:SPELLS.storm.col,foeStorm:FOES.storm.col,dread:FOES.dread.col,glow:SPELLS.glow.col},dome:S&&S.e?{me:myDome(),foe:foeDome(),imp:impact(),box:foePos(),H}:null,fly:FLY_FX,hit:HIT_FX,stroke:FOE_STROKE,foot:FX.toad&&FX.toad.foot}},pix(){return {ready:pixImg.complete&&pixImg.naturalWidth>0,names:PIX.names.length,bg:S.bg,arena:AR.key,cam:AR.cam,all:Object.keys(SHOT_PIC).map(k=>SHOT_PIC[k]).concat(Object.keys(SPELLS).filter(k=>!SPELLS[k].free&&!SHAPE_IDS.includes(SPELLS[k].shape)).map(k=>'stroke:'+k),Object.keys(POTIONS),Object.keys(MATS),Object.keys(WANDS).map(k=>'w_'+k),Object.keys(BOONS).map(boonPic),Object.values(NODE_PIC),['heart','chest_open']).filter(n=>PIXI[n]==null)}},place(f,a,b){return placeOf(f,!!a,b?{t:'boss'}:null)},pose(){return artPose(S.e)},myWand(){return Object.assign({hudTop},wandGeo())},findWand(id){wandScreen(id,showMap)},plan(){return {ready:inkImg.complete&&inkImg.naturalWidth>0,missing:Object.keys(FOE_DEFS).filter(k=>k!=='dummy').map(k=>FOE_DEFS[k].art).concat(['n_spell','n_potion','n_dorm','chest']).filter(k=>k&&!INK[k]),w:$('planCv')?$('planCv').width:0,go:document.querySelectorAll('#mapBox .fp.go').length,walked:document.querySelectorAll('#mapBox .fp:not(.go)').length}},get META(){return META},
+window.__qw={liftH:{max:()=>liftMax(),pos:()=>foePos(),base:()=>liftBase(S.e,foePos())},maze:{MZ,ROOMS:MZ_ROOMS,DOORS:MZ_DOORS,WILD:MZ_WILD,ROAM:MZ_ROAM,wild:mzWild,get on(){return mazeSwitch()},set(on){try{if(on)localStorage.setItem('quickwand.maze','1');else localStorage.removeItem('quickwand.maze')}catch(e){}mazeLabel()},state:()=>RUN&&RUN.maze,seen:mzSeen,route:mzRoute,pick:mzPick,tap:mzTap,legend:mzLegend,card:mzCard,hud:mzHud,go:mzGo,hearth:mzHearth,rest:mzRest,light:mzLight,klass:mzClass,again:mzAgain,busy:()=>!!mzT,recMap,lab:()=>LAB},set scenes(v){window.__qwScenes=v},pracStart,mapGift,meNibble,foeMoves(k){const d=blankDuel(k).e.def;return Object.keys(Object.assign({},d.p1,d.p2))},bootBg:()=>BOOT.bg&&BOOT.bg.src,get CAU(){return CAU},COMBOS,winPick,pickPool,PICK_W,cOn,startFin,setFin(on){FIN_OFF=!on},setLoad(on){FIRST_LOAD=!!on},introScreen,showMap,blankDuelDef:f=>blankDuel(f,1).e.def,get S(){return S},startYear,endRun,endDuel,potionClass,spellClass,rollLoot,chestLoot,setRoll(v){ROLL=v==null?null:typeof v==='function'?v:()=>v},perfect(){return PERFECT},lanternHp,foeDef(k){const d=blankDuel(k).e.def;return {hp:d.hp,par:d.par||0,cdx:d.cdx||1}},homeIcons(){return HOME.g?homeRooms(HOME.g).filter(r=>r.fits).map(r=>r.fig||'crest:'+r.crest):[]},homeHall(){const g=HOME.g;return g?{L:g.hallL,R:g.hallR,spots:HOME.nodes.filter(n=>n.room&&n.y>g.ctY1&&n.y<g.cbY0).length}:null},sim:{K:HALL_K,foes:LAB_FOES,load:labLoad,duel:labDuel,set(o){PR=o},drink:openPotion,hold(v){holding=v},meta(k,v){META[k]=v},update,hud,cast:castPlayer},get RUN(){return RUN},foeMay,foeAct,launchFoe,get LAB(){return LAB},get screen(){return screen},recognize,shapePts,SPELLS,FOE_DEFS,FOES,YEARS,BOONS,WANDS,POTIONS,MATS,DROPS,tip(){return tipPos()},art(){return !!artOf(S.e.def)},arts(){return Object.keys(FOE_DEFS).filter(k=>artOf(FOE_DEFS[k]))},fx(){return {ready:fxImg.complete&&fxImg.naturalWidth>0,names:Object.keys(FX),playing:S.fx.map(q=>q.k),missing:Object.values(FLY_FX).concat(Object.values(HIT_FX),['flash','heal','block','gust','unlock','toad','wall','wall_w','parry_hit','parry_perfect']).filter(k=>!FX[k]),rings:(S&&S.rings||[]).length,ringLast:S&&S.ringLast,ringLooks:Object.keys(RING),cols:{storm:SPELLS.storm.col,foeStorm:FOES.storm.col,dread:FOES.dread.col,glow:SPELLS.glow.col},dome:S&&S.e?{me:myDome(),foe:foeDome(),imp:impact(),box:foePos(),H}:null,fly:FLY_FX,hit:HIT_FX,stroke:FOE_STROKE,foot:FX.toad&&FX.toad.foot}},pix(){return {ready:pixImg.complete&&pixImg.naturalWidth>0,names:PIX.names.length,bg:S.bg,arena:AR.key,cam:AR.cam,all:Object.keys(SHOT_PIC).map(k=>SHOT_PIC[k]).concat(Object.keys(SPELLS).filter(k=>!SPELLS[k].free&&!SHAPE_IDS.includes(SPELLS[k].shape)).map(k=>'stroke:'+k),Object.keys(POTIONS),Object.keys(MATS),Object.keys(WANDS).map(k=>'w_'+k),Object.keys(BOONS).map(boonPic),Object.values(NODE_PIC),['heart','chest_open']).filter(n=>PIXI[n]==null)}},place(f,a,b){return placeOf(f,!!a,b?{t:'boss'}:null)},pose(){return artPose(S.e)},myWand(){return Object.assign({hudTop},wandGeo())},findWand(id){wandScreen(id,showMap)},plan(){return {ready:inkImg.complete&&inkImg.naturalWidth>0,missing:Object.keys(FOE_DEFS).filter(k=>k!=='dummy').map(k=>FOE_DEFS[k].art).concat(['n_spell','n_potion','n_dorm','chest']).filter(k=>k&&!INK[k]),w:$('planCv')?$('planCv').width:0,go:document.querySelectorAll('#mapBox .fp.go').length,walked:document.querySelectorAll('#mapBox .fp:not(.go)').length}},get META(){return META},
   setMeta(m){META=Object.assign({met:null,passed:0,known:START_KNOWN.slice(),book:START_KNOWN.slice(),master:[],hall:'-',kp:99,recipes:Object.keys(KP_RECIPE),studied:Object.keys(KP_RECIPE)},m);saveMeta();goTitle()},
   open(t,foe,chest){RUN.cur=0;RUN.ambDone[RUN.row]=1;RUN.rows[RUN.row]=[foe?{t,foe,chest:!!chest}:{t}];enterNode(0)},ambush(foe){RUN.amb[RUN.row]=foe;delete RUN.ambDone[RUN.row];showMap()}};
 }

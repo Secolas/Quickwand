@@ -647,3 +647,11 @@ Today the Grey Duelist and the Cinder Drake are drawn one pixel size up (`big:1`
 - Open: he wrote "so they can choose 2 reward more variety". Built as pick 1 of 3; ask whether he meant taking 2 cards. Tune `PICK_W` with him after he plays.
 - Ten little charms for the reward pick (2026-12-12), icons A installed; they last one year and show in the bag under "Charms this year". At most 3 at a time: a 4th asks which one to drop. Untested by him.
 - His question "why do we have the Kitchens?": it is a find room (a snack heals up to 3 and 4 spare candles), the payoff for a detour off the Great Hall. Open: keep it, or turn it into something else (a shop, a food reward for Tame).
+- Lift by hand in the duel (2026-12-12): grab the lifted rival, drag up on the Tame page's wavy line, let go: up to 4 damage. Untested by him.
+
+### Tame, Lift and the tools spells: his rules (2026-12-12)
+- **No Tame spell, no taming:** without Tame you cannot enter Tame mode at all.
+- **Tame known, creature not studied:** you may still try, but its trail is not shown; following the trail is what makes the catch, so it is much harder. Creatures class shows the trail (and the favourite food).
+- **Tame needs Lift** to carry the food. Open: how a Year 1 player gets Lift (it is a Year 3 spell in Spell class today).
+- **Unlock, Light, Lift and Tame are tools spells.** Open: a separate row of 3 tools places in the spellbook, and whether tools also work in duels.
+
