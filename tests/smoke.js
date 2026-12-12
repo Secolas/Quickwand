@@ -769,6 +769,10 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
   await L.mouse.up();await L.waitForTimeout(700);const l1=await L.evaluate(()=>({hp:__qw.S.e.hp,lift:__qw.S.e.lift,fade:document.getElementById('hud').classList.contains('lifting')}));
   await L.waitForTimeout(300);const Q2=await lfAt();await L.waitForTimeout(450);await L.mouse.move(Q2.x,Q2.y);await L.mouse.down();await L.mouse.up();await L.waitForTimeout(700);const l2=await L.evaluate(()=>__qw.S.e.hp);
   ok(lh.g&&lh.top&&lh.fade&&l1.hp===P.hp-4&&l1.lift===0&&!l1.fade&&l2===l1.hp,'Lift by hand: drag to the top and let go for 4, a low drop does nothing '+JSON.stringify([lh,l1,l2,P.hp]));
+  // a rival's Lift on you (2026-12-12): they hold you up, then drop you for damage by height; hitting them breaks you free
+  const hd=await L.evaluate(async()=>{const S=__qw.S,w=ms=>new Promise(r=>setTimeout(r,ms));S.p.hp=S.p.max;const h0=S.p.hp;__qw.foeAct('lift');S.held.at=2;await w(1200);const up=!!S.held&&S.held.h>0.5;
+    await w(1600);const a=h0-S.p.hp;__qw.foeAct('lift');S.held.at=2.4;S.cds.spark=0;__qw.sim.cast('spark');await w(2000);return {up,a,free:S.said.includes('You broke free!'),gone:!S.held}});
+  ok(hd.up&&hd.a===4&&hd.free&&hd.gone,'a rival\'s Lift: held up, dropped for 4; a hit breaks you free '+JSON.stringify(hd));
   // Viper (2026-12-08, his ask): a snake walks slowly to the rival, bites for 1 and poisons for 3; rivals cast it too; a Spark kills a snake on the way
   const vp=await L.evaluate(()=>{const Q=__qw.sim,o=Q.load();o.foe='odile';o.book=['viper','gust','bulwark','glow'];o.endless=true;o.still=false;Q.set(o);Q.duel();const S=__qw.S,e=S.e,d=e.def,r={};S.phase='fight';d.par=0;d.dodge=0;
     const run=(n,f)=>{for(let i=0;i<n&&!(f&&f());i++)Q.update(1/60)};

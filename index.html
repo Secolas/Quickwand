@@ -3044,6 +3044,7 @@ function artPose(e){
   if(e.flash>0||e.st==='stagger'||e.anK==='hurt'){const n=Math.floor(set('hurt')/0.08);if(e.st==='stagger')return [ROW.hurt,shocked(e)&&n>=3?[3,2,3,1][Math.floor(now/0.07)%4]:Math.min(3,n)];if(n<7)return [ROW.hurt,n];e.anK=''}
   // A line spell (Storm, the curses) pours from the wand for its whole flight: the rival keeps the wand or staff raised (the charging pose, frames 4 and 5)
   // and the line starts at its tip, tips.up (his note, 2026-12-08: "the spell must come from wand or staff, align it correctly"). See beamTip().
+  if(S.held&&!S.held.fall){e.anK='beam';return [mv(e.anMove)?mv(e.anMove).row:ROW.cast,4+Math.floor(now/0.2)%2]}   // holding you up with Lift: the wand or staff stays raised
   const ls=S.shots.find(s=>s.own==='foe'&&!s.petT&&LINE_K[s.k]&&s.t<s.travel);if(ls){e.anK='beam';const h=LINE_K[ls.k];return [mv(e.anMove)?mv(e.anMove).row:ROW.cast,h>1&&mv(e.anMove)?h:4+Math.floor(now/0.2)%2]}
   if(A&&e.def.spr&&S.pend.length&&e.st==='idle'){e.anK='out';e.anT=now-0.1;return [mv(e.anMove)?mv(e.anMove).row:ROW.cast,7]}   // a creature keeps its jaws open until the last shot of a volley has left (the drake's five fire orbs, the wolf's howl; 2026-12-09)
   if(e.flick>0||e.anK==='out'){const t=set('out'),m=mv(e.anMove);if(m&&m.n){if(t<m.n*OUT_F)return [m.row,6+Math.floor(t/OUT_F)]}   // a strike with its own number of frames (the drake's double wing beat)
@@ -3358,7 +3359,7 @@ function foeMay(x){const e=S.e,p=S.p,t=S.clock;if(x==='soak'&&p.burn>0)return fa
     x==='undo'?e.burn>0||e.poison>0||e.slow>0||e.soak>0||t<(e.bound||0):x==='bulwark'?!(t<(e.wallUntil||0))&&(!!petOf('me')||S.shots.some(s=>s.own==='me'&&s.t<s.travel*0.5)):true}
 function foeAct(a){const e=S.e,p=S.p,f=foePos(),cx=f.x+f.w/2,t=S.clock;
   if(a==='viper'){petSpawn('foe');say('Viper! Spark it, or parry its bite',VIPER.col);burst(cx,f.y+f.h,VIPER.col,8,150);return}
-  if(a==='lift'){p.lifted=t+2.5;S.p.shieldAt=-9;say('Lifted! You cannot parry','#c9e7ff');fx('lift',W/2,H*0.72,Math.min(W*0.8,320),false,0.8)}
+  if(a==='lift'){p.lifted=t+2.5;S.p.shieldAt=-9;S.held={t:0,h:0,at:HELD_AT[0]+Math.random()*(HELD_AT[1]-HELD_AT[0])};say('Lifted! Hit them to break free','#c9e7ff');fx('lift',W/2,H*0.72,Math.min(W*0.8,320),false,0.8)}
   else if(a==='bind'){p.bound=t+6;say('Bound! No Mend, no healing potion','#e8a070');fx('bind',W/2,H*0.72,Math.min(W*0.6,240),false,0.8)}
   else if(a==='reveal'){p.wardUntil=p.guardUntil=p.wallUntil=p.undoUntil=-9;say('Revealed! Your guards are down','#a8f0ff');fx('reveal',W/2,H*0.66,Math.min(W*0.8,320),false,0.8)}
   else if(a==='glow'){e.glow=3;e.glowUntil=t+10;say('Boost: their next 3 attacks do 1 more','#fff1a8');fx('boost',cx,f.y+f.h*0.5,f.w*1.2,false,0.8)}
@@ -3370,7 +3371,7 @@ function foeAct(a){const e=S.e,p=S.p,f=foePos(),cx=f.x+f.w/2,t=S.clock;
   sfx.cast()}
 const FEINT=0.5;   // a boosted spell stops in mid-air this long before it strikes. The random feint (any spell, chance by year) was removed 2026-12-08, his note: "spells that stop randomly, remove this... don't give it patterns unless it gets boost"
 function enemyAI(dt){
-  const e=S.e,d=e.def;if(S.practice){pracFoe(e,dt);return}if(e.bark>0)e.bark-=dt;if(e.quick>0)e.quick-=dt;
+  const e=S.e,d=e.def;if(S.practice){pracFoe(e,dt);return}if(S.held&&!S.held.fall)return;if(e.bark>0)e.bark-=dt;if(e.quick>0)e.quick-=dt;
   // Morph: a toad for 2 s; it nibbles for 1 every 0.8 s and does nothing else (no parry, shield, dodge, drink or spell)
   if(e.morph>0){e.morph-=dt;e.st='idle';e.t-=dt;if(e.morph<=0){const f=foePos();fx('morph',f.x+f.w/2,f.y+f.h*0.5,f.w*1.2,false,0.8);e.t=0.6;return}if(e.t<=0){launchFoe('nibble',0);e.t=0.8}return}
   if(e.st==='frozen'){e.frozen-=dt;if(e.frozen<=0){e.st='idle';e.t=0.5;e.asleep=false}return}
@@ -3568,7 +3569,7 @@ function secondWind(){
   const p=S.p,e=S.e;
   if(hallLv('lantern')>=3&&!p.wind&&p.hp>0&&p.hp<p.max*WIND_AT){p.wind=1;const n=Math.min(WIND_HP,p.max-p.hp);p.hp+=n;RUN.stats.wind=(RUN.stats.wind||0)+1;float('Second wind +'+n,W/2,H*0.7,'#f0d9a0',26);burst(W/2,H*0.78,'#f0d9a0',16,170)}
   if(foeLv(S.foe,'lantern')>=3&&!e.wind&&e.hp>0&&e.hp<e.def.hp*WIND_AT){e.wind=1;const f=foePos(),n=Math.min(WIND_HP,e.def.hp-e.hp);e.hp+=n;float('Second wind +'+n,f.x+f.w/2+40,f.y+f.h*0.45,'#8fe07a',24)}}
-function hurtFoe(n,col,dot){const e=S.e,f=foePos(),cx=f.x+f.w/2,cy=f.y+f.h*0.45;if(n<=0||S.practice&&!S.practice.ok)return;if(e.bark>0&&n>1)n=Math.ceil(n/2);
+function hurtFoe(n,col,dot){const e=S.e,f=foePos(),cx=f.x+f.w/2,cy=f.y+f.h*0.45;if(n<=0||S.practice&&!S.practice.ok)return;if(!dot)heldLetGo('You broke free!');if(e.bark>0&&n>1)n=Math.ceil(n/2);
   barLoss('e',e.hp,n,e.def.hp,dot?col:null);e.hp=Math.max(0,e.hp-n);finGain('p',n*FIN.deal);finGain('e',n*FIN.take);e.flash=0.18;sparkle(cx,cy,col,Math.min(12,5+n));float('-'+n,cx+40+Math.random()*20,cy,'#f4ead2',24);tone(300,0.15,'square',0.08,150);
   if(e.hp<=0)endDuel(true)}
 function hitFoe(s){
@@ -3699,14 +3700,25 @@ function liftDrop(){const e=S.e;S.grab=null;$('hud').classList.remove('lifting')
 function liftTick(dt){const e=S.e;if(S.grab&&!(e.lift>0))liftDrop();if(!e.drop)return;const D=e.drop;D.t+=dt;const k=Math.min(1,D.t/LIFT_FALL);e.lup=D.h*(1-k*k);e.lx=D.lx*(1-k);
   if(k<1)return;e.drop=null;e.lup=0;e.lx=0;const f=foePos();burst(f.x+f.w/2,f.y+f.h,'#c2ab84',8+D.n*3,140);
   if(D.n>0){S.shake=Math.max(S.shake||0,0.12+0.05*D.n);buzz(30+D.n*10);say(D.n>=LIFT_DROP?'Dropped from the top!':'Dropped!','#c9e7ff');hurtFoe(D.n,'#c9e7ff')}else tone(220,0.08,'triangle',0.05)}
-function liftLine(f,lf){   // the Tame page's line (his ask, 2026-12-12: "use the same lines from Tame mode... a flowing waving line, not straight"): gold pixel dots
-  // with a soft glow every third, swaying like a rope in the wind; it turns red when the 2.5 s are nearly out; a glow at the wand tip
-  const e=S.e,g=wandGeo(),tx=g.tx,ty=g.ty,fx2=f.x+f.w/2+(e.lx||0),fy2=f.y+f.h*0.55-lf,L=Math.hypot(fx2-tx,fy2-ty),n=Math.max(4,Math.round(L/6)),hot=e.lift<0.7,t0=S.clock,
-    nx=-(fy2-ty)/(L||1),ny=(fx2-tx)/(L||1),amp=Math.min(16,6+L*0.03);
+function liftLine(f,lf){const e=S.e,g=wandGeo();wavyLine(g.tx,g.ty,f.x+f.w/2+(e.lx||0),f.y+f.h*0.55-lf,e.lift<0.7,1)}
+// the Tame page's line (his ask, 2026-12-12: "use the same lines from Tame mode... a flowing waving line, not straight"): gold pixel dots with a
+// soft glow every third, swaying like a rope in the wind; red as a warning (yours: the 2.5 s nearly out; theirs: about to drop you); glow at the start
+function wavyLine(tx,ty,fx2,fy2,hot,tip){const L=Math.hypot(fx2-tx,fy2-ty),n=Math.max(4,Math.round(L/6)),t0=S.clock,nx=-(fy2-ty)/(L||1),ny=(fx2-tx)/(L||1),amp=Math.min(16,6+L*0.03);
   for(let i=0;i<=n;i++){const t=i/n,w=Math.sin(t*Math.PI)*(Math.sin(t0*5+t*6)*amp+Math.sin(t0*8.3+t*13)*amp*0.3),x=tx+(fx2-tx)*t+nx*w,y=ty+(fy2-ty)*t+ny*w;
     ctx.fillStyle=hot?'rgba(240,160,120,.9)':'rgba(240,217,160,.85)';ctx.fillRect(Math.round(x/2)*2-1,Math.round(y/2)*2-1,3,3);
     if(i%3===0){ctx.fillStyle='rgba(255,244,220,.35)';ctx.fillRect(Math.round(x)-3,Math.round(y)-3,7,7)}}
-  ctx.save();ctx.globalAlpha=0.6;const r=ctx.createRadialGradient(tx,ty,0,tx,ty,12);r.addColorStop(0,'#fff4dc');r.addColorStop(1,'rgba(240,217,160,0)');ctx.fillStyle=r;ctx.fillRect(tx-12,ty-12,24,24);ctx.restore()}
+  if(!tip)return;ctx.save();ctx.globalAlpha=0.6;const r=ctx.createRadialGradient(tx,ty,0,tx,ty,12);r.addColorStop(0,'#fff4dc');r.addColorStop(1,'rgba(240,217,160,0)');ctx.fillStyle=r;ctx.fillRect(tx-12,ty-12,24,24);ctx.restore()}
+// A rival's Lift on you works the same way (his ask, 2026-12-12: "rival using lift on me applies too"): they hold you on the line and you rise
+// (the room sinks on the screen), then they let go after HELD_AT seconds: the same drop damage by height (full height at HELD_UP). While they hold
+// you they do nothing else. Hit them with anything and they let go at once (from as high as you are); Undo frees you with a soft landing.
+const HELD_UP=1.6,HELD_AT=[0.9,2.2];
+const heldRise=()=>{const h=S.held;if(!h)return 0;const top=Math.min(70,H*0.09),k=h.fall?Math.min(1,h.ft/LIFT_FALL):0;return top*h.h*(1-k*k)};
+function heldLetGo(why){const h=S.held;if(!h||h.fall)return;h.fall=1;h.ft=0;h.n=h.h<0.25?0:Math.max(1,Math.round(LIFT_DROP*h.h));if(why)say(why,'#c9e7ff')}
+function heldTick(dt){const h=S.held,p=S.p;if(!h)return;
+  if(!h.fall){if(!(S.clock<(p.lifted||0))){S.held=null;return}h.t+=dt;h.h=Math.min(1,h.t/HELD_UP);if(h.t>=h.at)heldLetGo('Dropped!');return}
+  h.ft+=dt;if(h.ft<LIFT_FALL)return;S.held=null;p.lifted=0;const im=impact();burst(im.x,im.y+60,'#c2ab84',8+h.n*3,140);
+  if(h.n>0){S.shake=Math.max(S.shake||0,0.12+0.05*h.n);buzz(30+h.n*10);hurtBar(p.hp,h.n,'#c9e7ff');p.hp=Math.max(0,p.hp-h.n);float('-'+h.n,im.x+50,im.y-40,'#c9e7ff',24);sfx.hit();if(p.hp<=0)endDuel(false)}else tone(220,0.08,'triangle',0.05)}
+function heldLine(){const h=S.held;if(!h||h.fall)return;const r=heldRise(),b=beamTip({});wavyLine(b.x-AR.cam*8,b.y+r,W/2,(hudTop||H-165)-30,h.t>h.at-0.45,0)}
 // input: drawing
 cv.addEventListener('pointerdown',e=>{
   if(screen!=='duel'||S.phase!=='fight'||S.paused)return;
@@ -3882,7 +3894,7 @@ function update(dt){
   S.p.sleep=Math.max(0,S.p.sleep-dt);
   if(S.p.poison>0){S.p.poisonT-=dt;if(S.p.poisonT<=0){S.p.poison--;S.p.poisonT=1;hurtBar(S.p.hp,1,'#8fe07a');S.p.hp=Math.max(0,S.p.hp-1);const im=impact();float('-1',im.x+50,im.y-40,'#8fe07a',22);burst(im.x,im.y+40,'#8fe07a',6,90);if(S.p.hp<=0){endDuel(false);return}}}
   if(S.p.burn>0){S.p.burnT-=dt;if(S.p.burnT<=0){S.p.burn--;S.p.burnT=0.7;hurtBar(S.p.hp,1,'#ff8a3d');S.p.hp=Math.max(0,S.p.hp-1);const im=impact();float('-1',im.x+50,im.y-40,'#ff8a3d',22);burst(im.x,im.y+40,'#ff8a3d',6,90);if(S.p.hp<=0){endDuel(false);return}}}
-  const slow=e.slow>0?0.5:1;e.slow=Math.max(0,e.slow-dt);e.soak=Math.max(0,(e.soak||0)-dt);e.lift=Math.max(0,(e.lift||0)-dt);liftTick(dt);e.smoke=Math.max(0,(e.smoke||0)-dt);e.muddle=Math.max(0,(e.muddle||0)-dt);
+  const slow=e.slow>0?0.5:1;e.slow=Math.max(0,e.slow-dt);e.soak=Math.max(0,(e.soak||0)-dt);e.lift=Math.max(0,(e.lift||0)-dt);liftTick(dt);heldTick(dt);e.smoke=Math.max(0,(e.smoke||0)-dt);e.muddle=Math.max(0,(e.muddle||0)-dt);
   enemyAI(dt*slow);
   if(e.burn>0){e.burnT-=dt;   // the flames are drawn by statusFx()
     if(e.burnT<=0){e.burn--;e.burnT=0.7;hurtFoe(1,'#ff8a3d',1)}}
@@ -4182,7 +4194,7 @@ function drawStroke(pts,col,alpha,width,c=ctx){const ctx=c;
 function draw(){
   ctx.setTransform(DPR,0,0,DPR,0,0);ctx.save();
   if(S.shake>0)ctx.translate((Math.random()-0.5)*16*S.shake,(Math.random()-0.5)*16*S.shake);
-  drawArena();if(!S.noFoe){ctx.save();ctx.translate(-AR.cam*8,0);drawFoe();ctx.restore()}if(screen==='duel'||screen==='pause')drawMyWand();drawShots();drawFx();drawGhost();drawFin();
+  const rise=heldRise();if(rise){ctx.save();ctx.translate(0,rise)}drawArena();if(!S.noFoe){ctx.save();ctx.translate(-AR.cam*8,0);drawFoe();ctx.restore()}if(rise)ctx.restore();heldLine();if(screen==='duel'||screen==='pause')drawMyWand();drawShots();drawFx();drawGhost();drawFin();
   for(const p of S.parts){ctx.globalAlpha=Math.min(1,p.t*2);ctx.fillStyle=p.col;if(p.star){const k=p.s*(Math.sin(p.t*28+p.ph)>-0.2?1:0.6)|0,x=p.x|0,y=p.y|0;ctx.fillRect(x-k,y,k*3,k);ctx.fillRect(x,y-k,k,k*3)}else ctx.fillRect(p.x,p.y,p.s,p.s)}ctx.globalAlpha=1;
   if(S.trail)drawStroke(S.trail.pts,S.trail.col,S.trail.t/0.45,6);
   if(S.stroke)drawStroke(S.stroke,'#fff4dc',1,6);
